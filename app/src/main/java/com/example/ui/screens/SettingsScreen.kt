@@ -1,0 +1,414 @@
+package com.example.ui.screens
+
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.i18n.fmt1
+import com.example.model.AppLanguage
+import com.example.model.PrefLimits
+import com.example.model.ThemeMode
+import com.example.ui.CuyaUiState
+import com.example.ui.components.ConfirmDialog
+import com.example.ui.theme.LocalCuyaColors
+import kotlin.math.roundToInt
+
+@Composable
+fun SettingsScreen(
+    state: CuyaUiState,
+    onBack: () -> Unit,
+    onSetThemeMode: (ThemeMode) -> Unit,
+    onSetLanguage: (AppLanguage) -> Unit,
+    onSetReaderFontScale: (Float) -> Unit,
+    onSetLearnerName: (String) -> Unit,
+    onSetDailyGoal: (Int) -> Unit,
+    onSetOnlineExplorer: (Boolean) -> Unit,
+    onSetAiCompanion: (Boolean) -> Unit,
+    onResetPreferences: () -> Unit,
+    onClearAllData: () -> Unit,
+    onShowNotice: (String) -> Unit,
+) {
+    BackHandler { onBack() }
+
+    val strings = state.strings
+    val exp = state.exp
+    val prefs = state.preferences
+    val extra = LocalCuyaColors.current
+    val context = LocalContext.current
+    val isId = prefs.language == AppLanguage.ID
+
+    var nameDraft by remember(prefs.learnerName) { mutableStateOf(prefs.learnerName) }
+    var confirmClear by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = strings.backCd)
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(strings.settingsTitle, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+
+        // Personalization
+        SettingsCard {
+            Text(exp.profileGrowthIdentityHeader, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(exp.profileLearnerNameLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = nameDraft,
+                    onValueChange = { if (it.length <= 28) nameDraft = it },
+                    placeholder = { Text(exp.profileLearnerNamePlaceholder) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        onSetLearnerName(nameDraft)
+                        onShowNotice("${exp.profileLearnerNameSave}: ${nameDraft.trim().ifEmpty { exp.profileDefaultLearnerName }}")
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(exp.profileLearnerNameSave)
+                }
+            }
+            Text(exp.profileDailyGoalTitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrefLimits.SUPPORTED_DAILY_GOALS.forEach { mins ->
+                    val active = prefs.dailyGoalMinutes == mins
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
+                        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.weight(1f).clickable { onSetDailyGoal(mins) },
+                    ) {
+                        Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                fmt1(exp.profileDailyGoalOptionFormat, mins),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Theme
+        SettingsCard {
+            Text(strings.settingsAppearanceSection, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    Triple(ThemeMode.LIGHT, strings.themeLight, Icons.Outlined.LightMode),
+                    Triple(ThemeMode.DARK, strings.themeDark, Icons.Outlined.DarkMode),
+                    Triple(ThemeMode.SYSTEM, strings.themeSystem, Icons.Outlined.SettingsBrightness),
+                ).forEach { (mode, label, icon) ->
+                    val active = prefs.themeMode == mode
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
+                        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.weight(1f).clickable { onSetThemeMode(mode) },
+                    ) {
+                        Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(icon, contentDescription = null, tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.height(4.dp))
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Language
+        SettingsCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(strings.settingsLanguageSection, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(AppLanguage.ID to strings.languageIndonesian, AppLanguage.EN to strings.languageEnglish).forEach { (lang, label) ->
+                    val active = prefs.language == lang
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
+                        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.weight(1f).clickable { onSetLanguage(lang) },
+                    ) {
+                        Box(modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Reader Font Scale
+        SettingsCard {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Outlined.TextFields, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Text(strings.settingsReaderFontSection, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(
+                        fmt1(strings.settingsFontScaleValueFormat, (prefs.readerFontScale * 100).roundToInt()),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Slider(
+                value = prefs.readerFontScale,
+                onValueChange = { onSetReaderFontScale(it) },
+                valueRange = PrefLimits.MIN_FONT_SCALE..PrefLimits.MAX_FONT_SCALE,
+                steps = 10,
+            )
+            Surface(shape = RoundedCornerShape(14.dp), color = extra.surfaceTinted, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = strings.settingsFontPreviewSample,
+                    fontSize = (15f * prefs.readerFontScale).sp,
+                    lineHeight = (22f * prefs.readerFontScale).sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(14.dp),
+                )
+            }
+        }
+
+        // Privacy & Future Stage Controls
+        SettingsCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Outlined.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                Text(strings.settingsPrivacySection, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+            ToggleRow(
+                title = strings.settingsOnlineExplorerTitle,
+                subtitle = strings.settingsOnlineExplorerSubtitle,
+                checked = prefs.onlineExplorerEnabled,
+                onCheckedChange = onSetOnlineExplorer,
+            )
+            ToggleRow(
+                title = strings.settingsAiCompanionTitle,
+                subtitle = strings.settingsAiCompanionSubtitle,
+                checked = prefs.aiCompanionEnabled,
+                onCheckedChange = onSetAiCompanion,
+            )
+            OutlinedButton(
+                onClick = {
+                    val exportText = buildString {
+                        appendLine("{")
+                        appendLine("  \"app\": \"CUYA DAILY\",")
+                        appendLine("  \"version\": \"1.0.0\",")
+                        appendLine("  \"language\": \"${prefs.language.code}\",")
+                        appendLine("  \"theme\": \"${prefs.themeMode.name}\",")
+                        appendLine("  \"dailyGoalMinutes\": ${prefs.dailyGoalMinutes},")
+                        appendLine("  \"completedLessons\": ${state.completedLessonCount},")
+                        appendLine("  \"bookmarksCount\": ${state.bookmarkCount},")
+                        appendLine("  \"reflectionsCount\": ${state.savedReflections.size},")
+                        appendLine("  \"growthActionLogsCount\": ${prefs.growthActionLogs.size}")
+                        appendLine("}")
+                    }
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "CUYA DAILY — Local Data Summary")
+                        putExtra(Intent.EXTRA_TEXT, exportText)
+                    }
+                    val shared = runCatching {
+                        context.startActivity(
+                            Intent.createChooser(
+                                shareIntent,
+                                if (isId) "Ekspor Ringkasan Data Lokal" else "Export Local Data Summary",
+                            )
+                        )
+                    }.isSuccess
+                    onShowNotice(
+                        when {
+                            shared && isId -> "Ringkasan data lokal siap dibagikan/disimpan"
+                            shared -> "Local data summary ready to save or share"
+                            isId -> "Tidak ada aplikasi tujuan untuk berbagi ringkasan ini"
+                            else -> "No app available to share this summary"
+                        },
+                    )
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("export_local_data_button"),
+            ) {
+                Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (isId) "Ekspor Ringkasan Data Lokal" else "Export Local Data Summary")
+            }
+            OutlinedButton(
+                onClick = {
+                    onResetPreferences()
+                    nameDraft = ""
+                    onShowNotice(strings.settingsPreferencesResetNotice)
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(strings.settingsResetPreferences)
+            }
+            Button(
+                onClick = { confirmClear = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(strings.settingsDeletePrivateData)
+            }
+        }
+
+        // App Info
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = extra.surfaceTinted,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                        Text(exp.settingsAppInfoSection, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text(exp.settingsAppVersionLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                    }
+                }
+                Text("${strings.appName} — ${strings.tagline}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(strings.learningPrinciple, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                Text("${exp.supportingTagline} ${exp.platformIdentityMotto}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.developerCredit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+    }
+
+    ConfirmDialog(
+        open = confirmClear,
+        title = strings.settingsDeleteDialogTitle,
+        body = strings.settingsDeleteDialogBody,
+        confirmLabel = strings.settingsDeleteDialogConfirm,
+        cancelLabel = strings.settingsDeleteDialogCancel,
+        destructive = true,
+        onCancel = { confirmClear = false },
+        onConfirm = {
+            onClearAllData()
+            confirmClear = false
+            onShowNotice(strings.privateDataClearedNotice)
+        },
+    )
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = LocalCuyaColors.current.surfaceTinted,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(10.dp))
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+    }
+}

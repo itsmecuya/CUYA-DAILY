@@ -1,0 +1,431 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.CuyaCatalogRepository
+import com.example.domain.computeAchievements
+import com.example.domain.computeStreakSummary
+import com.example.domain.mergeActivityTimestamps
+import com.example.i18n.fmt3
+import com.example.model.ChallengeFocus
+import com.example.model.GrowthPillar
+import com.example.model.LessonStage
+import com.example.ui.CuyaUiState
+import com.example.ui.components.AchievementBadgeCard
+import com.example.ui.components.CuyaSectionHeader
+import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.MicroExperimentActionCard
+import com.example.ui.components.PillarArtwork
+import com.example.ui.components.ThinkExerciseCard
+import com.example.ui.theme.LocalCuyaColors
+
+private enum class DecisionFilter { ALL, PENDING_QUIZ, PENDING_DECISION, COMPLETED }
+
+@Composable
+fun ChallengeScreen(
+    state: CuyaUiState,
+    catalog: CuyaCatalogRepository,
+    focus: ChallengeFocus,
+    onChangeFocus: (ChallengeFocus) -> Unit,
+    onOpenLesson: (String, LessonStage) -> Unit,
+    onToggleGrowthAction: (String, GrowthPillar, String, String) -> Unit,
+) {
+    val strings = state.strings
+    val exp = state.exp
+    val prefs = state.preferences
+    val extra = LocalCuyaColors.current
+
+    var decisionFilter by remember { mutableStateOf(DecisionFilter.ALL) }
+
+    val completedLogsByAction = remember(prefs.growthActionLogs) {
+        prefs.growthActionLogs.associate { it.actionId to it.note }
+    }
+    val exercises = remember(prefs.language) { catalog.thinkExercises(prefs.language) }
+    val experiments = remember(prefs.language) { catalog.microExperiments(prefs.language) }
+
+    val mergedTimestamps = remember(state.activityTimestamps, prefs.growthActionLogs) {
+        mergeActivityTimestamps(state.activityTimestamps, prefs.growthActionLogs)
+    }
+    val streak = remember(mergedTimestamps, prefs.language) {
+        computeStreakSummary(mergedTimestamps, prefs.language)
+    }
+    val achievements = remember(state.lessons, streak) { computeAchievements(state.lessons, streak) }
+
+    val quizDoneCount = state.lessons.count { it.bestQuizScore != null }
+    val decisionDoneCount = state.lessons.count { it.isDecisionLabCompleted }
+
+    val filteredLessons = remember(state.lessons, decisionFilter) {
+        state.lessons.filter { l ->
+            when (decisionFilter) {
+                DecisionFilter.PENDING_QUIZ -> l.bestQuizScore == null
+                DecisionFilter.PENDING_DECISION -> !l.isDecisionLabCompleted
+                DecisionFilter.COMPLETED -> l.bestQuizScore != null && l.isDecisionLabCompleted
+                DecisionFilter.ALL -> true
+            }
+        }
+    }
+
+    val nextSuggested = remember(experiments, exercises, state.lessons, completedLogsByAction, strings.challengeDecisionPending) {
+        val pendingExp = experiments.find { it.id !in completedLogsByAction }
+        if (pendingExp != null) {
+            Triple(pendingExp.title, pendingExp.context) { onChangeFocus(ChallengeFocus.DO) }
+        } else {
+            val pendingThink = exercises.find { it.id !in completedLogsByAction }
+            if (pendingThink != null) {
+                Triple(pendingThink.title, pendingThink.context) { onChangeFocus(ChallengeFocus.THINK) }
+            } else {
+                val pendingDec = state.lessons.find { !it.isDecisionLabCompleted }
+                pendingDec?.let {
+                    Triple(it.title, strings.challengeDecisionPending) { onOpenLesson(it.id, LessonStage.DECISION_LAB) }
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Column {
+            Text(strings.challengeTitle, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(2.dp))
+            Text(strings.challengeSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        // Next Suggested Quest Hero
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(extra.heroBrush),
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.hero_cuya_companion),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .alpha(0.32f),
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xE0003B66), Color(0xCC004E82), Color(0xB30E7490)))
+                    ),
+            )
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFFFDE68A), modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (nextSuggested != null) exp.challengeQuestTitle.uppercase() else exp.challengeQuestEmptyTitle.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFFDE68A),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = nextSuggested?.first ?: fmt3(strings.challengeSummaryFormat, quizDoneCount, decisionDoneCount, state.lessons.size),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                )
+                if (nextSuggested != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(nextSuggested.second, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE0F2FE))
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = nextSuggested.third,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF004E82)),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(exp.challengeQuestAction)
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "${exp.challengeFocusThink}: ${exercises.count { it.id in completedLogsByAction }}/${exercises.size} · ${exp.challengeFocusDo}: ${experiments.count { it.id in completedLogsByAction }}/${experiments.size} · ${strings.decisionLabBadge}: $decisionDoneCount/${state.lessons.size}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFBAE6FD),
+                )
+            }
+        }
+
+        // Focus Mode Switcher
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                ChallengeFocus.ALL to exp.challengeFocusAll,
+                ChallengeFocus.THINK to exp.challengeFocusThink,
+                ChallengeFocus.DECIDE to exp.challengeFocusDecide,
+                ChallengeFocus.DO to exp.challengeFocusDo,
+            ).forEach { (key, label) ->
+                FilterChipPill(label = label, selected = focus == key, onClick = { onChangeFocus(key) })
+            }
+        }
+
+        // Think Labs
+        if (focus == ChallengeFocus.ALL || focus == ChallengeFocus.THINK) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PillarArtwork(GrowthPillar.THINK, exp.challengeThinkLabHeader, Modifier.size(width = 64.dp, height = 54.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(exp.challengeThinkLabHeader, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            if (focus == ChallengeFocus.ALL) {
+                                TextButton(onClick = { onChangeFocus(ChallengeFocus.THINK) }) {
+                                    Text("(${exercises.size})", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                        Text(exp.challengeThinkLabSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                    }
+                }
+            }
+            val list = if (focus == ChallengeFocus.ALL) {
+                exercises.sortedBy { if (it.id in completedLogsByAction) 1 else 0 }.take(2)
+            } else exercises
+            list.forEach { exercise ->
+                ThinkExerciseCard(
+                    exercise = exercise,
+                    isCompleted = exercise.id in completedLogsByAction,
+                    savedNote = completedLogsByAction[exercise.id].orEmpty(),
+                    strings = strings,
+                    exp = exp,
+                    onToggleComplete = { note -> onToggleGrowthAction(exercise.id, GrowthPillar.THINK, exercise.lessonId, note) },
+                )
+            }
+        }
+
+        // Micro-Experiments (DO)
+        if (focus == ChallengeFocus.ALL || focus == ChallengeFocus.DO) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PillarArtwork(GrowthPillar.DO, exp.challengeMicroExpHeader, Modifier.size(width = 64.dp, height = 54.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(exp.challengeMicroExpHeader, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            if (focus == ChallengeFocus.ALL) {
+                                TextButton(onClick = { onChangeFocus(ChallengeFocus.DO) }) {
+                                    Text("(${experiments.size})", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                        Text(exp.challengeMicroExpSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                    }
+                }
+            }
+            val list = if (focus == ChallengeFocus.ALL) {
+                experiments.sortedBy { if (it.id in completedLogsByAction) 1 else 0 }.take(2)
+            } else experiments
+            list.forEach { experiment ->
+                MicroExperimentActionCard(
+                    experiment = experiment,
+                    isCompleted = experiment.id in completedLogsByAction,
+                    savedNote = completedLogsByAction[experiment.id].orEmpty(),
+                    strings = strings,
+                    exp = exp,
+                    onToggleComplete = { note -> onToggleGrowthAction(experiment.id, GrowthPillar.DO, experiment.lessonId, note) },
+                )
+            }
+        }
+
+        // Decision Labs & Think Checks
+        if (focus == ChallengeFocus.ALL || focus == ChallengeFocus.DECIDE) {
+            CuyaSectionHeader(
+                title = strings.decisionLabBadge,
+                subtitle = fmt3(strings.challengeSummaryFormat, quizDoneCount, decisionDoneCount, state.lessons.size),
+                trailing = if (focus == ChallengeFocus.ALL) {
+                    {
+                        TextButton(onClick = { onChangeFocus(ChallengeFocus.DECIDE) }) {
+                            Text("(${state.lessons.size})", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                } else null,
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    DecisionFilter.ALL to strings.challengeFilterAll,
+                    DecisionFilter.PENDING_QUIZ to strings.challengeFilterPendingQuiz,
+                    DecisionFilter.PENDING_DECISION to strings.challengeFilterPendingDecision,
+                    DecisionFilter.COMPLETED to strings.challengeFilterCompleted,
+                ).forEach { (key, label) ->
+                    FilterChipPill(label = label, selected = decisionFilter == key, onClick = { decisionFilter = key })
+                }
+            }
+
+            if (filteredLessons.isEmpty()) {
+                EmptyStateCard(
+                    icon = Icons.Outlined.Explore,
+                    title = strings.challengeEmptyTitle,
+                    subtitle = strings.challengeEmptySubtitle,
+                    actionLabel = strings.challengeFilterAll,
+                    onAction = { decisionFilter = DecisionFilter.ALL },
+                )
+            } else {
+                val list = if (focus == ChallengeFocus.ALL) filteredLessons.take(4) else filteredLessons
+                list.forEach { lesson ->
+                    val quizDone = lesson.bestQuizScore != null
+                    val decDone = lesson.isDecisionLabCompleted
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column {
+                                Text(lesson.categoryTitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(lesson.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                StatusPill(
+                                    done = quizDone,
+                                    label = if (quizDone) strings.challengeQuizDone else strings.challengeQuizPending,
+                                    doneIcon = Icons.Rounded.CheckCircle,
+                                    pendingIcon = Icons.Outlined.HelpOutline,
+                                )
+                                StatusPill(
+                                    done = decDone,
+                                    label = if (decDone) strings.challengeDecisionDone else strings.challengeDecisionPending,
+                                    doneIcon = Icons.Rounded.CheckCircle,
+                                    pendingIcon = Icons.Rounded.AccountTree,
+                                )
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = { onOpenLesson(lesson.id, LessonStage.QUIZ) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(if (quizDone) strings.challengeReviewAction else strings.challengeTakeQuizAction, maxLines = 1)
+                                }
+                                Button(
+                                    onClick = { onOpenLesson(lesson.id, LessonStage.DECISION_LAB) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(if (decDone) strings.challengeReviewAction else strings.challengeOpenDecisionAction, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Achievement Badges
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            CuyaSectionHeader(title = exp.challengeBadgesHeader)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                achievements.forEach { m -> AchievementBadgeCard(m, exp) }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun StatusPill(
+    done: Boolean,
+    label: String,
+    doneIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    pendingIcon: androidx.compose.ui.graphics.vector.ImageVector,
+) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (done) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (done) doneIcon else pendingIcon,
+                contentDescription = null,
+                tint = if (done) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(13.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (done) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

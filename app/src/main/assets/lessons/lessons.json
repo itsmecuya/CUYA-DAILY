@@ -1,0 +1,3054 @@
+[
+  {
+    "id": "di_01",
+    "categoryId": "digital_intelligence",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Verifikasi Informasi Cepat dengan Metode SIFT",
+        "summaryIntro": "Memeriksa kebenaran klaim digital dalam hitungan menit tanpa terjebak tampilan situs yang meyakinkan.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Membaca Mendalam Saja Tidak Cukup",
+            "body": "Banyak orang menilai kredibilitas sebuah artikel hanya dari desain situs, daftar pustaka, atau gaya bahasa yang formal. Padahal, situs disinformasi sering meniru tampilan media tepercaya. Pemeriksaan lateral—keluar dari halaman itu untuk melihat reputasi sumbernya di luar—jauh lebih akurat daripada sekadar membaca ulang isi halaman.",
+            "practicalExample": "Saat melihat tangkapan layar grafik ekonomi yang viral, jangan langsung menganalisis angkanya di tempat; buka tab baru dan cari lembaga pembuat data aslinya."
+          },
+          {
+            "heading": "Empat Langkah SIFT",
+            "body": "Metode SIFT terdiri dari empat kebiasaan singkat: Stop (berhenti sejenak sebelum bereaksi atau membagikan), Investigate the source (kenali siapa penerbit dan rekam jejaknya), Find better coverage (cari liputan independen dari sumber tepercaya lain), dan Trace claims (lacak kutipan atau gambar ke konteks aslinya).",
+            "practicalExample": "Jika berita mengutip 'studi universitas ternama', klik tautan rujukan hingga menemukan judul makalah dan tahun terbit aslinya."
+          },
+          {
+            "heading": "Konteks Waktu dan Potongan Media",
+            "body": "Sebagian besar hoaks modern bukan rekayasa total, melainkan foto, video, atau statistik nyata yang dicabut dari konteks waktu dan lokasinya. Memeriksa tanggal terbit asli sering langsung mematahkan klaim yang sengaja dibuat seolah terjadi hari ini."
+          }
+        ],
+        "keyTakeaways": [
+          "Berhenti sejenak saat sebuah kabar memicu emosi kuat seperti marah atau panik.",
+          "Lakukan pembacaan lateral untuk memeriksa reputasi penerbit dari sumber luar.",
+          "Lacak klaim, kutipan, dan visual kembali ke sumber primer dan tanggal aslinya."
+        ],
+        "references": [
+          {
+            "title": "Four Moves (SIFT Method)",
+            "source": "Mike Caulfield — Hapgood / Check, Please!",
+            "license": "CC BY 4.0",
+            "url": "https://hapgood.us/2019/06/19/sift-the-four-moves/"
+          },
+          {
+            "title": "Media and Information Literacy Curriculum",
+            "source": "UNESCO",
+            "license": "CC BY-SA 3.0 IGO",
+            "url": "https://www.unesco.org/en/media-information-literacy"
+          }
+        ],
+        "reflectionPrompt": "Kabar atau unggahan apa minggu ini yang sempat Anda percaya sekilas sebelum memeriksa sumber aslinya, dan langkah SIFT mana yang paling membantu Anda?"
+      },
+      "en": {
+        "title": "Rapid Information Verification with the SIFT Method",
+        "summaryIntro": "Evaluate digital claims in under two minutes without being fooled by polished formatting or emotional framing.",
+        "conceptSections": [
+          {
+            "heading": "Why Vertical Reading Falls Short",
+            "body": "Evaluating a webpage solely by its layout, tone, or internal citations—called vertical reading—often fails because misleading sites imitate credible publications. Lateral reading means leaving the page immediately to verify what independent, reputable sources say about the publisher.",
+            "practicalExample": "When you see a viral screenshot of a dramatic chart, open a new search first to find the original statistical agency behind it."
+          },
+          {
+            "heading": "The Four Moves of SIFT",
+            "body": "SIFT structures four practical habits: Stop before reacting or sharing; Investigate the source to learn who runs it; Find better coverage from independent outlets; and Trace claims, quotes, and media back to their primary context.",
+            "practicalExample": "If a post claims 'a major university study proved this', follow the citation until you verify the actual paper title, sample, and publication year."
+          },
+          {
+            "heading": "De-contextualized Media and Timestamps",
+            "body": "Much modern misinformation recycles authentic photos, clips, or older headlines stripped of their original date and place. Checking publication timestamps quickly resolves misleading urgency."
+          }
+        ],
+        "keyTakeaways": [
+          "Pause whenever a headline triggers strong outrage, fear, or instant triumph.",
+          "Use lateral reading to check the publisher's reputation outside its own site.",
+          "Trace quotes, numbers, and visuals back to their original date and primary source."
+        ],
+        "references": [
+          {
+            "title": "Four Moves (SIFT Method)",
+            "source": "Mike Caulfield — Hapgood / Check, Please!",
+            "license": "CC BY 4.0",
+            "url": "https://hapgood.us/2019/06/19/sift-the-four-moves/"
+          },
+          {
+            "title": "Media and Information Literacy Curriculum",
+            "source": "UNESCO",
+            "license": "CC BY-SA 3.0 IGO",
+            "url": "https://www.unesco.org/en/media-information-literacy"
+          }
+        ],
+        "reflectionPrompt": "Which post or headline caught your attention recently before you checked its origin, and which SIFT move would have clarified it fastest?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "di_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa perbedaan utama antara membaca lateral dan membaca vertikal saat memverifikasi situs berita?",
+          "options": [
+            "Membaca lateral keluar dari halaman untuk mengecek reputasi sumber di tempat lain",
+            "Membaca lateral hanya membaca judul dan subjudul halaman dari kiri ke kanan",
+            "Membaca lateral menilai kredibilitas dari keindahan desain dan warna situs",
+            "Membaca lateral melarang penggunaan mesin pencari eksternal"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Membaca lateral berarti meninggalkan halaman tersebut sebentar untuk menelusuri apa kata sumber independen lain mengenai reputasi penerbitnya."
+        },
+        {
+          "id": "di_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Huruf 'S' pada metode SIFT mengingatkan pengguna untuk...",
+          "options": [
+            "Segera membagikan berita ke grup agar orang lain ikut menilai",
+            "Berhenti sejenak (Stop) sebelum bereaksi atau menyebarkan informasi",
+            "Menyimpan semua tangkapan layar tanpa memeriksa tanggal",
+            "Menghapus aplikasi berita ketika menemukan klaim kontroversial"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Langkah pertama SIFT adalah Stop: memberi jeda emosional agar Anda tidak menyebarkan klaim sebelum sempat memeriksanya."
+        },
+        {
+          "id": "di_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Mengapa memeriksa tanggal terbit dan konteks asli foto atau video sangat penting?",
+          "options": [
+            "Karena gambar beresolusi rendah pasti selalu palsu",
+            "Karena banyak disinformasi memakai media asli dari peristiwa lama dengan narasi baru",
+            "Karena tanggal terbit menentukan ukuran file gambar di ponsel",
+            "Karena media sosial hanya menampilkan berita kurang dari 24 jam"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Banyak konten menyesatkan menggunakan rekaman nyata dari waktu atau lokasi berbeda agar tampak seolah baru saja terjadi."
+        },
+        {
+          "id": "di_01_id_q4",
+          "orderIndex": 4,
+          "questionText": "Langkah 'Trace claims' paling tepat dicontohkan oleh tindakan...",
+          "options": [
+            "Menghitung jumlah komentar yang setuju dengan unggahan tersebut",
+            "Mengklik rujukan berantai hingga menemukan laporan riset atau data primernya",
+            "Mengikuti akun penyebar rumor untuk melihat unggahan berikutnya",
+            "Membaca ulang paragraf pembuka artikel sebanyak tiga kali"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Melacak klaim berarti menelusuri kutipan atau grafik hingga ke sumber aslinya untuk memastikan tidak dipelintir."
+        }
+      ],
+      "en": [
+        {
+          "id": "di_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What distinguishes lateral reading from vertical reading when checking an unfamiliar article?",
+          "options": [
+            "Lateral reading leaves the page to verify the publisher's reputation elsewhere",
+            "Lateral reading inspects only the headline and visual layout",
+            "Lateral reading focuses on memorizing every footnote inside the same page",
+            "Lateral reading avoids using external search tools"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Lateral reading means opening a new tab to check independent sources about the publisher instead of trusting the page's self-presentation."
+        },
+        {
+          "id": "di_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "What is the purpose of the 'S' (Stop) move in the SIFT framework?",
+          "options": [
+            "Share the post immediately so friends can fact-check it for you",
+            "Pause before reacting emotionally or forwarding unverified claims",
+            "Skip checking dates if the source has a professional logo",
+            "Stop reading any topic that contains statistics"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Stopping creates a brief pause between emotional reaction and sharing, giving you space to run quick verification checks."
+        },
+        {
+          "id": "di_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why is verifying original timestamps and context vital for viral photos or clips?",
+          "options": [
+            "Low-resolution images are always AI-generated",
+            "Authentic older media is frequently recycled under false current-event claims",
+            "Timestamps change the color profile of screenshots",
+            "Only articles under 300 words require date checks"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Recycling genuine media from an earlier date or unrelated location is one of the most common forms of misinformation."
+        },
+        {
+          "id": "di_01_en_q4",
+          "orderIndex": 4,
+          "questionText": "Which action best illustrates 'Trace claims, quotes, and media to original context'?",
+          "options": [
+            "Counting how many likes a viral post received",
+            "Following nested links back to the primary dataset or full original quote",
+            "Re-reading the first paragraph of the blog post",
+            "Checking whether the website uses dark mode"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Tracing means walking backward to the primary study, statement, or uncropped footage to verify accuracy."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "di_01_id_dec",
+        "title": "Pesan Berantai Kesehatan di Grup Keluarga",
+        "contextPrompt": "Seorang anggota keluarga yang Anda hormati meneruskan pesan panjang berisi klaim pengobatan instan disertai foto dokter tanpa nama dan tautan blog yang belum pernah Anda dengar, lalu meminta semua orang segera menyebarkannya.",
+        "reflectionQuestion": "Bagaimana Anda merespons situasi ini agar informasi tetap akurat tanpa mempermalukan pengirimnya?",
+        "options": [
+          {
+            "id": "di_01_opt_verify_first",
+            "label": "Cek SIFT dulu 2 menit, lalu balas dengan ringkasan fakta yang santun",
+            "rationaleAnalysis": "Anda memisahkan hubungan sosial yang baik dari akurasi informasi dengan memverifikasi sumber sebelum meluruskan klaim.",
+            "likelyConsequences": "Mencegah penyebaran kabar keliru lebih lanjut; jika disampaikan empatik, penerima cenderung mau membaca rujukan resmi.",
+            "alternativePerspective": "Jika pesan tidak mendesak atau berisiko rendah, mengoreksi di grup publik kadang tetap memicu rasa tersinggung sehingga pesan pribadi bisa lebih halus.",
+            "cognitiveBiases": [
+              "Authority Bias",
+              "Social Proof"
+            ]
+          },
+          {
+            "id": "di_01_opt_silent_ignore",
+            "label": "Tidak ikut menyebarkan dan diam saja agar tidak memicu debat di grup",
+            "rationaleAnalysis": "Anda menghindari konflik antaranggota keluarga dan setidaknya menghentikan rantai penyebaran dari sisi Anda.",
+            "likelyConsequences": "Hubungan grup tetap tenang dalam jangka pendek, tetapi anggota lain yang kurang kritis berisiko memercayai klaim tersebut.",
+            "alternativePerspective": "Diam menjaga harmoni, namun pada klaim kesehatan yang berpotensi membahayakan, koreksi lembut lewat chat pribadi bisa melindungi orang terdekat.",
+            "cognitiveBiases": [
+              "Status Quo Bias",
+              "Conflict Avoidance"
+            ]
+          },
+          {
+            "id": "di_01_opt_forward_disclaimer",
+            "label": "Teruskan lagi dengan tambahan kalimat 'entah benar atau tidak, jaga-jaga saja'",
+            "rationaleAnalysis": "Anda merasa niat berbagi membantu dan disclaimer sudah cukup melepaskan tanggung jawab jika kabar itu keliru.",
+            "likelyConsequences": "Secara psikologis, pembaca sering melupakan disclaimer dan hanya mengingat klaim utamanya (illusory truth effect).",
+            "alternativePerspective": "Meski niatnya peduli, berbagi klaim belum terverifikasi justru memperluas jangkauan kabar yang mungkin salah.",
+            "cognitiveBiases": [
+              "Illusory Truth Effect",
+              "Action Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "di_01_en_dec",
+        "title": "An Urgent Health Forward in a Family Chat",
+        "contextPrompt": "A respected relative forwards a dramatic message claiming a miracle remedy, paired with an uncredited photo and an unfamiliar blog link, urging everyone to share it immediately.",
+        "reflectionQuestion": "How do you balance information accuracy with family harmony?",
+        "options": [
+          {
+            "id": "di_01_opt_verify_first",
+            "label": "Run a 2-minute SIFT check and reply calmly with verified context",
+            "rationaleAnalysis": "You separate respect for the sender from verification of the claim before responding.",
+            "likelyConsequences": "Slows down misinformation; when phrased gently, relatives often appreciate a trustworthy primary source.",
+            "alternativePerspective": "Public corrections in group chats can sometimes feel embarrassing—sending a warm private note may work even better.",
+            "cognitiveBiases": [
+              "Authority Bias",
+              "Social Proof"
+            ]
+          },
+          {
+            "id": "di_01_opt_silent_ignore",
+            "label": "Refuse to forward it and stay silent to avoid group friction",
+            "rationaleAnalysis": "You avoid an awkward debate while refusing to amplify an unverified link yourself.",
+            "likelyConsequences": "Short-term peace holds, though other readers in the chat may still act on the unverified advice.",
+            "alternativePerspective": "Silence works for harmless trivia, but for potentially risky health claims a gentle private follow-up can protect loved ones.",
+            "cognitiveBiases": [
+              "Status Quo Bias",
+              "Conflict Avoidance"
+            ]
+          },
+          {
+            "id": "di_01_opt_forward_disclaimer",
+            "label": "Forward it anyway with 'not sure if true, just sharing in case'",
+            "rationaleAnalysis": "You feel helpful while assuming a disclaimer shifts responsibility away from you.",
+            "likelyConsequences": "Readers quickly forget caveats and remember the core claim through repetition.",
+            "alternativePerspective": "Good intentions do not undo amplification; pausing to verify protects people better than 'just-in-case' forwarding.",
+            "cognitiveBiases": [
+              "Illusory Truth Effect",
+              "Action Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "di_02",
+    "categoryId": "digital_intelligence",
+    "orderIndex": 2,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Kebersihan Keamanan Akun & Privasi Data Pribadi",
+        "summaryIntro": "Membangun pertahanan akun harian yang realistis terhadap peretasan kata sandi ulang dan pelacakan berlebihan.",
+        "conceptSections": [
+          {
+            "heading": "Bahaya Kata Sandi yang Dipakai Ulang",
+            "body": "Mayoritas pengambilalihan akun bukan terjadi karena peretas menebak sandi secara acak, melainkan credential stuffing—pelaku mengambil bocoran email dan kata sandi dari satu layanan lama yang lemah, lalu mencobanya otomatis ke akun email, perbankan, atau media sosial Anda."
+          },
+          {
+            "heading": "Kata Sandi Panjang Unik dan Autentikasi Dua Faktor",
+            "body": "Standar identitas digital modern menekankan keunikan dan panjang frasa sandi (passphrase) dibandingkan simbol rumit yang mudah dilupakan. Mengaktifkan autentikasi dua faktor berbasis aplikasi autentikator atau kunci keamanan jauh lebih tahan terhadap penyadapan SIM dibanding SMS OTP.",
+            "practicalExample": "Pisahkan sandi email utama dari semua akun lain, lalu aktifkan aplikasi autentikator pada email dan layanan keuangan terlebih dahulu."
+          },
+          {
+            "heading": "Prinsip Minimisasi Data",
+            "body": "Setiap izin aplikasi yang tidak relevan—seperti aplikasi catatan yang meminta akses kontak atau lokasi presisi—memperluas permukaan risiko privasi. Membatasi izin dan menolak pelacakan yang tidak dibutuhkan menjaga data Anda tetap proporsional dengan fungsi alatnya."
+          }
+        ],
+        "keyTakeaways": [
+          "Satu kebocoran data membahayakan seluruh akun jika Anda memakai kata sandi yang sama.",
+          "Prioritaskan frasa sandi unik per layanan dan 2FA non-SMS untuk akun utama.",
+          "Tinjau izin aplikasi secara berkala dengan prinsip hak akses minimum."
+        ],
+        "references": [
+          {
+            "title": "Digital Identity Guidelines (SP 800-63B)",
+            "source": "NIST (National Institute of Standards and Technology)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://pages.nist.gov/800-63-3/sp800-63b.html"
+          },
+          {
+            "title": "Surveillance Self-Defense: Creating Strong Passwords",
+            "source": "Electronic Frontier Foundation (EFF)",
+            "license": "CC BY 3.0",
+            "url": "https://ssd.eff.org/module/creating-strong-passwords"
+          }
+        ],
+        "reflectionPrompt": "Akun paling penting apa yang saat ini masih memakai kata sandi serupa dengan layanan lain, dan langkah kecil apa yang bisa Anda lakukan hari ini?"
+      },
+      "en": {
+        "title": "Account Security Hygiene & Personal Data Privacy",
+        "summaryIntro": "Build practical daily defenses against password reuse attacks and unnecessary personal data exposure.",
+        "conceptSections": [
+          {
+            "heading": "Why Password Reuse Is the Real Weak Link",
+            "body": "Most account takeovers happen through credential stuffing: attackers take leaked email-and-password pairs from one breached site and test them automatically against your primary email, banking, and social accounts."
+          },
+          {
+            "heading": "Unique Passphrases and Resilient 2FA",
+            "body": "Modern digital identity guidelines favor long, unique passphrases stored safely rather than short, complex passwords reused everywhere. Pairing unique passwords with authenticator-app 2FA or passkeys protects better against SIM-swap interception than SMS codes alone.",
+            "practicalExample": "Start by giving your primary email a completely unique passphrase and enabling app-based 2FA on email and financial accounts first."
+          },
+          {
+            "heading": "Data Minimization in Everyday Apps",
+            "body": "Permissions unrelated to an app's core job—such as an offline utility requesting contacts or precise background location—increase privacy exposure. Reviewing permissions periodically keeps data collection proportional to actual utility."
+          }
+        ],
+        "keyTakeaways": [
+          "Reusing one password turns a minor breach elsewhere into a major risk for primary accounts.",
+          "Use unique passphrases per service plus app-based 2FA or passkeys on critical accounts.",
+          "Audit app permissions using least-privilege principles."
+        ],
+        "references": [
+          {
+            "title": "Digital Identity Guidelines (SP 800-63B)",
+            "source": "NIST (National Institute of Standards and Technology)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://pages.nist.gov/800-63-3/sp800-63b.html"
+          },
+          {
+            "title": "Surveillance Self-Defense: Creating Strong Passwords",
+            "source": "Electronic Frontier Foundation (EFF)",
+            "license": "CC BY 3.0",
+            "url": "https://ssd.eff.org/module/creating-strong-passwords"
+          }
+        ],
+        "reflectionPrompt": "Which critical account in your life still shares a password pattern with lower-priority services, and how can you isolate it today?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "di_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang dimaksud dengan serangan credential stuffing?",
+          "options": [
+            "Mengirimkan pembaruan sistem palsu melalui Bluetooth",
+            "Mencoba pasangan email dan kata sandi dari kebocoran situs lain ke banyak layanan",
+            "Menghapus cache peramban pengguna secara otomatis",
+            "Mengenkripsi file ponsel untuk meminta tebusan"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Credential stuffing memanfaatkan kebiasaan memakai kata sandi yang sama di banyak akun menggunakan data bocoran dari layanan lain."
+        },
+        {
+          "id": "di_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa 2FA berbasis aplikasi autentikator umumnya lebih disarankan daripada SMS OTP untuk akun penting?",
+          "options": [
+            "Karena aplikasi autentikator selalu memerlukan kuota internet saat membuat kode",
+            "Karena SMS OTP rentan terhadap penyadapan atau pengalihan nomor SIM (SIM swap)",
+            "Karena SMS OTP tidak dapat digunakan di Android",
+            "Karena aplikasi autentikator menggantikan kebutuhan kata sandi unik"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Kode TOTP dari aplikasi autentikator dihasilkan secara lokal di perangkat dan tidak melewati jaringan SMS operator yang rentan SIM swap."
+        },
+        {
+          "id": "di_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Prinsip minimisasi data dalam memilih atau mengatur aplikasi berarti...",
+          "options": [
+            "Memberikan semua izin di awal agar aplikasi tidak sering bertanya",
+            "Hanya memberi izin akses yang benar-benar diperlukan oleh fungsi utama aplikasi",
+            "Menghapus seluruh aplikasi lokal dan menyimpan semuanya di media sosial",
+            "Menggunakan kata sandi pendek agar cepat diketik"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Hak akses minimum membatasi data yang dapat dikumpulkan aplikasi hanya pada hal yang relevan dengan kegunaannya."
+        }
+      ],
+      "en": [
+        {
+          "id": "di_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "What is credential stuffing?",
+          "options": [
+            "Testing leaked email-password pairs from one breach across multiple unrelated services",
+            "Compressing large password lists to save storage space",
+            "Sending fake Bluetooth firmware updates",
+            "Deleting browser cookies after signing out"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Credential stuffing exploits password reuse by replaying breached login pairs on high-value services."
+        },
+        {
+          "id": "di_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why is authenticator-app 2FA generally stronger than SMS OTP for critical accounts?",
+          "options": [
+            "Authenticator apps require high-speed internet for every code",
+            "SMS codes are vulnerable to SIM-swap and telecom interception risks",
+            "SMS codes cannot be used with email accounts",
+            "Authenticator apps remove the need for unique passphrases"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Time-based codes generated on-device avoid carrier SMS routing risks such as SIM swapping."
+        },
+        {
+          "id": "di_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "What does data minimization mean when configuring app permissions?",
+          "options": [
+            "Granting all permissions up front to skip prompts",
+            "Allowing only permissions strictly necessary for the app's intended function",
+            "Using identical passwords so fewer logins are stored",
+            "Uploading local notes to public cloud folders"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Least-privilege permissions keep personal data exposure proportional to what the tool genuinely needs."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "di_02_id_dec",
+        "title": "Aplikasi Gratis Meminta Izin Penuh",
+        "contextPrompt": "Anda baru mengunduh aplikasi pemindai dokumen gratis untuk kebutuhan mendesak. Saat dibuka, aplikasi meminta akses Kontak, Lokasi Latar Belakang, dan mewajibkan login media sosial sebelum bisa dipakai.",
+        "reflectionQuestion": "Langkah apa yang paling proporsional dengan kebutuhan mendesak dan privasi data Anda?",
+        "options": [
+          {
+            "id": "di_02_opt_reject_find_alt",
+            "label": "Tolak izin tak relevan dan cari alat lokal/open-source tanpa pelacakan",
+            "rationaleAnalysis": "Anda menerapkan prinsip minimisasi data dengan menilai izin tersebut tidak masuk akal untuk fungsi pemindai dokumen.",
+            "likelyConsequences": "Menambah waktu 5–10 menit mencari alternatif, tetapi melindungi daftar kontak dan pola lokasi Anda secara permanen.",
+            "alternativePerspective": "Jika batas waktu hanya tersisa 2 menit untuk dokumen krusial, kadang diperlukan solusi sementara sambil segera mencabut izin setelah selesai.",
+            "cognitiveBiases": [
+              "Privacy Paradox",
+              "Present Bias"
+            ]
+          },
+          {
+            "id": "di_02_opt_allow_once_revoke",
+            "label": "Batasi izin seminimal mungkin lalu hapus akun & aplikasi begitu selesai",
+            "rationaleAnalysis": "Anda mengutamakan ketuntasan tugas mendesak sambil tetap berupaya membatasi durasi paparan.",
+            "likelyConsequences": "Tugas cepat selesai, tetapi data yang sudah sempat tersinkron saat izin diberikan mungkin sudah tersalin ke server pihak ketiga.",
+            "alternativePerspective": "Membatasi izin sementara lebih baik daripada membiarkannya aktif selamanya, meski pencegahan sebelum mengizinkan tetap lebih kuat.",
+            "cognitiveBiases": [
+              "Urgency Effect",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "di_02_opt_accept_all",
+            "label": "Izinkan semua dan login cepat karena 'semua aplikasi memang begitu'",
+            "rationaleAnalysis": "Anda memilih kenyamanan instan karena merasa risiko privasi bersifat abstrak dan terjadi pada semua orang.",
+            "likelyConsequences": "Cepat di detik ini, namun memperluas profil pelacakan serta risiko jika layanan tersebut mengalami kebocoran data.",
+            "alternativePerspective": "Tidak semua aplikasi memang begitu—banyak alat utilitas resmi dan open-source bekerja murni offline tanpa akses kontak atau akun.",
+            "cognitiveBiases": [
+              "Default Effect",
+              "Normalcy Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "di_02_en_dec",
+        "title": "A Free Utility App Asks for Excessive Access",
+        "contextPrompt": "You install a free document-scanning app for an urgent task. On launch, it demands Contacts, Background Location, and a mandatory social login before scanning anything.",
+        "reflectionQuestion": "What response best balances immediate practicality with personal data protection?",
+        "options": [
+          {
+            "id": "di_02_opt_reject_find_alt",
+            "label": "Decline excessive permissions and switch to an offline or open-source tool",
+            "rationaleAnalysis": "You enforce data minimization because a scanner has no legitimate need for your contacts or continuous location.",
+            "likelyConsequences": "Costs 5–10 extra minutes now, while preventing unnecessary third-party data harvesting.",
+            "alternativePerspective": "Under a strict two-minute deadline, an immediate workaround may feel tempting—though built-in OS camera/PDF tools often already exist offline.",
+            "cognitiveBiases": [
+              "Privacy Paradox",
+              "Present Bias"
+            ]
+          },
+          {
+            "id": "di_02_opt_allow_once_revoke",
+            "label": "Grant minimal temporary access and uninstall right after finishing",
+            "rationaleAnalysis": "You prioritize meeting the deadline while trying to limit long-term exposure.",
+            "likelyConsequences": "Finishes fast, yet any contact or identity data uploaded during initial login cannot be easily retrieved once synced.",
+            "alternativePerspective": "Revoking afterward beats leaving permissions on indefinitely, though avoiding initial upload is stronger.",
+            "cognitiveBiases": [
+              "Urgency Effect",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "di_02_opt_accept_all",
+            "label": "Accept everything quickly because 'every app asks for this anyway'",
+            "rationaleAnalysis": "You trade abstract future privacy risks for zero friction right now.",
+            "likelyConsequences": "Instant convenience today, paired with broader tracking and higher exposure if that vendor is breached later.",
+            "alternativePerspective": "Not all apps behave this way—many minimal offline tools require camera/storage access only.",
+            "cognitiveBiases": [
+              "Default Effect",
+              "Normalcy Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "td_01",
+    "categoryId": "thinking_decision_making",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Berpikir Prinsip Pertama vs Penalaran Analogi",
+        "summaryIntro": "Membedakan kapan meniru pola yang sudah ada sudah cukup dan kapan masalah menuntut pembongkaran hingga fakta dasar.",
+        "conceptSections": [
+          {
+            "heading": "Kekuatan dan Batas Penalaran Analogi",
+            "body": "Sebagian besar keputusan harian menggunakan analogi: melihat cara orang lain menyelesaikan masalah lalu menerapkannya dengan sedikit penyesuaian. Analogi hemat energi dan efektif untuk situasi rutin yang stabil, tetapi berbahaya ketika kondisi dasar sudah berubah."
+          },
+          {
+            "heading": "Membongkar ke Prinsip Pertama",
+            "body": "Berpikir prinsip pertama (first-principles reasoning) berarti mengurai persoalan hingga fakta atau kendala yang benar-benar tidak dapat disangkal, lalu merakit solusi baru dari fondasi itu. Teknik ini membantu kita membedakan antara 'hukum alam/kendala nyata' dan sekadar 'kebiasaan lama yang dianggap wajib'.",
+            "practicalExample": "Daripada bertanya 'aplikasi belajar lain menjual langganan apa?', tanyakan 'apa komponen minimum agar seseorang benar-benar paham dan menerapkan satu konsep per hari tanpa biaya server?'."
+          },
+          {
+            "heading": "Kapan Memilih Keduanya secara Seimbang",
+            "body": "Tidak semua hal perlu dibangun dari nol. Gunakan analogi untuk bagian yang sudah teruji dan stabil, serta gunakan prinsip pertama pada hambatan biaya, waktu, atau asumsi lama yang menghalangi inovasi."
+          }
+        ],
+        "keyTakeaways": [
+          "Analogi mempercepat keputusan rutin, tetapi dapat mewarisi asumsi usang.",
+          "Prinsip pertama memisahkan kendala nyata dari sekadar konvensi kebiasaan.",
+          "Kombinasikan keduanya: pakai standar teruji untuk hal umum, bongkar ulang pada titik hambatan utama."
+        ],
+        "references": [
+          {
+            "title": "Introduction to Philosophy: Logic and Reasoning",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introduction-philosophy/pages/5-introduction"
+          }
+        ],
+        "reflectionPrompt": "Aturan atau kebiasaan kerja apa yang selama ini Anda ikuti hanya karena 'memang dari dulu begitu', dan seperti apa bentuknya jika diurai dari kebutuhan dasarnya?"
+      },
+      "en": {
+        "title": "First-Principles Thinking vs. Reasoning by Analogy",
+        "summaryIntro": "Know when copying proven patterns saves time and when a problem demands stripping assumptions down to fundamental constraints.",
+        "conceptSections": [
+          {
+            "heading": "Where Analogy Shines—and Where It Breaks",
+            "body": "Most daily decisions rely on analogy: observing how others solved a similar problem and adapting it slightly. Reasoning by analogy conserves cognitive energy in stable routines, but it silently carries hidden assumptions when underlying conditions shift."
+          },
+          {
+            "heading": "Deconstructing to First Principles",
+            "body": "First-principles thinking strips a problem down to verifiable facts and non-negotiable constraints, then rebuilds a solution from the ground up. It separates genuine physical, financial, or logical limits from inherited conventions.",
+            "practicalExample": "Instead of asking 'what subscription tiers do other learning apps copy?', ask 'what is the minimum structure needed for a learner to understand, test, and apply one idea daily at zero recurring cost?'."
+          },
+          {
+            "heading": "Balancing Speed and Depth",
+            "body": "Rebuilding everything from scratch is exhausting and unnecessary. Use analogy for reliable infrastructure, and reserve first-principles analysis for bottlenecks, inflated costs, or stagnant habits."
+          }
+        ],
+        "keyTakeaways": [
+          "Analogy speeds up routine execution but can preserve outdated assumptions.",
+          "First principles distinguish true constraints from arbitrary conventions.",
+          "Apply first principles selectively where standard templates create friction or bloat."
+        ],
+        "references": [
+          {
+            "title": "Introduction to Philosophy: Logic and Reasoning",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introduction-philosophy/pages/5-introduction"
+          }
+        ],
+        "reflectionPrompt": "Which rule in your study or work routine have you followed purely out of habit, and how would it change if rebuilt from its core purpose?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "td_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa risiko utama jika selalu mengandalkan penalaran analogi dalam situasi baru?",
+          "options": [
+            "Membutuhkan waktu lebih lama daripada analisis ilmiah",
+            "Dapat mewarisi asumsi lama yang tidak lagi sesuai dengan kondisi saat ini",
+            "Tidak pernah berhasil untuk pekerjaan harian",
+            "Membuat proses pengambilan keputusan menjadi terlalu objektif"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Meniru pola lama memang cepat, tetapi jika kondisi dasarnya berubah, asumsi tersembunyi ikut terbawa."
+        },
+        {
+          "id": "td_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Apa inti dari berpikir prinsip pertama (first-principles thinking)?",
+          "options": [
+            "Mengikuti pendapat tokoh yang paling populer",
+            "Mengurai masalah hingga kendala dasar yang tak terbantahkan lalu membangun solusi baru",
+            "Menolak seluruh pengalaman masa lalu tanpa kecuali",
+            "Memilih solusi termahal karena dianggap paling aman"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Prinsip pertama memisahkan batas nyata dari sekadar konvensi, lalu menyusun solusi dari fondasi fakta tersebut."
+        },
+        {
+          "id": "td_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Kapan penalaran analogi justru paling tepat digunakan?",
+          "options": [
+            "Pada tugas rutin dengan kondisi stabil yang sudah memiliki standar teruji",
+            "Saat seluruh biaya dan teknologi dasar berubah drastis",
+            "Ketika kita ingin menyembunyikan asumsi yang tidak pasti",
+            "Saat tidak ada kesamaan situasi sama sekali"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Menggunakan pola teruji pada hal rutin menghemat waktu dan energi mental untuk persoalan yang benar-benar baru."
+        }
+      ],
+      "en": [
+        {
+          "id": "td_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What is the main pitfall of relying purely on analogy in a changing environment?",
+          "options": [
+            "It is always slower than building from scratch",
+            "It can silently carry forward outdated assumptions from older contexts",
+            "It never works for routine daily tasks",
+            "It eliminates every creative option automatically"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Analogy works well in stable contexts, but hidden assumptions break when underlying constraints shift."
+        },
+        {
+          "id": "td_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "Which statement best defines first-principles thinking?",
+          "options": [
+            "Adopting whichever template competitors use most",
+            "Breaking a problem down to undeniable core constraints and rebuilding from there",
+            "Rejecting all historical knowledge regardless of validity",
+            "Choosing the most complex architecture available"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "First-principles reasoning isolates foundational facts from conventions before designing a solution."
+        },
+        {
+          "id": "td_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "When is reasoning by analogy most effective?",
+          "options": [
+            "For stable, well-understood tasks where proven patterns save time",
+            "When core cost or technology constraints have radically changed",
+            "Whenever you want to avoid questioning conventions",
+            "Only when no prior examples exist"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Analogy preserves mental bandwidth on well-tested routines so deeper reasoning can target key bottlenecks."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "td_01_id_dec",
+        "title": "Memilih Format Belajar untuk Skill Baru",
+        "contextPrompt": "Anda ingin menguasai keterampilan analisis data dasar dalam 6 minggu dengan waktu luang 30 menit per hari. Semua teman Anda menyarankan membeli kursus video berdurasi 40 jam karena 'itu jalur standar yang diikuti semua orang'.",
+        "reflectionQuestion": "Bagaimana Anda menentukan rencana belajar berdasarkan kendala waktu nyata Anda?",
+        "options": [
+          {
+            "id": "td_01_opt_first_principles",
+            "label": "Hitung kapasitas nyata (21 jam total) lalu susun proyek praktik mini harian",
+            "rationaleAnalysis": "Anda menggunakan prinsip pertama: menyesuaikan strategi dengan kendala waktu aktual (30 menit x 42 hari = 21 jam) dan kebutuhan retensi aktif.",
+            "likelyConsequences": "Materi lebih terfokus dan langsung diterapkan, meski menuntut Anda memilih sumber terbuka atau silabus ringkas secara mandiri.",
+            "alternativePerspective": "Kurikulum terstruktur dari kursus tetap berguna sebagai peta awal agar Anda tidak bingung menentukan urutan topik.",
+            "cognitiveBiases": [
+              "Bandwagon Effect",
+              "Planning Fallacy"
+            ]
+          },
+          {
+            "id": "td_01_opt_follow_crowd",
+            "label": "Ikuti kursus 40 jam yang sama persis dengan teman agar aman",
+            "rationaleAnalysis": "Anda mengandalkan analogi sosial karena jalur yang populer memberi rasa aman dan panduan siap pakai.",
+            "likelyConsequences": "Secara matematika kursus 40 jam tidak muat dalam 21 jam tanpa dipercepat atau molor, sehingga berisiko berhenti di tengah jalan.",
+            "alternativePerspective": "Mengambil hanya modul inti (misal 15 jam pertama) dari kursus tersebut bisa menggabungkan struktur siap pakai dengan batas waktu Anda.",
+            "cognitiveBiases": [
+              "Social Proof",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "td_01_opt_collect_resources",
+            "label": "Kumpulkan dulu 5 ebook dan 3 playlist video terbaik sebelum mulai",
+            "rationaleAnalysis": "Anda ingin memastikan tidak melewatkan referensi terbaik sebelum mengambil langkah pertama.",
+            "likelyConsequences": "Sering memicu kelelahan memilih (analysis paralysis) dan menunda praktik nyata selama minggu pertama.",
+            "alternativePerspective": "Memilih maksimal satu sumber utama selama 2 minggu pertama memberi umpan balik nyata lebih cepat daripada mengoleksi materi.",
+            "cognitiveBiases": [
+              "Analysis Paralysis",
+              "Collector's Fallacy"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "td_01_en_dec",
+        "title": "Designing a 6-Week Learning Plan",
+        "contextPrompt": "You have 30 minutes a day for 6 weeks to learn foundational data analysis. Peers recommend a popular 40-hour video course because 'that is what everyone takes'.",
+        "reflectionQuestion": "How do you design your learning path around your real constraints?",
+        "options": [
+          {
+            "id": "td_01_opt_first_principles",
+            "label": "Calculate real capacity (~21 hours) and build daily hands-on micro-exercises",
+            "rationaleAnalysis": "You reason from first principles: fitting the method to your true 21-hour budget and prioritizing active recall.",
+            "likelyConsequences": "Higher completion and practical skill transfer, though you must curate a lean syllabus rather than relying on a pre-packaged marathon.",
+            "alternativePerspective": "Borrowing just a syllabus outline from an established course can prevent blind spots while keeping your scope realistic.",
+            "cognitiveBiases": [
+              "Bandwagon Effect",
+              "Planning Fallacy"
+            ]
+          },
+          {
+            "id": "td_01_opt_follow_crowd",
+            "label": "Enroll in the full 40-hour course verbatim because peers vouch for it",
+            "rationaleAnalysis": "Social proof reduces uncertainty and gives you an off-the-shelf path.",
+            "likelyConsequences": "40 hours of passive video will not fit inside 21 total hours, raising the risk of mid-course abandonment.",
+            "alternativePerspective": "Selecting only the foundational 12–15 hours of that course could blend structure with realistic pacing.",
+            "cognitiveBiases": [
+              "Social Proof",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "td_01_opt_collect_resources",
+            "label": "Gather five top textbooks and three playlists first so nothing is missed",
+            "rationaleAnalysis": "You aim to optimize resource quality before investing effort.",
+            "likelyConsequences": "Often stalls momentum in comparison shopping before practicing a single problem.",
+            "alternativePerspective": "Committing to one solid open resource for the first two weeks produces real feedback far faster.",
+            "cognitiveBiases": [
+              "Analysis Paralysis",
+              "Collector's Fallacy"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "td_02",
+    "categoryId": "thinking_decision_making",
+    "orderIndex": 2,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Mengenali Bias Konfirmasi & Efek Jangkar",
+        "summaryIntro": "Memahami dua jebakan kognitif paling sering dalam menilai informasi baru dan membuat estimasi keputusan.",
+        "conceptSections": [
+          {
+            "heading": "Bias Konfirmasi: Mencari Pembenaran, Bukan Kebenaran",
+            "body": "Bias konfirmasi terjadi ketika otak kita secara otomatis lebih mudah menerima bukti yang mendukung keyakinan awal, sambil meremehkan atau mengabaikan fakta yang berlawanan. Bahkan orang yang sangat terdidik tetap rentan karena kecerdasan justru dapat dipakai untuk membangun argumen pembenaran yang semakin rapi."
+          },
+          {
+            "heading": "Efek Jangkar (Anchoring Effect)",
+            "body": "Angka atau informasi pertama yang kita dengar sering menjadi 'jangkar' psikologis yang menarik penilaian kita selanjutnya, bahkan ketika angka awal itu tidak relevan atau sekadar harga coret pemasaran. Dalam negosiasi atau estimasi proyek, angka pertama diam-diam membentuk batas kewajaran.",
+            "practicalExample": "Sebelum melihat diskon harga 'Rp500.000 menjadi Rp199.000', tentukan dulu nilai manfaat barang tersebut bagi Anda secara terpisah."
+          },
+          {
+            "heading": "Penawar Praktis dalam Keputusan Penting",
+            "body": "Bias kognitif tidak bisa dihapus total hanya dengan niat baik, tetapi dampaknya bisa ditekan dengan prosedur: tuliskan argumen terbaik dari pihak yang tidak sependapat dengan Anda (steel-manning), dan lakukan estimasi angka secara independen sebelum melihat angka pembanding."
+          }
+        ],
+        "keyTakeaways": [
+          "Bias konfirmasi membuat kita menyaring bukti agar selaras dengan kesimpulan awal.",
+          "Efek jangkar memengaruhi estimasi melalui angka pertama yang muncul.",
+          "Gunakan prosedur 'cari alasan mengapa saya bisa salah' sebelum keputusan besar."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — Thinking, Problem Solving, and Decision Biases",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+          },
+          {
+            "title": "Judgment under Uncertainty: Heuristics and Biases",
+            "source": "Tversky & Kahneman (Science, 1974)",
+            "license": "Academic Reference",
+            "url": "https://www.science.org/doi/10.1126/science.185.4157.1124"
+          }
+        ],
+        "reflectionPrompt": "Keputusan mana baru-baru ini yang sangat dipengaruhi oleh kesan atau angka pertama yang Anda lihat, dan bukti pembanding apa yang terlewat?"
+      },
+      "en": {
+        "title": "Recognizing Confirmation Bias & The Anchoring Effect",
+        "summaryIntro": "Spot two common cognitive traps that distort how we weigh evidence and estimate value or risk.",
+        "conceptSections": [
+          {
+            "heading": "Confirmation Bias: Seeking Validation Over Accuracy",
+            "body": "Confirmation bias leads us to notice, remember, and trust evidence that supports what we already believe while discounting contradictory facts. High analytical skill alone does not immunize us—it can simply help us rationalize initial instincts more eloquently."
+          },
+          {
+            "heading": "The Anchoring Effect in Everyday Estimates",
+            "body": "The first number or framing we encounter acts as a mental anchor that pulls subsequent judgments toward it, even when that anchor is arbitrary—such as inflated 'original prices' next to a discount tag.",
+            "practicalExample": "Before reacting to a '70% off' markdown, decide independently what the item is genuinely worth to your budget and needs."
+          },
+          {
+            "heading": "Debiasing Habits That Actually Work",
+            "body": "Awareness alone rarely removes cognitive bias; structured habits work better. Write down the strongest counter-argument to your preferred choice, and form independent estimates before looking at someone else's benchmark."
+          }
+        ],
+        "keyTakeaways": [
+          "Confirmation bias filters incoming evidence to protect prior beliefs.",
+          "Anchoring skews numerical and risk judgments toward the first reference point.",
+          "Structured pre-checks—asking 'what would prove me wrong?'—reduce blind spots."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — Thinking, Problem Solving, and Decision Biases",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+          },
+          {
+            "title": "Judgment under Uncertainty: Heuristics and Biases",
+            "source": "Tversky & Kahneman (Science, 1974)",
+            "license": "Academic Reference",
+            "url": "https://www.science.org/doi/10.1126/science.185.4157.1124"
+          }
+        ],
+        "reflectionPrompt": "Recall a recent estimate or purchase shaped by the first number you saw—what independent benchmark would have given you a clearer view?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "td_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Bagaimana bias konfirmasi memengaruhi cara seseorang meneliti suatu topik?",
+          "options": [
+            "Membuat seseorang hanya mencari bukti yang memperkuat keyakinan awalnya",
+            "Membuat seseorang melupakan semua pengalaman pribadinya",
+            "Mendorong seseorang selalu setuju dengan angka pertama yang muncul",
+            "Menjamin seseorang berubah pikiran setiap kali membaca artikel baru"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Bias konfirmasi membuat kita memberi bobot lebih besar pada informasi yang sejalan dengan dugaan awal."
+        },
+        {
+          "id": "td_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Contoh paling tepat dari efek jangkar (anchoring effect) adalah...",
+          "options": [
+            "Menilai harga barang 'Rp200.000' terasa murah semata-mata karena tertulis coretan 'Rp800.000'",
+            "Membaca dua buku dari penulis berbeda sebelum menyimpulkan",
+            "Memeriksa catatan pengeluaran bulanan sebelum berbelanja",
+            "Menunda pembelian besar selama 48 jam"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Angka pertama ('Rp800.000') menjadi jangkar psikologis yang membuat angka kedua tampak wajar atau murah."
+        },
+        {
+          "id": "td_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Prosedur apa yang efektif menekan bias konfirmasi sebelum mengambil keputusan penting?",
+          "options": [
+            "Menanyakan pendapat hanya kepada teman yang selalu setuju",
+            "Menuliskan alasan terbaik mengapa keputusan awal kita bisa keliru",
+            "Mempercepat keputusan agar tidak sempat ragu",
+            "Menghapus data pembanding yang membingungkan"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Secara sadar menguji skenario 'mengapa saya bisa salah' memaksa otak mempertimbangkan bukti yang sebelumnya diabaikan."
+        }
+      ],
+      "en": [
+        {
+          "id": "td_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "How does confirmation bias skew research or evaluation?",
+          "options": [
+            "It nudges us to favor evidence supporting our prior belief and discount counter-evidence",
+            "It forces us to anchor on random prices",
+            "It prevents people from remembering past mistakes",
+            "It makes every new article change our mind instantly"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Confirmation bias selectively filters evidence to defend an existing hypothesis."
+        },
+        {
+          "id": "td_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "Which situation best demonstrates the anchoring effect?",
+          "options": [
+            "Judging a $60 item as a bargain mainly because a crossed-out $200 price sits beside it",
+            "Comparing two independent consumer reports before buying",
+            "Calculating monthly budget impact before checkout",
+            "Waiting 48 hours before making a non-urgent purchase"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "The initial $200 figure anchors perception, making $60 feel like a deal regardless of intrinsic value."
+        },
+        {
+          "id": "td_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "Which practical procedure helps counter confirmation bias before major choices?",
+          "options": [
+            "Consulting only peers who already share your conclusion",
+            "Writing down the strongest argument for why your initial choice could fail",
+            "Deciding in under ten seconds to trust intuition",
+            "Ignoring contradictory metrics as statistical noise"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Deliberately articulating the strongest opposing case exposes blind spots."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "td_02_id_dec",
+        "title": "Evaluasi Tawaran Kemitraan atau Proyek Baru",
+        "contextPrompt": "Anda sangat antusias dengan tawaran proyek baru yang menjanjikan eksposur besar. Ketika seorang rekan menunjukkan dua kendala anggaran yang mengganjal, Anda langsung merasa rekan tersebut hanya kurang visioner.",
+        "reflectionQuestion": "Bagaimana Anda menguji antusiasme Anda secara objektif tanpa kehilangan keberanian bertindak?",
+        "options": [
+          {
+            "id": "td_02_opt_steelman",
+            "label": "Tulis skenario kegagalan anggaran rekan tersebut secara serius lalu cek angkanya",
+            "rationaleAnalysis": "Anda sengaja menahan bias konfirmasi dengan menguji argumen lawan secara jujur sebelum menandatangani komitmen.",
+            "likelyConsequences": "Bisa menunda keputusan beberapa hari, tetapi mengungkap apakah proyek benar-benar layak atau butuh syarat ulang.",
+            "alternativePerspective": "Menguji asumsi kritis tidak berarti bersikap pesimis—justru memperkuat kesiapan jika proyek tetap dijalankan.",
+            "cognitiveBiases": [
+              "Confirmation Bias",
+              "Overconfidence Effect"
+            ]
+          },
+          {
+            "id": "td_02_opt_anchor_upside",
+            "label": "Fokus pada proyeksi keuntungan terbaik karena semua proyek memang berisiko",
+            "rationaleAnalysis": "Anda berpegang pada visi jangka panjang dan angka potensi pendapatan yang pertama kali ditawarkan.",
+            "likelyConsequences": "Keputusan cepat dan penuh semangat, tetapi berisiko menanggung defisit kas jika kendala anggaran rekan terbukti nyata.",
+            "alternativePerspective": "Risiko memang bagian dari usaha, namun membedakan risiko terhitung dan titik buta tetap krusial.",
+            "cognitiveBiases": [
+              "Anchoring Effect",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "td_02_opt_cancel_all",
+            "label": "Langsung batalkan seluruh rencana karena adanya kritik tersebut",
+            "rationaleAnalysis": "Anda bereaksi defensif terhadap ketidakpastian dengan memilih mundur total untuk menghindari kerugian.",
+            "likelyConsequences": "Terhindar dari potensi rugi, tetapi berpeluang melewatkan proyek bagus yang sebenarnya hanya perlu penyesuaian kontrak.",
+            "alternativePerspective": "Kritik anggaran adalah bahan negosiasi atau perbaikan struktur, bukan otomatis tanda bahwa peluang harus dibuang.",
+            "cognitiveBiases": [
+              "Loss Aversion",
+              "Zero-Risk Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "td_02_en_dec",
+        "title": "Evaluating an Exciting Project Proposal",
+        "contextPrompt": "You feel excited about a new project offer promising big visibility. When a teammate flags two budget gaps, your first instinct is to dismiss them as overly cautious.",
+        "reflectionQuestion": "How do you test your own conviction objectively without killing healthy momentum?",
+        "options": [
+          {
+            "id": "td_02_opt_steelman",
+            "label": "Map out your teammate's budget concern seriously and verify the unit numbers",
+            "rationaleAnalysis": "You counteract confirmation bias by steel-manning the counter-argument before committing.",
+            "likelyConsequences": "Adds a short review window while revealing whether the project needs renegotiated terms or a pass.",
+            "alternativePerspective": "Stress-testing assumptions is not pessimism—it improves execution odds if you proceed.",
+            "cognitiveBiases": [
+              "Confirmation Bias",
+              "Overconfidence Effect"
+            ]
+          },
+          {
+            "id": "td_02_opt_anchor_upside",
+            "label": "Anchor on the upside pitch because every meaningful opportunity carries risk",
+            "rationaleAnalysis": "You stay anchored to the headline upside numbers presented at the start.",
+            "likelyConsequences": "Fast momentum, yet high vulnerability to cash shortfalls if the flagged gaps materialize.",
+            "alternativePerspective": "Taking calculated risks differs from ignoring specific verifiable cost gaps.",
+            "cognitiveBiases": [
+              "Anchoring Effect",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "td_02_opt_cancel_all",
+            "label": "Walk away immediately at the first sign of budget criticism",
+            "rationaleAnalysis": "You prioritize avoiding any downside loss over negotiating clearer terms.",
+            "likelyConsequences": "Zero project risk, though you may forfeit viable opportunities that only needed scope adjustments.",
+            "alternativePerspective": "A flagged flaw is often raw material for better terms rather than an automatic rejection.",
+            "cognitiveBiases": [
+              "Loss Aversion",
+              "Zero-Risk Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lp_01",
+    "categoryId": "life_personal_development",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Arsitektur Kebiasaan: Pemicu, Rutinitas, dan Lingkungan",
+        "summaryIntro": "Merancang kebiasaan positif yang bertahan lama dengan mengubah lingkungan dan gesekan, bukan mengandalkan motivasi semata.",
+        "conceptSections": [
+          {
+            "heading": "Anatomi Lingkaran Kebiasaan",
+            "body": "Dalam psikologi perilaku, kebiasaan terbentuk melalui siklus tiga tahap: Pemicu (konteks waktu, tempat, atau emosi), Rutinitas (perilaku yang otomatis dijalankan), dan Imbalan (rasa lega atau kepuasan yang memperkuat jalur tersebut). Mengubah kebiasaan hampir selalu lebih efektif dengan mengganti rutinitas pada pemicu yang sama atau mengubah pemicunya."
+          },
+          {
+            "heading": "Mengelola Gesekan Lingkungan",
+            "body": "Motivasi bersifat fluktuatif—tinggi di pagi hari yang segar, rendah saat lelah di malam hari. Karena itu, arsitektur lingkungan bekerja lebih konsisten: kurangi langkah yang diperlukan untuk kebiasaan baik dan tambahkan gesekan kecil untuk kebiasaan yang ingin dikurangi.",
+            "practicalExample": "Letakkan buku atau catatan belajar di meja sebelum tidur, dan pindahkan aplikasi hiburan keluar dari layar utama ponsel."
+          },
+          {
+            "heading": "Aturan Skala Minimum pada Hari Berat",
+            "body": "Kebiasaan jarang putus karena satu hari sibuk; ia putus ketika standar 'sempurna' membuat kita berhenti total saat energi turun. Memiliki versi minimum 5 menit menjaga kesinambungan identitas belajar tanpa menekan mental."
+          }
+        ],
+        "keyTakeaways": [
+          "Kebiasaan digerakkan oleh pemicu konteks dan imbalan, bukan sekadar tekad kuat.",
+          "Desain lingkungan menurunkan kebutuhan disiplin mental harian.",
+          "Tetapkan versi minimum 5 menit agar konsistensi tidak patah saat hari sibuk."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — Learning and Operant Conditioning",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/6-3-operant-conditioning"
+          },
+          {
+            "title": "Psychology of Habit (Wood & Rünger, 2016)",
+            "source": "Annual Review of Psychology",
+            "license": "Academic Reference",
+            "url": "https://doi.org/10.1146/annurev-psych-122414-033417"
+          }
+        ],
+        "reflectionPrompt": "Kebiasaan positif apa yang paling sering gagal karena standar awal Anda terlalu berat, dan seperti apa versi 5 menitnya?"
+      },
+      "en": {
+        "title": "Habit Architecture: Cues, Friction, and Environment Design",
+        "summaryIntro": "Build durable daily habits by reshaping context cues and friction rather than relying on willpower spikes.",
+        "conceptSections": [
+          {
+            "heading": "The Cue–Routine–Reward Loop",
+            "body": "Behavioral psychology shows habits run on a three-part loop: a contextual cue (time, location, or emotional state), a routine, and a reward that reinforces the loop. Replacing the routine around an existing cue—or removing the cue—works far better than abstract self-criticism."
+          },
+          {
+            "heading": "Designing Friction Intentionally",
+            "body": "Willpower fluctuates across the day, dropping sharply under fatigue or stress. Environment design bypasses that volatility: reduce steps toward desired actions and add slight friction to distractions.",
+            "practicalExample": "Place tomorrow's notebook on your desk at night and move social feeds off your phone's home screen."
+          },
+          {
+            "heading": "Minimum Viable Consistency",
+            "body": "Habits rarely break from one busy day; they collapse when all-or-nothing perfectionism turns a missed hour into total abandonment. A 5-minute fallback preserves continuity on exhausting days."
+          }
+        ],
+        "keyTakeaways": [
+          "Context cues and rewards sustain habits more reliably than bursts of motivation.",
+          "Adding friction to distractions and removing friction from learning saves willpower.",
+          "A 5-minute floor keeps momentum alive during demanding weeks."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — Learning and Operant Conditioning",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/6-3-operant-conditioning"
+          },
+          {
+            "title": "Psychology of Habit (Wood & Rünger, 2016)",
+            "source": "Annual Review of Psychology",
+            "license": "Academic Reference",
+            "url": "https://doi.org/10.1146/annurev-psych-122414-033417"
+          }
+        ],
+        "reflectionPrompt": "Which helpful habit collapsed in the past because your daily minimum was too ambitious, and what would a 5-minute floor look like?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "lp_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Tiga komponen utama dalam lingkaran kebiasaan menurut psikologi perilaku adalah...",
+          "options": [
+            "Pemicu, Rutinitas, dan Imbalan",
+            "Target, Hukuman, dan Evaluasi Tahunan",
+            "Motivasi, Bakat, dan Keberuntungan",
+            "Jadwal, Pengingat, dan Denda"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Kebiasaan bekerja melalui siklus Pemicu (konteks), Rutinitas (tindakan), dan Imbalan (penguatan)."
+        },
+        {
+          "id": "lp_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa desain lingkungan sering lebih andal daripada sekadar mengandalkan motivasi?",
+          "options": [
+            "Karena motivasi manusia berfluktuasi mengikuti energi dan kelelahan harian",
+            "Karena lingkungan membuat seseorang tidak perlu berpikir sama sekali",
+            "Karena motivasi tidak pernah membantu memulai kebiasaan apa pun",
+            "Karena desain lingkungan hanya berlaku pada pagi hari"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Saat lelah di akhir hari, tekad menurun; lingkungan dengan gesekan rendah memudahkan kebiasaan baik tetap berjalan."
+        },
+        {
+          "id": "lp_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Tujuan utama memiliki versi minimum 5 menit pada hari sibuk adalah...",
+          "options": [
+            "Menggantikan seluruh sesi belajar selamanya",
+            "Menjaga kesinambungan kebiasaan agar tidak berhenti total akibat standar perfeksionis",
+            "Menghindari mempelajari topik yang sulit",
+            "Membuat jadwal harian terlihat penuh"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Standar minimum menjaga rantai konsistensi tetap hidup saat energi terbatas."
+        }
+      ],
+      "en": [
+        {
+          "id": "lp_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What are the three core parts of a habit loop?",
+          "options": [
+            "Cue, Routine, and Reward",
+            "Goal, Punishment, and Annual Review",
+            "Talent, Willpower, and Luck",
+            "Alarm, Checklist, and Penalty"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Behavioral psychology models habits around a contextual cue triggering a routine reinforced by a reward."
+        },
+        {
+          "id": "lp_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why does environment design outperform willpower alone over the long run?",
+          "options": [
+            "Willpower fluctuates sharply with fatigue and daily stress",
+            "Environment design removes all personal goals",
+            "Willpower only works once a month",
+            "Environment design only applies to athletes"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Shaping friction around cues keeps good actions easy even when energy drops."
+        },
+        {
+          "id": "lp_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why is a 5-minute fallback useful on demanding days?",
+          "options": [
+            "It replaces deep learning permanently",
+            "It prevents all-or-nothing perfectionism from breaking continuity",
+            "It lets you skip reflection forever",
+            "It removes the need for cues"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "A realistic minimum floor keeps the habit unbroken during hectic weeks."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "lp_01_id_dec",
+        "title": "Memulai Rutinitas Membaca Setelah Jam Kerja",
+        "contextPrompt": "Anda ingin membangun kebiasaan belajar 30 menit setiap malam, tetapi selama dua minggu terakhir selalu berakhir lelah dan membuka video singkat selama sejam di sofa.",
+        "reflectionQuestion": "Pendekatan mana yang paling realistis untuk mengubah pola minggu depan?",
+        "options": [
+          {
+            "id": "lp_01_opt_env_5min",
+            "label": "Turunkan target awal ke 5 menit + taruh bahan bacaan di meja sebelum ponsel diisi daya di kamar lain",
+            "rationaleAnalysis": "Anda menggabungkan pengurangan gesekan belajar dengan penambahan gesekan pada gangguan, serta target minimum yang aman saat lelah.",
+            "likelyConsequences": "Tingkat keberhasilan harian naik tajam; setelah mulai 5 menit, sesi sering berlanjut alami menjadi 15–20 menit.",
+            "alternativePerspective": "Jika waktu benar-benar padat, sesi pagi 10 menit sebelum lelah menumpuk kadang jauh lebih mudah dipertahankan daripada sesi malam.",
+            "cognitiveBiases": [
+              "All-or-Nothing Thinking",
+              "Restraint Bias"
+            ]
+          },
+          {
+            "id": "lp_01_opt_strict_60min",
+            "label": "Tetapkan target disiplin 60 menit penuh dan larang diri menyentuh ponsel sama sekali",
+            "rationaleAnalysis": "Anda mengandalkan komitmen keras untuk mengejar ketertinggalan dua minggu terakhir.",
+            "likelyConsequences": "Berhasil 1–2 hari saat semangat tinggi, tetapi rentan runtuh begitu menghadapi hari kerja berat.",
+            "alternativePerspective": "Komitmen ambisius bisa terasa memotivasi sesaat, namun tanpa penyesuaian beban energi sering memicu rasa bersalah saat gagal.",
+            "cognitiveBiases": [
+              "Overconfidence Bias",
+              "Planning Fallacy"
+            ]
+          },
+          {
+            "id": "lp_01_opt_wait_monday",
+            "label": "Tunggu bulan depan ketika jadwal kerja diprediksi lebih longgar",
+            "rationaleAnalysis": "Anda menunda hingga kondisi dirasa ideal agar tidak gagal lagi.",
+            "likelyConsequences": "Menunda pembentukan pemicu kebiasaan; jadwal kerja jarang benar-benar kosong secara tiba-tiba.",
+            "alternativePerspective": "Memulai dengan versi super ringan justru paling berharga saat jadwal padat karena melatih ketahanan sistem.",
+            "cognitiveBiases": [
+              "Fresh Start Fallacy",
+              "Present Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "lp_01_en_dec",
+        "title": "Building an Evening Learning Routine",
+        "contextPrompt": "You want to study 30 minutes each evening, but for two weeks fatigue has pushed you onto the couch scrolling short videos for an hour instead.",
+        "reflectionQuestion": "Which adjustment gives the strongest shot at real consistency next week?",
+        "options": [
+          {
+            "id": "lp_01_opt_env_5min",
+            "label": "Shrink the floor to 5 minutes, prep materials at the desk, and charge your phone across the room",
+            "rationaleAnalysis": "You pair lower learning friction with higher distraction friction and an achievable fatigue-proof minimum.",
+            "likelyConsequences": "Daily completion rises dramatically; starting 5 minutes often leads naturally into 15–20 minutes.",
+            "alternativePerspective": "If evenings remain exhausted, shifting the 10-minute cue to the morning before decision fatigue peaks can work even better.",
+            "cognitiveBiases": [
+              "All-or-Nothing Thinking",
+              "Restraint Bias"
+            ]
+          },
+          {
+            "id": "lp_01_opt_strict_60min",
+            "label": "Commit to a strict 60-minute marathon daily to catch up fast",
+            "rationaleAnalysis": "You try to counter two missed weeks with a bold willpower pledge.",
+            "likelyConsequences": "May hold for one or two motivated evenings before collapsing on the next stressful workday.",
+            "alternativePerspective": "Ambitious goals feel energizing initially, yet mismatched energy budgets turn small slips into quitting.",
+            "cognitiveBiases": [
+              "Overconfidence Bias",
+              "Planning Fallacy"
+            ]
+          },
+          {
+            "id": "lp_01_opt_wait_monday",
+            "label": "Pause until next month when your schedule looks calmer",
+            "rationaleAnalysis": "You wait for ideal circumstances to avoid another disappointing week.",
+            "likelyConsequences": "Delays cue formation indefinitely because workloads rarely clear up cleanly on cue.",
+            "alternativePerspective": "Practicing a 5-minute routine during busy weeks builds far more durable resilience than waiting for calm ones.",
+            "cognitiveBiases": [
+              "Fresh Start Fallacy",
+              "Present Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lp_02",
+    "categoryId": "life_personal_development",
+    "orderIndex": 2,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Manajemen Energi Mental & Pemulihan Perhatian",
+        "summaryIntro": "Memahami batas kapasitas fokus terarah dan cara memulihkan ketajaman berpikir tanpa menunggu kelelahan kronis.",
+        "conceptSections": [
+          {
+            "heading": "Perhatian Terarah adalah Sumber Daya Terbatas",
+            "body": "Berbeda dengan keyakinan bahwa kita bisa memaksa fokus selama 12 jam penuh, perhatian terarah (directed attention) untuk berpikir analitis mengalami kelelahan seiring beban kerja. Saat kelelahan menumpuk, kualitas keputusan turun dan kita lebih mudah tergoda tugas dangkal."
+          },
+          {
+            "heading": "Istirahat Pasif vs Pemulihan Perhatian",
+            "body": "Menggulir linimasa media sosial saat jeda kerja sering terasa seperti istirahat, padahal otak tetap memproses banjir rangsangan baru yang menghambat pemulihan. Teori Pemulihan Perhatian (Attention Restoration Theory) menunjukkan jeda tanpa layar, berjalan kaki singkat, atau melihat lingkungan alami jauh lebih cepat menyegarkan fokus.",
+            "practicalExample": "Setelah satu blok kerja mendalam 45 menit, berdiri dan lihat pemandangan luar atau lakukan peregangan 5 menit tanpa memeriksa notifikasi."
+          },
+          {
+            "heading": "Mengenali Sinyal Awal Kelelahan Kronis",
+            "body": "WHO mendefinisikan burnout sebagai fenomena pekerjaan akibat stres kronis yang tidak terkelola dengan baik, ditandai oleh kelelahan energi, jarak emosional, dan penurunan efektivitas. Menjadwal ulang beban kerja saat sinyal awal muncul jauh lebih murah daripada memulihkan kelelahan berat."
+          }
+        ],
+        "keyTakeaways": [
+          "Kualitas fokus menurun bila perhatian terarah dipaksa tanpa jeda pemulihan.",
+          "Beralih ke layar lain saat istirahat sering tetap menguras kapasitas kognitif.",
+          "Pemulihan singkat bebas notifikasi menjaga kejernihan berpikir jangka panjang."
+        ],
+        "references": [
+          {
+            "title": "Burn-out an 'occupational phenomenon' (ICD-11)",
+            "source": "World Health Organization (WHO)",
+            "license": "WHO Public Information",
+            "url": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases"
+          },
+          {
+            "title": "The Restorative Benefits of Nature (Attention Restoration Theory)",
+            "source": "Kaplan, S. (Journal of Environmental Psychology, 1995)",
+            "license": "Academic Reference",
+            "url": "https://doi.org/10.1016/0272-4944(95)90001-2"
+          }
+        ],
+        "reflectionPrompt": "Bagaimana cara Anda beristirahat saat jeda kerja selama ini—apakah benar-benar memulihkan kejernihan pikiran atau justru membuat lebih lelah?"
+      },
+      "en": {
+        "title": "Mental Energy Management & Attention Restoration",
+        "summaryIntro": "Respect the limits of directed focus and use real cognitive recovery before exhaustion erodes judgment.",
+        "conceptSections": [
+          {
+            "heading": "Directed Attention Depletes Over Time",
+            "body": "Analytical problem-solving draws on directed attention—a finite cognitive resource. Pushing through depleted attention lowers decision quality, increases impulsivity, and creates the illusion of busyness without meaningful output."
+          },
+          {
+            "heading": "Passive Screen Breaks vs. True Restoration",
+            "body": "Scrolling fast-paced feeds during a break keeps attentional circuits firing continuously. Attention Restoration Theory finds that brief screen-free pauses, light walking, or looking at natural scenes allow directed attention mechanisms to reset.",
+            "practicalExample": "After a focused 45-minute block, step away for a 5-minute walk or window break without checking notifications."
+          },
+          {
+            "heading": "Catching Early Burnout Signals",
+            "body": "The World Health Organization describes burnout as unmanaged chronic workplace stress marked by energy depletion, mental distance, and reduced efficacy. Adjusting scope and recovery early prevents prolonged downturns."
+          }
+        ],
+        "keyTakeaways": [
+          "Directed attention has finite daily capacity and degrades under continuous strain.",
+          "Rapid feed-scrolling during breaks still taxes cognitive processing.",
+          "Short screen-free pauses restore judgment faster than passive multitasking."
+        ],
+        "references": [
+          {
+            "title": "Burn-out an 'occupational phenomenon' (ICD-11)",
+            "source": "World Health Organization (WHO)",
+            "license": "WHO Public Information",
+            "url": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases"
+          },
+          {
+            "title": "The Restorative Benefits of Nature (Attention Restoration Theory)",
+            "source": "Kaplan, S. (Journal of Environmental Psychology, 1995)",
+            "license": "Academic Reference",
+            "url": "https://doi.org/10.1016/0272-4944(95)90001-2"
+          }
+        ],
+        "reflectionPrompt": "Look at your typical break between tasks—does it genuinely restore your clarity, or leave your mind noisier?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "lp_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Mengapa menggulir media sosial saat istirahat kerja sering kurang memulihkan fokus?",
+          "options": [
+            "Karena otak tetap memproses arus informasi dan rangsangan baru secara intensif",
+            "Karena ponsel selalu menurunkan kecepatan memori perangkat",
+            "Karena istirahat hanya boleh dilakukan sambil tidur siang 2 jam",
+            "Karena media sosial tidak memiliki konten edukatif"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Arus rangsangan cepat membuat sistem perhatian tetap bekerja alih-alih pulih."
+        },
+        {
+          "id": "lp_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Menurut Attention Restoration Theory, aktivitas jeda mana yang paling mendukung pemulihan perhatian?",
+          "options": [
+            "Membuka 10 tab berita sekaligus",
+            "Berjalan singkat atau menatap pemandangan alami tanpa notifikasi",
+            "Membalas seluruh email mendesak sambil makan siang",
+            "Menonton dua rapat rekaman secara bersamaan"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Jeda bebas layar di lingkungan tenang memberi kesempatan mekanisme perhatian terarah untuk beristirahat."
+        },
+        {
+          "id": "lp_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Salah satu tanda awal burnout yang perlu ditangani sejak dini adalah...",
+          "options": [
+            "Rasa ingin tahu tinggi terhadap topik baru",
+            "Kelelahan energi berkepanjangan disertai jarak emosional terhadap pekerjaan",
+            "Kebutuhan tidur normal 7–8 jam per malam",
+            "Meningkatnya ketelitian dalam mengevaluasi risiko"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "WHO mencatat kelelahan energi dan jarak emosional akibat stres kronis tak terkelola sebagai ciri utama burnout."
+        }
+      ],
+      "en": [
+        {
+          "id": "lp_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "Why does rapid feed-scrolling rarely restore directed attention during a break?",
+          "options": [
+            "Continuous novel stimuli keep attentional circuits engaged rather than resting",
+            "Phones disable short-term memory during daylight",
+            "Recovery requires two-hour naps after every task",
+            "Digital screens cannot display calm colors"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Fast-switching feeds still demand cognitive processing, preventing attentional reset."
+        },
+        {
+          "id": "lp_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "Which break best matches Attention Restoration Theory?",
+          "options": [
+            "Skimming ten news feeds rapidly",
+            "A brief screen-free walk or quiet view of natural scenery",
+            "Clearing an inbox during lunch",
+            "Switching immediately to a harder spreadsheet"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Unstructured, notification-free pauses let directed-attention systems recover."
+        },
+        {
+          "id": "lp_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "Which combination reflects core burnout dimensions noted by the WHO?",
+          "options": [
+            "High curiosity and steady energy",
+            "Energy depletion, mental distance, and reduced professional efficacy",
+            "Sleeping 7–8 hours nightly",
+            "Taking scheduled 5-minute pauses"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Unmanaged chronic stress manifests as exhaustion, cynicism/distance, and lower efficacy."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "lp_02_id_dec",
+        "title": "Tenggat Proyek Padat di Tengah Kelelahan Sore",
+        "contextPrompt": "Pukul 16.00 Anda masih memiliki satu laporan analitis penting untuk esok pagi. Kepala mulai terasa berat dan Anda sudah membaca paragraf yang sama tiga kali tanpa menyerap isinya.",
+        "reflectionQuestion": "Pilihan mana yang paling menjaga ketepatan hasil kerja sekaligus energi Anda?",
+        "options": [
+          {
+            "id": "lp_02_opt_restore_10m",
+            "label": "Berhenti 10 menit keluar ruangan tanpa layar, minum air, lalu selesaikan kerangka utama dulu",
+            "rationaleAnalysis": "Anda mengakui batas perhatian terarah dan memulihkannya sebentar agar 45 menit berikutnya efektif.",
+            "likelyConsequences": "Mengorbankan 10 menit jam kerja, tetapi mengurangi risiko kesalahan analitis dan mempercepat penyelesaian setelah kembali.",
+            "alternativePerspective": "Jika rapat tinjauan dimulai dalam 15 menit, tentu jeda harus diperpendek menjadi 2 menit bernapas dan fokus pada 3 poin inti saja.",
+            "cognitiveBiases": [
+              "Sunk Cost Fallacy",
+              "Busyness Bias"
+            ]
+          },
+          {
+            "id": "lp_02_opt_push_caffeine",
+            "label": "Paksa terus tanpa jeda sambil minum kopi kedua agar cepat tuntas",
+            "rationaleAnalysis": "Anda merasa berhenti 10 menit akan membuang waktu berharga menjelang tenggat.",
+            "likelyConsequences": "Jam duduk bertambah, namun laju salah ketik dan kesimpulan kabur meningkat serta berisiko mengganggu tidur malam.",
+            "alternativePerspective": "Kafein menyamarkan rasa kantuk sementara, tetapi tidak menggantikan pemulihan fokus analitis mendalam.",
+            "cognitiveBiases": [
+              "Present Bias",
+              "Illusion of Productivity"
+            ]
+          },
+          {
+            "id": "lp_02_opt_switch_inbox",
+            "label": "Beralih membalas pesan chat ringan dan berita sambil membiarkan laporan terbuka",
+            "rationaleAnalysis": "Anda merasa tetap produktif dengan membereskan hal kecil sambil 'beristirahat'.",
+            "likelyConsequences": "Perhatian makin terpecah (attention residue) dan laporan tetap belum bergerak mendekati selesai.",
+            "alternativePerspective": "Membereskan tugas administratif ringan memang berguna—tetapi sebaiknya setelah atau terpisah jelas dari blok pemulihan 10 menit.",
+            "cognitiveBiases": [
+              "Multitasking Illusion",
+              "Procrastination Rationalization"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "lp_02_en_dec",
+        "title": "Late-Afternoon Fatigue Before a Morning Deadline",
+        "contextPrompt": "At 4:00 PM you still have an analytical report due tomorrow morning. Your head feels foggy and you have re-read the same paragraph three times without absorbing it.",
+        "reflectionQuestion": "Which response protects both accuracy and sustainable stamina?",
+        "options": [
+          {
+            "id": "lp_02_opt_restore_10m",
+            "label": "Step away screen-free for 10 minutes, hydrate, then draft the core outline first",
+            "rationaleAnalysis": "You respect depleted directed attention and invest 10 minutes to restore clarity for the next focused sprint.",
+            "likelyConsequences": "Costs 10 clock minutes while cutting rework errors and speeding up drafting once back.",
+            "alternativePerspective": "If a live review starts in 15 minutes, compress the reset to 2 minutes and lock down the top three takeaways first.",
+            "cognitiveBiases": [
+              "Sunk Cost Fallacy",
+              "Busyness Bias"
+            ]
+          },
+          {
+            "id": "lp_02_opt_push_caffeine",
+            "label": "Force through non-stop with extra caffeine to finish faster",
+            "rationaleAnalysis": "Pausing feels wasteful when a deadline looms.",
+            "likelyConsequences": "More desk time with slower comprehension, higher error rates, and poorer sleep recovery tonight.",
+            "alternativePerspective": "Stimulants mask drowsiness briefly without restoring deep analytical synthesis.",
+            "cognitiveBiases": [
+              "Present Bias",
+              "Illusion of Productivity"
+            ]
+          },
+          {
+            "id": "lp_02_opt_switch_inbox",
+            "label": "Keep the report open while clearing casual chats and news feeds",
+            "rationaleAnalysis": "Checking off quick replies feels productive while giving the report a pause.",
+            "likelyConsequences": "Builds heavy attention residue without resting cognitive circuits or advancing the report.",
+            "alternativePerspective": "Batching quick messages works best as its own dedicated block after a true screen-free reset.",
+            "cognitiveBiases": [
+              "Multitasking Illusion",
+              "Procrastination Rationalization"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "me_01",
+    "categoryId": "money_entrepreneurship",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Arus Kas Pribadi, Dana Darurat & Biaya Peluang",
+        "summaryIntro": "Memahami selisih kas nyata, fungsi penyangga darurat, dan biaya tersembunyi di balik setiap pilihan pengeluaran.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Arus Kas Lebih Penting daripada Sekadar Besar Penghasilan",
+            "body": "Stabilitas keuangan pribadi ditentukan oleh selisih antara arus kas masuk dan keluar secara konsisten, bukan semata angka pendapatan kotor. Ketika pengeluaran gaya hidup otomatis naik mengikuti setiap kenaikan penghasilan (lifestyle creep), kerentanan finansial tetap tinggi."
+          },
+          {
+            "heading": "Biaya Peluang (Opportunity Cost)",
+            "body": "Dalam ilmu ekonomi, biaya suatu keputusan bukan hanya harga uang yang dibayarkan, melainkan nilai alternatif terbaik yang harus dilepaskan. Cicilan jangka panjang untuk barang konsumtif tidak hanya memotong gaji bulan ini, tetapi juga mengorbankan fleksibilitas untuk pendidikan, kesehatan, atau cadangan darurat di masa depan.",
+            "practicalExample": "Sebelum menambah langganan bulanan baru, hitung nilainya selama 12 bulan penuh lalu bandingkan dengan kebutuhan prioritas lain."
+          },
+          {
+            "heading": "Fungsi Penyangga Dana Darurat",
+            "body": "Dana darurat yang likuid bukanlah instrumen pencari keuntungan tinggi, melainkan asuransi ketenangan agar guncangan tak terduga—seperti kerusakan alat kerja atau kebutuhan medis—tidak memaksa Anda berutang dengan bunga tinggi."
+          }
+        ],
+        "keyTakeaways": [
+          "Kesehatan finansial bertumpu pada selisih arus kas bersih, bukan hanya pendapatan.",
+          "Setiap komitmen pengeluaran membawa biaya peluang atas fleksibilitas masa depan.",
+          "Dana darurat melindungi keputusan jangka panjang dari tekanan krisis mendadak."
+        ],
+        "references": [
+          {
+            "title": "Principles of Economics 3e — Scarcity and Opportunity Cost",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/2-1-how-individuals-make-choices-based-on-their-budget-constraint"
+          },
+          {
+            "title": "OECD/INFE Core Competencies Framework on Financial Literacy",
+            "source": "OECD",
+            "license": "OECD Open Reference",
+            "url": "https://www.oecd.org/finance/financial-education/"
+          }
+        ],
+        "reflectionPrompt": "Pengeluaran rutin apa bulan ini yang jika dilihat dalam total 12 bulan sebenarnya mengorbankan tujuan pribadi yang lebih penting?"
+      },
+      "en": {
+        "title": "Personal Cash Flow, Emergency Buffers & Opportunity Cost",
+        "summaryIntro": "Evaluate cash-flow resilience, liquid emergency buffers, and the hidden trade-offs behind recurring spending.",
+        "conceptSections": [
+          {
+            "heading": "Net Cash Flow Beats Headline Income",
+            "body": "Personal financial stability depends on the steady margin between inflow and outflow rather than gross income alone. When recurring expenses rise in lockstep with income—lifestyle creep—vulnerability remains unchanged."
+          },
+          {
+            "heading": "Understanding Opportunity Cost",
+            "body": "Economically, the true cost of any choice is the highest-value alternative you give up. Taking on recurring fixed payments trades away future flexibility for skill-building, health buffers, or career transitions.",
+            "practicalExample": "Multiply any new monthly subscription by 12 before signing up, and compare that annual figure to your top priority goal."
+          },
+          {
+            "heading": "Why Emergency Buffers Exist",
+            "body": "A liquid emergency buffer is not meant to maximize yield—it buys decision stability so unexpected disruptions do not force high-interest debt or panic choices."
+          }
+        ],
+        "keyTakeaways": [
+          "Sustainable cash flow margin matters more than headline earnings.",
+          "Every fixed cost carries an opportunity cost across future options.",
+          "Liquid emergency reserves protect long-term choices during sudden shocks."
+        ],
+        "references": [
+          {
+            "title": "Principles of Economics 3e — Scarcity and Opportunity Cost",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/2-1-how-individuals-make-choices-based-on-their-budget-constraint"
+          },
+          {
+            "title": "OECD/INFE Core Competencies Framework on Financial Literacy",
+            "source": "OECD",
+            "license": "OECD Open Reference",
+            "url": "https://www.oecd.org/finance/financial-education/"
+          }
+        ],
+        "reflectionPrompt": "Which recurring expense in your monthly budget looks small today, yet represents a significant opportunity cost over 12 months?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "me_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang dimaksud dengan biaya peluang (opportunity cost) dalam keputusan keuangan?",
+          "options": [
+            "Biaya administrasi bank saat membuka rekening baru",
+            "Nilai alternatif terbaik yang harus dilepaskan ketika memilih suatu keputusan",
+            "Potongan pajak otomatis dari gaji bulanan",
+            "Keuntungan bunga tabungan berjangka"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Biaya peluang mengukur pengorbanan alternatif terbaik lain akibat komitmen uang atau waktu pada satu pilihan."
+        },
+        {
+          "id": "me_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa kenaikan gaji tidak selalu menghasilkan ketahanan finansial yang lebih baik?",
+          "options": [
+            "Karena inflasi selalu menghapus seluruh gaji dalam seminggu",
+            "Karena gaya hidup dan komitmen pengeluaran rutin sering ikut naik seiring pendapatan (lifestyle creep)",
+            "Karena tabungan tunai dilarang dimiliki lebih dari satu bulan",
+            "Karena pengeluaran kecil tidak memengaruhi arus kas"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Tanpa menjaga selisih arus kas bersih, kenaikan pendapatan habis terserap oleh pengeluaran tetap baru."
+        },
+        {
+          "id": "me_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Apa peran utama dana darurat yang disimpan secara likuid?",
+          "options": [
+            "Mengejar imbal hasil tertinggi jangka pendek",
+            "Menjadi penyangga guncangan tak terduga agar tidak terpaksa mengambil utang mahal",
+            "Menggantikan anggaran kebutuhan makan harian",
+            "Digunakan untuk diskon belanja musiman"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Dana darurat menjaga fleksibilitas dan mencegah keputusan panik saat keadaan tak terduga terjadi."
+        }
+      ],
+      "en": [
+        {
+          "id": "me_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What is opportunity cost in personal finance?",
+          "options": [
+            "Monthly bank maintenance fees",
+            "The value of the next-best alternative sacrificed when committing resources to one choice",
+            "Mandatory payroll tax deductions",
+            "Savings account interest payouts"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Every fixed commitment trades away other priorities those resources could have funded."
+        },
+        {
+          "id": "me_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why does higher income fail to improve security when lifestyle creep sets in?",
+          "options": [
+            "Recurring expenses expand to absorb the new income, leaving net cash margin flat",
+            "Savings accounts refuse deposits above a fixed salary",
+            "Small recurring subscriptions never accumulate over a year",
+            "Emergency buffers automatically shrink when income rises"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Resilience comes from the gap between income and outflow, not gross earnings alone."
+        },
+        {
+          "id": "me_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "What is the primary purpose of a liquid emergency buffer?",
+          "options": [
+            "Maximizing speculative short-term returns",
+            "Absorbing sudden shocks without forcing high-interest debt",
+            "Funding impulse seasonal upgrades",
+            "Replacing normal grocery budgets"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Liquid reserves buy stability and prevent forced borrowing during disruptions."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "me_01_id_dec",
+        "title": "Bonus Akhir Tahun vs Cicilan Gadget Baru",
+        "contextPrompt": "Anda menerima bonus setara 1 bulan gaji. Ponsel Anda saat ini masih berfungsi baik untuk kerja, namun ada promo cicilan 0% selama 12 bulan untuk model terbaru yang menghabiskan seluruh bonus plus cicilan bulanan baru.",
+        "reflectionQuestion": "Bagaimana Anda menimbang kenyamanan jangka pendek terhadap biaya peluang dan dana darurat?",
+        "options": [
+          {
+            "id": "me_01_opt_buffer_first",
+            "label": "Alokasikan 70% ke dana darurat/tujuan inti dan 30% untuk apresiasi diri tunai tanpa cicilan baru",
+            "rationaleAnalysis": "Anda memperkuat penyangga darurat, menghindari komitmen arus kas 12 bulan, dan tetap memberi ruang penghargaan diri yang sehat.",
+            "likelyConsequences": "Fleksibilitas anggaran tahun depan tetap longgar; keinginan ganti ponsel bisa ditunda sampai perangkat lama benar-benar menghambat kerja.",
+            "alternativePerspective": "Jika perangkat lama sering macet dan langsung menurunkan produktivitas kerja harian, memperbarui alat kerja dengan batas anggaran tunai tetap masuk akal.",
+            "cognitiveBiases": [
+              "Mental Accounting",
+              "Present Bias"
+            ]
+          },
+          {
+            "id": "me_01_opt_zero_installment",
+            "label": "Ambil promo cicilan 0% karena tidak ada bunga yang dibayarkan",
+            "rationaleAnalysis": "Anda berfokus pada label '0% bunga' yang tampak tidak merugikan secara biaya pinjaman.",
+            "likelyConsequences": "Meski bunganya 0%, arus kas bulanan terkunci selama 12 bulan sehingga mengurangi ruang napas jika ada kebutuhan darurat.",
+            "alternativePerspective": "Cicilan 0% hanya aman jika barang benar-benar esensial dan dana tunainya sebenarnya sudah tersedia tanpa mengganggu cadangan.",
+            "cognitiveBiases": [
+              "Zero-Interest Illusion",
+              "Anchoring Effect"
+            ]
+          },
+          {
+            "id": "me_01_opt_save_100_austere",
+            "label": "Simpan 100% tanpa sisakan sepeser pun untuk kesenangan pribadi",
+            "rationaleAnalysis": "Anda mengejar keamanan maksimal dengan menahan seluruh dorongan belanja.",
+            "likelyConsequences": "Tabungan bertambah cepat, namun disiplin terlalu ketat kadang memicu belanja impulsif balasan beberapa bulan kemudian.",
+            "alternativePerspective": "Menyisihkan porsi kecil terencana untuk apresiasi diri membuat anggaran lebih realistis dijalankan jangka panjang.",
+            "cognitiveBiases": [
+              "Hyperbolic Tightness",
+              "Loss Aversion"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "me_01_en_dec",
+        "title": "Year-End Bonus vs. A 0% Installment Upgrade",
+        "contextPrompt": "You receive a bonus equal to one month's pay. Your current phone works reliably for daily tasks, yet a 12-month '0% interest' promotion tempts you to upgrade, locking in new monthly payments.",
+        "reflectionQuestion": "How do you weigh upgrade enjoyment against emergency resilience and opportunity cost?",
+        "options": [
+          {
+            "id": "me_01_opt_buffer_first",
+            "label": "Direct 70% to emergency/core goals and keep 30% as debt-free personal enjoyment",
+            "rationaleAnalysis": "You expand cash resilience, avoid a 12-month fixed obligation, and still reward your effort sustainably.",
+            "likelyConsequences": "Preserves monthly flexibility across the year while keeping upgrades tied to genuine tool need.",
+            "alternativePerspective": "If an aging phone genuinely crashes during income-generating work, budgeting a cash upgrade can be a practical productivity investment.",
+            "cognitiveBiases": [
+              "Mental Accounting",
+              "Present Bias"
+            ]
+          },
+          {
+            "id": "me_01_opt_zero_installment",
+            "label": "Take the 0% installment plan because there is no interest cost",
+            "rationaleAnalysis": "You focus on the zero financing fee while overlooking cash-flow lock-in.",
+            "likelyConsequences": "Even at 0% APR, fixed monthly commitments shrink safety margins and carry opportunity cost across all 12 months.",
+            "alternativePerspective": "Zero-interest financing is least risky only for essential tools when cash reserves already cover the full amount.",
+            "cognitiveBiases": [
+              "Zero-Interest Illusion",
+              "Anchoring Effect"
+            ]
+          },
+          {
+            "id": "me_01_opt_save_100_austere",
+            "label": "Lock away 100% with zero allowance for personal enjoyment",
+            "rationaleAnalysis": "You maximize savings velocity by eliminating all discretionary spending.",
+            "likelyConsequences": "Fastest reserve growth now, though overly rigid budgets can trigger rebound impulse spending later.",
+            "alternativePerspective": "Planned modest rewards help keep long-term budgeting sustainable.",
+            "cognitiveBiases": [
+              "Hyperbolic Tightness",
+              "Loss Aversion"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "me_02",
+    "categoryId": "money_entrepreneurship",
+    "orderIndex": 2,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Validasi Masalah Nyata Sebelum Membangun Solusi",
+        "summaryIntro": "Menghindari pemborosan waktu dan biaya dengan menguji apakah masalah benar-benar menyakitkan bagi pengguna sebelum membangun produk penuh.",
+        "conceptSections": [
+          {
+            "heading": "Kesalahan Terbesar Pemula: Jatuh Cinta pada Solusi",
+            "body": "Banyak proyek usaha atau produk digital gagal bukan karena eksekusi teknis yang buruk, melainkan karena membangun sesuatu yang tidak benar-benar dibutuhkan atau dicari orang. Penulis produk sering menghabiskan berbulan-bulan menyempurnakan fitur sebelum pernah berbicara dengan lima calon pengguna nyata."
+          },
+          {
+            "heading": "Menggali Perilaku Masa Lalu, Bukan Janji Masa Depan",
+            "body": "Jika Anda bertanya 'apakah Anda mau memakai aplikasi ini?', banyak orang menjawab 'ya' demi bersikap sopan. Pertanyaan validasi yang jujur menanyakan perilaku nyata di masa lalu: 'kapan terakhir kali masalah ini terjadi, dan apa yang sudah Anda lakukan atau bayar untuk mengatasinya?'",
+            "practicalExample": "Sebelum membuat aplikasi catatan belanja kompleks, amati bagaimana 5 kenalan mencatat belanja minggu lalu—di kertas, chat ke diri sendiri, atau tidak sama sekali."
+          },
+          {
+            "heading": "MVP yang Benar-Benar Minimal dan Nol Pemborosan",
+            "body": "Produk Layak Minimum (Minimum Viable Product) bukan versi produk yang asal jadi, melainkan eksperimen terkecil untuk menguji apakah solusi benar-benar memberi nilai nyata dengan risiko biaya mendekati nol."
+          }
+        ],
+        "keyTakeaways": [
+          "Validasi kekuatan masalah sebelum berinvestasi besar pada pembangunan solusi.",
+          "Bukti perilaku masa lalu jauh lebih jujur daripada pujian hipotesis ('nanti saya pakai').",
+          "Gunakan eksperimen berbiaya minimal untuk menguji nilai nyata."
+        ],
+        "references": [
+          {
+            "title": "Entrepreneurship — Problem Identification and Customer Validation",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/entrepreneurship/pages/5-1-identifying-entrepreneurial-opportunity"
+          }
+        ],
+        "reflectionPrompt": "Jika Anda punya ide usaha atau produk saat ini, bukti nyata apa yang menunjukkan orang sudah berupaya menyelesaikan masalah itu hari ini?"
+      },
+      "en": {
+        "title": "Validating Real Problems Before Building Solutions",
+        "summaryIntro": "Avoid wasted months and budget by testing whether a problem hurts enough for real users before building at full scale.",
+        "conceptSections": [
+          {
+            "heading": "The Builder's Trap: Falling in Love with Features",
+            "body": "Many new ventures fail not from poor craftsmanship, but from solving a problem nobody feels urgently enough to adopt or pay for. Builders often polish features for months before interviewing five potential users."
+          },
+          {
+            "heading": "Ask About Past Behavior, Not Polite Promises",
+            "body": "Asking 'would you use this?' usually produces polite yeses that vanish at launch. Reliable discovery focuses on concrete past behavior: when the problem last occurred, what workarounds they tried, and what cost—time or money—it created.",
+            "practicalExample": "Before coding a complex task tool, ask five peers to show how they actually tracked tasks over the last seven days."
+          },
+          {
+            "heading": "Lean, Zero-Bloat MVP Testing",
+            "body": "A Minimum Viable Product is not a sloppy release—it is the smallest focused test capable of proving real value while keeping financial and engineering risk near zero."
+          }
+        ],
+        "keyTakeaways": [
+          "Confirm problem urgency before investing heavily in full-scale solutions.",
+          "Observed past workarounds beat hypothetical praise.",
+          "Design minimal experiments that prove utility at near-zero cost."
+        ],
+        "references": [
+          {
+            "title": "Entrepreneurship — Problem Identification and Customer Validation",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/entrepreneurship/pages/5-1-identifying-entrepreneurial-opportunity"
+          }
+        ],
+        "reflectionPrompt": "Think of an idea you want to build—what concrete evidence shows people are already trying to work around that problem today?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "me_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Mengapa pertanyaan 'apakah Anda mau memakai aplikasi ini?' sering menghasilkan data validasi yang bias?",
+          "options": [
+            "Karena responden cenderung menjawab sopan terhadap hal hipotetis tanpa komitmen nyata",
+            "Karena calon pengguna tidak boleh mengetahui rencana produk",
+            "Karena survei hanya valid jika berjumlah lebih dari 10.000 orang",
+            "Karena produk digital tidak membutuhkan wawancara"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Janji masa depan bersifat bebas biaya; bukti perilaku masa lalu jauh lebih jujur."
+        },
+        {
+          "id": "me_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Pertanyaan mana yang paling kuat untuk memvalidasi masalah nyata pengguna?",
+          "options": [
+            "'Apakah Anda suka desain warna biru kami?'",
+            "'Kapan terakhir masalah ini terjadi dan cara apa yang sudah Anda coba untuk mengatasinya?'",
+            "'Seberapa keren ide fitur otomatis kami menurut Anda?'",
+            "'Berapa bintang yang akan Anda beri jika produk ini gratis?'"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Menggali kejadian nyata dan usaha solusi yang sudah dilakukan membuktikan apakah masalah cukup menyakitkan."
+        },
+        {
+          "id": "me_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Apa tujuan sebenarnya dari Minimum Viable Product (MVP)?",
+          "options": [
+            "Merilis produk yang penuh bug agar cepat selesai",
+            "Menguji nilai inti solusi dengan eksperimen terkecil dan biaya risiko minimal",
+            "Menambahkan fitur sebanyak mungkin pada versi 1.0",
+            "Menunda umpan balik pengguna sampai produk sempurna"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "MVP menguji apakah nilai inti benar-benar berguna sebelum investasi waktu dan biaya membesar."
+        }
+      ],
+      "en": [
+        {
+          "id": "me_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "Why does asking 'would you use this app?' often mislead early builders?",
+          "options": [
+            "People give polite hypothetical yeses that rarely predict actual adoption",
+            "Users never understand software descriptions",
+            "Interviews are useless below 10,000 responses",
+            "Digital products do not require problem validation"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Hypothetical compliments cost nothing; past behavior reveals real urgency."
+        },
+        {
+          "id": "me_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "Which discovery question gives the strongest validation signal?",
+          "options": [
+            "'Do you like our brand color palette?'",
+            "'When did this problem last happen and what workaround did you try?'",
+            "'Wouldn't an AI button here be impressive?'",
+            "'Would you rate a free app five stars?'"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Examining past incidents and active workarounds verifies whether the pain is genuine."
+        },
+        {
+          "id": "me_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "What is the true goal of a Minimum Viable Product (MVP)?",
+          "options": [
+            "Shipping sloppy code with missing checks",
+            "Testing core user value via the smallest practical experiment at minimal risk",
+            "Packing every possible feature into version 1.0",
+            "Avoiding user feedback until next year"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "An MVP validates value with minimal wasted engineering or capital."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "me_02_id_dec",
+        "title": "Ide Usaha Katering Bekal Kantor",
+        "contextPrompt": "Anda yakin pekerja kantoran di sekitar Anda butuh katering makan siang sehat. Sebelum menyewa dapur dan mencetak kemasan, dua teman menyarankan Anda memasak dulu 10 porsi uji coba, namun Anda merasa malu jika tampilannya belum seperti merek profesional.",
+        "reflectionQuestion": "Langkah mana yang paling cerdas untuk menguji permintaan nyata dengan risiko modal Rp0/minimal?",
+        "options": [
+          {
+            "id": "me_02_opt_micro_test",
+            "label": "Uji 10–15 porsi nyata dari dapur rumah ke pembeli nyata yang membayar penuh untuk melihat repeat order",
+            "rationaleAnalysis": "Anda mengutamakan bukti kesediaan membayar dan kepuasan rasa nyata sebelum mengikat modal tetap.",
+            "likelyConsequences": "Cepat mengungkap menu favorit, biaya bahan riil, dan kendala pengiriman tanpa risiko utang sewa tempat.",
+            "alternativePerspective": "Kemasan bersih dan aman tetap penting sejak uji coba pertama, tetapi tidak perlu pencetakan massal ribuan kotak lebih dulu.",
+            "cognitiveBiases": [
+              "Perfectionism Bias",
+              "Premature Scaling"
+            ]
+          },
+          {
+            "id": "me_02_opt_survey_only",
+            "label": "Sebar kuesioner Google Form ke 100 orang dulu untuk menanyakan apakah mereka berminat",
+            "rationaleAnalysis": "Anda ingin data angka besar tanpa perlu repot memasak atau menjual langsung.",
+            "likelyConsequences": "Risiko nol di awal, tetapi jawaban 'berminat' di formulir sering tidak berubah menjadi pembelian nyata.",
+            "alternativePerspective": "Survei bisa membantu memetakan alergi atau rentang harga kasar, selama diikuti uji transaksi kecil.",
+            "cognitiveBiases": [
+              "Hypothetical Bias",
+              "Action Avoidance"
+            ]
+          },
+          {
+            "id": "me_02_opt_rent_full",
+            "label": "Langsung sewa dapur dan desain merek lengkap agar tampil meyakinkan sejak hari pertama",
+            "rationaleAnalysis": "Anda percaya kesan profesional di awal otomatis mendatangkan pelanggan setia.",
+            "likelyConsequences": "Beban biaya tetap langsung berjalan setiap bulan sebelum permintaan berulang terbukti.",
+            "alternativePerspective": "Tampilan merek memang mendukung kepercayaan, namun lebih sehat dibangun setelah unit ekonomi kecil terbukti.",
+            "cognitiveBiases": [
+              "Halo Effect",
+              "Optimism Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "me_02_en_dec",
+        "title": "Testing a Healthy Office Lunch Idea",
+        "contextPrompt": "You believe nearby office workers want healthy homemade lunches. Peers suggest testing 10 paid portions from your own kitchen first, yet you feel hesitant without professional kitchen branding.",
+        "reflectionQuestion": "Which step validates real demand while protecting your capital?",
+        "options": [
+          {
+            "id": "me_02_opt_micro_test",
+            "label": "Run a small 10–15 paid-portion pilot to test genuine taste, unit cost, and repeat orders",
+            "rationaleAnalysis": "You prioritize paid behavioral proof and real operational learning before locking into fixed rent.",
+            "likelyConsequences": "Reveals true ingredient margins, delivery bottlenecks, and repeat demand with near-zero capital risk.",
+            "alternativePerspective": "Clean food-safe packaging still matters from day one, without needing custom bulk print runs first.",
+            "cognitiveBiases": [
+              "Perfectionism Bias",
+              "Premature Scaling"
+            ]
+          },
+          {
+            "id": "me_02_opt_survey_only",
+            "label": "Send a 100-person online poll asking if they would buy healthy lunches",
+            "rationaleAnalysis": "Polls feel organized and avoid the vulnerability of early real sales.",
+            "likelyConsequences": "Fast numbers, yet hypothetical survey interest often overstates real repeat buying.",
+            "alternativePerspective": "Short polls can check dietary constraints if followed quickly by a small paid pilot.",
+            "cognitiveBiases": [
+              "Hypothetical Bias",
+              "Action Avoidance"
+            ]
+          },
+          {
+            "id": "me_02_opt_rent_full",
+            "label": "Sign a kitchen lease and print full branding upfront to look established on day one",
+            "rationaleAnalysis": "You assume polished presentation guarantees customer retention.",
+            "likelyConsequences": "High fixed overhead burns cash every week before repeat demand is verified.",
+            "alternativePerspective": "Brand polish helps retention later, once core food-market fit is proven small-scale.",
+            "cognitiveBiases": [
+              "Halo Effect",
+              "Optimism Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "st_01",
+    "categoryId": "science_technology",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Korelasi, Kausalitas & Kekuatan Kelompok Pembanding",
+        "summaryIntro": "Membaca klaim ilmiah atau statistik secara jernih agar tidak menyamakan kejadian bersamaan dengan hubungan sebab-akibat.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Dua Hal yang Naik Bersama Belum Tentu Saling Menyebabkan",
+            "body": "Korelasi berarti dua variabel bergerak beriringan, misalnya penjualan es krim dan kasus tenggelam meningkat pada bulan yang sama. Namun es krim tidak menyebabkan orang tenggelam—keduanya dipicu oleh variabel ketiga (faktor pengganggu/confounding variable), yaitu cuaca panas musim kemarau atau liburan."
+          },
+          {
+            "heading": "Peran Kelompok Pembanding dan Randomisasi",
+            "body": "Untuk menguji hubungan sebab-akibat secara kuat, peneliti membandingkan kelompok perlakuan dengan kelompok kontrol yang memiliki kondisi awal serupa. Pengacakan (randomization) membantu memastikan perbedaan hasil benar-benar berasal dari intervensi, bukan perbedaan latar belakang peserta.",
+            "practicalExample": "Jika sebuah kursus mengklaim '90% lulusannya mendapat kerja', periksa siapa yang mendaftar dan berapa tingkat kelulusan pencari kerja serupa tanpa kursus itu."
+          },
+          {
+            "heading": "Membaca Ukuran Sampel dan Batas Studi",
+            "body": "Studi kecil dengan 12 responden dapat menjadi sinyal awal yang menarik, namun rentan terhadap kebetulan statistik. Ilmu pengetahuan yang sehat selalu terbuka pada replikasi independen dan menjelaskan keterbatasan metodenya."
+          }
+        ],
+        "keyTakeaways": [
+          "Korelasi tidak otomatis membuktikan hubungan sebab-akibat.",
+          "Selalu cari kemungkinan variabel ketiga (confounder) dan keberadaan kelompok kontrol.",
+          "Kualitas metode dan ukuran sampel lebih penting daripada judul berita yang sensasional."
+        ],
+        "references": [
+          {
+            "title": "Biology 2e — The Process of Science",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/biology-2e/pages/1-1-the-science-of-biology"
+          },
+          {
+            "title": "Introductory Statistics 2e — Experimental Design",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introductory-statistics-2e/pages/1-4-experimental-design-and-ethics"
+          }
+        ],
+        "reflectionPrompt": "Klaim 'terbukti secara ilmiah' apa yang pernah Anda lihat di iklan atau media sosial, dan kelompok pembanding apa yang seharusnya ditanyakan?"
+      },
+      "en": {
+        "title": "Correlation, Causation & Controlled Evidence",
+        "summaryIntro": "Read scientific and statistical headlines critically without mistaking co-occurring trends for proven cause and effect.",
+        "conceptSections": [
+          {
+            "heading": "Why Co-Occurring Trends Do Not Prove Causation",
+            "body": "Correlation measures whether two variables move together—for instance, ice cream sales and swimming rescues both rise in warmer months. Neither causes the other; both are driven by a third confounding variable: hot weather."
+          },
+          {
+            "heading": "Control Groups and Randomization",
+            "body": "To isolate causation, controlled experiments compare an intervention group against a comparable control group. Random assignment balances pre-existing differences so outcome gaps reflect the tested factor rather than self-selection.",
+            "practicalExample": "If a program boasts '90% of graduates got hired', ask how comparable applicants performed without the program and whether dropouts were excluded."
+          },
+          {
+            "heading": "Sample Size and Replication",
+            "body": "Small pilot studies can highlight hypotheses worth testing, yet remain vulnerable to random noise. Credible science publishes its limitations and relies on independent replication."
+          }
+        ],
+        "keyTakeaways": [
+          "Correlation alone never proves causation.",
+          "Look for confounding variables, baseline comparisons, and control groups.",
+          "Study design and sample rigor outweigh dramatic headline claims."
+        ],
+        "references": [
+          {
+            "title": "Biology 2e — The Process of Science",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/biology-2e/pages/1-1-the-science-of-biology"
+          },
+          {
+            "title": "Introductory Statistics 2e — Experimental Design",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introductory-statistics-2e/pages/1-4-experimental-design-and-ethics"
+          }
+        ],
+        "reflectionPrompt": "Which 'scientifically proven' product claim caught your eye recently, and what control group question would test it?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "st_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang dimaksud dengan variabel pengganggu (confounding variable)?",
+          "options": [
+            "Variabel ketiga yang memengaruhi kedua hal yang tampak berkorelasi",
+            "Kesalahan pengetikan pada tabel laporan",
+            "Jumlah responden yang menjawab lengkap",
+            "Nama penulis utama dalam jurnal ilmiah"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Variabel pengganggu dapat membuat dua hal tampak berhubungan sebab-akibat padahal keduanya dipicu faktor ketiga."
+        },
+        {
+          "id": "st_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa pengacakan (randomization) ke kelompok perlakuan dan kontrol sangat penting dalam eksperimen?",
+          "options": [
+            "Agar kelompok pembanding memiliki karakteristik awal yang seimbang",
+            "Agar peneliti bebas memilih peserta yang paling sehat saja",
+            "Agar ukuran sampel tidak perlu dicatat",
+            "Agar eksperimen selalu selesai dalam satu hari"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Pengacakan membantu memastikan perbedaan hasil berasal dari perlakuan, bukan bias seleksi peserta."
+        },
+        {
+          "id": "st_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Sikap kritis yang tepat ketika melihat hasil studi berjumlah sampel sangat kecil (misal 10 orang) adalah...",
+          "options": [
+            "Langsung menyatakannya sebagai hukum pasti untuk jutaan orang",
+            "Memandangnya sebagai indikasi awal yang tetap memerlukan replikasi sampel lebih besar",
+            "Menolak semua penelitian sains tanpa memeriksa metodenya",
+            "Mengabaikan kelompok pembanding"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Sampel kecil rentan terhadap kebetulan statistik dan memerlukan replikasi lebih luas."
+        }
+      ],
+      "en": [
+        {
+          "id": "st_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What is a confounding variable?",
+          "options": [
+            "An underlying third factor influencing both correlated variables",
+            "A formatting typo inside a spreadsheet",
+            "The sample size of a control group",
+            "The lead author's institution"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Confounders create misleading correlations between two factors that do not cause one another."
+        },
+        {
+          "id": "st_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why do researchers use random assignment between treatment and control groups?",
+          "options": [
+            "To balance pre-existing differences so outcome gaps reflect the tested intervention",
+            "To ensure only enthusiastic participants enter the treatment group",
+            "To avoid measuring sample size",
+            "To skip peer review"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Randomization reduces selection bias across comparison groups."
+        },
+        {
+          "id": "st_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "How should a reader interpret an encouraging study with only 10 participants?",
+          "options": [
+            "As universal proof applicable to every population immediately",
+            "As an early exploratory signal that still needs larger replication",
+            "As proof that statistics never work",
+            "Without checking whether a control group existed"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Small pilots generate hypotheses but carry higher random variance."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "st_01_id_dec",
+        "title": "Berita Viral: 'Kebiasaan X Meningkatkan Produktivitas 40%'",
+        "contextPrompt": "Sebuah artikel populer mengutip survei online 200 orang sukarelawan yang menunjukkan bahwa pengguna alat kerja mahal memiliki gaji lebih tinggi 40%, lalu menyimpulkan alat tersebut menyebabkan kenaikan gaji.",
+        "reflectionQuestion": "Bagaimana Anda menilai kesimpulan artikel ini sebelum ikut membeli atau merekomendasikannya?",
+        "options": [
+          {
+            "id": "st_01_opt_check_confounder",
+            "label": "Tahan kesimpulan sebab-akibat; periksa apakah penghasilan tinggi justru memampukan orang membeli alat itu",
+            "rationaleAnalysis": "Anda mengidentifikasi potensi kausalitas terbalik dan variabel pengganggu (status penghasilan/bidang pekerjaan) sebelum percaya.",
+            "likelyConsequences": "Menghindarkan Anda dari pembelian berbasis klaim statistik rapuh serta melatih ketelitian membaca data.",
+            "alternativePerspective": "Alat yang tepat memang bisa memberi efisiensi tambahan pada pekerjaan tertentu—tetapi survei tanpa kelompok pembanding tidak cukup membuktikan besaran 40% itu.",
+            "cognitiveBiases": [
+              "Correlation-Causation Fallacy",
+              "Selection Bias"
+            ]
+          },
+          {
+            "id": "st_01_opt_trust_number",
+            "label": "Terima kesimpulannya karena sudah mencantumkan angka persentase dan survei 200 orang",
+            "rationaleAnalysis": "Angka spesifik dan kata 'survei' memberi kesan ilmiah yang langsung meyakinkan.",
+            "likelyConsequences": "Mudah terdorong mengambil keputusan atau membagikan kesimpulan yang sebenarnya belum teruji kausalitasnya.",
+            "alternativePerspective": "Survei korelasional bisa memberi petunjuk tren, namun tetap memerlukan bukti kontrol sebelum disebut penyebab.",
+            "cognitiveBiases": [
+              "Quantification Bias",
+              "Authority Bias"
+            ]
+          },
+          {
+            "id": "st_01_opt_dismiss_all",
+            "label": "Anggap semua data survei sama sekali tidak berguna dalam pengambilan keputusan",
+            "rationaleAnalysis": "Anda memilih menolak seluruh bukti statistik agar tidak pernah tertipu klaim pemasaran.",
+            "likelyConsequences": "Terhindar dari klaim lemah, namun berisiko mengabaikan data observasi yang sah ketika memang belum memungkinkan eksperimen acak.",
+            "alternativePerspective": "Data observasi tetap bernilai sebagai petunjuk awal selama kita jujur membedakan korelasi dari bukti sebab-akibat.",
+            "cognitiveBiases": [
+              "Cynicism Bias",
+              "Black-and-White Thinking"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "st_01_en_dec",
+        "title": "Viral Headline: 'Tool X Boosts Income by 40%'",
+        "contextPrompt": "A popular blog surveys 200 voluntary subscribers and finds owners of an expensive productivity tool earn 40% more, concluding the tool causes higher income.",
+        "reflectionQuestion": "How do you evaluate this claim before buying or recommending it?",
+        "options": [
+          {
+            "id": "st_01_opt_check_confounder",
+            "label": "Question causation: check whether higher earners simply afford the tool or work in higher-paying fields",
+            "rationaleAnalysis": "You spot potential reverse causation and selection confounders before accepting the headline.",
+            "likelyConsequences": "Protects your budget from weak causal marketing while sharpening evidence literacy.",
+            "alternativePerspective": "Great tools can still aid efficiency—this survey simply lacks a proper control comparison to prove a 40% causal gain.",
+            "cognitiveBiases": [
+              "Correlation-Causation Fallacy",
+              "Selection Bias"
+            ]
+          },
+          {
+            "id": "st_01_opt_trust_number",
+            "label": "Accept the claim because it cites an exact percentage and 200 survey respondents",
+            "rationaleAnalysis": "Specific numbers create an immediate impression of scientific precision.",
+            "likelyConsequences": "Increases risk of acting on marketing correlation disguised as causal proof.",
+            "alternativePerspective": "Surveys reveal associations worth exploring, yet association alone is not causal proof.",
+            "cognitiveBiases": [
+              "Quantification Bias",
+              "Authority Bias"
+            ]
+          },
+          {
+            "id": "st_01_opt_dismiss_all",
+            "label": "Dismiss all survey statistics as useless across every topic",
+            "rationaleAnalysis": "Rejecting observational data outright feels like safe armor against hype.",
+            "likelyConsequences": "Avoids weak claims while potentially discarding helpful observational patterns where controlled trials are impractical.",
+            "alternativePerspective": "Observational data remains useful for framing hypotheses as long as we avoid overstating causation.",
+            "cognitiveBiases": [
+              "Cynicism Bias",
+              "Black-and-White Thinking"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "st_02",
+    "categoryId": "science_technology",
+    "orderIndex": 2,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Cara Kerja Model Bahasa AI & Batas Halusinasi",
+        "summaryIntro": "Memahami mengapa AI generatif mampu menulis dengan sangat meyakinkan namun tetap bisa mengarang fakta secara percaya diri.",
+        "conceptSections": [
+          {
+            "heading": "Prediksi Token Statistik, Bukan Basis Data Kebenaran",
+            "body": "Model bahasa besar (LLM) dilatih untuk memprediksi kata atau bagian kata (token) berikutnya yang paling mungkin secara statistik berdasarkan pola teks pelatihan dan konteks pertanyaan. Karena fokus utamanya adalah kelancaran bahasa dan relevansi pola, model bisa menghasilkan kalimat yang sangat rapi sekaligus keliru secara faktual."
+          },
+          {
+            "heading": "Mengapa Terjadi 'Halusinasi' yang Meyakinkan",
+            "body": "Halusinasi—atau fabrikasi informasi—terjadi ketika model mengisi celah pengetahuan dengan pola kalimat yang terdengar masuk akal, seperti mengarang nomor pasal undang-undang, kutipan buku, atau tautan URL yang sebenarnya tidak ada. AI tidak otomatis memeriksa kebenaran ke dunia nyata kecuali dihubungkan dengan alat pencarian terverifikasi.",
+            "practicalExample": "Jika memakai AI untuk merangkum referensi hukum atau medis, selalu buka sumber aslinya langsung karena nomor pasal atau dosis bisa tertukar."
+          },
+          {
+            "heading": "Posisi Sehat: AI sebagai Alat Bantu Opsional, Bukan Penentu Akhir",
+            "body": "AI bermanfaat untuk memicu sudut pandang awal, menyusun draf struktur, atau berlatih tanya-jawab. Namun tanggung jawab verifikasi fakta, keputusan etis, dan pemahaman pribadi tetap berada di tangan pengguna."
+          }
+        ],
+        "keyTakeaways": [
+          "LLM memprediksi urutan bahasa yang probabilistik, bukan memverifikasi fakta secara bawaan.",
+          "Kefasihan bahasa tidak menjamin kebenaran rujukan, angka, atau kutipan.",
+          "Gunakan AI sebagai pendamping eksplorasi, sambil tetap memverifikasi ke sumber primer."
+        ],
+        "references": [
+          {
+            "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+            "source": "NIST (National Institute of Standards and Technology)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+          },
+          {
+            "title": "On the Dangers of Stochastic Parrots (Bender et al., 2021)",
+            "source": "ACM FAccT Proceedings",
+            "license": "Open Access / Academic Reference",
+            "url": "https://doi.org/10.1145/3442188.3445922"
+          }
+        ],
+        "reflectionPrompt": "Untuk tugas belajar apa AI paling aman membantu Anda sebagai asisten awal, dan di area mana Anda tidak boleh memercayainya tanpa verifikasi manual?"
+      },
+      "en": {
+        "title": "How Language Models Work & Why Hallucinations Happen",
+        "summaryIntro": "Understand why generative AI sounds fluent and authoritative even when inventing citations, statistics, or facts.",
+        "conceptSections": [
+          {
+            "heading": "Probabilistic Token Prediction, Not a Fact Database",
+            "body": "Large Language Models (LLMs) generate responses by predicting likely sequences of tokens given training patterns and your prompt. Because they optimize for linguistic plausibility rather than ground-truth verification, polished prose does not guarantee factual accuracy."
+          },
+          {
+            "heading": "Why Fluent Hallucinations Occur",
+            "body": "When asked about obscure citations, exact legal clauses, or specific numbers not anchored in verified context, models may seamlessly fabricate plausible-looking paper titles, URLs, or quotes unless grounded by verified retrieval tools.",
+            "practicalExample": "Never copy an AI-generated citation or medical dosage straight into important work—verify the primary source directly."
+          },
+          {
+            "heading": "Healthy Boundaries: Optional Companion, Human Accountability",
+            "body": "AI excels as an optional brainstorming or explanation companion, helping reframe concepts or generate practice questions. Final verification, critical thinking, and judgment always remain human responsibilities."
+          }
+        ],
+        "keyTakeaways": [
+          "LLMs predict plausible language patterns rather than inherently checking real-world truth.",
+          "Fluent confidence is not a signal of factual reliability.",
+          "Treat AI as an optional thinking aid while verifying claims against primary sources."
+        ],
+        "references": [
+          {
+            "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+            "source": "NIST (National Institute of Standards and Technology)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+          },
+          {
+            "title": "On the Dangers of Stochastic Parrots (Bender et al., 2021)",
+            "source": "ACM FAccT Proceedings",
+            "license": "Open Access / Academic Reference",
+            "url": "https://doi.org/10.1145/3442188.3445922"
+          }
+        ],
+        "reflectionPrompt": "Where can an optional AI companion genuinely accelerate your learning, and where must you always verify facts independently?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "st_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Secara mendasar, bagaimana model bahasa besar (LLM) menghasilkan teks jawaban?",
+          "options": [
+            "Mengambil seluruh jawaban dari satu buku resmi yang selalu benar",
+            "Memprediksi urutan token berikutnya yang paling mungkin secara statistik sesuai konteks",
+            "Menghubungi ahli manusia secara langsung di balik layar",
+            "Melakukan eksperimen laboratorium sebelum menjawab"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "LLM bekerja dengan prediksi probabilistik urutan kata/token, bukan pemeriksaan fakta bawaan."
+        },
+        {
+          "id": "st_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa 'halusinasi AI' sering sulit disadari oleh pengguna awam?",
+          "options": [
+            "Karena AI selalu memberi tanda peringatan merah setiap kali menebak",
+            "Karena jawaban keliru sering disampaikan dengan tata bahasa yang sangat fasih dan meyakinkan",
+            "Karena halusinasi hanya terjadi pada angka ganjil",
+            "Karena AI hanya mengarang jika diminta dalam bahasa asing"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Kefasihan gaya bahasa sering menipu pembaca seolah-olah fakta dan rujukannya juga akurat."
+        },
+        {
+          "id": "st_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Penggunaan AI Companion yang paling bertanggung jawab dalam belajar adalah...",
+          "options": [
+            "Menyalin kutipan hukum atau medis dari AI tanpa mengecek sumber aslinya",
+            "Memakainya sebagai bantuan opsional untuk diskusi/latihan sambil memverifikasi fakta penting ke sumber primer",
+            "Menggantikan seluruh materi belajar offline dengan jawaban AI",
+            "Menganggap semua tautan yang dibuat AI pasti aktif"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "AI dapat memperkaya sudut pandang atau latihan, tetapi verifikasi faktual tetap menjadi tanggung jawab manusia."
+        }
+      ],
+      "en": [
+        {
+          "id": "st_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "At their core, how do Large Language Models generate responses?",
+          "options": [
+            "By querying a single verified encyclopedia entry per question",
+            "By predicting statistically likely next tokens given training patterns and context",
+            "By asking live human experts in real time",
+            "By running physical lab experiments"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "LLMs optimize probabilistic token continuation rather than innate factual verification."
+        },
+        {
+          "id": "st_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why are AI hallucinations easy to miss at first glance?",
+          "options": [
+            "Models highlight every guessed fact in red",
+            "Fabricated facts are phrased with the same confident, fluent prose as true ones",
+            "Hallucinations only happen in mathematics",
+            "Models never invent citations"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Fluency creates an illusion of authority even when citations or facts are invented."
+        },
+        {
+          "id": "st_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "What is the healthiest role for an optional AI learning companion?",
+          "options": [
+            "Using unverified AI legal or medical citations verbatim",
+            "Using it for alternative explanations or practice while checking critical facts against primary sources",
+            "Replacing all offline curated materials",
+            "Assuming every AI-generated URL exists"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "AI aids exploration best when paired with independent primary-source checks."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "st_02_id_dec",
+        "title": "Rujukan Cepat dari Asisten AI untuk Presentasi",
+        "contextPrompt": "Anda memakai AI untuk membantu menyusun kerangka presentasi besok pagi. AI memberikan dua kutipan statistik lengkap dengan nama penulis dan tahun terbit yang tampak sangat cocok mendukung argumen Anda.",
+        "reflectionQuestion": "Apa langkah terbaik sebelum memasukkan kutipan tersebut ke materi presentasi resmi?",
+        "options": [
+          {
+            "id": "st_02_opt_verify_primary",
+            "label": "Verifikasi kedua kutipan ke makalah aslinya; jika tidak ditemukan, hapus dan ganti dengan sumber yang terverifikasi",
+            "rationaleAnalysis": "Anda memahami risiko halusinasi kutipan pada LLM dan memprioritaskan akurasi di atas kecepatan instan.",
+            "likelyConsequences": "Menambah waktu cek 5–10 menit, namun menjaga kredibilitas Anda jika audiens menanyakan sumber data.",
+            "alternativePerspective": "Jika waktu benar-benar sempit dan sumber asli belum terverifikasi, lebih jujur menyampaikan konsepnya tanpa menempelkan angka atau nama kutipan palsu.",
+            "cognitiveBiases": [
+              "Automation Bias",
+              "Confirmation Bias"
+            ]
+          },
+          {
+            "id": "st_02_opt_keep_as_is",
+            "label": "Langsung pakai karena nama penulis dan tahunnya terlihat sangat spesifik dan logis",
+            "rationaleAnalysis": "Detail yang rapi membuat Anda yakin model mengambilnya dari arsip terpercaya.",
+            "likelyConsequences": "Presentasi selesai cepat, tetapi berisiko besar membawa rujukan fiktif yang dapat merusak kepercayaan audiens.",
+            "alternativePerspective": "Justru detail spesifik seperti tahun dan halaman adalah bagian yang paling sering tercampur atau dikarang oleh model bahasa.",
+            "cognitiveBiases": [
+              "Automation Bias",
+              "Fluency Heuristic"
+            ]
+          },
+          {
+            "id": "st_02_opt_ban_ai",
+            "label": "Berhenti memakai AI sama sekali bahkan untuk brainstorming struktur",
+            "rationaleAnalysis": "Anda memilih menghindari risiko kesalahan AI dengan menolak seluruh fungsinya.",
+            "likelyConsequences": "Zero risiko halusinasi, namun melewatkan manfaat legal seperti menyusun pertanyaan latihan atau menantang alur presentasi Anda.",
+            "alternativePerspective": "Dengan batas yang tepat—AI untuk struktur/pertanyaan, manusia untuk verifikasi fakta—risiko dapat ditekan tanpa kehilangan manfaatnya.",
+            "cognitiveBiases": [
+              "Zero-Risk Bias",
+              "Overcorrection"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "st_02_en_dec",
+        "title": "Polished AI Citations Before a Morning Talk",
+        "contextPrompt": "An optional AI assistant helps outline your presentation for tomorrow morning and includes two crisp academic statistics complete with author names and years that fit your argument cleanly.",
+        "reflectionQuestion": "What is your best step before putting those citations on your slides?",
+        "options": [
+          {
+            "id": "st_02_opt_verify_primary",
+            "label": "Verify both citations in the original papers; drop or replace any claim you cannot confirm",
+            "rationaleAnalysis": "You account for LLM citation fabrication and prioritize accuracy over convenience.",
+            "likelyConsequences": "Takes 5–10 extra minutes while protecting your credibility during Q&A.",
+            "alternativePerspective": "If you lack time or connectivity to verify a specific quote, state the general principle transparently without attaching unverified statistics.",
+            "cognitiveBiases": [
+              "Automation Bias",
+              "Confirmation Bias"
+            ]
+          },
+          {
+            "id": "st_02_opt_keep_as_is",
+            "label": "Use them directly because the author names and years look highly specific",
+            "rationaleAnalysis": "Specific formatting triggers trust that the citation must be genuine.",
+            "likelyConsequences": "Saves minutes tonight while risking fabricated references on public slides.",
+            "alternativePerspective": "Specific years and author pairings are among the most common hallucination failure points in LLMs.",
+            "cognitiveBiases": [
+              "Automation Bias",
+              "Fluency Heuristic"
+            ]
+          },
+          {
+            "id": "st_02_opt_ban_ai",
+            "label": "Reject AI completely even for brainstorming structure or practice questions",
+            "rationaleAnalysis": "Avoiding the tool entirely guarantees zero AI hallucination risk.",
+            "likelyConsequences": "Eliminates fabrication risk while giving up useful brainstorming and structural feedback.",
+            "alternativePerspective": "Clear division of labor—AI for ideation, humans for fact verification—captures upside safely.",
+            "cognitiveBiases": [
+              "Zero-Risk Bias",
+              "Overcorrection"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wc_01",
+    "categoryId": "world_civics_environment",
+    "orderIndex": 1,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Tragedi Kepemilikan Bersama & Tata Kelola Komunitas",
+        "summaryIntro": "Memahami mengapa sumber daya bersama mudah rusak jika dibiarkan tanpa aturan—serta bagaimana komunitas bisa mengelolanya secara berkelanjutan.",
+        "conceptSections": [
+          {
+            "heading": "Dilema Sumber Daya Bersama (Commons)",
+            "body": "Ketika suatu sumber daya dapat diakses bersama tanpa batas jelas—seperti perikanan, air tanah, atau ruang publik—setiap individu meraih manfaat penuh dari pemanfaatan ekstra, sementara biaya kerusakannya ditanggung bersama oleh semua orang. Jika tiap pihak bertindak mengejar keuntungan jangka pendek sendiri, sumber daya itu dapat habis bagi seluruh komunitas."
+          },
+          {
+            "heading": "Temuan Elinor Ostrom: Komunitas Tidak Selalu Gagal",
+            "body": "Penerima Nobel Ekonomi Elinor Ostrom membuktikan di banyak negara bahwa sumber daya bersama tidak selalu harus diprivatisasi penuh atau dikontrol total dari pusat agar lestari. Komunitas lokal sering berhasil menjaga hutan, irigasi, dan perikanan secara adil melalui aturan bersama.",
+            "practicalExample": "Sistem irigasi tradisional Subak di Bali adalah contoh klasik bagaimana aturan lokal, pemantauan bersama, dan sanksi bertahap menjaga keadilan air selama berabad-abad."
+          },
+          {
+            "heading": "Prinsip Inti Tata Kelola Berkelanjutan",
+            "body": "Ostrom mencatat prinsip penting keberhasilan pengelolaan bersama: batas pengguna yang jelas, aturan sesuai kondisi lokal, partisipasi pembuat aturan, pemantauan transparan, dan sanksi bertahap yang proporsional bagi pelanggar."
+          }
+        ],
+        "keyTakeaways": [
+          "Tanpa aturan bersama, kepentingan individu jangka pendek dapat menguras sumber daya publik.",
+          "Riset Elinor Ostrom menunjukkan tata kelola komunitas yang jelas dapat menjaga kelestarian secara adil.",
+          "Transparansi, partisipasi lokal, dan sanksi bertahap menjadi kunci keberlanjutan."
+        ],
+        "references": [
+          {
+            "title": "Beyond Markets and States: Polycentric Governance of Complex Economic Systems",
+            "source": "Elinor Ostrom — Nobel Prize Lecture (2009)",
+            "license": "Nobel Foundation Open Lecture",
+            "url": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/lecture/"
+          },
+          {
+            "title": "Principles of Economics 3e — Public Goods and Common Resources",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/13-2-public-goods"
+          }
+        ],
+        "reflectionPrompt": "Ruang atau fasilitas bersama apa di lingkungan sekitar Anda yang terbengkalai—dan aturan sederhana apa yang bisa membantu menjaganya bersama?"
+      },
+      "en": {
+        "title": "The Tragedy of the Commons & Community Governance",
+        "summaryIntro": "See why shared resources degrade without clear stewardship—and how communities successfully govern commons sustainably.",
+        "conceptSections": [
+          {
+            "heading": "The Shared-Resource Dilemma",
+            "body": "When a shared resource—such as groundwater, fisheries, or neighborhood parks—is open without clear limits, each user captures the full benefit of taking a little more while the depletion cost spreads across everyone. Rational short-term self-interest can exhaust the resource for all."
+          },
+          {
+            "heading": "Elinor Ostrom's Breakthrough on Collective Action",
+            "body": "Nobel laureate Elinor Ostrom documented real-world communities worldwide that avoided collapse without resorting solely to full privatization or rigid distant bureaucracy. Local groups frequently sustained forests, pastures, and irrigation systems for generations.",
+            "practicalExample": "Traditional community irrigation networks—like Bali's Subak system—demonstrate how transparent local rules and shared monitoring preserve scarce water."
+          },
+          {
+            "heading": "Design Principles for Resilient Commons",
+            "body": "Successful shared governance relies on clear boundaries, rules matched to local realities, user participation in rule-making, transparent peer monitoring, and graduated sanctions rather than harsh zero-tolerance jumps."
+          }
+        ],
+        "keyTakeaways": [
+          "Unregulated shared resources suffer when individual gains outweigh shared costs.",
+          "Elinor Ostrom proved community self-governance can succeed with clear institutional rules.",
+          "Participation, transparency, and graduated accountability sustain shared spaces."
+        ],
+        "references": [
+          {
+            "title": "Beyond Markets and States: Polycentric Governance of Complex Economic Systems",
+            "source": "Elinor Ostrom — Nobel Prize Lecture (2009)",
+            "license": "Nobel Foundation Open Lecture",
+            "url": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/lecture/"
+          },
+          {
+            "title": "Principles of Economics 3e — Public Goods and Common Resources",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/13-2-public-goods"
+          }
+        ],
+        "reflectionPrompt": "Which shared resource in your school, workplace, or neighborhood struggles with neglect, and what transparent norm could help?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "wc_01_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa inti dilema pada 'Tragedi Kepemilikan Bersama' (Tragedy of the Commons)?",
+          "options": [
+            "Setiap pengguna meraih manfaat penuh dari pemanfaatan berlebih, sedangkan biaya kerusakannya ditanggung bersama",
+            "Sumber daya bersama selalu lebih cepat pulih tanpa aturan apa pun",
+            "Tidak ada yang mau memakai fasilitas umum gratis",
+            "Semua warga otomatis menyepakati kuota sejak hari pertama"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Ketidakseimbangan antara keuntungan pribadi langsung dan kerugian kolektif jangka panjang mendorong eksploitasi berlebih."
+        },
+        {
+          "id": "wc_01_id_q2",
+          "orderIndex": 2,
+          "questionText": "Temuan penting Elinor Ostrom tentang pengelolaan sumber daya bersama menunjukkan bahwa...",
+          "options": [
+            "Hanya privatisasi total yang bisa mencegah kerusakan lingkungan",
+            "Komunitas lokal dapat mengelola sumber daya bersama secara lestari dengan aturan jelas dan partisipatif",
+            "Sanksi pelanggaran harus selalu langsung hukuman maksimal",
+            "Aturan dari jauh tanpa masukan warga selalu paling efektif"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Ostrom membuktikan tata kelola lokal dengan batas jelas, pemantauan, dan sanksi bertahap mampu bertahan jangka panjang."
+        },
+        {
+          "id": "wc_01_id_q3",
+          "orderIndex": 3,
+          "questionText": "Mengapa sanksi bertahap (graduated sanctions) lebih efektif daripada hukuman ekstrem tunggal pada komunitas?",
+          "options": [
+            "Karena memberi peringatan proporsional bagi pelanggaran kecil tanpa langsung memutus kohesi sosial",
+            "Karena sanksi bertahap berarti tidak ada aturan sama sekali",
+            "Karena hanya berlaku untuk tamu dari luar kota",
+            "Karena tidak memerlukan pemantauan apa pun"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Sanksi bertahap menjaga keadilan sekaligus memberi kesempatan perbaikan bagi anggota yang khilaf."
+        }
+      ],
+      "en": [
+        {
+          "id": "wc_01_en_q1",
+          "orderIndex": 1,
+          "questionText": "What drives the 'Tragedy of the Commons' dilemma?",
+          "options": [
+            "Individuals capture full short-term gains from overuse while depletion costs spread across everyone",
+            "Shared resources replenish faster when unregulated",
+            "Nobody ever uses free public spaces",
+            "Communities automatically enforce quotas with zero agreements"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Concentrated private gain paired with diffused collective cost leads to overuse."
+        },
+        {
+          "id": "wc_01_en_q2",
+          "orderIndex": 2,
+          "questionText": "What did Elinor Ostrom's empirical research establish about shared resources?",
+          "options": [
+            "Only total privatization prevents collapse",
+            "Local communities can govern commons sustainably through clear, participatory rules",
+            "Every violation requires maximum immediate punishment",
+            "Distant rules without local input always outperform local stewardship"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Ostrom showed communities govern shared resources effectively with clear boundaries, monitoring, and graduated accountability."
+        },
+        {
+          "id": "wc_01_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why do graduated sanctions support long-term community stewardship?",
+          "options": [
+            "They keep accountability proportional to the infraction without tearing apart trust",
+            "They eliminate all boundaries",
+            "They apply only once every decade",
+            "They remove peer monitoring"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Proportional consequences correct mistakes fairly while preserving cooperation."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "wc_01_id_dec",
+        "title": "Ruang Belajar Bersama di Lingkungan Mulai Penuh & Bising",
+        "contextPrompt": "Ruang baca gratis di komunitas Anda semakin sering penuh barang pribadi yang ditinggalkan seharian sebagai 'penanda kursi' dan beberapa pengunjung memutar audio tanpa earphone.",
+        "reflectionQuestion": "Pendekatan tata kelola mana yang paling berkelanjutan untuk menjaga kenyamanan ruang bersama ini?",
+        "options": [
+          {
+            "id": "wc_01_opt_ostrom_norms",
+            "label": "Ajak pengguna rutin merumuskan 3 aturan jelas bersama + papan pengingat ramah & mekanisme teguran bertahap",
+            "rationaleAnalysis": "Anda menerapkan prinsip Ostrom: aturan dibuat bersama pengguna, batas jelas, dan akuntabilitas proporsional.",
+            "likelyConsequences": "Meningkatkan rasa memiliki sehingga aturan ditaati sukarela tanpa membutuhkan penjaga penuh waktu.",
+            "alternativePerspective": "Tetap diperlukan satu penanggung jawab bergilir atau kontak pengelola untuk menangani pelanggaran berulang yang membandel.",
+            "cognitiveBiases": [
+              "Bystander Effect",
+              "Authority Dependence"
+            ]
+          },
+          {
+            "id": "wc_01_opt_lock_paid",
+            "label": "Tutup akses gratis dan ubah menjadi ruang berbayar ketat dengan denda besar seketika",
+            "rationaleAnalysis": "Anda mengasumsikan hanya biaya masuk dan hukuman keras yang bisa menertibkan ruang publik.",
+            "likelyConsequences": "Kebisingan cepat turun, namun menyingkirkan warga berpenghasilan rendah yang paling membutuhkan akses belajar gratis.",
+            "alternativePerspective": "Iuran sukarela atau sistem reservasi sederhana tanpa tarif komersial bisa menertibkan kapasitas tanpa menutup akses.",
+            "cognitiveBiases": [
+              "Binary Thinking",
+              "Punitive Bias"
+            ]
+          },
+          {
+            "id": "wc_01_opt_do_nothing",
+            "label": "Biarkan saja karena ruang gratis memang wajar berantakan",
+            "rationaleAnalysis": "Anda menghindari usaha koordinasi karena menganggap perubahan sulit terjadi.",
+            "likelyConsequences": "Pengguna yang tertib perlahan meninggalkan ruang tersebut sehingga kondisi makin memburuk.",
+            "alternativePerspective": "Intervensi kecil yang disepakati pengguna sering cukup membalikkan tren tanpa konflik besar.",
+            "cognitiveBiases": [
+              "Learned Helplessness",
+              "Status Quo Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "wc_01_en_dec",
+        "title": "Overcrowding and Noise in a Free Community Study Room",
+        "contextPrompt": "A free neighborhood study room increasingly suffers from unattended bags reserving empty seats for hours and visitors playing audio without headphones.",
+        "reflectionQuestion": "Which governance approach best restores fairness without shutting people out?",
+        "options": [
+          {
+            "id": "wc_01_opt_ostrom_norms",
+            "label": "Co-create three clear norms with regular users, post visible reminders, and use gentle graduated nudges",
+            "rationaleAnalysis": "You apply Ostrom's commons principles: participatory rules, clear boundaries, and proportional accountability.",
+            "likelyConsequences": "Builds shared ownership and voluntary compliance without needing full-time security guards.",
+            "alternativePerspective": "Having a rotating volunteer coordinator still helps resolve rare persistent conflicts.",
+            "cognitiveBiases": [
+              "Bystander Effect",
+              "Authority Dependence"
+            ]
+          },
+          {
+            "id": "wc_01_opt_lock_paid",
+            "label": "End free access and convert it into a paid room with steep instant fines",
+            "rationaleAnalysis": "You assume only price barriers and harsh penalties enforce order.",
+            "likelyConsequences": "Reduces crowding quickly while excluding lower-income learners who rely on open community space.",
+            "alternativePerspective": "Simple time-limited seat markers or free sign-in slots manage capacity without paywalls.",
+            "cognitiveBiases": [
+              "Binary Thinking",
+              "Punitive Bias"
+            ]
+          },
+          {
+            "id": "wc_01_opt_do_nothing",
+            "label": "Do nothing because free shared spaces inevitably deteriorate",
+            "rationaleAnalysis": "You assume collective action will fail before trying.",
+            "likelyConsequences": "Considerate learners drift away, accelerating decline.",
+            "alternativePerspective": "Small shared norms often reverse commons erosion surprisingly fast.",
+            "cognitiveBiases": [
+              "Learned Helplessness",
+              "Status Quo Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wc_02",
+    "categoryId": "world_civics_environment",
+    "orderIndex": 2,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Literasi Kebijakan Publik: Insentif & Dampak Tak Terduga",
+        "summaryIntro": "Menilai kebijakan publik atau aturan organisasi bukan hanya dari niat baiknya, melainkan dari insentif dan efek lanjutan yang ditimbulkan.",
+        "conceptSections": [
+          {
+            "heading": "Niat Baik vs Struktur Insentif",
+            "body": "Setiap aturan atau kebijakan mengubah insentif—apa yang menjadi lebih menguntungkan atau lebih berisiko bagi masyarakat dan pelaksana. Kebijakan yang dirancang hanya berdasarkan niat moral tanpa memetakan bagaimana orang akan beradaptasi sering menghasilkan dampak yang bertolak belakang."
+          },
+          {
+            "heading": "Berpikir Tingkat Kedua (Second-Order Effects)",
+            "body": "Dampak tingkat pertama adalah efek langsung yang tampak segera. Dampak tingkat kedua adalah reaksi lanjutan ketika individu atau pasar menyesuaikan perilakunya terhadap aturan baru tersebut.",
+            "practicalExample": "Jika aturan kantor memberi bonus semata berdasarkan jumlah baris kode atau jumlah tiket yang ditutup cepat, pegawai bisa terdorong memecah pekerjaan kecil-kecil sehingga kualitas justru turun."
+          },
+          {
+            "heading": "Pentingnya Uji Coba Terbatas dan Evaluasi Data",
+            "body": "Kebijakan yang matang diuji dalam skala kecil lebih dulu, memantau indikator sampingan (bukan hanya satu angka target), serta membuka ruang revisi jika timbul dampak tak terduga."
+          }
+        ],
+        "keyTakeaways": [
+          "Evaluasi kebijakan dari insentif nyatanya, bukan hanya judul atau niat baiknya.",
+          "Selalu tanyakan 'lalu setelah orang beradaptasi, apa efek tingkat keduanya?'.",
+          "Uji coba terbatas dan pemantauan efek samping mencegah kegagalan skala besar."
+        ],
+        "references": [
+          {
+            "title": "American Government 3e — Understanding Public Policy",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/american-government-3e/pages/16-1-what-is-public-policy"
+          },
+          {
+            "title": "Principles of Economics 3e — How Incentives Matter",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/1-1-what-is-economics-and-why-is-it-important"
+          }
+        ],
+        "reflectionPrompt": "Aturan di sekolah, tempat kerja, atau kota Anda mana yang berniat baik tetapi memicu perilaku akal-akalan atau efek samping tak terduga?"
+      },
+      "en": {
+        "title": "Public Policy Literacy: Incentives & Unintended Effects",
+        "summaryIntro": "Evaluate public rules and workplace policies by the real incentives they create—not just their stated intentions.",
+        "conceptSections": [
+          {
+            "heading": "Good Intentions vs. Actual Incentives",
+            "body": "Every rule reshapes incentives—changing what pays off and what becomes costly. Policies built purely around admirable goals without mapping how people adapt frequently backfire."
+          },
+          {
+            "heading": "Thinking in Second-Order Effects",
+            "body": "First-order effects are immediate and obvious; second-order effects emerge as citizens, businesses, or teams adjust behavior around the new constraint.",
+            "practicalExample": "Rewarding support teams solely by ticket count closes tickets faster—but often encourages splitting one real issue into three quick fragments."
+          },
+          {
+            "heading": "Pilots, Side-Effect Metrics, and Iteration",
+            "body": "Effective policy design tests changes via small pilots, tracks balancing side-effect metrics alongside headline targets, and builds in clear review checkpoints."
+          }
+        ],
+        "keyTakeaways": [
+          "Judge rules by the behaviors they incentivize, not merely by stated intent.",
+          "Ask 'after people adapt, what second-order consequences follow?'.",
+          "Small pilots and balancing metrics catch unintended harm early."
+        ],
+        "references": [
+          {
+            "title": "American Government 3e — Understanding Public Policy",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/american-government-3e/pages/16-1-what-is-public-policy"
+          },
+          {
+            "title": "Principles of Economics 3e — How Incentives Matter",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/1-1-what-is-economics-and-why-is-it-important"
+          }
+        ],
+        "reflectionPrompt": "Recall a rule at work, school, or in public life meant to help, that accidentally encouraged gaming or side effects—why did that happen?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "wc_02_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang dimaksud dengan 'efek tingkat kedua' (second-order effect) dalam kebijakan?",
+          "options": [
+            "Reaksi lanjutan ketika masyarakat atau organisasi menyesuaikan perilaku terhadap aturan baru",
+            "Judul resmi peraturan yang diumumkan pemerintah",
+            "Biaya cetak dokumen kebijakan",
+            "Jumlah tanda tangan pada naskah aturan"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Kebijakan mengubah insentif sehingga respons adaptif sering memunculkan dampak lanjutan yang tidak langsung terlihat."
+        },
+        {
+          "id": "wc_02_id_q2",
+          "orderIndex": 2,
+          "questionText": "Jika sebuah tim hanya dinilai berdasarkan 'jumlah tiket layanan yang ditutup per hari', risiko tak terduga apa yang mungkin muncul?",
+          "options": [
+            "Masalah rumit bisa dipecah-pecah atau ditutup terburu-buru tanpa benar-benar selesai",
+            "Seluruh anggota tim akan berhenti memakai komputer",
+            "Jumlah masalah pelanggan otomatis turun menjadi nol",
+            "Kualitas dokumentasi selalu meningkat drastis"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Ketika satu angka dijadikan satu-satunya target insentif, orang cenderung mengoptimalkan angka itu mengorbankan kualitas substansi."
+        },
+        {
+          "id": "wc_02_id_q3",
+          "orderIndex": 3,
+          "questionText": "Mengapa uji coba skala kecil dan metrik penyeimbang dianjurkan sebelum menerapkan kebijakan secara luas?",
+          "options": [
+            "Untuk mendeteksi dampak tak terduga dan celah insentif sebelum biaya kesalahan membesar",
+            "Agar kebijakan tidak pernah dievaluasi setelah berlaku",
+            "Untuk menyembunyikan aturan dari publik",
+            "Agar tidak perlu memikirkan tujuan utama kebijakan"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Pilot terbatas dan metrik penyeimbang memungkinkan perbaikan berbasis bukti nyata."
+        }
+      ],
+      "en": [
+        {
+          "id": "wc_02_en_q1",
+          "orderIndex": 1,
+          "questionText": "What are 'second-order effects' when analyzing a policy?",
+          "options": [
+            "Follow-on outcomes triggered as people adapt their behavior to the new rule",
+            "The formal press headline announcing the policy",
+            "Document printing expenses",
+            "The number of pages in a regulation"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Rules shift incentives, causing behavioral adaptations beyond the immediate first-order target."
+        },
+        {
+          "id": "wc_02_en_q2",
+          "orderIndex": 2,
+          "questionText": "If an organization rewards staff strictly by 'tickets closed per day', what unintended effect often follows?",
+          "options": [
+            "Complex issues may be rushed or split superficially to inflate ticket counts",
+            "Every customer issue disappears permanently",
+            "Documentation depth automatically doubles",
+            "Staff stop using ticketing software"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Narrow single-metric incentives invite gaming at the expense of real resolution quality."
+        },
+        {
+          "id": "wc_02_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why do small pilots and balancing metrics improve policy rollouts?",
+          "options": [
+            "They surface unintended adaptations early while correction costs are still low",
+            "They eliminate future policy reviews",
+            "They hide rules from affected stakeholders",
+            "They replace clear objectives"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Testing small and watching side effects prevents costly large-scale backfires."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "wc_02_id_dec",
+        "title": "Mengusulkan Aturan Pengurangan Sampah Plastik di Komunitas",
+        "contextPrompt": "Anda memimpin panitia acara komunitas yang ingin mengurangi sampah botol plastik sekali pakai. Satu usulan adalah langsung melarang membawa botol apa pun dari luar tanpa menyediakan stasiun isi ulang air.",
+        "reflectionQuestion": "Bagaimana Anda memetakan dampak tingkat kedua sebelum menetapkan aturan acara?",
+        "options": [
+          {
+            "id": "wc_02_opt_refill_incentive",
+            "label": "Sediakan galon isi ulang air gratis + beri insentif membawa tumbler sebelum membatasi botol sekali pakai",
+            "rationaleAnalysis": "Anda menyelaraskan aturan dengan alternatif praktis agar perilaku peserta berubah alami tanpa rasa terhukum.",
+            "likelyConsequences": "Sampah plastik turun drastis dan peserta merasa nyaman karena akses air minum mudah.",
+            "alternativePerspective": "Tetap siapkan rencana cadangan botol ramah daur ulang dalam jumlah terbatas untuk peserta yang lupa agar tidak dehidrasi di cuaca panas.",
+            "cognitiveBiases": [
+              "First-Order Thinking",
+              "Availability Bias"
+            ]
+          },
+          {
+            "id": "wc_02_opt_ban_only",
+            "label": "Tetapkan larangan membawa botol dari luar tanpa titik isi ulang agar acara tampak tegas",
+            "rationaleAnalysis": "Anda mengutamakan ketegasan aturan di atas kertas dengan harapan peserta otomatis patuh.",
+            "likelyConsequences": "Peserta tetap haus lalu membeli minuman kemasan di luar area atau meninggalkan acara lebih cepat.",
+            "alternativePerspective": "Larangan tanpa fasilitas pengganti memindahkan masalah ke luar gerbang alih-alih menyelesaikannya.",
+            "cognitiveBiases": [
+              "Good-Intentions Fallacy",
+              "Tunnel Vision"
+            ]
+          },
+          {
+            "id": "wc_02_opt_drop_goal",
+            "label": "Batalkan target pengurangan plastik karena terlalu rumit memikirkan dampaknya",
+            "rationaleAnalysis": "Kerumitan logistik membuat Anda memilih kembali ke kebiasaan lama yang paling mudah.",
+            "likelyConsequences": "Persiapan panitia ringan, namun tumpukan sampah plastik sekali pakai tetap terulang.",
+            "alternativePerspective": "Uji coba sederhana di satu titik acara sudah cukup memberi pembelajaran tanpa beban logistik besar.",
+            "cognitiveBiases": [
+              "Status Quo Bias",
+              "Effort Aversion"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "wc_02_en_dec",
+        "title": "Designing a Plastic-Reduction Rule for a Local Event",
+        "contextPrompt": "You are organizing a community event and want to cut single-use plastic bottles. One proposal bans attendees from bringing any outside bottles without adding water refill stations.",
+        "reflectionQuestion": "How do you anticipate second-order effects before finalizing the policy?",
+        "options": [
+          {
+            "id": "wc_02_opt_refill_incentive",
+            "label": "Provide free water refill stations and encourage reusable tumblers before restricting disposables",
+            "rationaleAnalysis": "You align the policy with practical infrastructure so sustainable behavior becomes the easiest path.",
+            "likelyConsequences": "Single-use waste drops markedly while keeping attendees hydrated and supportive.",
+            "alternativePerspective": "Keeping a modest backup of recyclable cups prevents dehydration for visitors who forget a bottle.",
+            "cognitiveBiases": [
+              "First-Order Thinking",
+              "Availability Bias"
+            ]
+          },
+          {
+            "id": "wc_02_opt_ban_only",
+            "label": "Enforce a strict outside-bottle ban with no refill stations to signal strong commitment",
+            "rationaleAnalysis": "You focus on visible rule strictness assuming behavior will comply cleanly.",
+            "likelyConsequences": "Thirsty attendees either leave early or buy packaged drinks outside the gate—shifting waste instead of reducing it.",
+            "alternativePerspective": "Restrictions without viable alternatives usually trigger evasion or backlash.",
+            "cognitiveBiases": [
+              "Good-Intentions Fallacy",
+              "Tunnel Vision"
+            ]
+          },
+          {
+            "id": "wc_02_opt_drop_goal",
+            "label": "Drop plastic-reduction goals altogether because mapping side effects feels tedious",
+            "rationaleAnalysis": "Logistics complexity pushes a retreat to familiar habits.",
+            "likelyConsequences": "Easy setup today alongside the usual pile of single-use waste.",
+            "alternativePerspective": "Piloting one refill hub tests feasibility without overwhelming organizers.",
+            "cognitiveBiases": [
+              "Status Quo Bias",
+              "Effort Aversion"
+            ]
+          }
+        ]
+      }
+    }
+  }
+]
