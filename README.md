@@ -1,55 +1,27 @@
-# CUYA DAILY — Android Native (Stage 1)
+# CUYA DAILY — Everyday Growth Platform (Web / React)
 
 **Developer:** SURYA ALFARIZKY — ITSME.CUYA  
-**Official Identity:** `com.cuya.daily` · Version `1.0.0` (`versionCode = 1`)  
-**Tagline:** *Learn Something. Do Something. Grow Every Day.*  
-**Learning Loop:** `Learn → Think → Apply → Reflect → Grow`
+**Tagline:** *Discover. Think. Do. Grow.*  
+**Growth Loop:** `Discover → Think → Decide → Do → Grow`
 
-CUYA DAILY is an offline-first Android Native learning application built with **Kotlin**, **Jetpack Compose**, **Material 3 (Ocean Blue)**, **Room**, and **DataStore**. Stage 1 operates 100% locally with **Rp0 operational cost**, zero mandatory login, zero ads/paywalls, and zero `INTERNET` permission.
+CUYA DAILY is an offline-first, bilingual (`id` / `en`) Everyday Growth Platform built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS v4** (Ocean Blue design system). All lessons, interactive explorations, Think Labs, micro-experiments, Decision Labs, and private growth records run locally in your browser via `localStorage` with zero mandatory sign-in or backend dependencies.
 
----
+## Key Capabilities
 
-## Key Capabilities (Stage 1 Offline Core)
+- **12 Bilingual Discovery Topics (`id` & `en`)** across 6 Everyday Life Pillars (`Digital Intelligence`, `Thinking & Decision Making`, `Personal Growth & Habits`, `Money & Value Craft`, `Science, Tech & AI`, `World, Civics & Environment`).
+- **4-Stage Topic Flow:**
+  1. **Explore:** Step-by-step Interactive Concept Explorer, Instinct vs. Intentional comparison, embedded Micro-Experiment, Key Takeaways, and licensed References.
+  2. **Think Check:** Comprehension quiz with instant scoring, per-question explanations, and celebration milestone on 100%.
+  3. **Decision Lab:** Interactive Situation Map, reasoning driver tags, trade-off analysis, short vs. long-term consequences, alternative perspective, and cognitive bias radar.
+  4. **Reflect:** Private personal reflection notes persisted locally.
+- **5-Tab Workspace + Supporting Views:** `Home`, `Explore`, `Challenge` (`Think Labs`, `Do Experiments`, `Decision Labs`), `Progress` (28-day heatmap, 7-day bar chart, badges, activity timeline), `Profile`, plus `Saved Bookmarks` (with undo removal) and `Settings`.
+- **Comfort & Privacy:** Light, Dark, and System theme modes; live Reader Font Scale (`0.85x–1.40x`); full Indonesian & English switch; reset preferences and erase local progress controls.
 
-- **12 Original Bilingual Lessons (`id` & `en`)** across 6 knowledge categories (`Digital Intelligence`, `Thinking & Decision Making`, `Life & Personal Development`, `Money & Entrepreneurship`, `Science & Technology`, `World, Civics & Environment`).
-- **4-Stage Learning Flow per Lesson:**
-  1. **Concept Summary** (3–5 minute read, practical examples, key takeaways, licensed references).
-  2. **Comprehension Quiz** (3–4 questions per lesson with per-question explanations and best-score tracking).
-  3. **1-Step Decision Lab** (non-absolutist dilemma with rationale analysis, likely consequences, alternative perspective, and cognitive biases).
-  4. **Personal Reflection & Completion** (private local notes stored in Room).
-- **5-Tab Navigation:** `Home`, `Learn` (debounced offline search + category filters), `Challenge` (quiz & Decision Lab readiness), `Progress` (mastery + history), `Profile`, plus supporting `Bookmarks` (with Undo snackbar) and `Settings`.
-- **Accessibility & Comfort:** Light, Dark, and System themes; live Reader Font Scale (`0.85x–1.40x`); `48.dp` minimum touch targets; WCAG AA contrast tokens; tuned for **3 GB RAM** devices across **Android 6.0 (API 23) – Android 17**.
-
----
-
-## Toolchain
-
-| Component | Version | Notes |
-| :--- | :--- | :--- |
-| Gradle Wrapper | `9.3.1` | Included (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) |
-| Android Gradle Plugin | `9.1.1` | Supports modern Compose & KSP 2.x |
-| Kotlin | `2.4.21` | Built-in AGP 9.x Kotlin + Compose & Serialization plugins |
-| KSP | `2.3.6` | Room annotation processing (`exportSchema = true`) |
-| `minSdk` / `compileSdk` / `targetSdk` | `23` / `36` / `36` | Android 6.0 Marshmallow through Android 16 |
-
----
-
-## Opening & Building
+## Development
 
 ```bash
-./gradlew :app:testDebugUnitTest
-./gradlew :app:lintDebug
-./gradlew :app:assembleDebug
+npm install
+npm run dev      # Starts Vite dev server on http://0.0.0.0:3000
+npm run lint     # TypeScript check + ESLint
+npm run build    # Production bundle in dist/
 ```
-
----
-
-## Documentation Index
-
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module layout, StateFlow lifecycle, 5-tab navigation, and 3 GB RAM tuning
-- [`docs/DATABASE_AND_MIGRATION.md`](docs/DATABASE_AND_MIGRATION.md) — Room schema v1, DAOs, `@Upsert` seeding, DataStore, and migration rules
-- [`docs/TESTING_AND_QA.md`](docs/TESTING_AND_QA.md) — JVM unit tests, Room instrumented tests, and API 23–36 QA checklist
-- [`docs/CONTENT_REVIEW_AND_ATTRIBUTION.md`](docs/CONTENT_REVIEW_AND_ATTRIBUTION.md) — Content inventory, sources, and open licenses
-- [`docs/STAGE_1_FINAL_AUDIT.md`](docs/STAGE_1_FINAL_AUDIT.md) — Technical audit report & verification boundaries
-- [`docs/DEVELOPMENT_CHECKPOINT.md`](docs/DEVELOPMENT_CHECKPOINT.md) — Official identity audit, Stage 1 checkpoint, CI status & next steps
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Engineering and content contribution guidelines

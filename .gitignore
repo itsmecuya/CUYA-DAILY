@@ -1,30 +1,13 @@
-# Gradle build & cache outputs
-.gradle/
-build/
-app/build/
-captures/
-.cxx/
+# Dependencies & build outputs
+node_modules/
+dist/
+.tmp-test/
 
-# Local machine configuration & signing secrets
-local.properties
-*.jks
-*.keystore
+# Local environment files
 .env*
 !.env.example
 
-# Android Studio / IntelliJ workspace files
-.idea/
-*.iml
-.navigation/
-.kotlin/
-
-# Build artifacts
-*.apk
-*.aab
-*.ap_
-*.dex
-
-# OS & logs
+# Editor & OS files
 .DS_Store
 Thumbs.db
 *.log
