@@ -112,6 +112,28 @@ class CuyaNavigationPersistenceTest {
     }
 
     @Test
+    fun knowledgeMapRoutePreservesFocusLessonDomainFilterAndReturnTab() {
+        val navWithFocus = CuyaNavState()
+            .navigateTab(CuyaTab.PROGRESS)
+            .openKnowledgeMap(focusLessonId = "di_01", domainFilter = "science_technology")
+
+        val restored = roundTripNav(navWithFocus)
+        assertEquals(
+            RouteState.KnowledgeMap(focusLessonId = "di_01", domainFilter = "science_technology"),
+            restored.route,
+        )
+        assertEquals(CuyaTab.PROGRESS, restored.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.PROGRESS), restored.goBackToTab().route)
+
+        val navUnfiltered = CuyaNavState()
+            .openLearn("money_entrepreneurship")
+            .openKnowledgeMap()
+        val restoredUnfiltered = roundTripNav(navUnfiltered)
+        assertEquals(RouteState.KnowledgeMap(focusLessonId = null, domainFilter = null), restoredUnfiltered.route)
+        assertEquals(CuyaTab.LEARN, restoredUnfiltered.returnTab)
+    }
+
+    @Test
     fun malformedSavedPayloadFallsBackGracefullyToSafeDefaults() {
         val emptyPayload = CuyaNavState.Saver.restore(emptyList<String>())
         assertEquals(RouteState.Tab(CuyaTab.HOME), emptyPayload?.route)

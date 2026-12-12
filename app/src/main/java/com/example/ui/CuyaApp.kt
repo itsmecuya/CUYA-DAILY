@@ -57,6 +57,7 @@ import com.example.model.LessonStage
 import com.example.ui.screens.BookmarksScreen
 import com.example.ui.screens.ChallengeScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.KnowledgeMapScreen
 import com.example.ui.screens.LearnScreen
 import com.example.ui.screens.LessonDetailScreen
 import com.example.ui.screens.OnboardingScreen
@@ -113,6 +114,10 @@ fun CuyaApp(
 
     fun openReview(lessonId: String) {
         navState = navState.openReview(lessonId = lessonId)
+    }
+
+    fun openKnowledgeMap(focusLessonId: String? = null, domainFilter: String? = null) {
+        navState = navState.openKnowledgeMap(focusLessonId = focusLessonId, domainFilter = domainFilter)
     }
 
     fun openLearn(categoryId: String? = null) {
@@ -283,6 +288,7 @@ fun CuyaApp(
                                 viewModel.showNotice(state.strings.lessonReflectionSaved)
                             },
                             onOpenReview = ::openReview,
+                            onOpenKnowledgeMap = ::openKnowledgeMap,
                         )
 
                         CuyaTab.LEARN -> LearnScreen(
@@ -306,6 +312,7 @@ fun CuyaApp(
                                 )
                             },
                             onOpenReview = ::openReview,
+                            onOpenKnowledgeMap = ::openKnowledgeMap,
                         )
 
                         CuyaTab.CHALLENGE -> ChallengeScreen(
@@ -325,6 +332,7 @@ fun CuyaApp(
                             onClearAllData = viewModel::clearAllPrivateData,
                             onShowNotice = viewModel::showNotice,
                             onOpenReview = ::openReview,
+                            onOpenKnowledgeMap = ::openKnowledgeMap,
                         )
 
                         CuyaTab.PROFILE -> ProfileScreen(
@@ -389,6 +397,7 @@ fun CuyaApp(
                             onOpenLesson = ::openLesson,
                             onOpenChallenge = ::openChallenge,
                             onOpenReview = ::openReview,
+                            onOpenKnowledgeMap = ::openKnowledgeMap,
                         )
                     }
 
@@ -412,6 +421,17 @@ fun CuyaApp(
                                     confidence = conf,
                                 )
                             },
+                        )
+                    }
+
+                    is RouteState.KnowledgeMap -> {
+                        KnowledgeMapScreen(
+                            state = state,
+                            initialFocusLessonId = current.focusLessonId,
+                            initialDomainFilter = current.domainFilter,
+                            onBack = ::goBackToTab,
+                            onOpenLesson = ::openLesson,
+                            onOpenReview = ::openReview,
                         )
                     }
                         }

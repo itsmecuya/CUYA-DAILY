@@ -2,6 +2,37 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.0.3-graph] — Cross-Domain Intelligence, Knowledge Connection & Personal Growth Graph
+
+### Added — Knowledge Connection & Personal Growth Graph Engine (`KnowledgeConnectionEngine.kt`)
+- **Evidence-Grounded Curated Conceptual Graph (`28` links across all `18` topics and `6` domains)**:
+  - Structured typed relations (`PREREQUISITE`, `BUILDS_ON`, `COMPLEMENTS`, `APPLIES_TO`, `CONTRASTS_WITH`, `CAUSES_OR_INFLUENCES`) with relevance tiers (`FOUNDATIONAL`, `HIGH`, `MEDIUM`), full Indonesian & English explanations, explicit catalog evidence basis, and practical everyday transfer examples.
+  - Graph validator (`validateTopicConnections`) automatically rejects blank IDs, self-loops, missing catalog IDs, incomplete bilingual explanations, duplicate `(source, target, type)` links, and directed circular dependencies across `PREREQUISITE`/`BUILDS_ON`.
+- **Strict Separation of Catalog Structure vs. Personal Mastery (`TopicNodeStatus`)**:
+  - Maps real activity evidence onto `NOT_STARTED`, `STARTED`, `COMPLETED`, `REVIEWED`, `RETAINED`, `MASTERED`, and `NEEDS_REINFORCEMENT` aligned with `AdaptiveReviewEngine`. Viewing screens never increments personal mastery; zero-activity users retain 0 personal progress while exploring the full catalog knowledge map.
+- **Cross-Domain Priority Recommendation Engine (`computeCrossDomainRecommendations`)**:
+  - Preserves deterministic non-colliding priority order: `DUE_REVIEW` → `UNFINISHED_STARTED` → `PREREQUISITE_NEEDED` → `CONNECTED_EXPANSION` → `CROSS_DOMAIN_BRIDGE`, deduplicated with `excludeLessonIds` so Home cards never overlap.
+- **Conservative Cross-Domain Growth Insights (`computeCrossDomainGrowthInsights`)**:
+  - Surfaces only locally verifiable cross-domain bridges, missing prerequisites, ready cross-domain transfers, and reinforcement needs with explicit local evidence, timeframe, data sufficiency (`INSUFFICIENT` / `LOW` / `GOOD`), and working navigation actions.
+
+### Added — Interactive Visual Knowledge Map & Previews (`KnowledgeMapScreen.kt`, `KnowledgeMapPreviews.kt`, `CuyaNavigation.kt`)
+- **Full Interactive `KnowledgeMapScreen`**:
+  - Dual exploration modes (**Full Map** overview vs. **Topic Focus Subgraph**), 6-domain filter chips, clear structure-vs-personal status banner, status & relationship legends, interactive Compose `Canvas` network graph paired with `>=48dp` accessible topic chips, and a rich Topic Inspector panel (incoming foundations, outgoing cross-domain transfers, practical transfer examples, and working `Open Topic` / `Decision Lab` / `Retention Review` / `Focus Subgraph` actions).
+  - Responsive `BoxWithConstraints` layout switching cleanly to a two-pane canvas + inspector layout at `>=720dp` and stacked layout on compact screens, complete with `BackHandler` and Bundle-safe `RouteState.KnowledgeMap` persistence (`CuyaNavState.Saver`).
+  - Added 5 compiled Compose `@Preview`s covering Compact Empty Light, Compact Dark Populated, Medium Foldable, Expanded Tablet Two-Pane, and Narrow `320dp` (`fontScale = 1.3f`).
+
+### Integrated — Calm Cross-App Experience (`HomeScreen.kt`, `LearnScreen.kt`, `LessonDetailScreen.kt`, `ProgressScreen.kt`, `CuyaViewModel.kt`)
+- **Memoized Graph State (`CuyaViewModel`)**: Builds `knowledgeGraph` and `crossDomainRecommendations` once per UI state emission without redundant recomputation during Compose recompositions.
+- **Home (`HomeScreen.kt`, `HomeSections.kt`)**: Integrates cross-domain recommendations into `resolveHomeNextStep` without colliding with `PrimaryFocusCard` and adds a compact Knowledge Map entry card in `DiscoverySection`.
+- **Explore (`LearnScreen.kt`)**: Adds **Smart Cross-Domain Next Steps** with relationship badges and a direct Interactive Knowledge Map entry button.
+- **Lesson Detail (`LessonDetailScreen.kt`)**: Adds a **Cross-Domain Connections** card in `LessonStage.LEARN` with 1-tap related topic opening and `Inspect in Knowledge Map`.
+- **Progress (`ProgressScreen.kt`, `CuyaSignatureComponents.kt`)**: Upgrades `CuyaMindMapCard` with active cross-domain bridge count + `Open Full Map` action, and adds `CrossDomainInsightsCard`.
+- **Bilingual Copy (`ExperienceStrings.kt`)**: Grouped all 46 Indonesian/English cross-domain strings cleanly inside `CrossDomainExperienceStrings`.
+
+### Verified (`91/91` JVM Unit Tests PASS across `11` Suites)
+- Added `KnowledgeConnectionEngineTest` (`7` tests) covering link validation/cycle rejection, real 18-topic catalog validation across all 6 domains, zero-activity & mastery separation, priority ordering & non-collision, conservative insights, bilingual ID/EN parity, and 120-node / 480-edge performance (`<1000ms`), plus extended `CuyaNavigationPersistenceTest` (`8` tests).
+- `compile_applet` (debug build + Compose `@Preview`s) **PASS**; `./gradlew :app:testDebugUnitTest --rerun-tasks` **PASS (`91/91` across `11` suites)**. Visual preview rendering / physical device QA & `assembleRelease` **NOT RUN** in this sandbox turn.
+
 ## [1.0.2-retention] — Adaptive Learning, Spaced Repetition & Knowledge Retention Engine
 
 ### Added — Adaptive Review & Knowledge Retention Engine (`AdaptiveReviewEngine.kt`, `LearningModels.kt`)

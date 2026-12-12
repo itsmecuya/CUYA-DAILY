@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
@@ -54,6 +55,7 @@ import com.example.domain.pickRecommendedLessons
 import com.example.i18n.ExperienceStrings
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
+import com.example.i18n.relationshipTypeLabel
 import com.example.model.LessonStage
 import com.example.model.MasteryStage
 import com.example.ui.CuyaUiState
@@ -81,6 +83,7 @@ fun LearnScreen(
     onOpenLesson: (String, LessonStage) -> Unit,
     onToggleBookmark: (String) -> Unit,
     onOpenReview: (String) -> Unit = {},
+    onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -292,10 +295,43 @@ fun LearnScreen(
                 }
             }
 
-            // Recommended
-            if (recommendedLessons.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CuyaSectionHeader(title = exp.exploreRecommendedHeader, subtitle = exp.exploreRecommendedSubtitle)
+            // Cross-Domain Smart Recommendations & Knowledge Map Shortcut
+            val crossDomainRecs = state.crossDomainRecommendations
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                CuyaSectionHeader(
+                    title = if (crossDomainRecs.isNotEmpty()) exp.crossDomain.learnCrossDomainTitle else exp.exploreRecommendedHeader,
+                    subtitle = if (crossDomainRecs.isNotEmpty()) exp.crossDomain.learnCrossDomainSubtitle else exp.exploreRecommendedSubtitle,
+                    trailing = {
+                        TextButton(
+                            onClick = { onOpenKnowledgeMap(null, selectedCategoryId) },
+                            modifier = Modifier.testTag("learn_open_knowledge_map_button"),
+                        ) {
+                            Icon(Icons.Outlined.Hub, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(exp.crossDomain.homeKnowledgeMapAction, style = MaterialTheme.typography.labelMedium)
+                        }
+                    },
+                )
+                if (crossDomainRecs.isNotEmpty()) {
+                    crossDomainRecs.take(3).forEach { rec ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val prefix = rec.relationshipType?.let { "${relationshipTypeLabel(exp, it)} • " }.orEmpty()
+                            Text(
+                                text = "$prefix${rec.reason}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                            CuyaLessonCard(
+                                lesson = rec.lesson,
+                                strings = strings,
+                                exp = exp,
+                                onOpen = { onOpenLesson(rec.lesson.id, rec.targetStage) },
+                                onToggleBookmark = { onToggleBookmark(rec.lesson.id) },
+                            )
+                        }
+                    }
+                } else {
                     recommendedLessons.forEach { rec ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(

@@ -10,8 +10,12 @@ import com.example.connectivity.runServiceDiagnostic
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
 import com.example.domain.AdaptiveReviewSessionSpec
+import com.example.domain.CrossDomainRecommendation
+import com.example.domain.KnowledgeGraphModel
 import com.example.domain.RetentionAnalyticsSummary
+import com.example.domain.buildPersonalKnowledgeGraph
 import com.example.domain.buildReviewSessionSpec
+import com.example.domain.computeCrossDomainRecommendations
 import com.example.domain.computeNextReviewSchedule
 import com.example.domain.computeRetentionAnalytics
 import com.example.domain.computeReviewScorePercent
@@ -70,6 +74,15 @@ data class CuyaUiState(
         growthLogs = emptyList(),
         focusCategoryIds = emptyList(),
     ),
+    val knowledgeGraph: KnowledgeGraphModel = buildPersonalKnowledgeGraph(
+        categories = emptyList(),
+        lessons = emptyList(),
+        activity = StoredActivityData(),
+        growthLogs = emptyList(),
+        focusCategoryIds = emptyList(),
+        language = AppLanguage.ID,
+    ),
+    val crossDomainRecommendations: List<CrossDomainRecommendation> = emptyList(),
     val notice: String? = null,
 )
 
@@ -215,6 +228,24 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             focusCategoryIds = prefs.focusCategoryIds,
         )
 
+        val knowledgeGraph = buildPersonalKnowledgeGraph(
+            categories = categories,
+            lessons = lessons,
+            activity = act,
+            growthLogs = prefs.growthActionLogs,
+            focusCategoryIds = prefs.focusCategoryIds,
+            language = lang,
+            retentionAnalytics = retentionAnalytics,
+        )
+
+        val crossDomainRecommendations = computeCrossDomainRecommendations(
+            graph = knowledgeGraph,
+            retentionAnalytics = retentionAnalytics,
+            focusCategoryIds = prefs.focusCategoryIds,
+            language = lang,
+            limit = 6,
+        )
+
         return CuyaUiState(
             isLoaded = true,
             preferences = prefs,
@@ -231,6 +262,8 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             completedLessonCount = lessons.count { it.isCompleted },
             bookmarkCount = act.bookmarks.size,
             retentionAnalytics = retentionAnalytics,
+            knowledgeGraph = knowledgeGraph,
+            crossDomainRecommendations = crossDomainRecommendations,
             notice = notice,
         )
     }

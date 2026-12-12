@@ -19,6 +19,10 @@ sealed interface RouteState {
     data object Settings : RouteState
     data class Lesson(val lessonId: String, val initialStage: LessonStage) : RouteState
     data class Review(val lessonId: String) : RouteState
+    data class KnowledgeMap(
+        val focusLessonId: String? = null,
+        val domainFilter: String? = null,
+    ) : RouteState
 }
 
 data class CuyaNavState(
@@ -47,6 +51,20 @@ data class CuyaNavState(
         val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
         return copy(
             route = RouteState.Review(lessonId = lessonId),
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openKnowledgeMap(
+        focusLessonId: String? = null,
+        domainFilter: String? = null,
+    ): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.KnowledgeMap(
+                focusLessonId = focusLessonId?.takeIf { it.isNotBlank() },
+                domainFilter = domainFilter?.takeIf { it.isNotBlank() },
+            ),
             returnTab = nextReturnTab,
         )
     }
@@ -97,6 +115,7 @@ data class CuyaNavState(
         private const val ROUTE_SETTINGS = "settings"
         private const val ROUTE_LESSON = "lesson"
         private const val ROUTE_REVIEW = "review"
+        private const val ROUTE_KNOWLEDGE_MAP = "knowledge_map"
 
         val Saver: Saver<CuyaNavState, Any> = listSaver(
             save = { state ->
@@ -106,6 +125,11 @@ data class CuyaNavState(
                     RouteState.Settings -> listOf(ROUTE_SETTINGS, "", "")
                     is RouteState.Lesson -> listOf(ROUTE_LESSON, r.lessonId, r.initialStage.name)
                     is RouteState.Review -> listOf(ROUTE_REVIEW, r.lessonId, "")
+                    is RouteState.KnowledgeMap -> listOf(
+                        ROUTE_KNOWLEDGE_MAP,
+                        r.focusLessonId.orEmpty(),
+                        r.domainFilter.orEmpty(),
+                    )
                 }
                 listOf(
                     encodedRoute[0],
@@ -146,6 +170,12 @@ data class CuyaNavState(
                         } else {
                             RouteState.Tab(returnTab)
                         }
+                    }
+                    ROUTE_KNOWLEDGE_MAP -> {
+                        RouteState.KnowledgeMap(
+                            focusLessonId = arg1.ifBlank { null },
+                            domainFilter = arg2.ifBlank { null },
+                        )
                     }
                     else -> RouteState.Tab(CuyaTab.HOME)
                 }

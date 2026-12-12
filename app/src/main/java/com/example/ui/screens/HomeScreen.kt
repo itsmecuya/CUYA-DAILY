@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.CrossDomainRecommendation
 import com.example.domain.PersonalInsight
 import com.example.domain.RecommendedLesson
 import com.example.domain.computeAchievements
@@ -67,6 +68,7 @@ fun HomeScreen(
     onOpenProgress: () -> Unit,
     onSaveReflection: (String, String) -> Unit,
     onOpenReview: (String) -> Unit = {},
+    onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val lang = state.preferences.language
     val experiments = remember(lang) { catalog.microExperiments(lang) }
@@ -86,6 +88,7 @@ fun HomeScreen(
         onOpenProgress = onOpenProgress,
         onSaveReflection = onSaveReflection,
         onOpenReview = onOpenReview,
+        onOpenKnowledgeMap = onOpenKnowledgeMap,
     )
 }
 
@@ -105,6 +108,7 @@ fun HomeScreenContent(
     nowMsOverride: Long? = null,
     hourOverride: Int? = null,
     onOpenReview: (String) -> Unit = {},
+    onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -152,13 +156,14 @@ fun HomeScreenContent(
         }
     }
 
-    val nextStep = remember(primaryRec, secondaryRec, nextLoopTopics, prefs.focusCategoryIds, exp) {
+    val nextStep = remember(primaryRec, secondaryRec, nextLoopTopics, prefs.focusCategoryIds, exp, state.crossDomainRecommendations) {
         resolveHomeNextStep(
             primaryRec = primaryRec,
             secondaryRec = secondaryRec,
             nextLoopTopics = nextLoopTopics,
             focusCategoryIds = prefs.focusCategoryIds,
             exp = exp,
+            crossDomainRecommendations = state.crossDomainRecommendations,
         )
     }
 
@@ -355,6 +360,8 @@ fun HomeScreenContent(
                     onOpenLesson = onOpenLesson,
                     onOpenLearn = onOpenLearn,
                     onOpenProgress = onOpenProgress,
+                    totalConnectionsCount = state.knowledgeGraph.totalConnectionsCount,
+                    onOpenKnowledgeMap = onOpenKnowledgeMap,
                 )
             } else {
                 // TIER 2 — SECONDARY
@@ -413,6 +420,8 @@ fun HomeScreenContent(
                     onOpenLesson = onOpenLesson,
                     onOpenLearn = onOpenLearn,
                     onOpenProgress = onOpenProgress,
+                    totalConnectionsCount = state.knowledgeGraph.totalConnectionsCount,
+                    onOpenKnowledgeMap = onOpenKnowledgeMap,
                 )
             }
 
@@ -427,6 +436,7 @@ internal fun resolveHomeNextStep(
     nextLoopTopics: List<LessonSummary>,
     focusCategoryIds: List<String>,
     exp: ExperienceStrings,
+    crossDomainRecommendations: List<CrossDomainRecommendation> = emptyList(),
 ): SecondaryNextStep? {
     if (primaryRec == null) return null
     val primaryId = primaryRec.lesson.id
@@ -437,6 +447,19 @@ internal fun resolveHomeNextStep(
             lesson = secondaryRec.lesson,
             reason = secondaryRec.reason,
             targetStage = secondaryRec.targetStage,
+        )
+    }
+
+    val crossDomainBridge = crossDomainRecommendations.firstOrNull {
+        it.lesson.id != primaryId &&
+            it.lesson.categoryId != primaryCategoryId &&
+            !it.lesson.isCompleted
+    }
+    if (crossDomainBridge != null) {
+        return SecondaryNextStep(
+            lesson = crossDomainBridge.lesson,
+            reason = crossDomainBridge.reason,
+            targetStage = crossDomainBridge.targetStage,
         )
     }
 

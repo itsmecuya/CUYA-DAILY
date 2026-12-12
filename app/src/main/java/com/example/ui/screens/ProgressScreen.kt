@@ -58,6 +58,7 @@ import com.example.data.CuyaCatalogRepository
 import com.example.domain.RetentionAnalyticsSummary
 import com.example.domain.RetentionTrendDirection
 import com.example.domain.computeAchievements
+import com.example.domain.computeCrossDomainGrowthInsights
 import com.example.domain.computeHeatmapDays
 import com.example.domain.computeMindMapNodes
 import com.example.domain.computePersonalInsights
@@ -84,6 +85,7 @@ import com.example.ui.components.AnimatedProgressRing
 import com.example.ui.components.CategoryVisualEmblem
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ConsistencyHeatmapGrid
+import com.example.ui.components.CrossDomainInsightsCard
 import com.example.ui.components.CuyaMindMapCard
 import com.example.ui.components.CuyaSectionHeader
 import com.example.ui.components.EmptyStateCard
@@ -111,6 +113,7 @@ fun ProgressScreen(
     onClearAllData: () -> Unit,
     onShowNotice: (String) -> Unit,
     onOpenReview: (String) -> Unit = {},
+    onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -151,6 +154,9 @@ fun ProgressScreen(
             dueReviewTopicId = topDue?.lesson?.id,
             dueReviewTopicTitle = topDue?.lesson?.title,
         )
+    }
+    val crossDomainInsights = remember(state.knowledgeGraph, prefs.language) {
+        computeCrossDomainGrowthInsights(state.knowledgeGraph, prefs.language)
     }
     val adventureSteps = remember(state.lessons, prefs.growthActionLogs, prefs.language) {
         computeSevenDayAdventure(state.lessons, prefs.growthActionLogs, prefs.language)
@@ -329,7 +335,7 @@ fun ProgressScreen(
             onOpenReview = onOpenReview,
         )
 
-        // Signature Experiences: Personal Intelligence, Mind Map & 7-Step Adventure
+        // Signature Experiences: Personal Intelligence, Cross-Domain Insights, Mind Map & 7-Step Adventure
         PersonalIntelligenceCard(
             insights = personalInsights,
             language = prefs.language,
@@ -337,10 +343,26 @@ fun ProgressScreen(
             onOpenLesson = { lessonId -> onOpenLesson(lessonId, LessonStage.LEARN) },
         )
 
+        CrossDomainInsightsCard(
+            insights = crossDomainInsights,
+            exp = exp,
+            language = prefs.language,
+            onOpenLesson = { lessonId -> onOpenLesson(lessonId, LessonStage.LEARN) },
+            onOpenCategory = onOpenLearn,
+            onOpenKnowledgeMap = { lessonId -> onOpenKnowledgeMap(lessonId, null) },
+        )
+
         CuyaMindMapCard(
             nodes = mindMapNodes,
             language = prefs.language,
-            onSelectCategory = onOpenLearn,
+            onSelectCategory = { catId -> onOpenKnowledgeMap(null, catId) },
+            onOpenFullMap = { onOpenKnowledgeMap(null, null) },
+            openFullMapLabel = exp.crossDomain.progressOpenKnowledgeMapAction,
+            crossDomainSubtitle = fmt2(
+                exp.crossDomain.progressCrossDomainSummaryFormat,
+                state.knowledgeGraph.exploredCrossDomainBridgesCount,
+                state.knowledgeGraph.totalConnectionsCount,
+            ),
         )
 
         SevenDayAdventureCard(

@@ -203,6 +203,7 @@ data class ExperienceStrings(
     val lessonDecisionOutcomeTitle: String,
     val lessonReflectSummaryReady: String,
     val retention: RetentionExperienceStrings,
+    val crossDomain: CrossDomainExperienceStrings,
 ) {
     val reviewSessionTitle: String get() = retention.reviewSessionTitle
     val reviewStepRetrievalBadge: String get() = retention.reviewStepRetrievalBadge
@@ -381,6 +382,55 @@ data class RetentionExperienceStrings(
     val lessonReviewStatusDue: String,
     val lessonReviewStatusUpcomingFormat: String,
     val lessonReviewStartAction: String,
+)
+
+data class CrossDomainExperienceStrings(
+    val knowledgeMapTitle: String,
+    val knowledgeMapSubtitle: String,
+    val knowledgeMapOverviewMode: String,
+    val knowledgeMapSubgraphMode: String,
+    val knowledgeMapAllDomainsFilter: String,
+    val knowledgeMapStructureBannerFormat: String,
+    val knowledgeMapPersonalBannerFormat: String,
+    val knowledgeMapEmptyPersonalNote: String,
+    val knowledgeMapLegendTitle: String,
+    val knowledgeMapSelectedTopicHeader: String,
+    val knowledgeMapNoSelectionHint: String,
+    val knowledgeMapIncomingHeader: String,
+    val knowledgeMapOutgoingHeader: String,
+    val knowledgeMapNoConnectionsForTopic: String,
+    val knowledgeMapOpenTopicAction: String,
+    val knowledgeMapStartReviewAction: String,
+    val knowledgeMapOpenDecisionLabAction: String,
+    val knowledgeMapFocusSubgraphAction: String,
+    val knowledgeMapExampleLabel: String,
+    val knowledgeMapEvidenceLabel: String,
+    val knowledgeMapStatusNotStarted: String,
+    val knowledgeMapStatusStarted: String,
+    val knowledgeMapStatusCompleted: String,
+    val knowledgeMapStatusReviewed: String,
+    val knowledgeMapStatusRetained: String,
+    val knowledgeMapStatusMastered: String,
+    val knowledgeMapStatusNeedsReinforcement: String,
+    val relPrerequisite: String,
+    val relBuildsOn: String,
+    val relComplements: String,
+    val relAppliesTo: String,
+    val relContrastsWith: String,
+    val relCausesOrInfluences: String,
+    val lessonConnectionsTitle: String,
+    val lessonConnectionsSubtitle: String,
+    val lessonConnectionsEmpty: String,
+    val lessonConnectionsOpenMapAction: String,
+    val learnCrossDomainTitle: String,
+    val learnCrossDomainSubtitle: String,
+    val learnOpenKnowledgeMapAction: String,
+    val progressOpenKnowledgeMapAction: String,
+    val progressCrossDomainSummaryFormat: String,
+    val progressCrossDomainInsightsTitle: String,
+    val progressCrossDomainInsightsSubtitle: String,
+    val homeKnowledgeMapAction: String,
+    val homeKnowledgeMapSubtitleFormat: String,
 )
 
 val IndonesianExperienceStrings = ExperienceStrings(
@@ -669,6 +719,54 @@ val IndonesianExperienceStrings = ExperienceStrings(
     lessonReviewStatusDue = "Topik ini jatuh tempo untuk latihan mengingat aktif.",
     lessonReviewStatusUpcomingFormat = "Jadwal review retensi berikutnya: %d hari lagi.",
         lessonReviewStartAction = "Review Retensi",
+    ),
+    crossDomain = CrossDomainExperienceStrings(
+        knowledgeMapTitle = "Peta Pengetahuan & Koneksi",
+        knowledgeMapSubtitle = "Amati bagaimana 18 topik lintas 6 area kehidupan saling terhubung dan berkembang dari aktivitas nyata Anda.",
+        knowledgeMapOverviewMode = "Peta Penuh",
+        knowledgeMapSubgraphMode = "Fokus Topik",
+        knowledgeMapAllDomainsFilter = "Semua Domain",
+        knowledgeMapStructureBannerFormat = "Struktur Katalog: %1\$d topik • %2\$d koneksi tervalidasi (%3\$d lintas domain)",
+        knowledgeMapPersonalBannerFormat = "Progres Pribadi: %1\$d/%2\$d area aktif • %3\$d jembatan lintas domain terjalin",
+        knowledgeMapEmptyPersonalNote = "Struktur relasi sudah siap dijelajahi. Progres pribadi tetap 0 hingga Anda menyelesaikan aktivitas belajar, latihan, atau review.",
+        knowledgeMapLegendTitle = "Legenda Status & Relasi",
+        knowledgeMapSelectedTopicHeader = "Inspektor Topik & Koneksi",
+        knowledgeMapNoSelectionHint = "Ketuk simpul topik di peta atau daftar di bawah untuk memeriksa koneksi konsepnya.",
+        knowledgeMapIncomingHeader = "Fondasi & Pengaruh Masuk",
+        knowledgeMapOutgoingHeader = "Penerapan & Lanjutan Keluar",
+        knowledgeMapNoConnectionsForTopic = "Belum ada koneksi kurasi pada filter aktif untuk topik ini.",
+        knowledgeMapOpenTopicAction = "Buka Materi",
+        knowledgeMapStartReviewAction = "Review Retensi",
+        knowledgeMapOpenDecisionLabAction = "Decision Lab",
+        knowledgeMapFocusSubgraphAction = "Lihat Subgraf",
+        knowledgeMapExampleLabel = "Contoh Terapan",
+        knowledgeMapEvidenceLabel = "Dasar Konsep",
+        knowledgeMapStatusNotStarted = "Belum Dimulai",
+        knowledgeMapStatusStarted = "Sudah Dimulai",
+        knowledgeMapStatusCompleted = "Tuntas Sekali",
+        knowledgeMapStatusReviewed = "Pernah Direview",
+        knowledgeMapStatusRetained = "Retensi Aktif",
+        knowledgeMapStatusMastered = "Penguasaan Penuh",
+        knowledgeMapStatusNeedsReinforcement = "Perlu Penguatan",
+        relPrerequisite = "Prasyarat",
+        relBuildsOn = "Membangun",
+        relComplements = "Melengkapi",
+        relAppliesTo = "Diterapkan Pada",
+        relContrastsWith = "Kontras Dengan",
+        relCausesOrInfluences = "Memengaruhi",
+        lessonConnectionsTitle = "Koneksi Lintas Domain",
+        lessonConnectionsSubtitle = "Lihat bagaimana topik ini terhubung dengan area kehidupan lain dalam kehidupan nyata.",
+        lessonConnectionsEmpty = "Topik ini berdiri mandiri tanpa koneksi kurasi tambahan saat ini.",
+        lessonConnectionsOpenMapAction = "Buka di Peta Pengetahuan",
+        learnCrossDomainTitle = "Langkah Lintas Domain Cerdas",
+        learnCrossDomainSubtitle = "Urutan adaptif: review jatuh tempo → topik tertunda → prasyarat → perluasan terhubung.",
+        learnOpenKnowledgeMapAction = "Buka Peta Pengetahuan Interaktif",
+        progressOpenKnowledgeMapAction = "Buka Peta Interaktif",
+        progressCrossDomainSummaryFormat = "%1\$d jembatan lintas domain aktif dari %2\$d koneksi tervalidasi",
+        progressCrossDomainInsightsTitle = "Wawasan Lintas Domain",
+        progressCrossDomainInsightsSubtitle = "Hanya menampilkan pola hubungan konsep yang benar-benar terbukti dari progres lokal Anda.",
+        homeKnowledgeMapAction = "Peta Pengetahuan",
+        homeKnowledgeMapSubtitleFormat = "%1\$d koneksi lintas 6 area hidup",
     ),
 )
 
@@ -959,6 +1057,54 @@ val EnglishExperienceStrings = ExperienceStrings(
     lessonReviewStatusUpcomingFormat = "Next retention review scheduled in %d day(s).",
         lessonReviewStartAction = "Retention Review",
     ),
+    crossDomain = CrossDomainExperienceStrings(
+        knowledgeMapTitle = "Knowledge Connection Map",
+        knowledgeMapSubtitle = "Explore how 18 topics across 6 life areas reinforce each other and reflect your real local progress.",
+        knowledgeMapOverviewMode = "Full Map",
+        knowledgeMapSubgraphMode = "Topic Focus",
+        knowledgeMapAllDomainsFilter = "All Domains",
+        knowledgeMapStructureBannerFormat = "Catalog Structure: %1\$d topics • %2\$d validated links (%3\$d cross-domain)",
+        knowledgeMapPersonalBannerFormat = "Personal Mastery: %1\$d/%2\$d active areas • %3\$d cross-domain bridges built",
+        knowledgeMapEmptyPersonalNote = "The knowledge structure is ready to explore. Personal mastery stays at 0 until you complete real study, labs, or reviews.",
+        knowledgeMapLegendTitle = "Status & Link Legend",
+        knowledgeMapSelectedTopicHeader = "Topic & Connection Inspector",
+        knowledgeMapNoSelectionHint = "Tap any topic node on the map or list below to inspect its conceptual links.",
+        knowledgeMapIncomingHeader = "Foundations & Incoming Influences",
+        knowledgeMapOutgoingHeader = "Transfers & Outgoing Extensions",
+        knowledgeMapNoConnectionsForTopic = "No curated connections match the active filter for this topic.",
+        knowledgeMapOpenTopicAction = "Open Topic",
+        knowledgeMapStartReviewAction = "Retention Review",
+        knowledgeMapOpenDecisionLabAction = "Decision Lab",
+        knowledgeMapFocusSubgraphAction = "Focus Subgraph",
+        knowledgeMapExampleLabel = "Practical Transfer",
+        knowledgeMapEvidenceLabel = "Concept Basis",
+        knowledgeMapStatusNotStarted = "Not Started",
+        knowledgeMapStatusStarted = "Started",
+        knowledgeMapStatusCompleted = "Completed Once",
+        knowledgeMapStatusReviewed = "Reviewed",
+        knowledgeMapStatusRetained = "Retained",
+        knowledgeMapStatusMastered = "Mastered",
+        knowledgeMapStatusNeedsReinforcement = "Needs Reinforcement",
+        relPrerequisite = "Prerequisite",
+        relBuildsOn = "Builds On",
+        relComplements = "Complements",
+        relAppliesTo = "Applies To",
+        relContrastsWith = "Contrasts With",
+        relCausesOrInfluences = "Influences",
+        lessonConnectionsTitle = "Cross-Domain Connections",
+        lessonConnectionsSubtitle = "See how this concept transfers to and reinforces other life areas.",
+        lessonConnectionsEmpty = "This topic stands on its own without additional curated links right now.",
+        lessonConnectionsOpenMapAction = "Inspect in Knowledge Map",
+        learnCrossDomainTitle = "Smart Cross-Domain Next Steps",
+        learnCrossDomainSubtitle = "Prioritized from due reviews, unfinished work, prerequisites, and conceptual links.",
+        learnOpenKnowledgeMapAction = "Open Interactive Knowledge Map",
+        progressOpenKnowledgeMapAction = "Open Full Map",
+        progressCrossDomainSummaryFormat = "%1\$d active cross-domain bridge(s) across %2\$d curated links",
+        progressCrossDomainInsightsTitle = "Cross-Domain Growth Insights",
+        progressCrossDomainInsightsSubtitle = "Conservative patterns grounded strictly in your recorded local topic activity.",
+        homeKnowledgeMapAction = "Knowledge Map",
+        homeKnowledgeMapSubtitleFormat = "%1\$d links across 6 life areas",
+    ),
 )
 
 fun experienceStringsForLanguage(language: AppLanguage): ExperienceStrings =
@@ -1015,3 +1161,23 @@ fun pillarDescription(exp: ExperienceStrings, pillar: GrowthPillar): String = wh
     GrowthPillar.DO -> exp.pillarDoDesc
     GrowthPillar.GROW -> exp.pillarGrowDesc
 }
+
+fun relationshipTypeLabel(exp: ExperienceStrings, type: com.example.domain.RelationshipType): String = when (type) {
+    com.example.domain.RelationshipType.PREREQUISITE -> exp.crossDomain.relPrerequisite
+    com.example.domain.RelationshipType.BUILDS_ON -> exp.crossDomain.relBuildsOn
+    com.example.domain.RelationshipType.COMPLEMENTS -> exp.crossDomain.relComplements
+    com.example.domain.RelationshipType.APPLIES_TO -> exp.crossDomain.relAppliesTo
+    com.example.domain.RelationshipType.CONTRASTS_WITH -> exp.crossDomain.relContrastsWith
+    com.example.domain.RelationshipType.CAUSES_OR_INFLUENCES -> exp.crossDomain.relCausesOrInfluences
+}
+
+fun topicNodeStatusLabel(exp: ExperienceStrings, status: com.example.domain.TopicNodeStatus): String = when (status) {
+    com.example.domain.TopicNodeStatus.NOT_STARTED -> exp.crossDomain.knowledgeMapStatusNotStarted
+    com.example.domain.TopicNodeStatus.STARTED -> exp.crossDomain.knowledgeMapStatusStarted
+    com.example.domain.TopicNodeStatus.COMPLETED -> exp.crossDomain.knowledgeMapStatusCompleted
+    com.example.domain.TopicNodeStatus.REVIEWED -> exp.crossDomain.knowledgeMapStatusReviewed
+    com.example.domain.TopicNodeStatus.RETAINED -> exp.crossDomain.knowledgeMapStatusRetained
+    com.example.domain.TopicNodeStatus.MASTERED -> exp.crossDomain.knowledgeMapStatusMastered
+    com.example.domain.TopicNodeStatus.NEEDS_REINFORCEMENT -> exp.crossDomain.knowledgeMapStatusNeedsReinforcement
+}
+

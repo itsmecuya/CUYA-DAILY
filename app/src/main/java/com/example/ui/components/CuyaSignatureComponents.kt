@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.AdventureStep
+import com.example.domain.CrossDomainInsight
 import com.example.domain.InsightDataSufficiency
 import com.example.domain.MindMapNode
 import com.example.domain.PersonalInsight
@@ -69,6 +70,9 @@ fun CuyaMindMapCard(
     language: AppLanguage,
     onSelectCategory: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenFullMap: (() -> Unit)? = null,
+    openFullMapLabel: String? = null,
+    crossDomainSubtitle: String? = null,
 ) {
     val isId = language == AppLanguage.ID
     val extra = LocalCuyaColors.current
@@ -104,20 +108,34 @@ fun CuyaMindMapCard(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (isId) "CUYA Mind Map" else "CUYA Mind Map",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = if (isId) {
+                            text = crossDomainSubtitle ?: if (isId) {
                                 "$exploredCount/${nodes.size} bidang kehidupan mulai terhubung"
                             } else {
                                 "$exploredCount/${nodes.size} life areas connected from your activity"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (onOpenFullMap != null && !openFullMapLabel.isNullOrBlank()) {
+                    androidx.compose.material3.TextButton(
+                        onClick = onOpenFullMap,
+                        modifier = Modifier.testTag("mindmap_open_full_button"),
+                    ) {
+                        Text(openFullMapLabel, style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
                         )
                     }
                 }
@@ -423,6 +441,149 @@ fun PersonalIntelligenceCard(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CrossDomainInsightsCard(
+    insights: List<CrossDomainInsight>,
+    exp: ExperienceStrings,
+    language: AppLanguage,
+    onOpenLesson: (String) -> Unit,
+    onOpenCategory: (String) -> Unit,
+    onOpenKnowledgeMap: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (insights.isEmpty()) return
+    val isId = language == AppLanguage.ID
+    val extra = LocalCuyaColors.current
+
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("progress_cross_domain_insights_card"),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.Hub,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = exp.crossDomain.progressCrossDomainInsightsTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = exp.crossDomain.progressCrossDomainInsightsSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            insights.forEach { insight ->
+                val sufficiencyLabel = when (insight.dataSufficiency) {
+                    InsightDataSufficiency.GOOD -> if (isId) "Data cukup" else "Sufficient data"
+                    InsightDataSufficiency.LOW -> if (isId) "Data terbatas" else "Limited data"
+                    InsightDataSufficiency.INSUFFICIENT -> if (isId) "Data belum cukup" else "Insufficient data"
+                }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = extra.surfaceTinted,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            when {
+                                insight.opensKnowledgeMap -> onOpenKnowledgeMap(insight.targetLessonId)
+                                insight.targetLessonId != null -> onOpenLesson(insight.targetLessonId)
+                                insight.targetCategoryId != null -> onOpenCategory(insight.targetCategoryId)
+                            }
+                        },
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = insight.claim,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = insight.actionLabel,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Text(
+                            text = insight.reason,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(12.dp),
+                            )
+                            Text(
+                                text = insight.localEvidence,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${insight.timeframeLabel} • $sufficiencyLabel",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Text(
+                                text = insight.actionLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     }
                 }

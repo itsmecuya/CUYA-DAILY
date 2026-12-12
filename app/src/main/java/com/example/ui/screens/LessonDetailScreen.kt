@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Schedule
@@ -72,9 +73,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CuyaCatalogRepository
 import com.example.domain.computeNextLoopTopics
+import com.example.domain.connectionsForLesson
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
 import com.example.i18n.fmt3
+import com.example.i18n.relationshipTypeLabel
 import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
 import com.example.model.GrowthPillar
@@ -111,6 +114,7 @@ fun LessonDetailScreen(
     onOpenLesson: ((String, LessonStage) -> Unit)? = null,
     onOpenChallenge: ((ChallengeFocus) -> Unit)? = null,
     onOpenReview: ((String) -> Unit)? = null,
+    onOpenKnowledgeMap: ((String?, String?) -> Unit)? = null,
 ) {
     BackHandler { onBack() }
 
@@ -485,6 +489,102 @@ fun LessonDetailScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp).padding(top = 2.dp))
                                 Text(pt, fontSize = (14f * readerScale).sp, lineHeight = (21f * readerScale).sp, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                    }
+                }
+
+                // Cross-Domain Conceptual Connections
+                val topicConnections = remember(detail.id, state.knowledgeGraph) {
+                    connectionsForLesson(state.knowledgeGraph, detail.id)
+                }
+                if (topicConnections.isNotEmpty() || onOpenKnowledgeMap != null) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(Icons.Outlined.Hub, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                    Text(exp.crossDomain.lessonConnectionsTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                                if (onOpenKnowledgeMap != null) {
+                                    OutlinedButton(
+                                        onClick = { onOpenKnowledgeMap(detail.id, null) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) {
+                                        Text(exp.crossDomain.lessonConnectionsOpenMapAction, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                            Text(
+                                text = exp.crossDomain.lessonConnectionsSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (topicConnections.isEmpty()) {
+                                Text(
+                                    text = exp.crossDomain.lessonConnectionsEmpty,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            } else {
+                                topicConnections.take(4).forEach { resolved ->
+                                    val dirArrow = if (resolved.isOutgoingFromFocus) "→" else "←"
+                                    val relLabel = relationshipTypeLabel(exp, resolved.connection.relationshipType)
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = extra.surfaceTinted,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .then(
+                                                if (onOpenLesson != null) {
+                                                    Modifier.clickable { onOpenLesson(resolved.relatedLesson.id, LessonStage.LEARN) }
+                                                } else {
+                                                    Modifier
+                                                }
+                                            ),
+                                    ) {
+                                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(
+                                                text = "$relLabel $dirArrow ${resolved.relatedLesson.categoryTitle}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                            Text(
+                                                text = resolved.relatedLesson.title,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            Text(
+                                                text = resolved.connection.explanation,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            if (!resolved.connection.practicalExample.isNullOrBlank()) {
+                                                Text(
+                                                    text = "${exp.crossDomain.knowledgeMapExampleLabel}: ${resolved.connection.practicalExample}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.secondary,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
