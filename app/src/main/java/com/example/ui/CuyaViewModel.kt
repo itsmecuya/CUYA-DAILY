@@ -7,6 +7,9 @@ import com.example.connectivity.ConnectivityState
 import com.example.connectivity.NetworkMonitor
 import com.example.connectivity.ServiceDiagnosticResult
 import com.example.connectivity.runServiceDiagnostic
+import com.example.core.architecture.CuyaModuleLayer
+import com.example.core.architecture.ExpansionModuleDescriptor
+import com.example.core.architecture.ExpansionModuleRegistry
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
 import com.example.domain.AdaptiveReviewSessionSpec
@@ -15,6 +18,12 @@ import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.CrossDomainRecommendation
 import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.KnowledgeGraphModel
+import com.example.identity.GoogleOAuthBoundarySpec
+import com.example.intelligence.IntelligenceRouter
+import com.example.runtime.LocalPerformanceMonitor
+import com.example.updates.AdaptiveUpdateCoordinator
+import com.example.updates.LocalPackStore
+import java.io.File
 import com.example.domain.PracticalGrowthInsight
 import com.example.domain.PracticalMetricsSummary
 import com.example.domain.RetentionAnalyticsSummary
@@ -114,6 +123,47 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     private val store = CuyaPreferencesStore(application)
     private val networkMonitor = NetworkMonitor(application)
 
+    val perfMonitor = LocalPerformanceMonitor()
+    val oauthBoundarySpec = GoogleOAuthBoundarySpec(isOAuthClientConfiguredInBuild = false)
+    val intelligenceRouter = IntelligenceRouter(providers = emptyList())
+    val adaptivePackStore by lazy { LocalPackStore(File(application.filesDir, "adaptive_packs")) }
+    val adaptiveUpdateCoordinator by lazy { AdaptiveUpdateCoordinator(store = adaptivePackStore) }
+    val expansionRegistry = ExpansionModuleRegistry(
+        initialModules = listOf(
+            ExpansionModuleDescriptor(
+                moduleId = "generalized_simulation",
+                titleId = "Mesin Simulasi Multi-Domain",
+                titleEn = "Multi-Domain Simulation Engine",
+                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
+                offlineFallbackAvailable = true,
+            ),
+            ExpansionModuleDescriptor(
+                moduleId = "skill_framework",
+                titleId = "Kerangka Kompetensi & Asesmen",
+                titleEn = "Skill & Assessment Framework",
+                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
+                offlineFallbackAvailable = true,
+            ),
+            ExpansionModuleDescriptor(
+                moduleId = "project_action_engine",
+                titleId = "Mesin Proyek & Aksi Nyata",
+                titleEn = "Project & Action Engine",
+                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
+                offlineFallbackAvailable = true,
+            ),
+            ExpansionModuleDescriptor(
+                moduleId = "adaptive_remote_updates",
+                titleId = "Pembaruan Konten Adaptif",
+                titleEn = "Adaptive Content Updates",
+                ownerLayer = CuyaModuleLayer.CONTENT_KNOWLEDGE,
+                requiresNetwork = true,
+                requiresExplicitConsent = true,
+                offlineFallbackAvailable = true,
+                dependencies = setOf(CuyaModuleLayer.CORE_CONTRACTS, CuyaModuleLayer.DOMAIN),
+            ),
+        ),
+    )
+
     val connectivityState: StateFlow<ConnectivityState> = networkMonitor.stateFlow
         .stateIn(
             scope = viewModelScope,
@@ -141,9 +191,11 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            val preloadStartMs = System.currentTimeMillis()
             withContext(Dispatchers.IO) {
                 catalog.preloadAll()
             }
+            perfMonitor.record("catalog_preload", System.currentTimeMillis() - preloadStartMs, budgetMs = 500L)
             combine(store.preferencesFlow, store.activityFlow) { prefs, act ->
                 buildUiState(prefs, act, _uiState.value.notice)
             }

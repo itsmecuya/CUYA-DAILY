@@ -1,0 +1,160 @@
+package com.example.core.contracts
+
+import kotlinx.serialization.Serializable
+
+const val CUYA_CONTRACTS_SCHEMA_VERSION = 1
+
+@Serializable
+enum class PersistenceClass {
+    PERSISTENT_USER_DATA,
+    TRANSIENT_SESSION_STATE,
+    CACHED_DERIVED_DATA,
+}
+
+data class ContractValidationResult(
+    val isValid: Boolean,
+    val issues: List<String> = emptyList(),
+)
+
+interface VersionedContract {
+    val schemaVersion: Int
+    fun validate(): ContractValidationResult
+}
+
+object ContractSchemaRegistry {
+    fun isSchemaSupported(
+        version: Int,
+        minSupported: Int = 1,
+        maxSupported: Int = CUYA_CONTRACTS_SCHEMA_VERSION,
+    ): Boolean = version in minSupported..maxSupported
+}
+
+/**
+ * Opt-in, sanitized context snapshot shared with intelligence providers.
+ * Sensitive notes and identifiers remain excluded unless explicitly approved.
+ */
+@Serializable
+data class UserApprovedProfileContext(
+    override val schemaVersion: Int = CUYA_CONTRACTS_SCHEMA_VERSION,
+    val persistenceClass: PersistenceClass = PersistenceClass.TRANSIENT_SESSION_STATE,
+    val languageCode: String = "id",
+    val learnerAlias: String = "",
+    val focusDomainIds: List<String> = emptyList(),
+    val dailyGoalMinutes: Int = 5,
+    val completedTopicIds: List<String> = emptyList(),
+    val weakTopicIds: List<String> = emptyList(),
+    val activeSkillIds: List<String> = emptyList(),
+    val approvedPersonalNotesIncluded: Boolean = false,
+    val redactedSummaryNote: String = "",
+) : VersionedContract {
+    override fun validate(): ContractValidationResult {
+        val issues = mutableListOf<String>()
+        if (!ContractSchemaRegistry.isSchemaSupported(schemaVersion)) {
+            issues += "Unsupported UserApprovedProfileContext schemaVersion=$schemaVersion"
+        }
+        if (languageCode !in setOf("id", "en")) {
+            issues += "Unsupported languageCode=$languageCode"
+        }
+        if (dailyGoalMinutes <= 0 || dailyGoalMinutes > 240) {
+            issues += "Invalid dailyGoalMinutes=$dailyGoalMinutes"
+        }
+        if (!approvedPersonalNotesIncluded && redactedSummaryNote.isNotBlank()) {
+            issues += "redactedSummaryNote must stay empty when approvedPersonalNotesIncluded is false"
+        }
+        return ContractValidationResult(isValid = issues.isEmpty(), issues = issues)
+    }
+
+    fun sanitized(): UserApprovedProfileContext = copy(
+        languageCode = if (languageCode == "en") "en" else "id",
+        learnerAlias = learnerAlias.trim().take(28),
+        focusDomainIds = focusDomainIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(6),
+        dailyGoalMinutes = dailyGoalMinutes.coerceIn(1, 240),
+        completedTopicIds = completedTopicIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+        weakTopicIds = weakTopicIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+        activeSkillIds = activeSkillIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+        redactedSummaryNote = if (approvedPersonalNotesIncluded) redactedSummaryNote.trim().take(280) else "",
+    )
+}
+
+@Serializable
+enum class DomainEventCategory {
+    LEARNING,
+    KNOWLEDGE_GRAPH,
+    SIMULATION,
+    EXPERIMENT,
+    SKILL_ASSESSMENT,
+    PROJECT_ACTION,
+    CONTENT_UPDATE,
+    PRIVACY_CONSENT,
+}
+
+/**
+ * Versionable cross-module event contract with explicit persistence classification
+ * so transient telemetry never leaks into durable backups or remote uploads.
+ */
+@Serializable
+data class DomainEventEnvelope(
+    override val schemaVersion: Int = CUYA_CONTRACTS_SCHEMA_VERSION,
+    val eventId: String,
+    val category: DomainEventCategory,
+    val eventType: String,
+    val sourceModule: String,
+    val persistenceClass: PersistenceClass = PersistenceClass.PERSISTENT_USER_DATA,
+    val timestampEpochMs: Long,
+    val relatedEntityIds: List<String> = emptyList(),
+    val summary: String = "",
+) : VersionedContract {
+    override fun validate(): ContractValidationResult {
+        val issues = mutableListOf<String>()
+        if (!ContractSchemaRegistry.isSchemaSupported(schemaVersion)) {
+            issues += "Unsupported DomainEventEnvelope schemaVersion=$schemaVersion"
+        }
+        if (eventId.isBlank()) issues += "eventId must not be blank"
+        if (eventType.isBlank()) issues += "eventType must not be blank"
+        if (sourceModule.isBlank()) issues += "sourceModule must not be blank"
+        if (timestampEpochMs < 0L) issues += "timestampEpochMs must be non-negative"
+        return ContractValidationResult(isValid = issues.isEmpty(), issues = issues)
+    }
+}
+
+@Serializable
+enum class CompatibleConfigValueType {
+    BOOLEAN,
+    INTEGER,
+    STRING,
+}
+
+@Serializable
+data class FeatureConfigEntry(
+    override val schemaVersion: Int = CUYA_CONTRACTS_SCHEMA_VERSION,
+    val key: String,
+    val valueType: CompatibleConfigValueType,
+    val rawValue: String,
+    val minAppVersionCode: Int = 1,
+    val maxAppVersionCode: Int? = null,
+    val requiresUserOptIn: Boolean = false,
+) : VersionedContract {
+    override fun validate(): ContractValidationResult {
+        val issues = mutableListOf<String>()
+        if (!ContractSchemaRegistry.isSchemaSupported(schemaVersion)) {
+            issues += "Unsupported FeatureConfigEntry schemaVersion=$schemaVersion"
+        }
+        if (key.isBlank()) issues += "Config key must not be blank"
+        if (minAppVersionCode < 1) issues += "minAppVersionCode must be >= 1"
+        if (maxAppVersionCode != null && maxAppVersionCode < minAppVersionCode) {
+            issues += "maxAppVersionCode cannot be < minAppVersionCode"
+        }
+        when (valueType) {
+            CompatibleConfigValueType.BOOLEAN ->
+                if (rawValue != "true" && rawValue != "false") issues += "Invalid boolean rawValue=$rawValue"
+            CompatibleConfigValueType.INTEGER ->
+                if (rawValue.toIntOrNull() == null) issues += "Invalid integer rawValue=$rawValue"
+            CompatibleConfigValueType.STRING ->
+                if (rawValue.length > 256) issues += "String config exceeds 256 chars"
+        }
+        return ContractValidationResult(isValid = issues.isEmpty(), issues = issues)
+    }
+
+    fun isCompatibleWithApp(appVersionCode: Int): Boolean =
+        appVersionCode >= minAppVersionCode && (maxAppVersionCode == null || appVersionCode <= maxAppVersionCode)
+}

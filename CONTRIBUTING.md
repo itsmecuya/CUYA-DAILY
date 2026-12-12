@@ -10,6 +10,7 @@ Thank you for helping improve **CUYA DAILY**.
 4. **Honest Capabilities**: Never add fake connected states, mock cloud sync claims, or placeholder buttons.
 5. **Bilingual Parity & Verified Catalog Integrity**: Keep all user-facing strings and catalog assets (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog`, `KnowledgeConnectionEngine`) synchronized in both **Bahasa Indonesia** and **English** with verified HTTPS references.
 6. **Adaptive, Zero-Warning & Accessible UI**: Respect Light/Dark/System themes, `contentDescription` semantics, `>= 48dp` touch targets, `BackHandler` on non-tab screens, compact/medium/expanded layouts, and zero Kotlin deprecation warnings.
+7. **Modular Dependency Direction**: Respect `ModuleDependencyPolicy` (`com.example.core.architecture`); never create circular layer dependencies or allow lower layers (`core`, `domain`, `intelligence`, `updates`) to depend on `ui`.
 
 ## Development Setup
 

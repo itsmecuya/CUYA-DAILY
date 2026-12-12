@@ -1,16 +1,26 @@
-# CUYA DAILY — Continuation Checkpoint (v1.0.5)
+# CUYA DAILY — Continuation Checkpoint (v1.1.0-foundations)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.0.5`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.1.0-foundations`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
-- **Status Stage 1 (Content Expansion & Open Knowledge Discovery)**: **PASS (`106/106` JVM unit tests PASS across `12` suites)**
-- **Status Stage 2 (Personalization & Intelligence Refinement)**: **PASS (`109/109` JVM unit tests PASS across `12` suites)**
-- **Status Stage 3 (Privacy, Security & Data Reliability)**: **PASS (`112/112` JVM unit tests PASS across `12` suites)**
-- **Status Stage 4 (Performance & Android Compatibility)**: **PASS (`113/113` JVM unit tests PASS across `12` suites | 0 Kotlin compiler warnings)**
-- **Status Stage 5 (Product Differentiation, Completeness Audit & Final Docs)**: **PASS (`113/113` JVM unit tests PASS across `12` suites | Debug Compile `compile_applet` PASS | `assembleRelease` & live device QA: NOT RUN)**
+- **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
+- **Status Expansion Foundations 1–10 (`v1.1.0-foundations`)**: **PASS (`133/133` JVM unit tests PASS across `18` suites | Debug Compile `compile_applet` PASS | `0` Kotlin warnings | `assembleRelease` & live device QA: NOT RUN)**
 
-## Ringkasan Pembaruan Terbaru — Stage 5 (`1.0.5`)
+## Ringkasan Pembaruan Terbaru — Expansion Foundations 1–10 (`v1.1.0-foundations`)
+- **Arsitektur & Modul (`EXPANSION_FOUNDATIONS_ARCHITECTURE.md`)**:
+  - **F1 (`com.example.core.architecture.ModuleArchitecture`)**: Menegakkan graf dependensi asiklik antar-lapisan dan `ExpansionModuleRegistry`.
+  - **F2 (`com.example.intelligence.*`)**: `CuyaIntelligenceProvider`, `IntelligenceRouter`, `IntelligenceContextAssembler`, katalog provider jujur (lokal deterministik siap pakai; Gemini/external ditandai `REQUIRES_SEPARATE_AUTHORIZATION`; `on_device_slm` ditandai `UNSUPPORTED_IN_BUILD`), serta `LocalRuleBasedIntelligenceProvider` (`isGenerativeAi = false`).
+  - **F3 & F4 (`com.example.core.contracts.*`)**: Kontrak berversi `VersionedContract`, `PersistenceClass`, `UserApprovedProfileContext`, `DomainEventEnvelope`, `FeatureConfigEntry`, `EvidenceRecord`, `EpistemicStatus`, `ProvenanceValidator`, dan adaptor `LearningReference.toEvidenceRecord()`.
+  - **F5 (`com.example.identity.IdentityAndPrivacyContracts`)**: `ConsentLedger`, `GoogleOAuthBoundarySpec` (memisahkan login akun dari akses AI API, melarang permintaan kata sandi), `SecureTokenVault` / `InMemoryTokenVault`, `AccountPrivacyCoordinator`, dan `MultiDeviceSyncDescriptor` (`SYNC_BACKEND_NOT_CONFIGURED`).
+  - **F6 (`com.example.updates.AdaptiveUpdateEngine`)**: Manifest berversi HTTPS-only, penolakan payload eksekusi (`.dex`/`.apk`/`.so`/`.jar`/`.js`), pemulihan unduhan `.part`, penyimpanan `LocalPackStore` dengan rollback `previousVersion` & kuota `25 MB`, serta `AdaptiveUpdateCoordinator` (endpoint default `isConfigured = false` -> `ENDPOINT_NOT_CONFIGURED`).
+  - **F7, F8 & F9 (`com.example.simulation`, `com.example.skills`, `com.example.projects`)**: `GeneralizedSimulationEngine`, `SkillAssessmentEvaluator` (anti-inflasi `EXPOSURE..MASTERY`), dan `ProjectActionEngine` (graf dependensi tugas bebas siklus + gerbang konfirmasi eksplisit aksi eksternal).
+  - **F10 (`com.example.runtime.AdaptiveRuntimeInfrastructure`, `CuyaViewModel`)**: `ResourceBudgetPolicy`, `ConflictResolutionEngine` (merge `StoredActivityData` aman), `LocalPerformanceMonitor` tanpa PII, `ProgressiveFeatureGate`, `SchemaMigrationCoordinator`, dan integrasi ringan di `CuyaViewModel`.
+- **Verifikasi Final `v1.1.0-foundations`**:
+  - `compile_applet` (Debug compile termasuk Compose `@Preview`): **PASS** (0 peringatan Kotlin).
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`133/133` di `18` suite)** — 12 suite baseline (`113/113`) tetap hijau penuh, ditambah 6 suite baru (`CoreFoundationsTest` 4, `IntelligenceCoreTest` 3, `IdentityAndPrivacyTest` 4, `AdaptiveUpdateEngineTest` 3, `ExpansionEnginesTest` 3, `AdaptiveRuntimeTest` 3).
+
+## Ringkasan Pembaruan Sebelumnya — Stage 5 (`v1.0.5`)
 - **Penyelarasan Preview & Audit Loop Produk (`PracticalApplicationPreviews.kt`, `CuyaApp.kt`)**:
   - Memperbarui ID preview pada `PracticalApplicationPreviews.kt` agar mengacu ke skenario & eksperimen kurasi aktif (`prac_di_family_health_forward`, `opt_sift_gentle_reply`, `exp_crit_sift_pause`, `prac_me_unit_margin_discount`, `prac_td_upskill_program_choice`).
   - Memastikan seluruh 8 layar sekunder (`Bookmarks`, `Settings`, `LessonDetail`, `ReviewSession`, `KnowledgeMap`, `DecisionSimulator`, `ActionHistory`, dan langkah `Onboarding`) memiliki `BackHandler`, serta `0` placeholder `TODO`/`FIXME`.
@@ -107,7 +117,8 @@
 5. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
 
 ## Panduan Lanjutan Workspace Berikutnya
-- **Konteks Workspace**: Tidak ada direktori `.git` bawaan di lingkungan impor; anggap `project-docs/CONTINUATION_CHECKPOINT.md` dan `CHANGELOG.md` sebagai sumber catatan historis resmi.
-- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini `113/113` di `12` suite) sebelum memulai perubahan baru.
-- **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, dan kompatibilitas `schemaVersion = 1`.
+- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, dan `project-docs/EXPANSION_FOUNDATIONS_ARCHITECTURE.md` sebagai rujukan resmi.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini `133/133` di `18` suite) sebelum memulai gelombang fitur baru.
+- **Gelombang Implementasi Berikutnya yang Direkomendasikan**: 1) Siapkan host manifest HTTPS statis gratis (mis. GitHub Pages/Releases) untuk `UpdateEndpointConfig`; 2) Sambungkan layar UI baru untuk `GeneralizedSimulationEngine`, `SkillAssessmentEvaluator`, dan `ProjectActionEngine` melalui `ExpansionModuleRegistry`; 3) Jika menginginkan akun Google OAuth nyata, tambahkan konfigurasi OAuth client resmi di GCP + `CredentialManager` & Android Keystore `SecureTokenVault` tanpa mengasumsikan akses Gemini API gratis otomatis.
+- **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, kompatibilitas `schemaVersion = 1`, serta `LICENSE` (`LICENSE SELECTION PENDING`).
 

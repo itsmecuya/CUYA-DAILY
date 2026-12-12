@@ -2,6 +2,21 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.1.0-foundations] — Expansion Foundations (10 Shared Architectural Foundations)
+
+### Added — Shared Expansion Infrastructure (Zero Breaking UI or DataStore Changes)
+- **Foundation 1 — Modular Architecture (`com.example.core.architecture.ModuleArchitecture`)**: Acyclic layer dependency policy (`CuyaModuleLayer`, `ModuleDependencyPolicy`), package classifier, and `ExpansionModuleRegistry` for apk-version, network, and consent compatibility.
+- **Foundation 2 — Shared CUYA Intelligence Core (`com.example.intelligence.*`)**: Provider-agnostic `CuyaIntelligenceProvider`, `IntelligenceRouter`, redacted `IntelligenceContextAssembler`, honest `IntelligenceProviderCatalog` (local rules, on-device slot, separate-auth Gemini & external slots), and deterministic `LocalRuleBasedIntelligenceProvider` (`isGenerativeAi = false`).
+- **Foundations 3 & 4 — Versioned Domain Contracts & Provenance (`com.example.core.contracts.*`)**: `VersionedContract`, `PersistenceClass`, `UserApprovedProfileContext`, `DomainEventEnvelope`, `FeatureConfigEntry`, `EvidenceRecord`, `EpistemicStatus`, `ProvenanceValidator`, and `LearningReference.toEvidenceRecord()` adapter.
+- **Foundation 5 — Privacy, Consent & OAuth Boundaries (`com.example.identity.IdentityAndPrivacyContracts`)**: `ConsentLedger`, `GoogleOAuthBoundarySpec` (explicitly isolating consumer Google login from AI API access and forbidding password capture), `SecureTokenVault` / `InMemoryTokenVault`, `AccountPrivacyCoordinator`, and `MultiDeviceSyncDescriptor` (`SYNC_BACKEND_NOT_CONFIGURED`).
+- **Foundation 6 — Adaptive Content & Zero-APK Update Engine (`com.example.updates.AdaptiveUpdateEngine`)**: Versioned manifests, `UpdateCapabilityBoundary`, `LocalPackStore` (resumable `.part`, SHA-256 verification, atomic swaps, `previousVersion` rollback, `25 MB` quota), and `AdaptiveUpdateCoordinator` (`ENDPOINT_NOT_CONFIGURED` default).
+- **Foundations 7, 8 & 9 — Simulation, Skill & Project Engines (`com.example.simulation`, `com.example.skills`, `com.example.projects`)**: `GeneralizedSimulationEngine` (9 domains, deterministic variable constraints), `SkillAssessmentEvaluator` (anti-inflation `EXPOSURE..MASTERY` progression), and `ProjectActionEngine` (acyclic task dependencies & mandatory `ExternalActionApprovalState` confirmation gate).
+- **Foundation 10 — Runtime Reliability & Compatibility (`com.example.runtime.AdaptiveRuntimeInfrastructure`, `CuyaViewModel`)**: `ResourceBudgetPolicy` (~3 GB RAM friendly), `ConflictResolutionEngine` (completion-safe `StoredActivityData` merges), zero-PII `LocalPerformanceMonitor`, `ProgressiveFeatureGate`, `SchemaMigrationCoordinator`, and non-invasive wiring in `CuyaViewModel`.
+
+### Verified (`v1.1.0-foundations`)
+- Debug build & Compose Previews (`compile_applet`): **PASS** (`0` Kotlin compiler warnings).
+- Full JVM unit test suite (`./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`): **PASS (`133/133` across `18` suites, adding `20` new foundation tests across 6 new suites)**.
+
 ## [1.0.5] — Product Intelligence & Maturity Upgrade (Stages 1–5 Complete)
 
 ### Fixed & Polished — Stage 5 (`PracticalApplicationPreviews.kt`, Documentation & End-to-End Loop Audit)
