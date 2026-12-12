@@ -1338,6 +1338,9 @@ fun DiscoverySection(
     modifier: Modifier = Modifier,
     totalConnectionsCount: Int = 0,
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
+    practicalScenariosCount: Int = 0,
+    practicalExperimentsCount: Int = 0,
+    onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
 ) {
     val extra = LocalCuyaColors.current
 
@@ -1586,6 +1589,62 @@ fun DiscoverySection(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                         contentDescription = exp.crossDomain.homeKnowledgeMapAction,
                         tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
+        if (onOpenDecisionSimulator != null && practicalScenariosCount > 0) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable { onOpenDecisionSimulator(null, null) }
+                    .testTag("home_practical_cue_card"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AccountTree,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = exp.practical.homePracticalCueTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = fmt2(
+                                exp.practical.homePracticalCueSubtitleFormat,
+                                practicalScenariosCount,
+                                practicalExperimentsCount,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = exp.practical.homePracticalCueTitle,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(16.dp),
                     )
                 }

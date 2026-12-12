@@ -23,6 +23,14 @@ sealed interface RouteState {
         val focusLessonId: String? = null,
         val domainFilter: String? = null,
     ) : RouteState
+    data class DecisionSimulator(
+        val scenarioId: String? = null,
+        val focusLessonId: String? = null,
+    ) : RouteState
+    data class ActionHistory(
+        val domainId: String? = null,
+        val topicId: String? = null,
+    ) : RouteState
 }
 
 data class CuyaNavState(
@@ -64,6 +72,34 @@ data class CuyaNavState(
             route = RouteState.KnowledgeMap(
                 focusLessonId = focusLessonId?.takeIf { it.isNotBlank() },
                 domainFilter = domainFilter?.takeIf { it.isNotBlank() },
+            ),
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openDecisionSimulator(
+        scenarioId: String? = null,
+        focusLessonId: String? = null,
+    ): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.DecisionSimulator(
+                scenarioId = scenarioId?.takeIf { it.isNotBlank() },
+                focusLessonId = focusLessonId?.takeIf { it.isNotBlank() },
+            ),
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openActionHistory(
+        domainId: String? = null,
+        topicId: String? = null,
+    ): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.ActionHistory(
+                domainId = domainId?.takeIf { it.isNotBlank() },
+                topicId = topicId?.takeIf { it.isNotBlank() },
             ),
             returnTab = nextReturnTab,
         )
@@ -116,6 +152,8 @@ data class CuyaNavState(
         private const val ROUTE_LESSON = "lesson"
         private const val ROUTE_REVIEW = "review"
         private const val ROUTE_KNOWLEDGE_MAP = "knowledge_map"
+        private const val ROUTE_DECISION_SIM = "decision_sim"
+        private const val ROUTE_ACTION_HISTORY = "action_history"
 
         val Saver: Saver<CuyaNavState, Any> = listSaver(
             save = { state ->
@@ -129,6 +167,16 @@ data class CuyaNavState(
                         ROUTE_KNOWLEDGE_MAP,
                         r.focusLessonId.orEmpty(),
                         r.domainFilter.orEmpty(),
+                    )
+                    is RouteState.DecisionSimulator -> listOf(
+                        ROUTE_DECISION_SIM,
+                        r.scenarioId.orEmpty(),
+                        r.focusLessonId.orEmpty(),
+                    )
+                    is RouteState.ActionHistory -> listOf(
+                        ROUTE_ACTION_HISTORY,
+                        r.domainId.orEmpty(),
+                        r.topicId.orEmpty(),
                     )
                 }
                 listOf(
@@ -175,6 +223,18 @@ data class CuyaNavState(
                         RouteState.KnowledgeMap(
                             focusLessonId = arg1.ifBlank { null },
                             domainFilter = arg2.ifBlank { null },
+                        )
+                    }
+                    ROUTE_DECISION_SIM -> {
+                        RouteState.DecisionSimulator(
+                            scenarioId = arg1.ifBlank { null },
+                            focusLessonId = arg2.ifBlank { null },
+                        )
+                    }
+                    ROUTE_ACTION_HISTORY -> {
+                        RouteState.ActionHistory(
+                            domainId = arg1.ifBlank { null },
+                            topicId = arg2.ifBlank { null },
                         )
                     }
                     else -> RouteState.Tab(CuyaTab.HOME)

@@ -66,6 +66,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Science
 import com.example.domain.KnowledgeGraphModel
 import com.example.domain.KnowledgeGraphNode
 import com.example.domain.RelationshipType
@@ -73,11 +75,14 @@ import com.example.domain.ResolvedTopicConnection
 import com.example.domain.TopicNodeStatus
 import com.example.domain.ValidatedTopicConnection
 import com.example.domain.connectionsForLesson
+import com.example.domain.experimentsForLesson
+import com.example.domain.scenariosForLesson
 import com.example.i18n.ExperienceStrings
 import com.example.i18n.fmt1
 import com.example.i18n.fmt3
 import com.example.i18n.relationshipTypeLabel
 import com.example.i18n.topicNodeStatusLabel
+import com.example.model.AppLanguage
 import com.example.model.LessonStage
 import com.example.ui.CuyaUiState
 import com.example.ui.components.CategoryVisualEmblem
@@ -105,6 +110,8 @@ fun KnowledgeMapScreen(
     onBack: () -> Unit,
     onOpenLesson: (String, LessonStage) -> Unit,
     onOpenReview: (String) -> Unit,
+    onOpenDecisionSimulator: (String?, String?) -> Unit = { _, _ -> },
+    onOpenActionHistory: (String?, String?) -> Unit = { _, _ -> },
 ) {
     BackHandler { onBack() }
 
@@ -244,12 +251,54 @@ fun KnowledgeMapScreen(
                             selectedNode = effectiveSelectedNode,
                             connections = selectedConnections,
                             subgraphFocused = subgraphFocused,
+                            language = state.preferences.language,
                             exp = exp,
                             onToggleSubgraph = { subgraphFocused = !subgraphFocused },
                             onSelectNode = { selectedLessonId = it },
                             onOpenLesson = onOpenLesson,
                             onOpenReview = onOpenReview,
+                            onOpenDecisionSimulator = onOpenDecisionSimulator,
+                            onOpenActionHistory = onOpenActionHistory,
                         )
+                    }
+                }
+            }
+
+            val linkedScenarios = remember(lesson.id, language) { scenariosForLesson(lesson.id, language) }
+            val linkedExperiments = remember(lesson.id, language) { experimentsForLesson(lesson.id, language) }
+            if (linkedScenarios.isNotEmpty() || linkedExperiments.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = exp.practical.mapPracticalHeader.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        linkedScenarios.forEach { sc ->
+                            OutlinedButton(
+                                onClick = { onOpenDecisionSimulator(sc.id, lesson.id) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Rounded.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(sc.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        if (linkedExperiments.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = { onOpenActionHistory(lesson.categoryId, lesson.id) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("${exp.practical.actionHistoryOpenAction} (${linkedExperiments.size})")
+                            }
+                        }
                     }
                 }
             }
@@ -299,11 +348,14 @@ fun KnowledgeMapScreen(
                     selectedNode = effectiveSelectedNode,
                     connections = selectedConnections,
                     subgraphFocused = subgraphFocused,
+                    language = state.preferences.language,
                     exp = exp,
                     onToggleSubgraph = { subgraphFocused = !subgraphFocused },
                     onSelectNode = { selectedLessonId = it },
                     onOpenLesson = onOpenLesson,
                     onOpenReview = onOpenReview,
+                    onOpenDecisionSimulator = onOpenDecisionSimulator,
+                    onOpenActionHistory = onOpenActionHistory,
                 )
 
                 KnowledgeMapLegendCard(exp = exp)
@@ -713,16 +765,20 @@ private fun InteractiveKnowledgeCanvasCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TopicInspectorPanel(
     selectedNode: KnowledgeGraphNode?,
     connections: List<ResolvedTopicConnection>,
     subgraphFocused: Boolean,
+    language: AppLanguage,
     exp: ExperienceStrings,
     onToggleSubgraph: () -> Unit,
     onSelectNode: (String) -> Unit,
     onOpenLesson: (String, LessonStage) -> Unit,
     onOpenReview: (String) -> Unit,
+    onOpenDecisionSimulator: (String?, String?) -> Unit,
+    onOpenActionHistory: (String?, String?) -> Unit,
 ) {
     val extra = LocalCuyaColors.current
     val primaryColor = MaterialTheme.colorScheme.primary

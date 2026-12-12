@@ -93,6 +93,8 @@ import com.example.ui.components.GrowthPillarEmblem
 import com.example.ui.components.PersonalIntelligenceCard
 import com.example.ui.components.PillarArtwork
 import com.example.ui.components.PillarRadarBalanceChart
+import com.example.ui.components.PracticalGrowthInsightsCard
+import com.example.ui.components.PracticalMetricsOverviewCard
 import com.example.ui.components.RadarPoint
 import com.example.ui.components.SevenDayAdventureCard
 import com.example.ui.components.WeeklyActivityBarChart
@@ -114,6 +116,8 @@ fun ProgressScreen(
     onShowNotice: (String) -> Unit,
     onOpenReview: (String) -> Unit = {},
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
+    onOpenDecisionSimulator: (String?, String?) -> Unit = { _, _ -> },
+    onOpenActionHistory: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -334,6 +338,24 @@ fun ProgressScreen(
             exp = exp,
             onOpenReview = onOpenReview,
         )
+
+        // Practical Application & Real Outcomes (kept strictly separate from mastery & completion)
+        PracticalMetricsOverviewCard(
+            metrics = state.practicalMetrics,
+            exp = exp,
+            onOpenActionHistory = { onOpenActionHistory(null, null) },
+            onOpenSimulator = { onOpenDecisionSimulator(null, null) },
+        )
+
+        if (state.practicalInsights.isNotEmpty()) {
+            PracticalGrowthInsightsCard(
+                insights = state.practicalInsights,
+                exp = exp,
+                onOpenScenario = { scId -> onOpenDecisionSimulator(scId, null) },
+                onOpenLesson = { lessonId -> onOpenLesson(lessonId, LessonStage.LEARN) },
+                onOpenActionHistory = { onOpenActionHistory(null, null) },
+            )
+        }
 
         // Signature Experiences: Personal Intelligence, Cross-Domain Insights, Mind Map & 7-Step Adventure
         PersonalIntelligenceCard(

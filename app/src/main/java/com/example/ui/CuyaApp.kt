@@ -54,8 +54,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
 import com.example.model.LessonStage
+import com.example.ui.screens.ActionHistoryScreen
 import com.example.ui.screens.BookmarksScreen
 import com.example.ui.screens.ChallengeScreen
+import com.example.ui.screens.DecisionSimulatorScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.KnowledgeMapScreen
 import com.example.ui.screens.LearnScreen
@@ -118,6 +120,14 @@ fun CuyaApp(
 
     fun openKnowledgeMap(focusLessonId: String? = null, domainFilter: String? = null) {
         navState = navState.openKnowledgeMap(focusLessonId = focusLessonId, domainFilter = domainFilter)
+    }
+
+    fun openDecisionSimulator(scenarioId: String? = null, focusLessonId: String? = null) {
+        navState = navState.openDecisionSimulator(scenarioId = scenarioId, focusLessonId = focusLessonId)
+    }
+
+    fun openActionHistory(domainId: String? = null, topicId: String? = null) {
+        navState = navState.openActionHistory(domainId = domainId, topicId = topicId)
     }
 
     fun openLearn(categoryId: String? = null) {
@@ -289,6 +299,7 @@ fun CuyaApp(
                             },
                             onOpenReview = ::openReview,
                             onOpenKnowledgeMap = ::openKnowledgeMap,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
                         )
 
                         CuyaTab.LEARN -> LearnScreen(
@@ -322,6 +333,9 @@ fun CuyaApp(
                             onChangeFocus = { navState = navState.selectChallengeFocus(it) },
                             onOpenLesson = ::openLesson,
                             onToggleGrowthAction = viewModel::toggleGrowthAction,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onOpenActionHistory = ::openActionHistory,
+                            onTransitionExperiment = viewModel::transitionPracticalExperiment,
                         )
 
                         CuyaTab.PROGRESS -> ProgressScreen(
@@ -333,6 +347,8 @@ fun CuyaApp(
                             onShowNotice = viewModel::showNotice,
                             onOpenReview = ::openReview,
                             onOpenKnowledgeMap = ::openKnowledgeMap,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onOpenActionHistory = ::openActionHistory,
                         )
 
                         CuyaTab.PROFILE -> ProfileScreen(
@@ -398,6 +414,8 @@ fun CuyaApp(
                             onOpenChallenge = ::openChallenge,
                             onOpenReview = ::openReview,
                             onOpenKnowledgeMap = ::openKnowledgeMap,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onTransitionExperiment = viewModel::transitionPracticalExperiment,
                         )
                     }
 
@@ -432,6 +450,34 @@ fun CuyaApp(
                             onBack = ::goBackToTab,
                             onOpenLesson = ::openLesson,
                             onOpenReview = ::openReview,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onOpenActionHistory = ::openActionHistory,
+                        )
+                    }
+
+                    is RouteState.DecisionSimulator -> {
+                        DecisionSimulatorScreen(
+                            state = state,
+                            initialScenarioId = current.scenarioId,
+                            initialFocusLessonId = current.focusLessonId,
+                            onBack = ::goBackToTab,
+                            onSaveSimulation = viewModel::saveDecisionSimulation,
+                            onTransitionExperiment = viewModel::transitionPracticalExperiment,
+                            onOpenLesson = ::openLesson,
+                            onOpenActionHistory = ::openActionHistory,
+                            onShowNotice = viewModel::showNotice,
+                        )
+                    }
+
+                    is RouteState.ActionHistory -> {
+                        ActionHistoryScreen(
+                            state = state,
+                            initialDomainId = current.domainId,
+                            initialTopicId = current.topicId,
+                            onBack = ::goBackToTab,
+                            onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onOpenLesson = ::openLesson,
+                            onTransitionExperiment = viewModel::transitionPracticalExperiment,
                         )
                     }
                         }

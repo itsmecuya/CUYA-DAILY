@@ -10,13 +10,21 @@ import com.example.connectivity.runServiceDiagnostic
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
 import com.example.domain.AdaptiveReviewSessionSpec
+import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
+import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.CrossDomainRecommendation
+import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.KnowledgeGraphModel
+import com.example.domain.PracticalGrowthInsight
+import com.example.domain.PracticalMetricsSummary
 import com.example.domain.RetentionAnalyticsSummary
+import com.example.domain.applyExperimentLifecycleTransition
 import com.example.domain.buildPersonalKnowledgeGraph
 import com.example.domain.buildReviewSessionSpec
 import com.example.domain.computeCrossDomainRecommendations
 import com.example.domain.computeNextReviewSchedule
+import com.example.domain.computePracticalGrowthInsights
+import com.example.domain.computePracticalMetricsSummary
 import com.example.domain.computeRetentionAnalytics
 import com.example.domain.computeReviewScorePercent
 import com.example.i18n.AppStrings
@@ -25,9 +33,14 @@ import com.example.integrations.CuyaBackupEnvelope
 import com.example.knowledge.OpenKnowledgeRepository
 import com.example.i18n.experienceStringsForLanguage
 import com.example.i18n.stringsForLanguage
+import com.example.model.ActionHistoryEvent
+import com.example.model.ActionHistoryEventType
 import com.example.model.AppLanguage
 import com.example.model.CategorySummary
 import com.example.model.DailyInsightModel
+import com.example.model.DecisionSimulationRecord
+import com.example.model.ExperimentEvaluationOutcome
+import com.example.model.ExperimentLifecycleStatus
 import com.example.model.GrowthActionRecord
 import com.example.model.GrowthPillar
 import com.example.model.LearningActivityType
@@ -38,6 +51,7 @@ import com.example.model.PrefLimits
 import com.example.model.ReflectionEntry
 import com.example.model.ReviewConfidence
 import com.example.model.ReviewHistoryRecord
+import com.example.model.RiskToleranceLevel
 import com.example.model.StoredActivityData
 import com.example.model.ThemeMode
 import com.example.model.TopicReviewState
@@ -83,6 +97,9 @@ data class CuyaUiState(
         language = AppLanguage.ID,
     ),
     val crossDomainRecommendations: List<CrossDomainRecommendation> = emptyList(),
+    val practicalMetrics: PracticalMetricsSummary = computePracticalMetricsSummary(StoredActivityData()),
+    val practicalInsights: List<PracticalGrowthInsight> = emptyList(),
+    val actionHistoryEvents: List<ActionHistoryEvent> = emptyList(),
     val notice: String? = null,
 )
 
@@ -246,6 +263,14 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             limit = 6,
         )
 
+        val practicalMetrics = computePracticalMetricsSummary(act)
+        val practicalInsights = computePracticalGrowthInsights(
+            activity = act,
+            lessons = lessons,
+            language = lang,
+        )
+        val actionHistoryEvents = act.actionHistory.sortedByDescending { it.timestampEpochMs }
+
         return CuyaUiState(
             isLoaded = true,
             preferences = prefs,
@@ -258,12 +283,16 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             savedReflections = savedReflections,
             dailyInsights = dailyInsights,
             recentHistory = recentHistory,
-            activityTimestamps = act.history.map { it.createdAtEpochMs },
+            activityTimestamps = act.history.map { it.createdAtEpochMs } +
+                act.actionHistory.map { it.timestampEpochMs },
             completedLessonCount = lessons.count { it.isCompleted },
             bookmarkCount = act.bookmarks.size,
             retentionAnalytics = retentionAnalytics,
             knowledgeGraph = knowledgeGraph,
             crossDomainRecommendations = crossDomainRecommendations,
+            practicalMetrics = practicalMetrics,
+            practicalInsights = practicalInsights,
+            actionHistoryEvents = actionHistoryEvents,
             notice = notice,
         )
     }
@@ -555,6 +584,151 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         return previewState
+    }
+
+    fun saveDecisionSimulation(
+        scenarioId: String,
+        identifiedProblem: String,
+        selectedPriorities: List<String>,
+        riskTolerance: RiskToleranceLevel,
+        selectedOptionId: String?,
+        reasoningNote: String,
+        reflectionNote: String,
+        unresolvedTradeOffsAck: Boolean,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ) {
+        val spec = CURATED_PRACTICAL_SCENARIO_SPECS.find { it.id == scenarioId } ?: return
+        val lang = _uiState.value.preferences.language
+        val localized = spec.localize(lang)
+        val cleanProblem = identifiedProblem.trim().take(240)
+        val cleanPriorities = selectedPriorities.distinct().take(3)
+        val cleanOptionId = selectedOptionId?.takeIf { id -> localized.options.any { it.id == id } }
+        val cleanReasoning = reasoningNote.trim().take(280)
+        val cleanReflection = reflectionNote.trim().take(280)
+
+        updateActivity { prev ->
+            val existing = prev.decisionSimulations[scenarioId]
+            val sameRecord = existing != null &&
+                existing.identifiedProblem == cleanProblem &&
+                existing.selectedPriorities == cleanPriorities &&
+                existing.riskTolerance == riskTolerance &&
+                existing.selectedOptionId == cleanOptionId &&
+                existing.reasoningNote == cleanReasoning &&
+                existing.reflectionNote == cleanReflection &&
+                existing.unresolvedTradeOffsAck == unresolvedTradeOffsAck
+            if (sameRecord) return@updateActivity prev
+
+            val nextRecord = DecisionSimulationRecord(
+                scenarioId = spec.id,
+                domainId = spec.domainId,
+                relatedTopicIds = spec.relatedTopicIds,
+                identifiedProblem = cleanProblem,
+                selectedPriorities = cleanPriorities,
+                riskTolerance = riskTolerance,
+                selectedOptionId = cleanOptionId,
+                reasoningNote = cleanReasoning,
+                reflectionNote = cleanReflection,
+                unresolvedTradeOffsAck = unresolvedTradeOffsAck,
+                updatedAtEpochMs = nowEpochMs,
+            )
+
+            val shouldEmitEvent = !cleanOptionId.isNullOrBlank() && (
+                existing?.selectedOptionId != cleanOptionId ||
+                    (existing?.reflectionNote.isNullOrBlank() && cleanReflection.isNotBlank())
+                )
+            val chosenOption = localized.options.find { it.id == cleanOptionId }
+            val nextHistory = if (shouldEmitEvent && chosenOption != null) {
+                val evType = if (cleanReflection.isNotBlank()) {
+                    ActionHistoryEventType.DECISION_REFLECTED
+                } else {
+                    ActionHistoryEventType.DECISION_SIMULATED
+                }
+                val summary = cleanReflection.ifBlank { chosenOption.label }
+                val event = ActionHistoryEvent(
+                    id = nowEpochMs + (0..999).random(),
+                    domainId = spec.domainId,
+                    topicIds = spec.relatedTopicIds,
+                    entityId = spec.id,
+                    eventType = evType,
+                    title = localized.title,
+                    summary = summary.take(140),
+                    statusTag = if (cleanReflection.isNotBlank()) "REFLECTED" else "SIMULATED",
+                    timestampEpochMs = nowEpochMs,
+                )
+                (listOf(event) + prev.actionHistory).take(250)
+            } else {
+                prev.actionHistory
+            }
+
+            prev.copy(
+                decisionSimulations = prev.decisionSimulations + (scenarioId to nextRecord),
+                actionHistory = nextHistory,
+            )
+        }
+    }
+
+    fun transitionPracticalExperiment(
+        experimentId: String,
+        targetStatus: ExperimentLifecycleStatus,
+        actualOutcomeNote: String = "",
+        evaluationOutcome: ExperimentEvaluationOutcome? = null,
+        obstacleNote: String = "",
+        reflectionNote: String = "",
+        abandonedReason: String = "",
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): ExperimentTransitionOutcome {
+        val specBilingual = CURATED_PRACTICAL_EXPERIMENT_SPECS.find { it.id == experimentId }
+            ?: return ExperimentTransitionOutcome(
+                updatedRecord = null,
+                historyEvent = null,
+                wasDuplicateOrNoOp = true,
+                validationError = "Unknown experiment: $experimentId",
+            )
+        val lang = _uiState.value.preferences.language
+        val localized = specBilingual.localize(lang)
+        val currentSnapshot = _uiState.value.activity.actionExperiments[experimentId]
+        val previewOutcome = applyExperimentLifecycleTransition(
+            spec = localized,
+            existing = currentSnapshot,
+            targetStatus = targetStatus,
+            actualOutcomeNote = actualOutcomeNote,
+            evaluationOutcome = evaluationOutcome,
+            obstacleNote = obstacleNote,
+            reflectionNote = reflectionNote,
+            abandonedReason = abandonedReason,
+            nowEpochMs = nowEpochMs,
+            language = lang,
+        )
+        if (!previewOutcome.wasDuplicateOrNoOp && previewOutcome.updatedRecord != null) {
+            updateActivity { prev ->
+                val res = applyExperimentLifecycleTransition(
+                    spec = localized,
+                    existing = prev.actionExperiments[experimentId],
+                    targetStatus = targetStatus,
+                    actualOutcomeNote = actualOutcomeNote,
+                    evaluationOutcome = evaluationOutcome,
+                    obstacleNote = obstacleNote,
+                    reflectionNote = reflectionNote,
+                    abandonedReason = abandonedReason,
+                    nowEpochMs = nowEpochMs,
+                    language = lang,
+                )
+                if (res.wasDuplicateOrNoOp || res.updatedRecord == null) {
+                    prev
+                } else {
+                    val nextHistory = if (res.historyEvent != null) {
+                        (listOf(res.historyEvent) + prev.actionHistory).take(250)
+                    } else {
+                        prev.actionHistory
+                    }
+                    prev.copy(
+                        actionExperiments = prev.actionExperiments + (experimentId to res.updatedRecord),
+                        actionHistory = nextHistory,
+                    )
+                }
+            }
+        }
+        return previewOutcome
     }
 
     fun resetPrivacyAndPreferences() {

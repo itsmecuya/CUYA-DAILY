@@ -48,13 +48,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Science
 import com.example.R
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
+import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
+import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.computeAchievements
 import com.example.domain.computeStreakSummary
 import com.example.domain.mergeActivityTimestamps
 import com.example.i18n.fmt3
+import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
+import com.example.model.ExperimentEvaluationOutcome
+import com.example.model.ExperimentLifecycleStatus
 import com.example.model.GrowthPillar
 import com.example.model.LessonStage
 import com.example.ui.CuyaUiState
@@ -63,6 +73,7 @@ import com.example.ui.components.CuyaSectionHeader
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MicroExperimentActionCard
 import com.example.ui.components.PillarArtwork
+import com.example.ui.components.StructuredExperimentCard
 import com.example.ui.components.ThinkExerciseCard
 import com.example.ui.theme.LocalCuyaColors
 
@@ -76,6 +87,19 @@ fun ChallengeScreen(
     onChangeFocus: (ChallengeFocus) -> Unit,
     onOpenLesson: (String, LessonStage) -> Unit,
     onToggleGrowthAction: (String, GrowthPillar, String, String) -> Unit,
+    onOpenDecisionSimulator: (String?, String?) -> Unit = { _, _ -> },
+    onOpenActionHistory: (String?, String?) -> Unit = { _, _ -> },
+    onTransitionExperiment: (
+        experimentId: String,
+        targetStatus: ExperimentLifecycleStatus,
+        actualOutcomeNote: String,
+        evaluationOutcome: ExperimentEvaluationOutcome?,
+        obstacleNote: String,
+        reflectionNote: String,
+        abandonedReason: String,
+    ) -> ExperimentTransitionOutcome = { _, _, _, _, _, _, _ ->
+        ExperimentTransitionOutcome(null, null, wasDuplicateOrNoOp = true)
+    },
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -255,6 +279,27 @@ fun ChallengeScreen(
                     exp = exp,
                     onToggleComplete = { note -> onToggleGrowthAction(exercise.id, GrowthPillar.THINK, exercise.lessonId, note) },
                 )
+                val linkedScenario = remember(exercise.lessonId, prefs.language) {
+                    CURATED_PRACTICAL_SCENARIO_SPECS.firstOrNull { exercise.lessonId in it.relatedTopicIds }
+                        ?.localize(prefs.language)
+                }
+                if (linkedScenario != null) {
+                    TextButton(
+                        onClick = { onOpenDecisionSimulator(linkedScenario.id, exercise.lessonId) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Outlined.Psychology, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (prefs.language == AppLanguage.ID) {
+                                "Uji konsep di Simulator: ${linkedScenario.title}"
+                            } else {
+                                "Test in Simulator: ${linkedScenario.title}"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
             }
         }
 
@@ -294,6 +339,79 @@ fun ChallengeScreen(
                     onToggleComplete = { note -> onToggleGrowthAction(experiment.id, GrowthPillar.DO, experiment.lessonId, note) },
                 )
             }
+
+            val practicalExps = remember(prefs.language) {
+                CURATED_PRACTICAL_EXPERIMENT_SPECS.map { it.localize(prefs.language) }
+            }
+            val visiblePracticalExps = remember(practicalExps, focus, state.activity.actionExperiments) {
+                val sorted = practicalExps.sortedBy {
+                    when (state.activity.actionExperiments[it.id]?.status) {
+                        ExperimentLifecycleStatus.STARTED -> 0
+                        ExperimentLifecycleStatus.COMPLETED -> 1
+                        ExperimentLifecycleStatus.PLANNED -> 2
+                        null -> 3
+                        else -> 4
+                    }
+                }
+                if (focus == ChallengeFocus.ALL) sorted.take(2) else sorted
+            }
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Science,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Column {
+                            Text(
+                                text = exp.practical.experimentSectionTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = exp.practical.experimentSectionSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenActionHistory(null, null) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(exp.practical.actionHistoryOpenAction)
+                    }
+                }
+            }
+            visiblePracticalExps.forEach { practicalExp ->
+                StructuredExperimentCard(
+                    experiment = practicalExp,
+                    record = state.activity.actionExperiments[practicalExp.id],
+                    exp = exp,
+                    language = prefs.language,
+                    onTransition = onTransitionExperiment,
+                    onOpenLesson = onOpenLesson,
+                    onOpenScenario = { scId -> onOpenDecisionSimulator(scId, null) },
+                )
+            }
         }
 
         // Decision Labs & Think Checks
@@ -309,6 +427,61 @@ fun ChallengeScreen(
                     }
                 } else null,
             )
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            Icons.Rounded.AccountTree,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = exp.practical.simulatorTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = exp.practical.simulatorSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = { onOpenDecisionSimulator(null, null) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
+                        ) {
+                            Text(exp.practical.simulatorOpenAction, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { onOpenActionHistory(null, null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(exp.practical.actionHistoryOpenAction, maxLines = 1)
+                        }
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier

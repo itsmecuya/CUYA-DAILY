@@ -71,15 +71,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.Science
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.computeNextLoopTopics
 import com.example.domain.connectionsForLesson
+import com.example.domain.experimentsForLesson
+import com.example.domain.scenariosForLesson
+import com.example.i18n.evaluationOutcomeLabel
+import com.example.i18n.experimentStatusLabel
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
 import com.example.i18n.fmt3
 import com.example.i18n.relationshipTypeLabel
 import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
+import com.example.model.ExperimentEvaluationOutcome
+import com.example.model.ExperimentLifecycleStatus
 import com.example.model.GrowthPillar
 import com.example.model.LessonDetailModel
 import com.example.model.LessonStage
@@ -89,6 +97,7 @@ import com.example.ui.components.CelebrationDialog
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MicroExperimentActionCard
 import com.example.ui.components.PillarArtwork
+import com.example.ui.components.StructuredExperimentCard
 import com.example.ui.components.ThinkExerciseCard
 import com.example.ui.components.TopicComparisonCard
 import com.example.ui.theme.LocalCuyaColors
@@ -115,6 +124,18 @@ fun LessonDetailScreen(
     onOpenChallenge: ((ChallengeFocus) -> Unit)? = null,
     onOpenReview: ((String) -> Unit)? = null,
     onOpenKnowledgeMap: ((String?, String?) -> Unit)? = null,
+    onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
+    onTransitionExperiment: (
+        (
+            experimentId: String,
+            targetStatus: ExperimentLifecycleStatus,
+            actualOutcomeNote: String,
+            evaluationOutcome: ExperimentEvaluationOutcome?,
+            obstacleNote: String,
+            reflectionNote: String,
+            abandonedReason: String,
+        ) -> ExperimentTransitionOutcome
+    )? = null,
 ) {
     BackHandler { onBack() }
 
@@ -163,6 +184,8 @@ fun LessonDetailScreen(
     val thinkLog = remember(thinkExercise, prefs.growthActionLogs) {
         thinkExercise?.let { spec -> prefs.growthActionLogs.find { it.actionId == spec.id } }
     }
+    val linkedScenarios = remember(detail.id, prefs.language) { scenariosForLesson(detail.id, prefs.language) }
+    val linkedExperiments = remember(detail.id, prefs.language) { experimentsForLesson(detail.id, prefs.language) }
 
     val stages = listOf(
         LessonStage.LEARN to strings.lessonStageLearn,
@@ -590,6 +613,98 @@ fun LessonDetailScreen(
                     }
                 }
 
+                // Practical Real-Life Application (Scenarios & Structured Action Experiments)
+                if (linkedScenarios.isNotEmpty() || linkedExperiments.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Science,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = exp.practical.lessonPracticalSectionTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                            Text(
+                                text = exp.practical.lessonPracticalSectionSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            linkedScenarios.forEach { sc ->
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = extra.surfaceTinted,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .then(
+                                            if (onOpenDecisionSimulator != null) {
+                                                Modifier.clickable { onOpenDecisionSimulator(sc.id, detail.id) }
+                                            } else {
+                                                Modifier
+                                            }
+                                        ),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(
+                                                text = exp.practical.simulatorTitle,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                            Text(
+                                                text = sc.title,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
+                                        Icon(
+                                            Icons.AutoMirrored.Rounded.ArrowForward,
+                                            contentDescription = exp.practical.simulatorOpenAction,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                }
+                            }
+                            if (onTransitionExperiment != null) {
+                                linkedExperiments.forEach { practicalExp ->
+                                    StructuredExperimentCard(
+                                        experiment = practicalExp,
+                                        record = state.activity.actionExperiments[practicalExp.id],
+                                        exp = exp,
+                                        language = prefs.language,
+                                        onTransition = onTransitionExperiment,
+                                        onOpenScenario = onOpenDecisionSimulator?.let { openSim ->
+                                            { scId -> openSim(scId, detail.id) }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // References
                 if (detail.references.isNotEmpty()) {
                     Surface(
@@ -927,6 +1042,17 @@ fun LessonDetailScreen(
                     }
 
                     Text(exp.decisionLabAdvisoryDisclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (onOpenDecisionSimulator != null && linkedScenarios.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = { onOpenDecisionSimulator(linkedScenarios.first().id, detail.id) },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Icon(Icons.Rounded.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("${exp.practical.simulatorOpenAction}: ${linkedScenarios.first().title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                     Button(
                         onClick = { stage = LessonStage.REFLECT },
                         shape = RoundedCornerShape(14.dp),
@@ -962,6 +1088,43 @@ fun LessonDetailScreen(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             )
+                        }
+                        val linkedExpRecords = linkedExperiments.mapNotNull { expSpec ->
+                            state.activity.actionExperiments[expSpec.id]?.let { rec -> expSpec to rec }
+                        }
+                        if (linkedExpRecords.isNotEmpty()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = extra.surfaceTinted,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = exp.practical.experimentSectionTitle,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    linkedExpRecords.forEach { (expSpec, rec) ->
+                                        val evalText = rec.evaluationOutcome?.let { " • ${evaluationOutcomeLabel(exp, it)}" }.orEmpty()
+                                        Text(
+                                            text = "${expSpec.title} (${experimentStatusLabel(exp, rec.status)}$evalText)",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        if (rec.actualOutcomeNote.isNotBlank()) {
+                                            Text(
+                                                text = rec.actualOutcomeNote,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                         Surface(shape = RoundedCornerShape(14.dp), color = extra.surfaceTinted, modifier = Modifier.fillMaxWidth()) {
                             Text(

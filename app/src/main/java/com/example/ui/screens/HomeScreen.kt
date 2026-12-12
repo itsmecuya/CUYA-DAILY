@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
+import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.CrossDomainRecommendation
 import com.example.domain.PersonalInsight
 import com.example.domain.RecommendedLesson
@@ -69,6 +71,7 @@ fun HomeScreen(
     onSaveReflection: (String, String) -> Unit,
     onOpenReview: (String) -> Unit = {},
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
+    onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
 ) {
     val lang = state.preferences.language
     val experiments = remember(lang) { catalog.microExperiments(lang) }
@@ -89,6 +92,7 @@ fun HomeScreen(
         onSaveReflection = onSaveReflection,
         onOpenReview = onOpenReview,
         onOpenKnowledgeMap = onOpenKnowledgeMap,
+        onOpenDecisionSimulator = onOpenDecisionSimulator,
     )
 }
 
@@ -109,6 +113,7 @@ fun HomeScreenContent(
     hourOverride: Int? = null,
     onOpenReview: (String) -> Unit = {},
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
+    onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -362,6 +367,9 @@ fun HomeScreenContent(
                     onOpenProgress = onOpenProgress,
                     totalConnectionsCount = state.knowledgeGraph.totalConnectionsCount,
                     onOpenKnowledgeMap = onOpenKnowledgeMap,
+                    practicalScenariosCount = CURATED_PRACTICAL_SCENARIO_SPECS.size,
+                    practicalExperimentsCount = CURATED_PRACTICAL_EXPERIMENT_SPECS.size,
+                    onOpenDecisionSimulator = onOpenDecisionSimulator,
                 )
             } else {
                 // TIER 2 — SECONDARY
@@ -422,6 +430,9 @@ fun HomeScreenContent(
                     onOpenProgress = onOpenProgress,
                     totalConnectionsCount = state.knowledgeGraph.totalConnectionsCount,
                     onOpenKnowledgeMap = onOpenKnowledgeMap,
+                    practicalScenariosCount = CURATED_PRACTICAL_SCENARIO_SPECS.size,
+                    practicalExperimentsCount = CURATED_PRACTICAL_EXPERIMENT_SPECS.size,
+                    onOpenDecisionSimulator = onOpenDecisionSimulator,
                 )
             }
 

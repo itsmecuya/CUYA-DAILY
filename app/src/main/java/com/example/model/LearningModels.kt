@@ -429,12 +429,109 @@ data class ReviewHistoryRecord(
 )
 
 @Serializable
+enum class RiskToleranceLevel {
+    CAUTIOUS,
+    BALANCED,
+    EXPLORATORY,
+}
+
+@Serializable
+enum class ExperimentLifecycleStatus {
+    PLANNED,
+    STARTED,
+    COMPLETED,
+    EVALUATED,
+    ABANDONED,
+}
+
+@Serializable
+enum class ExperimentCategory {
+    DIGITAL_WELLBEING,
+    LEARNING_TECHNIQUES,
+    COMMUNICATION,
+    FINANCIAL_AWARENESS,
+    PRODUCTIVITY,
+    CRITICAL_THINKING,
+    ENVIRONMENTAL_HABITS,
+    PROBLEM_SOLVING,
+}
+
+@Serializable
+enum class ExperimentEvaluationOutcome {
+    HELPFUL_KEEP,
+    NEEDS_ADJUSTMENT,
+    NOT_SUITED,
+}
+
+@Serializable
+enum class ActionHistoryEventType {
+    DECISION_SIMULATED,
+    DECISION_REFLECTED,
+    EXPERIMENT_PLANNED,
+    EXPERIMENT_STARTED,
+    EXPERIMENT_COMPLETED,
+    EXPERIMENT_EVALUATED,
+    EXPERIMENT_ABANDONED,
+}
+
+@Serializable
+data class DecisionSimulationRecord(
+    val scenarioId: String,
+    val domainId: String = "",
+    val relatedTopicIds: List<String> = emptyList(),
+    val identifiedProblem: String = "",
+    val selectedPriorities: List<String> = emptyList(),
+    val riskTolerance: RiskToleranceLevel = RiskToleranceLevel.BALANCED,
+    val selectedOptionId: String? = null,
+    val reasoningNote: String = "",
+    val reflectionNote: String = "",
+    val unresolvedTradeOffsAck: Boolean = false,
+    val updatedAtEpochMs: Long = 0L,
+)
+
+@Serializable
+data class ActionExperimentRecord(
+    val experimentId: String,
+    val domainId: String = "",
+    val relatedLessonIds: List<String> = emptyList(),
+    val category: ExperimentCategory = ExperimentCategory.PROBLEM_SOLVING,
+    val status: ExperimentLifecycleStatus = ExperimentLifecycleStatus.PLANNED,
+    val plannedAtEpochMs: Long? = null,
+    val startedAtEpochMs: Long? = null,
+    val completedAtEpochMs: Long? = null,
+    val evaluatedAtEpochMs: Long? = null,
+    val abandonedAtEpochMs: Long? = null,
+    val actualOutcomeNote: String = "",
+    val evaluationOutcome: ExperimentEvaluationOutcome? = null,
+    val obstacleNote: String = "",
+    val reflectionNote: String = "",
+    val abandonedReason: String = "",
+    val updatedAtEpochMs: Long = 0L,
+)
+
+@Serializable
+data class ActionHistoryEvent(
+    val id: Long,
+    val domainId: String,
+    val topicIds: List<String> = emptyList(),
+    val entityId: String,
+    val eventType: ActionHistoryEventType,
+    val title: String,
+    val summary: String = "",
+    val statusTag: String = "",
+    val timestampEpochMs: Long,
+)
+
+@Serializable
 data class StoredActivityData(
     val progress: Map<String, UserProgressRecord> = emptyMap(),
     val bookmarks: Map<String, Long> = emptyMap(),
     val history: List<LearningHistoryItem> = emptyList(),
     val reviewStates: Map<String, TopicReviewState> = emptyMap(),
     val reviewHistory: List<ReviewHistoryRecord> = emptyList(),
+    val decisionSimulations: Map<String, DecisionSimulationRecord> = emptyMap(),
+    val actionExperiments: Map<String, ActionExperimentRecord> = emptyMap(),
+    val actionHistory: List<ActionHistoryEvent> = emptyList(),
 )
 
 data class TimelineEntry(
