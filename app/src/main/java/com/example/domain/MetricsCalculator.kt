@@ -587,6 +587,10 @@ fun computePersonalInsights(
     language: AppLanguage,
     activityTimestampsEpochMs: List<Long> = emptyList(),
     nowEpochMs: Long = System.currentTimeMillis(),
+    dueReviewCount: Int = 0,
+    weakReviewCount: Int = 0,
+    dueReviewTopicId: String? = null,
+    dueReviewTopicTitle: String? = null,
 ): List<PersonalInsight> {
     val isId = language == AppLanguage.ID
     val insights = mutableListOf<PersonalInsight>()
@@ -621,6 +625,41 @@ fun computePersonalInsights(
     val sufficiency = when {
         streakSummary.activeDaysCount >= 3 || totalEvents >= 5 -> InsightDataSufficiency.GOOD
         else -> InsightDataSufficiency.LOW
+    }
+
+    // 0. Adaptive Retention due / reinforcement insight (only when real scheduled/weak evidence exists)
+    if (dueReviewCount > 0 || weakReviewCount > 0) {
+        val topicLabel = dueReviewTopicTitle.orEmpty()
+        val detail = when {
+            dueReviewCount > 0 && weakReviewCount > 0 && isId ->
+                "$dueReviewCount topik jatuh tempo untuk review dan $weakReviewCount perlu penguatan ulang agar tidak cepat lupa."
+            dueReviewCount > 0 && weakReviewCount > 0 ->
+                "$dueReviewCount topic(s) are due for spaced recall and $weakReviewCount need reinforcement."
+            dueReviewCount > 0 && isId ->
+                "$dueReviewCount topik siap diuji ulang lewat latihan mengingat aktif${if (topicLabel.isNotBlank()) " — mulai dari $topicLabel" else ""}."
+            dueReviewCount > 0 ->
+                "$dueReviewCount topic(s) are ready for active recall review${if (topicLabel.isNotBlank()) " — starting with $topicLabel" else ""}."
+            isId ->
+                "$weakReviewCount topik menunjukkan hasil cek pemahaman awal/review yang lemah dan siap diperkuat."
+            else ->
+                "$weakReviewCount topic(s) showed weak recall or initial quiz results and are ready for reinforcement."
+        }
+        insights.add(
+            PersonalInsight(
+                id = "retention_due",
+                title = if (isId) "Retensi Perlu Dijaga" else "Retention Check Ready",
+                detail = detail,
+                reason = if (isId) {
+                    "Berdasarkan jadwal interval lokal & riwayat cek pemahaman"
+                } else {
+                    "Based on local review intervals & recall check history"
+                },
+                timeframeLabel = if (isId) "Jadwal retensi saat ini" else "Current retention schedule",
+                dataSufficiency = sufficiency,
+                actionLabel = if (isId) "Buka review retensi" else "Open retention review",
+                targetLessonId = dueReviewTopicId,
+            )
+        )
     }
 
     // 1. Unfinished started activity (quiz or Decision Lab attempted, lesson not yet marked complete)
@@ -782,7 +821,7 @@ fun computeSevenDayAdventure(
             GrowthPillar.DISCOVER -> lesson.isCompleted
             GrowthPillar.THINK -> lesson.bestQuizScore != null || lesson.id in thinkDoneLessons
             GrowthPillar.DECIDE -> lesson.isDecisionLabCompleted
-            GrowthPillar.DO -> lesson.id in doDoneLessons || lesson.isCompleted
+            GrowthPillar.DO -> lesson.id in doDoneLessons
             GrowthPillar.GROW -> lesson.isCompleted
         }
         val objective = when (pillar) {

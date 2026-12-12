@@ -95,6 +95,23 @@ class CuyaNavigationPersistenceTest {
     }
 
     @Test
+    fun reviewRoutePreservesTargetAndReturnTabAndRejectsBlankLessonId() {
+        val nav = CuyaNavState()
+            .openLearn("digital_intelligence")
+            .openReview("di_01")
+
+        val restored = roundTripNav(nav)
+        assertEquals(RouteState.Review("di_01"), restored.route)
+        assertEquals(CuyaTab.LEARN, restored.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.LEARN), restored.goBackToTab().route)
+
+        val blankReviewPayload = CuyaNavState.Saver.restore(
+            listOf("review", "", "", "PROGRESS", "", "ALL")
+        )
+        assertEquals(RouteState.Tab(CuyaTab.PROGRESS), blankReviewPayload?.route)
+    }
+
+    @Test
     fun malformedSavedPayloadFallsBackGracefullyToSafeDefaults() {
         val emptyPayload = CuyaNavState.Saver.restore(emptyList<String>())
         assertEquals(RouteState.Tab(CuyaTab.HOME), emptyPayload?.route)

@@ -17,11 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,15 +42,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.TopicReviewAssessment
+import com.example.domain.TopicReviewStatus
 import com.example.domain.localDayKey
 import com.example.domain.pickRecommendedLessons
+import com.example.i18n.ExperienceStrings
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
 import com.example.model.LessonStage
+import com.example.model.MasteryStage
 import com.example.ui.CuyaUiState
+import com.example.ui.components.CategoryVisualEmblem
 import com.example.ui.components.CuyaCategoryCard
 import com.example.connectivity.ConnectivityState
 import com.example.knowledge.OpenKnowledgeRepository
@@ -56,6 +66,8 @@ import com.example.ui.components.CuyaSectionHeader
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.InteractiveVisualDiscoveryCard
 import com.example.ui.components.OpenKnowledgeExplorerCard
+import com.example.ui.theme.LocalCuyaColors
+import com.example.ui.theme.categoryVisualPalette
 import kotlin.math.max
 
 @Composable
@@ -68,6 +80,7 @@ fun LearnScreen(
     onSelectCategory: (String?) -> Unit,
     onOpenLesson: (String, LessonStage) -> Unit,
     onToggleBookmark: (String) -> Unit,
+    onOpenReview: (String) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -160,6 +173,89 @@ fun LearnScreen(
         }
 
         if (isUnfiltered) {
+            var reviewDueOnly by rememberSaveable { mutableStateOf(false) }
+            var showAllReviewItems by rememberSaveable { mutableStateOf(false) }
+            val analytics = state.retentionAnalytics
+            val visibleQueue = remember(analytics.prioritizedQueue, reviewDueOnly, showAllReviewItems) {
+                val filtered = if (reviewDueOnly) {
+                    analytics.prioritizedQueue.filter { it.isDueForReview || it.needsReinforcement }
+                } else {
+                    analytics.prioritizedQueue
+                }
+                if (showAllReviewItems) filtered else filtered.take(3)
+            }
+            val totalFilteredCount = remember(analytics.prioritizedQueue, reviewDueOnly) {
+                if (reviewDueOnly) {
+                    analytics.prioritizedQueue.count { it.isDueForReview || it.needsReinforcement }
+                } else {
+                    analytics.prioritizedQueue.size
+                }
+            }
+
+            // Retention & Review Queue
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                CuyaSectionHeader(
+                    title = exp.learnReviewSectionTitle,
+                    subtitle = exp.learnReviewSectionSubtitle,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChipPill(
+                        label = "${exp.learnReviewFilterAll} (${analytics.prioritizedQueue.size})",
+                        selected = !reviewDueOnly,
+                        onClick = { reviewDueOnly = false },
+                    )
+                    FilterChipPill(
+                        label = "${exp.learnReviewFilterDueOnly} (${analytics.dueReviewsCount})",
+                        selected = reviewDueOnly,
+                        onClick = { reviewDueOnly = true },
+                    )
+                }
+
+                if (visibleQueue.isEmpty()) {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.Schedule,
+                        title = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
+                            exp.homeReviewCaughtUpTitle
+                        } else {
+                            exp.learnReviewEmptyTitle
+                        },
+                        subtitle = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
+                            analytics.nextScheduledDays?.let { fmt1(exp.homeReviewCaughtUpNextFormat, it) }
+                                ?: exp.homeReviewCaughtUpUnscheduled
+                        } else {
+                            exp.learnReviewEmptySubtitle
+                        },
+                    )
+                } else {
+                    visibleQueue.forEach { item ->
+                        ReviewQueueItemCard(
+                            item = item,
+                            exp = exp,
+                            onStartReview = { onOpenReview(item.lesson.id) },
+                            onFinishLesson = {
+                                val nextStage = when {
+                                    item.lesson.bestQuizScore == null -> LessonStage.QUIZ
+                                    !item.lesson.isDecisionLabCompleted -> LessonStage.DECISION_LAB
+                                    else -> LessonStage.REFLECT
+                                }
+                                onOpenLesson(item.lesson.id, nextStage)
+                            },
+                        )
+                    }
+                    if (totalFilteredCount > 3) {
+                        TextButton(
+                            onClick = { showAllReviewItems = !showAllReviewItems },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Text(
+                                if (showAllReviewItems) exp.homeVisualDiscoveryHide
+                                else "${exp.learnReviewFilterAll} ($totalFilteredCount)"
+                            )
+                        }
+                    }
+                }
+            }
+
             // Featured discovery deck
             if (discoveries.isNotEmpty()) {
                 val activeDiscovery = discoveries[deckIndex % discoveries.size]
@@ -309,5 +405,113 @@ internal fun FilterChipPill(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+private fun ReviewQueueItemCard(
+    item: TopicReviewAssessment,
+    exp: ExperienceStrings,
+    onStartReview: () -> Unit,
+    onFinishLesson: () -> Unit,
+) {
+    val extra = LocalCuyaColors.current
+    val palette = categoryVisualPalette(item.lesson.categoryId, extra.isDark)
+    val isUnfinished = item.status == TopicReviewStatus.STARTED_UNFINISHED
+
+    val statusText = when (item.status) {
+        TopicReviewStatus.DUE_NOW -> if (item.overdueDays > 0) {
+            fmt1(exp.learnReviewOverdueFormat, item.overdueDays)
+        } else {
+            exp.learnReviewDueNowBadge
+        }
+        TopicReviewStatus.DUE_BASELINE -> exp.learnReviewBaselineBadge
+        TopicReviewStatus.WEAK_REINFORCEMENT -> exp.learnReviewWeakBadge
+        TopicReviewStatus.STARTED_UNFINISHED -> exp.learnReviewUnfinishedBadge
+        TopicReviewStatus.SCHEDULED_UPCOMING -> fmt1(exp.learnReviewUpcomingFormat, item.daysUntilDue ?: 1)
+        TopicReviewStatus.NO_EVIDENCE -> ""
+    }
+
+    val masteryBadge = when (item.masteryStage) {
+        MasteryStage.MASTERED -> exp.progressStageMasteredLabel
+        MasteryStage.RETAINED -> exp.progressStageRetainedLabel
+        MasteryStage.LEARNING -> exp.progressStageCompletionLabel
+        MasteryStage.NOT_STARTED -> ""
+    }
+
+    val badgeColor = when (item.status) {
+        TopicReviewStatus.DUE_NOW, TopicReviewStatus.DUE_BASELINE -> palette.accent
+        TopicReviewStatus.WEAK_REINFORCEMENT -> MaterialTheme.colorScheme.error
+        TopicReviewStatus.STARTED_UNFINISHED -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.secondary
+    }
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (item.isDueForReview || item.needsReinforcement) badgeColor.copy(alpha = 0.45f)
+            else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable { if (isUnfinished) onFinishLesson() else onStartReview() }
+            .testTag("learn_review_item_${item.lesson.id}"),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CategoryVisualEmblem(item.lesson.categoryId, size = 38.dp, iconSize = 18.dp)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (masteryBadge.isNotBlank()) "$statusText • $masteryBadge" else statusText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = badgeColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = item.lesson.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = item.lesson.categoryTitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = if (isUnfinished) MaterialTheme.colorScheme.secondaryContainer else palette.accent,
+                modifier = Modifier.heightIn(min = 40.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = if (isUnfinished) exp.learnReviewContinueCta else exp.learnReviewStartCta,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isUnfinished) MaterialTheme.colorScheme.onSecondaryContainer else Color.White,
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        tint = if (isUnfinished) MaterialTheme.colorScheme.onSecondaryContainer else Color.White,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+        }
     }
 }

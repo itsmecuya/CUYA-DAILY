@@ -110,6 +110,7 @@ fun LessonDetailScreen(
     onShowNotice: (String) -> Unit,
     onOpenLesson: ((String, LessonStage) -> Unit)? = null,
     onOpenChallenge: ((ChallengeFocus) -> Unit)? = null,
+    onOpenReview: ((String) -> Unit)? = null,
 ) {
     BackHandler { onBack() }
 
@@ -243,9 +244,50 @@ fun LessonDetailScreen(
             ) {
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(strings.lessonCompletedBannerTitle, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         Text(strings.lessonCompletedBannerBody, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
+        val reviewAssessment = remember(state.retentionAnalytics, lessonId) {
+            state.retentionAnalytics.assessments.firstOrNull { it.lesson.id == lessonId }
+        }
+        if (onOpenReview != null && reviewAssessment != null && (reviewAssessment.isDueForReview || reviewAssessment.needsReinforcement || (reviewAssessment.daysUntilDue != null && reviewAssessment.daysUntilDue > 0))) {
+            val statusCopy = when {
+                reviewAssessment.isDueForReview || reviewAssessment.needsReinforcement -> exp.lessonReviewStatusDue
+                else -> fmt1(exp.lessonReviewStatusUpcomingFormat, reviewAssessment.daysUntilDue ?: 1)
+            }
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = extra.surfaceTinted,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = statusCopy,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedButton(
+                        onClick = { onOpenReview(lessonId) },
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(exp.lessonReviewStartAction, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }

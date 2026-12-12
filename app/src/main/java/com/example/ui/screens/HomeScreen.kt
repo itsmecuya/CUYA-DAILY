@@ -27,12 +27,14 @@ import com.example.domain.computeAchievements
 import com.example.domain.computeNextLoopTopics
 import com.example.domain.computePersonalInsights
 import com.example.domain.computeRank
+import com.example.domain.computeRetentionAnalytics
 import com.example.domain.computeStreakSummary
 import com.example.domain.mergeActivityTimestamps
 import com.example.domain.pickDailyInsight
 import com.example.domain.pickDailyVisualDiscovery
 import com.example.domain.pickDecisionLabSpotlight
 import com.example.domain.pickRecommendedLessons
+import com.example.domain.selectHomeReviewSpotlight
 import com.example.i18n.ExperienceStrings
 import com.example.i18n.fmt2
 import com.example.i18n.greetingByHour
@@ -64,6 +66,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenProgress: () -> Unit,
     onSaveReflection: (String, String) -> Unit,
+    onOpenReview: (String) -> Unit = {},
 ) {
     val lang = state.preferences.language
     val experiments = remember(lang) { catalog.microExperiments(lang) }
@@ -82,6 +85,7 @@ fun HomeScreen(
         onOpenSettings = onOpenSettings,
         onOpenProgress = onOpenProgress,
         onSaveReflection = onSaveReflection,
+        onOpenReview = onOpenReview,
     )
 }
 
@@ -100,6 +104,7 @@ fun HomeScreenContent(
     onSaveReflection: (String, String) -> Unit,
     nowMsOverride: Long? = null,
     hourOverride: Int? = null,
+    onOpenReview: (String) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -157,6 +162,34 @@ fun HomeScreenContent(
         )
     }
 
+    val retentionAnalytics = remember(
+        state.lessons,
+        state.activity,
+        prefs.growthActionLogs,
+        prefs.focusCategoryIds,
+        nowMs,
+        nowMsOverride,
+    ) {
+        if (nowMsOverride == null && state.lessons.size == state.retentionAnalytics.totalTopics) {
+            state.retentionAnalytics
+        } else {
+            computeRetentionAnalytics(
+                lessons = state.lessons,
+                activity = state.activity,
+                growthLogs = prefs.growthActionLogs,
+                focusCategoryIds = prefs.focusCategoryIds,
+                nowEpochMs = nowMs,
+            )
+        }
+    }
+
+    val reviewSpotlight = remember(retentionAnalytics, primaryRec, nextStep) {
+        selectHomeReviewSpotlight(
+            analytics = retentionAnalytics,
+            excludeLessonIds = setOfNotNull(primaryRec?.lesson?.id, nextStep?.lesson?.id),
+        )
+    }
+
     val loopMetrics = remember(state.lessons, thinks, experiments, completedGrowthIds, decisionSpotlight) {
         GrowthLoopQuickMetrics(
             totalTopicsCount = state.lessons.size,
@@ -165,6 +198,10 @@ fun HomeScreenContent(
             pendingDoCount = experiments.count { it.id !in completedGrowthIds },
             decisionSpotlight = decisionSpotlight,
         )
+    }
+
+    val topDueReview = remember(retentionAnalytics) {
+        retentionAnalytics.prioritizedQueue.firstOrNull { it.isDueForReview }
     }
 
     val personalInsights = remember(
@@ -176,6 +213,7 @@ fun HomeScreenContent(
         prefs.language,
         mergedTimestamps,
         nowMs,
+        retentionAnalytics,
     ) {
         computePersonalInsights(
             categories = state.categories,
@@ -186,6 +224,10 @@ fun HomeScreenContent(
             language = prefs.language,
             activityTimestampsEpochMs = mergedTimestamps,
             nowEpochMs = nowMs,
+            dueReviewCount = retentionAnalytics.dueReviewsCount,
+            weakReviewCount = retentionAnalytics.weakTopicsCount,
+            dueReviewTopicId = topDueReview?.lesson?.id,
+            dueReviewTopicTitle = topDueReview?.lesson?.title,
         )
     }
 
@@ -265,6 +307,8 @@ fun HomeScreenContent(
                         onOpenLearn = onOpenLearn,
                         onOpenChallenge = onOpenChallenge,
                         modifier = Modifier.weight(1.05f),
+                        reviewSpotlight = reviewSpotlight,
+                        onOpenReview = onOpenReview,
                     )
 
                     // TIER 3 — TERTIARY: Compact Growth Summary, Insight & Reflection
@@ -323,6 +367,8 @@ fun HomeScreenContent(
                     onOpenLesson = onOpenLesson,
                     onOpenLearn = onOpenLearn,
                     onOpenChallenge = onOpenChallenge,
+                    reviewSpotlight = reviewSpotlight,
+                    onOpenReview = onOpenReview,
                 )
 
                 // TIER 3 — TERTIARY

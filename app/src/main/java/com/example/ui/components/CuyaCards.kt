@@ -1270,8 +1270,15 @@ fun ThinkExerciseCard(
                 }
             }
 
+            val canComplete = isCompleted || if (exercise.promptsOrOptions.isNotEmpty()) {
+                selectedOption != null
+            } else {
+                feynmanNote.trim().length >= 8
+            }
+
             Button(
                 onClick = { onToggleComplete(feynmanNote) },
+                enabled = canComplete,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = if (isCompleted) {

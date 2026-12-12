@@ -65,6 +65,32 @@ class HybridEcosystemTest {
         val activity = StoredActivityData(
             progress = mapOf("l1" to UserProgressRecord(isCompleted = true, bestQuizScore = 3)),
             bookmarks = mapOf("l1" to 123456L),
+            reviewStates = mapOf(
+                "l1" to com.example.model.TopicReviewState(
+                    lessonId = "l1",
+                    intervalDays = 4,
+                    nextReviewDueAtEpochMs = 999_999L,
+                    lastReviewedAtEpochMs = 555_000L,
+                    reviewCount = 1,
+                    consecutiveSuccessCount = 1,
+                    totalSuccessCount = 1,
+                    lastScorePercent = 100,
+                    lastConfidence = com.example.model.ReviewConfidence.CONFIDENT,
+                    lastOutcome = com.example.model.ReviewOutcome.RECALLED_STRONG,
+                )
+            ),
+            reviewHistory = listOf(
+                com.example.model.ReviewHistoryRecord(
+                    id = 1L,
+                    lessonId = "l1",
+                    timestampEpochMs = 555_000L,
+                    scorePercent = 100,
+                    confidence = com.example.model.ReviewConfidence.CONFIDENT,
+                    outcome = com.example.model.ReviewOutcome.RECALLED_STRONG,
+                    assignedIntervalDays = 4,
+                    nextDueAtEpochMs = 999_999L,
+                )
+            ),
         )
         val encoded = encodeCuyaBackup(prefs, activity, exportedAtEpochMs = 999_000L)
         val decoded = decodeAndValidateBackup(encoded)
@@ -75,6 +101,19 @@ class HybridEcosystemTest {
         assertEquals("Alex", envelope.preferences.learnerName)
         assertEquals(3, envelope.activity.progress["l1"]?.bestQuizScore)
         assertEquals(123456L, envelope.activity.bookmarks["l1"])
+        assertEquals(4, envelope.activity.reviewStates["l1"]?.intervalDays)
+        assertEquals(1, envelope.activity.reviewHistory.size)
+    }
+
+    @Test
+    fun backupValidator_acceptsLegacyV1BackupWithoutReviewFields() {
+        val legacyBackup = """{"app":"CUYA DAILY","schemaVersion":1,"exportedAtEpochMs":500,"activity":{"progress":{"di_01":{"isCompleted":true,"bestQuizScore":4}}}}"""
+        val decoded = decodeAndValidateBackup(legacyBackup)
+        assertTrue(decoded.isSuccess)
+        val env = decoded.getOrThrow()
+        assertTrue(env.activity.reviewStates.isEmpty())
+        assertTrue(env.activity.reviewHistory.isEmpty())
+        assertEquals(true, env.activity.progress["di_01"]?.isCompleted)
     }
 
     @Test

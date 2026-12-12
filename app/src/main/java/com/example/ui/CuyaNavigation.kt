@@ -18,6 +18,7 @@ sealed interface RouteState {
     data object Bookmarks : RouteState
     data object Settings : RouteState
     data class Lesson(val lessonId: String, val initialStage: LessonStage) : RouteState
+    data class Review(val lessonId: String) : RouteState
 }
 
 data class CuyaNavState(
@@ -38,6 +39,14 @@ data class CuyaNavState(
         val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
         return copy(
             route = RouteState.Lesson(lessonId = lessonId, initialStage = initialStage),
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openReview(lessonId: String): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.Review(lessonId = lessonId),
             returnTab = nextReturnTab,
         )
     }
@@ -87,6 +96,7 @@ data class CuyaNavState(
         private const val ROUTE_BOOKMARKS = "bookmarks"
         private const val ROUTE_SETTINGS = "settings"
         private const val ROUTE_LESSON = "lesson"
+        private const val ROUTE_REVIEW = "review"
 
         val Saver: Saver<CuyaNavState, Any> = listSaver(
             save = { state ->
@@ -95,6 +105,7 @@ data class CuyaNavState(
                     RouteState.Bookmarks -> listOf(ROUTE_BOOKMARKS, "", "")
                     RouteState.Settings -> listOf(ROUTE_SETTINGS, "", "")
                     is RouteState.Lesson -> listOf(ROUTE_LESSON, r.lessonId, r.initialStage.name)
+                    is RouteState.Review -> listOf(ROUTE_REVIEW, r.lessonId, "")
                 }
                 listOf(
                     encodedRoute[0],
@@ -125,6 +136,13 @@ data class CuyaNavState(
                         val stage = LessonStage.entries.find { it.name == arg2 } ?: LessonStage.LEARN
                         if (arg1.isNotBlank()) {
                             RouteState.Lesson(lessonId = arg1, initialStage = stage)
+                        } else {
+                            RouteState.Tab(returnTab)
+                        }
+                    }
+                    ROUTE_REVIEW -> {
+                        if (arg1.isNotBlank()) {
+                            RouteState.Review(lessonId = arg1)
                         } else {
                             RouteState.Tab(returnTab)
                         }

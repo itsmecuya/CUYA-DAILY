@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.domain.HomeReviewSpotlightState
 import com.example.domain.InsightDataSufficiency
 import com.example.domain.PersonalInsight
 import com.example.domain.RecommendedLesson
@@ -537,6 +539,8 @@ fun SecondaryJourneySection(
     onOpenLearn: (String?) -> Unit,
     onOpenChallenge: (ChallengeFocus) -> Unit,
     modifier: Modifier = Modifier,
+    reviewSpotlight: HomeReviewSpotlightState = HomeReviewSpotlightState.NoEvidenceYet,
+    onOpenReview: (String) -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -601,6 +605,13 @@ fun SecondaryJourneySection(
                 }
             }
         }
+
+        HomeAdaptiveReviewCard(
+            spotlight = reviewSpotlight,
+            exp = exp,
+            onOpenReview = onOpenReview,
+            onOpenQueue = { onOpenLearn(null) },
+        )
 
         Text(
             text = exp.homeLoopQuickTitle,
@@ -689,6 +700,201 @@ fun SecondaryJourneySection(
                                 modifier = Modifier.weight(1f),
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeAdaptiveReviewCard(
+    spotlight: HomeReviewSpotlightState,
+    exp: ExperienceStrings,
+    onOpenReview: (String) -> Unit,
+    onOpenQueue: () -> Unit,
+) {
+    val extra = LocalCuyaColors.current
+    when (spotlight) {
+        is HomeReviewSpotlightState.DueReady -> {
+            val item = spotlight.topItem
+            val palette = categoryVisualPalette(item.lesson.categoryId, extra.isDark)
+            val badgeCount = maxOf(1, spotlight.totalDueCount, spotlight.totalWeakCount)
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = extra.surfaceTinted,
+                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.4f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable { onOpenReview(item.lesson.id) }
+                    .testTag("home_review_due_card"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(palette.container),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = palette.accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "${exp.homeReviewBadge} • ${fmt1(exp.homeReviewDueTitleFormat, badgeCount)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = item.lesson.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val timingText = when {
+                            item.overdueDays > 0 -> fmt1(exp.learnReviewOverdueFormat, item.overdueDays)
+                            item.needsReinforcement -> exp.learnReviewWeakBadge
+                            else -> exp.learnReviewDueNowBadge
+                        }
+                        Text(
+                            text = "${item.lesson.categoryTitle} • $timingText",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.accent,
+                    ) {
+                        Text(
+                            text = exp.homeReviewDueCta,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        is HomeReviewSpotlightState.CoveredByCurrentFocus -> {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_review_covered_card"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = fmt1(exp.homeReviewCoveredByFocusFormat, spotlight.lessonTitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
+        is HomeReviewSpotlightState.AllCaughtUp -> {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenQueue() }
+                    .testTag("home_review_caught_up_card"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = exp.homeReviewCaughtUpTitle,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val subtitle = if (spotlight.nextDueDays != null) {
+                            fmt1(exp.homeReviewCaughtUpNextFormat, spotlight.nextDueDays)
+                        } else {
+                            exp.homeReviewCaughtUpUnscheduled
+                        }
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        HomeReviewSpotlightState.NoEvidenceYet -> {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_review_empty_card"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = exp.homeReviewEmptyTitle,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = exp.homeReviewEmptySubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

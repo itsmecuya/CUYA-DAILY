@@ -288,4 +288,91 @@ class CatalogIntelligenceTest {
         val allDoneAchievements = computeAchievements(summaries.map { it.copy(isCompleted = true) }, streak)
         assertTrue(allDoneAchievements.first { it.id == AchievementId.CORE_MASTER }.isUnlocked)
     }
+
+    @Test
+    fun auditIntegrity_preservesAll18IdsVerifiesReferencesAndBalancesQuizzes() {
+        val lessons = loadLessons()
+        val catalog = loadGrowthCatalog()
+
+        val expectedIds = setOf(
+            "di_01", "di_02", "di_03",
+            "td_01", "td_02", "td_03",
+            "lp_01", "lp_02", "lp_03",
+            "me_01", "me_02", "me_03",
+            "st_01", "st_02", "st_03",
+            "wc_01", "wc_02", "wc_03",
+        )
+        assertEquals(expectedIds, lessons.map { it.id }.toSet())
+
+        val retiredBrokenUrls = listOf(
+            "oecd.org/finance/",
+            "13-2-public-goods",
+            "11-1-the-process-of-communication",
+            "unep.org/explore-topics/",
+            "psychology-2e/pages/12-introduction",
+            "8-1-technology-today",
+            "entrepreneurship/pages/5-1",
+            "entrepreneurship/pages/9-1",
+        )
+        val paywalledDoiTokens = listOf(
+            "10.1126/science",
+            "10.1146/annurev-psych",
+            "10.1016/0272-4944",
+        )
+
+        val indexCounts = mutableMapOf(0 to 0, 1 to 0, 2 to 0, 3 to 0)
+        lessons.forEach { lesson ->
+            listOf("id", "en").forEach { lang ->
+                val refs = lesson.localizations[lang]!!.references
+                refs.forEach { ref ->
+                    val url = ref.url.orEmpty()
+                    assertTrue("${lesson.id} [$lang] invalid URL $url", url.startsWith("https://"))
+                    retiredBrokenUrls.forEach { bad ->
+                        assertFalse("${lesson.id} [$lang] still uses retired URL $bad", url.contains(bad))
+                    }
+                    if (paywalledDoiTokens.any { token -> url.contains(token) }) {
+                        assertTrue(
+                            "${lesson.id} [$lang] paywalled DOI must disclose access limit in license",
+                            ref.license.contains("paywalled", ignoreCase = true),
+                        )
+                    }
+                }
+            }
+
+            val idQuiz = lesson.quizQuestions["id"]!!
+            val enQuiz = lesson.quizQuestions["en"]!!
+            assertEquals(idQuiz.size, enQuiz.size)
+            idQuiz.zip(enQuiz).forEach { (idQ, enQ) ->
+                assertEquals(4, idQ.options.size)
+                assertEquals(4, enQ.options.size)
+                assertEquals(4, idQ.options.map { it.trim() }.toSet().size)
+                assertEquals(4, enQ.options.map { it.trim() }.toSet().size)
+                assertEquals(
+                    "ID/EN correctOptionIndex mismatch for ${idQ.id} vs ${enQ.id}",
+                    idQ.correctOptionIndex,
+                    enQ.correctOptionIndex,
+                )
+                indexCounts[idQ.correctOptionIndex] = (indexCounts[idQ.correctOptionIndex] ?: 0) + 1
+            }
+        }
+
+        assertEquals(55, indexCounts.values.sum())
+        (0..3).forEach { idx ->
+            val count = indexCounts[idx] ?: 0
+            assertTrue("Correct option index $idx distribution too skewed: $count", count >= 10)
+        }
+
+        // Regression guards for audited bilingual & cross-catalog fixes
+        val wc03IdJson = json.encodeToString(lessons.first { it.id == "wc_03" }.quizQuestions["id"])
+        assertFalse("English leak 'biodegradable' still present in wc_03 ID quiz", wc03IdJson.contains("biodegradable", ignoreCase = true))
+
+        val me02IdText = json.encodeToString(lessons.first { it.id == "me_02" }.localizations["id"])
+        assertFalse("Typo 'Penulis produk' still present in me_02 ID", me02IdText.contains("Penulis produk", ignoreCase = true))
+
+        val td01IdText = json.encodeToString(lessons.first { it.id == "td_01" }.localizations["id"])
+        assertTrue("td_01 ID should align with growth_catalog decision tree", td01IdText.contains("pohon keputusan", ignoreCase = true))
+
+        val idRecovery = catalog.visualDiscoveries["id"]!!.first { it.id == "disc_deep_recovery" }
+        assertFalse("Mixed jargon 'Ultradian' should not appear in disc_deep_recovery", idRecovery.visualCueTitle.contains("Ultradian", ignoreCase = true))
+    }
 }

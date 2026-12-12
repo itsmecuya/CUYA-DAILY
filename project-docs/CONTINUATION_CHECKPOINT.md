@@ -1,24 +1,35 @@
-# CUYA DAILY — Release Candidate Checkpoint (v1.0.0)
+# CUYA DAILY — Release Candidate Checkpoint (v1.0.2-retention)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`)
+- **Version**: `1.0.0` (`versionCode = 1`; adaptive retention engine `1.0.2-retention`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
-- **APK Release**: `app/build/outputs/apk/release/app-release.apk` (`14M`)
 - **Biaya Operasional**: **Rp0**
-- **Keputusan Release Candidate**: **READY FOR FIELD QA (Automated: PASS | Physical Device: NOT RUN)**
+- **Keputusan Release Candidate**: **READY FOR FIELD QA (Automated: PASS 83/83 | Physical Device & Live HTTP Link Check: NOT RUN)**
 
-## Ringkasan Audit
-- **Merged Release Manifest**: Bersih — tidak ada `debuggable="true"`, izin minimal (`ACCESS_NETWORK_STATE`, `INTERNET`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`).
-- **Automated Verification (Terbaru)**: `compile_applet` (`assembleDebug`) **PASS**, full JVM unit test suite (`./gradlew :app:testDebugUnitTest`) **PASS (71/71)** termasuk `CatalogIntelligenceTest` (4/4), `CuyaNavigationPersistenceTest` (6/6), dan `HomePersonalizationTest` (5/5). Kompilasi 6 `@Preview` di `HomeScreenPreviews.kt` **PASS**; rendering visual Preview, process-death OS simulation nyata (`adb` / `am kill`), Release build (`assembleRelease`), dan uji perangkat fisik **NOT RUN** (tidak ada emulator/ADB di lingkungan container).
-- **Content Intelligence & 18-Topic Expansion (`lessons.json`, `growth_catalog.json`, `LessonDetailScreen.kt`, `CuyaCards.kt`)**: Seluruh 6 life areas seimbang menjadi **18 topik dwibahasa** (3 per area), dilengkapi `learningObjective`, `whyItMatters`, dan `commonMisconception`, paritas **18/18/18/18** untuk `comparisons`, `microExperiments`, `thinkExercises`, dan `visualDiscoveries`, penyelarasan topik kebijakan `wc_02` vs sirkular `wc_03`, perbaikan kebocoran terjemahan, integrasi `ThinkExerciseCard` di tahap `QUIZ`, ringkasan kesiapan loop di `REFLECT`, serta `rememberSaveable` + target sentuh `>= 48dp` pada latihan interaktif.
-- **Navigation State Persistence & Config Change Hardening (`CuyaNavigation.kt`, `CuyaApp.kt`, layar utama)**: Seluruh state navigasi utama (`route`, `returnTab`, `learnCategoryId`, `challengeFocus`) dipersatukan dalam `CuyaNavState` dengan `rememberSaveable(stateSaver = CuyaNavState.Saver)` di atas early return `!state.isLoaded`, disertai `rememberSaveable` untuk state penting layar (`LessonDetailScreen` stage/quiz/draft via `QuizAnswersSaver` & `StringListSaver`, `OnboardingScreen` step/name + `BackHandler`, filter & input di `Learn`, `Challenge`, `Bookmarks`, `Settings`, `Profile`, `Progress`, `ConnectedServicesCard`, `OpenKnowledgeExplorerCard`).
-- **Home Experience Redesign & QA Hardening (4-Tier Command Center)**: `HomeScreen.kt` & `HomeSections.kt` mengikuti hierarki `Primary` (`pickRecommendedLessons`), `Secondary` (`resolveHomeNextStep` + `pickDecisionLabSpotlight` dengan grid 2x2 konsisten di Compact/Medium/Expanded), `Tertiary` (`selectHomePersonalInsight` non-konflik + Quick Reflection dengan `rememberSaveable`), dan `Discovery` (2-kolom seimbang di Expanded `>= 720dp`, disembunyikan bersih saat kosong, plus `FlowRow` & touch target >= 48dp). Dilengkapi 6 Compose Preview di `HomeScreenPreviews.kt` (`Compact Light`, `Compact Dark`, `Medium Foldable`, `Tablet Landscape`, `Empty State`, `Narrow 320dp Large Font Scale`).
-- **Unified Recommendations & Closed Growth Loop**: `pickRecommendedLessons()`, `pickDecisionLabSpotlight()`, dan `computeNextLoopTopics()` menjadi sumber rekomendasi tunggal di `HomeScreen`, `LearnScreen`, dan `LessonDetailScreen`.
-- **Metrik 5 Pilar**: Tervalidasi di `computePillarProgressStats()` (`GROW` memakai rasio sebanding `reflections/lessons`, deduplikasi `actionId`, batas `0..100%`, `localDayKey()` aman DST/WIB).
+## Ringkasan Pembaruan Terbaru (`1.0.2-retention`)
+- **Adaptive Learning, Spaced Repetition & Knowledge Retention Engine**:
+  - **Penjadwalan Lokal Transparan (`AdaptiveReviewEngine.kt`)**: Menggunakan aturan interval eksplisit berbasis skor sesi (`<60%` ulang **1 hari**), keyakinan (`UNSURE` **2–7 hari**, `STEADY` **3–30 hari**, `CONFIDENT >=80%` **4–30 hari**), riwayat keberhasilan, dan kalender lokal aman DST/zona waktu. Tidak mengklaim SM-2/FSRS dan tidak pernah membuat jadwal/riwayat palsu tanpa bukti belajar nyata.
+  - **Sesi Review Retensi 4 Tahap (`ReviewSessionScreen.kt`)**: 1) Retrieval Practice & Concept Recall -> 2) Cek Miskonsepsi -> 3) Aplikasi Situasi Baru -> 4) Refleksi Keyakinan + Ringkasan jadwal berikutnya.
+  - **Prioritas Antrean & Non-Duplikasi**: `HomeScreen` (`HomeAdaptiveReviewCard`) mengecualikan topik Primary Focus dan Next Step agar tidak bertabrakan/duplikat; `LearnScreen` menambahkan **Antrean Review & Retensi** dengan filter `Semua Aktif` / `Jatuh Tempo`; `LessonDetailScreen` menampilkan status jadwal retensi topik.
+  - **Pemisahan Completion vs. Retention vs. Mastery (`ProgressScreen.kt`)**: Menampilkan metrik dengan pembilang/penyebut jujur (`Review Success`), tren performa bila `>=4` sesi tersedia, serta syarat ketat `Mastered` (`isCompleted` + `>=2` review tertunda berturut-turut `>=80%` + interval `>=4` hari + refleksi/aplikasi).
+  - **Kompatibilitas DataStore & Backup (`schemaVersion = 1`)**: Field baru `reviewStates` dan `reviewHistory` di `StoredActivityData` menggunakan nilai default kosong agar backup JSON lama tetap terbaca utuh.
+  - **Automated Verification (Terbaru)**: `compile_applet` (`assembleDebug`) **PASS**, full JVM unit test suite (`./gradlew :app:testDebugUnitTest --rerun-tasks`) **PASS (83/83 di 10 suite)** termasuk `AdaptiveReviewEngineTest` (`8/8`), `CuyaNavigationPersistenceTest` (`7/7`), dan `HybridEcosystemTest` (`12/12`). Release build (`assembleRelease`) dan uji perangkat fisik **NOT RUN** (tidak ada emulator/ADB di lingkungan container).
+
+## Ringkasan Audit Sebelumnya (`1.0.1-audit`)
+- **Evidence Verification, Factual Accuracy & Learning Integrity Audit (18 Topik)**:
+  - **Fakta & Keselarasan Katalog**: Seluruh **18 topik dwibahasa** (`lessons.json`) dan **18/18/18/18** entri `growth_catalog.json` (`comparisons`, `microExperiments`, `thinkExercises`, `visualDiscoveries`) diaudit menyeluruh. Perbaikan meliputi penyelarasan pohon keputusan & sunk cost pada `td_01`, penambahan perhitungan Expected Value eksplisit & penyelarasan peluang `td_03`, konsistensi batas minimum `2–5 menit` (`lp_01`), klarifikasi klasifikasi okupasional WHO ICD-11 (`lp_02`), pembedaan upah borongan variabel vs biaya tetap pemilik serta asumsi rentang operasi normal (`me_03`), kehati-hatian RAG/retrieval pada `st_02`, atribusi konteks riset Subak Bali bersama kerangka Ostrom (`wc_01`), serta sinkronisasi `Ritme Fokus` di `growth_catalog.json`.
+  - **Verifikasi Referensi (33 slot/bahasa; 32 URL unik)**:
+    - **29 URL unik terbuka/publik** terverifikasi melalui *web search grounding*, termasuk **8 URL rusak/lemah yang diganti** (`me_01`, `me_02`, `me_03`, `di_03`, `lp_03` [2 URL], `wc_01`, `wc_03`) dengan sumber OpenStax, OECD, dan UNEP yang langsung mendukung klaim materi.
+    - **3 DOI akademik berbayar (paywalled)** (`td_02` Science 1974, `lp_01` Annual Review of Psychology 2016, `lp_02` Kaplan 1995) terverifikasi metadata/DOI, tetapi teks penuh tidak dapat diakses terbuka dan ditandai eksplisit sebagai `"Academic Reference (DOI verified; full text paywalled)"` pada field `license`.
+    - **Batasan Verifikasi**: Lingkungan container tidak menjalankan pemeriksaan HTTP GET langsung ke seluruh 32 URL maupun uji klik tautan dari perangkat; validasi dilakukan melalui penelusuran web terindeks.
+  - **Kuis, Decision Lab & Flow Integrity**: Seluruh **55 soal kuis/bahasa** (110 entri ID/EN) diseimbangkan indeks jawabannya (`0`: 14, `1`: 14, `2`: 14, `3`: 13), `computeSevenDayAdventure()` mewajibkan aksi `DO` nyata, dan `ThinkExerciseCard` mewajibkan pilihan atau catatan Feynman `>= 8` karakter.
+- **Merged Release Manifest**: Bersih — izin minimal (`ACCESS_NETWORK_STATE`, `INTERNET`), tanpa `debuggable="true"` di build rilis.
 - **Checklist Pengujian Manual**: Tersedia di `project-docs/FIELD_QA_CHECKLIST.md`.
 
 ## Catatan Terbuka Sebelum Rilis Publik
-1. Bangun ulang APK Release (`./gradlew :app:assembleRelease`) hanya saat siap melakukan uji lapangan perubahan terbaru di perangkat fisik.
-2. Jalankan `project-docs/FIELD_QA_CHECKLIST.md` dan verifikasi visual HomeScreen baru pada perangkat fisik Android 7.0+ (termasuk ponsel kecil, tablet/landscape, Light & Dark theme).
-3. Jika akan dirilis ke Google Play Store, ganti penandatanganan dari `debugConfig` ke production release keystore milik pemilik proyek.
-4. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING`).
+1. Lakukan uji perangkat fisik untuk alur lengkap `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW` termasuk rotasi layar pada `ReviewSessionScreen`, verifikasi transisi tanggal jatuh tempo lokal, serta uji restore file JSON lama (`v1`) & baru (`reviewStates`).
+2. Lakukan verifikasi klik langsung pada seluruh **29 URL publik + 3 tautan DOI** di jaringan/perangkat nyata saat QA lapangan, dan pertimbangkan pengganti open-access jika ingin seluruh 32 tautan bebas paywall bagi pembaca.
+3. Bangun ulang APK Release (`./gradlew :app:assembleRelease`) saat siap melakukan uji lapangan di perangkat fisik Android 7.0+.
+4. Jika akan dirilis ke Google Play Store, ganti penandatanganan dari `debugConfig` ke production release keystore milik proyek.
+5. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
+

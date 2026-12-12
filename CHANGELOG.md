@@ -2,6 +2,58 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.0.2-retention] — Adaptive Learning, Spaced Repetition & Knowledge Retention Engine
+
+### Added — Adaptive Review & Knowledge Retention Engine (`AdaptiveReviewEngine.kt`, `LearningModels.kt`)
+- **Transparent Local Spaced-Repetition Scheduler (Offline-First, Rp0)**:
+  - Rule-based interval calculator driven by session score (`<60%` resets to **1 day**), self-rated confidence (`UNSURE`: **2d -> 4d -> 7d**, `STEADY`: **3d -> 7d -> 14d -> 30d**, `CONFIDENT` with `>=80%`: **4d -> 10d -> 21d -> 30d**), consecutive pass streak, and prior review state. Never mislabeled as SM-2 or FSRS.
+  - Timezone & DST-safe due-date arithmetic (`addLocalCalendarDays`, `localDayKey`).
+  - Zero fabricated history or fake review tasks: schedules appear only from genuine learning evidence (quizzes, Decision Lab choices, reflections, or completed lessons). Legacy completed topics without review state receive a `DUE_BASELINE` initial prompt with `reviewCount = 0` and `overdueDays = 0`.
+- **Distinct 4-Step Active Retention Review Session (`ReviewSessionScreen.kt`, `CuyaNavigation.kt`)**:
+  - **Step 1 — Retrieval Practice & Concept Recall**: Free recall prompt before revealing `keyTakeaways` and the learner's prior reflection note, followed by recall verification.
+  - **Step 2 — Misconception Check**: Interactive discrimination between accurate core understanding and common misconception distractors with deterministic option shuffling across topics.
+  - **Step 3 — Scenario Application**: Apply-to-fresh-situation exercise comparing learner reasoning against practical trade-off guidance from the curated catalog.
+  - **Step 4 — Confidence Reflection & Schedule Summary**: Honest `UNSURE` / `STEADY` / `CONFIDENT` self-assessment calculating transparent weighted scores (`35%` Retrieval + `45%` Misconception + `20%` Scenario, capped below `60%` if misconception missed) and displaying assigned interval & next due date.
+- **Deterministic Prioritization & Non-Duplicating Surfaces (`HomeSections.kt`, `LearnScreen.kt`, `LessonDetailScreen.kt`)**:
+  - Queue priority order: `DUE_NOW` / `DUE_BASELINE` > `WEAK_REINFORCEMENT` > `STARTED_UNFINISHED` > `SCHEDULED_UPCOMING`.
+  - **Home (`HomeAdaptiveReviewCard`)**: Excludes topics already shown in Primary Focus or Cross-Area Next Step so cards never duplicate recommendations or contradict Today's Focus; honestly displays unscheduled/caught-up states.
+  - **Explore (`LearnScreen`)**: Added **Retention & Review Queue** with `All Active` / `Due Now` filters and priority/mastery badges.
+  - **Lesson Detail (`LessonDetailScreen`)**: Added retention schedule status indicator and direct `Retention Review` launch button after topic activity.
+- **Clear Separation of Completion vs. Retention vs. Mastery (`ProgressScreen.kt`, `MetricsCalculator.kt`)**:
+  - Progress hub **Completion, Retention & Mastery** card separates one-time completion (`Completed`), active delayed recall (`Retained`), and `Mastered` (`isCompleted` + `>=2` consecutive passes at `>=80%` + interval `>=4d` + applied/reflective evidence).
+  - Displays In-Progress count, Reviewed count, Due Now count, Review Success Rate with explicit numerator/denominator, Over-Time Trend (`>=4` review sessions required), Weak Topics needing reinforcement, and `"retention_due"` insight surfacing in `computePersonalInsights()`.
+- **Bilingual Support & Refactored Localization (`ExperienceStrings.kt`)**:
+  - Full Indonesian (`ID`) & English (`EN`) retention copy packaged in `RetentionExperienceStrings` with delegating accessors on `ExperienceStrings` (staying safely under the JVM 255-argument constructor limit).
+
+### Persistence & Backward Compatibility (`LearningModels.kt`, `CuyaPreferencesStore.kt`, `GoogleEcosystemHelpers.kt`)
+- Extended `StoredActivityData` with defaulted `reviewStates: Map<String, TopicReviewState> = emptyMap()` and `reviewHistory: List<ReviewHistoryRecord> = emptyList()`, plus `LearningActivityType.REVIEW_COMPLETED` (preserving `schemaVersion = 1` DataStore and SAF backup compatibility without breaking legacy JSON backups).
+
+### Verified (`83/83` JVM Unit Tests PASS)
+- Added `AdaptiveReviewEngineTest` (`8` tests), plus extended `CuyaNavigationPersistenceTest` (`7` tests) and `HybridEcosystemTest` (`12` tests). Full `:app:testDebugUnitTest --rerun-tasks` (`83/83 PASS` across `10` suites) and `compile_applet` (`assembleDebug`) both succeeded cleanly.
+
+## [1.0.1-audit] — Evidence Verification, Factual Accuracy & Learning Integrity Audit
+
+### Audited & Corrected — Catalog Content (`lessons.json`, `growth_catalog.json`)
+- **Full 18-Topic Factual & Conceptual Audit**: Audited all 18 bilingual topics (`di_01..03`, `td_01..03`, `lp_01..03`, `me_01..03`, `st_01..03`, `wc_01..03`) plus all 18/18/18/18 `growth_catalog.json` entries (`comparisons`, `microExperiments`, `thinkExercises`, `visualDiscoveries`):
+  - **`td_01`**: Unified first-principles constraint decomposition with 2-branch Decision Trees and sunk-cost exclusion to match `growth_catalog.json` (`exp_td_01`, `disc_decision_tree`, `think_bias_sunk`).
+  - **`td_03`**: Added explicit numeric Expected Value calculation (`+Rp230.000` ID / `+$23` EN) with clear caveats on subjective probability estimates and survivable downside; aligned `td_03_id_q1` odds (`95%` / `5%`).
+  - **`lp_01` & `lp_02`**: Harmonized `lp_01` minimum threshold (`2–5 menit` / `2–5 minute`) with `growth_catalog.json`; clarified in `lp_02` that WHO ICD-11 classifies burnout specifically as an *occupational phenomenon* (not a standalone clinical medical condition).
+  - **`st_02` & `wc_01` & `me_03`**: Refined RAG nuance in `st_02` (retrieval reduces fabrication from scratch, but models can still misread or cherry-pick snippets so primary-source checks remain essential); clarified Balinese Subak fieldwork attribution alongside Ostrom's commons framework in `wc_01`; distinguished piecework variable owner labor from fixed living draw and added normal operating range context in `me_03`.
+- **Source & Reference Verification (33 reference slots/language; 32 unique URLs)**:
+  - **29 unique public/open URLs verified via web search grounding**, including **8 replaced broken/weak URLs** (`me_01` OECD `financial-education.html`, `me_02` OpenStax `5-2-researching-potential-business-opportunities`, `me_03` OpenStax Accounting Vol. 2 `3-2-calculate-a-break-even-point-in-units-and-dollars`, `di_03` OpenStax Sociology `8-2-media-and-technology-in-society`, `lp_03` OpenStax Organizational Behavior `11-1` & `14-3`, `wc_01` OpenStax Economics `13-3-public-goods`, `wc_03` `unep.org/topics/resource-efficiency`).
+  - **3 academic DOIs marked honestly as paywalled** (`td_02` Science 1974 `10.1126/science.185.4157.1124`, `lp_01` Annual Review of Psychology 2016 `10.1146/annurev-psych-122414-033417`, `lp_02` Kaplan 1995 `10.1016/0272-4944(95)90001-2`): metadata/DOI verified, full-text behind publisher paywall (labeled explicitly in `license` as `Academic Reference (DOI verified; full text paywalled)`).
+  - Note: Direct live HTTP GET link checks from the Android device/network were not executed inside the sandbox environment; URL verification relied on web search grounding.
+- **Quiz & Decision Lab Integrity (55 Qs/lang, 18 Decision Scenarios/lang)**:
+  - Fixed ID/EN `correctOptionIndex` mismatches on `di_02_q1` and `me_01_q2`, replaced implausible/joke distractors across `di_01`, `di_02`, `td_01`, `lp_01`, `lp_02`, `st_01`, and `wc_02`, and rebalanced all 55 questions evenly across options `0..3` (`{0: 14, 1: 14, 2: 14, 3: 13}`) identically in both languages.
+  - Softened strawman wording in `wc_02_opt_drop_goal` and `st_01_opt_dismiss_all`, and clarified Cognitive Bias Radar copy in `ExperienceStrings.kt` (`"Radar Bias Kognitif (Dipicu atau Ditahan)"` / `"Cognitive Bias Radar (Active or Resisted)"`).
+- **Bilingual Parity Fixes**: Fixed `"Penulis produk"` -> `"Pembuat produk"` (`me_02`), `'biodegradable'` English leak in Indonesian `wc_03_id_q2`, and `"Ritme Ultradian"` -> `"Ritme Fokus"` (`growth_catalog.json` `disc_deep_recovery`).
+
+### Hardened — Learning Flow Integrity & Automated Verification
+- **Real Activity Gating (`MetricsCalculator.kt`, `CuyaCards.kt`)**:
+  - Updated `computeSevenDayAdventure()` so `GrowthPillar.DO` steps require an actual logged `GrowthPillar.DO` record (`lesson.id in doDoneLessons`) instead of marking DO complete from `lesson.isCompleted` alone.
+  - Updated `ThinkExerciseCard` to require either a selected option or a `>= 8`-character Feynman note before allowing completion.
+- **Automated Tests (`CatalogIntelligenceTest.kt`, `MetricsCalculatorTest.kt`)**: Expanded suite to **73 passing JVM unit tests** (`73/73 PASS`) verifying all 18 preserved IDs, zero legacy broken URLs, transparent paywalled DOI labeling, ID/EN quiz option uniqueness & index parity, balanced `{0..3}` distribution, bilingual regression guards, and honest `DO` adventure completion gating.
+
 ## [1.0.0] — Native Android Release Candidate (Device Validation Pending)
 
 ### Added

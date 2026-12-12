@@ -202,6 +202,185 @@ data class ExperienceStrings(
     val lessonDoExperimentNextHint: String,
     val lessonDecisionOutcomeTitle: String,
     val lessonReflectSummaryReady: String,
+    val retention: RetentionExperienceStrings,
+) {
+    val reviewSessionTitle: String get() = retention.reviewSessionTitle
+    val reviewStepRetrievalBadge: String get() = retention.reviewStepRetrievalBadge
+    val reviewStepMisconceptionBadge: String get() = retention.reviewStepMisconceptionBadge
+    val reviewStepScenarioBadge: String get() = retention.reviewStepScenarioBadge
+    val reviewStepConfidenceBadge: String get() = retention.reviewStepConfidenceBadge
+    val reviewRetrievalTitle: String get() = retention.reviewRetrievalTitle
+    val reviewRetrievalInputPlaceholder: String get() = retention.reviewRetrievalInputPlaceholder
+    val reviewRetrievalRevealAction: String get() = retention.reviewRetrievalRevealAction
+    val reviewRetrievalTakeawaysHeader: String get() = retention.reviewRetrievalTakeawaysHeader
+    val reviewRetrievalPriorReflectionHeader: String get() = retention.reviewRetrievalPriorReflectionHeader
+    val reviewRetrievalConfirmPrompt: String get() = retention.reviewRetrievalConfirmPrompt
+    val reviewRetrievalPassOption: String get() = retention.reviewRetrievalPassOption
+    val reviewRetrievalMissOption: String get() = retention.reviewRetrievalMissOption
+    val reviewMisconceptionTitle: String get() = retention.reviewMisconceptionTitle
+    val reviewMisconceptionCorrectLabel: String get() = retention.reviewMisconceptionCorrectLabel
+    val reviewMisconceptionTrapLabel: String get() = retention.reviewMisconceptionTrapLabel
+    val reviewMisconceptionCheckAction: String get() = retention.reviewMisconceptionCheckAction
+    val reviewMisconceptionPitfallPrefix: String get() = retention.reviewMisconceptionPitfallPrefix
+    val reviewScenarioTitle: String get() = retention.reviewScenarioTitle
+    val reviewScenarioOpenPromptHint: String get() = retention.reviewScenarioOpenPromptHint
+    val reviewScenarioOpenPlaceholder: String get() = retention.reviewScenarioOpenPlaceholder
+    val reviewScenarioRevealAction: String get() = retention.reviewScenarioRevealAction
+    val reviewScenarioInsightHeader: String get() = retention.reviewScenarioInsightHeader
+    val reviewScenarioConfirmPrompt: String get() = retention.reviewScenarioConfirmPrompt
+    val reviewScenarioAppliedPass: String get() = retention.reviewScenarioAppliedPass
+    val reviewScenarioAppliedNeedExample: String get() = retention.reviewScenarioAppliedNeedExample
+    val reviewConfidenceTitle: String get() = retention.reviewConfidenceTitle
+    val reviewConfidenceSubtitle: String get() = retention.reviewConfidenceSubtitle
+    val reviewConfidenceUnsure: String get() = retention.reviewConfidenceUnsure
+    val reviewConfidenceUnsureHint: String get() = retention.reviewConfidenceUnsureHint
+    val reviewConfidenceSteady: String get() = retention.reviewConfidenceSteady
+    val reviewConfidenceSteadyHint: String get() = retention.reviewConfidenceSteadyHint
+    val reviewConfidenceConfident: String get() = retention.reviewConfidenceConfident
+    val reviewConfidenceConfidentHint: String get() = retention.reviewConfidenceConfidentHint
+    val reviewFinishAction: String get() = retention.reviewFinishAction
+    val reviewNextStepAction: String get() = retention.reviewNextStepAction
+    val reviewSummaryTitle: String get() = retention.reviewSummaryTitle
+    val reviewSummaryScoreFormat: String get() = retention.reviewSummaryScoreFormat
+    val reviewSummaryIntervalFormat: String get() = retention.reviewSummaryIntervalFormat
+    val reviewSummaryNextDueFormat: String get() = retention.reviewSummaryNextDueFormat
+    val reviewSummaryRuleNote: String get() = retention.reviewSummaryRuleNote
+    val reviewSummaryDoneAction: String get() = retention.reviewSummaryDoneAction
+    val reviewSummaryOpenLessonAction: String get() = retention.reviewSummaryOpenLessonAction
+    val homeReviewBadge: String get() = retention.homeReviewBadge
+    val homeReviewDueTitleFormat: String get() = retention.homeReviewDueTitleFormat
+    val homeReviewDueCta: String get() = retention.homeReviewDueCta
+    val homeReviewEmptyTitle: String get() = retention.homeReviewEmptyTitle
+    val homeReviewEmptySubtitle: String get() = retention.homeReviewEmptySubtitle
+    val homeReviewCaughtUpTitle: String get() = retention.homeReviewCaughtUpTitle
+    val homeReviewCaughtUpNextFormat: String get() = retention.homeReviewCaughtUpNextFormat
+    val homeReviewCaughtUpUnscheduled: String get() = retention.homeReviewCaughtUpUnscheduled
+    val homeReviewCoveredByFocusFormat: String get() = retention.homeReviewCoveredByFocusFormat
+    val learnReviewSectionTitle: String get() = retention.learnReviewSectionTitle
+    val learnReviewSectionSubtitle: String get() = retention.learnReviewSectionSubtitle
+    val learnReviewFilterAll: String get() = retention.learnReviewFilterAll
+    val learnReviewFilterDueOnly: String get() = retention.learnReviewFilterDueOnly
+    val learnReviewEmptyTitle: String get() = retention.learnReviewEmptyTitle
+    val learnReviewEmptySubtitle: String get() = retention.learnReviewEmptySubtitle
+    val learnReviewDueNowBadge: String get() = retention.learnReviewDueNowBadge
+    val learnReviewOverdueFormat: String get() = retention.learnReviewOverdueFormat
+    val learnReviewBaselineBadge: String get() = retention.learnReviewBaselineBadge
+    val learnReviewWeakBadge: String get() = retention.learnReviewWeakBadge
+    val learnReviewUnfinishedBadge: String get() = retention.learnReviewUnfinishedBadge
+    val learnReviewUpcomingFormat: String get() = retention.learnReviewUpcomingFormat
+    val learnReviewStartCta: String get() = retention.learnReviewStartCta
+    val learnReviewContinueCta: String get() = retention.learnReviewContinueCta
+    val progressRetentionSectionTitle: String get() = retention.progressRetentionSectionTitle
+    val progressRetentionSectionSubtitle: String get() = retention.progressRetentionSectionSubtitle
+    val progressStageCompletionLabel: String get() = retention.progressStageCompletionLabel
+    val progressStageRetainedLabel: String get() = retention.progressStageRetainedLabel
+    val progressStageMasteredLabel: String get() = retention.progressStageMasteredLabel
+    val progressRetentionInProgressLabel: String get() = retention.progressRetentionInProgressLabel
+    val progressRetentionReviewedLabel: String get() = retention.progressRetentionReviewedLabel
+    val progressRetentionDueLabel: String get() = retention.progressRetentionDueLabel
+    val progressRetentionSuccessLabel: String get() = retention.progressRetentionSuccessLabel
+    val progressRetentionSuccessEmpty: String get() = retention.progressRetentionSuccessEmpty
+    val progressRetentionSuccessDenomFormat: String get() = retention.progressRetentionSuccessDenomFormat
+    val progressRetentionTrendLabel: String get() = retention.progressRetentionTrendLabel
+    val progressRetentionTrendInsufficient: String get() = retention.progressRetentionTrendInsufficient
+    val progressRetentionTrendUpFormat: String get() = retention.progressRetentionTrendUpFormat
+    val progressRetentionTrendDownFormat: String get() = retention.progressRetentionTrendDownFormat
+    val progressRetentionTrendSteadyFormat: String get() = retention.progressRetentionTrendSteadyFormat
+    val progressRetentionWeakHeader: String get() = retention.progressRetentionWeakHeader
+    val progressActivityReviewDone: String get() = retention.progressActivityReviewDone
+    val lessonReviewStatusDue: String get() = retention.lessonReviewStatusDue
+    val lessonReviewStatusUpcomingFormat: String get() = retention.lessonReviewStatusUpcomingFormat
+    val lessonReviewStartAction: String get() = retention.lessonReviewStartAction
+}
+
+data class RetentionExperienceStrings(
+    val reviewSessionTitle: String,
+    val reviewStepRetrievalBadge: String,
+    val reviewStepMisconceptionBadge: String,
+    val reviewStepScenarioBadge: String,
+    val reviewStepConfidenceBadge: String,
+    val reviewRetrievalTitle: String,
+    val reviewRetrievalInputPlaceholder: String,
+    val reviewRetrievalRevealAction: String,
+    val reviewRetrievalTakeawaysHeader: String,
+    val reviewRetrievalPriorReflectionHeader: String,
+    val reviewRetrievalConfirmPrompt: String,
+    val reviewRetrievalPassOption: String,
+    val reviewRetrievalMissOption: String,
+    val reviewMisconceptionTitle: String,
+    val reviewMisconceptionCorrectLabel: String,
+    val reviewMisconceptionTrapLabel: String,
+    val reviewMisconceptionCheckAction: String,
+    val reviewMisconceptionPitfallPrefix: String,
+    val reviewScenarioTitle: String,
+    val reviewScenarioOpenPromptHint: String,
+    val reviewScenarioOpenPlaceholder: String,
+    val reviewScenarioRevealAction: String,
+    val reviewScenarioInsightHeader: String,
+    val reviewScenarioConfirmPrompt: String,
+    val reviewScenarioAppliedPass: String,
+    val reviewScenarioAppliedNeedExample: String,
+    val reviewConfidenceTitle: String,
+    val reviewConfidenceSubtitle: String,
+    val reviewConfidenceUnsure: String,
+    val reviewConfidenceUnsureHint: String,
+    val reviewConfidenceSteady: String,
+    val reviewConfidenceSteadyHint: String,
+    val reviewConfidenceConfident: String,
+    val reviewConfidenceConfidentHint: String,
+    val reviewFinishAction: String,
+    val reviewNextStepAction: String,
+    val reviewSummaryTitle: String,
+    val reviewSummaryScoreFormat: String,
+    val reviewSummaryIntervalFormat: String,
+    val reviewSummaryNextDueFormat: String,
+    val reviewSummaryRuleNote: String,
+    val reviewSummaryDoneAction: String,
+    val reviewSummaryOpenLessonAction: String,
+    val homeReviewBadge: String,
+    val homeReviewDueTitleFormat: String,
+    val homeReviewDueCta: String,
+    val homeReviewEmptyTitle: String,
+    val homeReviewEmptySubtitle: String,
+    val homeReviewCaughtUpTitle: String,
+    val homeReviewCaughtUpNextFormat: String,
+    val homeReviewCaughtUpUnscheduled: String,
+    val homeReviewCoveredByFocusFormat: String,
+    val learnReviewSectionTitle: String,
+    val learnReviewSectionSubtitle: String,
+    val learnReviewFilterAll: String,
+    val learnReviewFilterDueOnly: String,
+    val learnReviewEmptyTitle: String,
+    val learnReviewEmptySubtitle: String,
+    val learnReviewDueNowBadge: String,
+    val learnReviewOverdueFormat: String,
+    val learnReviewBaselineBadge: String,
+    val learnReviewWeakBadge: String,
+    val learnReviewUnfinishedBadge: String,
+    val learnReviewUpcomingFormat: String,
+    val learnReviewStartCta: String,
+    val learnReviewContinueCta: String,
+    val progressRetentionSectionTitle: String,
+    val progressRetentionSectionSubtitle: String,
+    val progressStageCompletionLabel: String,
+    val progressStageRetainedLabel: String,
+    val progressStageMasteredLabel: String,
+    val progressRetentionInProgressLabel: String,
+    val progressRetentionReviewedLabel: String,
+    val progressRetentionDueLabel: String,
+    val progressRetentionSuccessLabel: String,
+    val progressRetentionSuccessEmpty: String,
+    val progressRetentionSuccessDenomFormat: String,
+    val progressRetentionTrendLabel: String,
+    val progressRetentionTrendInsufficient: String,
+    val progressRetentionTrendUpFormat: String,
+    val progressRetentionTrendDownFormat: String,
+    val progressRetentionTrendSteadyFormat: String,
+    val progressRetentionWeakHeader: String,
+    val progressActivityReviewDone: String,
+    val lessonReviewStatusDue: String,
+    val lessonReviewStatusUpcomingFormat: String,
+    val lessonReviewStartAction: String,
 )
 
 val IndonesianExperienceStrings = ExperienceStrings(
@@ -329,7 +508,7 @@ val IndonesianExperienceStrings = ExperienceStrings(
     decisionLabTagTrust = "Kepercayaan Jangka Panjang",
     decisionLabTagEvidence = "Bukti & Fakta",
     decisionLabTagSafety = "Ruang Aman",
-    decisionLabBiasRadarTitle = "Radar Bias Kognitif",
+    decisionLabBiasRadarTitle = "Radar Bias Kognitif (Dipicu atau Ditahan)",
     decisionLabOpenReflectionAction = "Catat Pelajaran ke Refleksi",
     progressHeatmapTitle = "Peta Konsistensi 28 Hari",
     progressHeatmapSubtitle = "Jejak nyata 4 minggu terakhir dari seluruh aktivitas Anda di perangkat.",
@@ -402,6 +581,95 @@ val IndonesianExperienceStrings = ExperienceStrings(
     lessonDoExperimentNextHint = "Coba aksi nyata 2–5 menit ini di kehidupan sehari-hari sebelum atau sesudah Cek Nalar.",
     lessonDecisionOutcomeTitle = "Peta Dampak & Bias Pilihan Anda",
     lessonReflectSummaryReady = "Ringkasan tahap topik: Cek Nalar %1\$s • Decision Lab %2\$s • Aksi Do %3\$s",
+    retention = RetentionExperienceStrings(
+        reviewSessionTitle = "Sesi Review & Retensi",
+    reviewStepRetrievalBadge = "1/4 • Mengingat Aktif",
+    reviewStepMisconceptionBadge = "2/4 • Cek Miskonsepsi",
+    reviewStepScenarioBadge = "3/4 • Terapkan ke Situasi",
+    reviewStepConfidenceBadge = "4/4 • Refleksi Keyakinan",
+    reviewRetrievalTitle = "Coba ingat inti konsep sebelum membuka catatan",
+    reviewRetrievalInputPlaceholder = "Ringkas 1–2 kalimat dengan kata-kata Anda sendiri (opsional)...",
+    reviewRetrievalRevealAction = "Buka Intisari & Cek Mandiri",
+    reviewRetrievalTakeawaysHeader = "Intisari Terverifikasi",
+    reviewRetrievalPriorReflectionHeader = "Catatan Refleksi Anda Sebelumnya",
+    reviewRetrievalConfirmPrompt = "Apakah Anda berhasil mengingat prinsip utamanya?",
+    reviewRetrievalPassOption = "Ya, saya ingat prinsip intinya",
+    reviewRetrievalMissOption = "Masih lupa / perlu penguatan",
+    reviewMisconceptionTitle = "Bedakan Pemahaman Tepat vs. Miskonsepsi",
+    reviewMisconceptionCorrectLabel = "Tepat! Pemahaman inti terjaga.",
+    reviewMisconceptionTrapLabel = "Perlu koreksi — itu termasuk miskonsepsi atau reaksi impulsif.",
+    reviewMisconceptionCheckAction = "Periksa Pilihan",
+    reviewMisconceptionPitfallPrefix = "Miskonsepsi yang sering terjadi:",
+    reviewScenarioTitle = "Terapkan dalam Situasi Baru",
+    reviewScenarioOpenPromptHint = "Tulis 1 kalimat langkah nyata Anda sebelum membandingkan analisis:",
+    reviewScenarioOpenPlaceholder = "Bagaimana Anda menerapkannya dalam konteks nyata?",
+    reviewScenarioRevealAction = "Bandingkan Analisis & Trade-off",
+    reviewScenarioInsightHeader = "Kompas Penerapan Kunci",
+    reviewScenarioConfirmPrompt = "Setelah melihat analisis, bagaimana kesiapan Anda menerapkan konsep ini?",
+    reviewScenarioAppliedPass = "Paham & siap diterapkan",
+    reviewScenarioAppliedNeedExample = "Masih ragu — butuh penguatan lagi",
+    reviewConfidenceTitle = "Seberapa yakin Anda atas pemahaman topik ini?",
+    reviewConfidenceSubtitle = "Jawaban Anda mengatur interval review berikutnya secara transparan tanpa penalti.",
+    reviewConfidenceUnsure = "Belum Yakin",
+    reviewConfidenceUnsureHint = "Ulas kembali dalam ~2 hari agar cepat menguat",
+    reviewConfidenceSteady = "Cukup Yakin",
+    reviewConfidenceSteadyHint = "Jadwal bertahap mulai ~3 hari",
+    reviewConfidenceConfident = "Sangat Yakin",
+    reviewConfidenceConfidentHint = "Jadwal lebih longgar mulai ~4 hari (jika hasil >=80%)",
+    reviewFinishAction = "Simpan Hasil & Jadwalkan Review",
+    reviewNextStepAction = "Lanjut Langkah Berikutnya",
+    reviewSummaryTitle = "Jadwal Retensi Diperbarui",
+    reviewSummaryScoreFormat = "Skor Retensi Sesi: %d%%",
+    reviewSummaryIntervalFormat = "Interval berikutnya: %d hari",
+    reviewSummaryNextDueFormat = "Jadwal review berikut: %s",
+    reviewSummaryRuleNote = "Aturan interval Cuya: skor <60% dijadwalkan ulang 1 hari; yakin berulang memperpanjang interval hingga 30 hari.",
+    reviewSummaryDoneAction = "Kembali",
+    reviewSummaryOpenLessonAction = "Buka Materi Lengkap",
+    homeReviewBadge = "RETENSI ADAPTIF",
+    homeReviewDueTitleFormat = "%d topik siap direview",
+    homeReviewDueCta = "Mulai Review",
+    homeReviewEmptyTitle = "Belum ada jadwal review",
+    homeReviewEmptySubtitle = "Selesaikan cek pemahaman pertama pada salah satu topik untuk mengaktifkan jadwal retensi lokal.",
+    homeReviewCaughtUpTitle = "Semua review terjadwal aman",
+    homeReviewCaughtUpNextFormat = "Jadwal review terdekat dalam %d hari lagi.",
+    homeReviewCaughtUpUnscheduled = "Lanjutkan topik yang sedang berjalan agar masuk jadwal retensi.",
+    homeReviewCoveredByFocusFormat = "Topik jatuh tempo (%s) sudah tampil di Fokus Utama Anda hari ini.",
+    learnReviewSectionTitle = "Antrean Review & Retensi",
+    learnReviewSectionSubtitle = "Diprioritaskan dari jatuh tempo, pemahaman lemah, lalu topik yang belum tuntas.",
+    learnReviewFilterAll = "Semua Aktif",
+    learnReviewFilterDueOnly = "Jatuh Tempo",
+    learnReviewEmptyTitle = "Belum ada materi dalam antrean review",
+    learnReviewEmptySubtitle = "Mulai baca topik, ikuti kuis, atau selesaikan Decision Lab agar sistem membangun jadwal review nyata.",
+    learnReviewDueNowBadge = "Jatuh tempo hari ini",
+    learnReviewOverdueFormat = "Lewat %d hari",
+    learnReviewBaselineBadge = "Siap cek retensi awal",
+    learnReviewWeakBadge = "Perlu penguatan",
+    learnReviewUnfinishedBadge = "Belum tuntas — selesaikan dahulu",
+    learnReviewUpcomingFormat = "Jadwal %d hari lagi",
+    learnReviewStartCta = "Review (2–3 mnt)",
+    learnReviewContinueCta = "Tuntaskan Topik",
+    progressRetentionSectionTitle = "Ketuntasan, Retensi & Penguasaan",
+    progressRetentionSectionSubtitle = "Menyelesaikan materi sekali tidak langsung dihitung penguasaan penuh; Mastery menuntut review berkala yang berhasil.",
+    progressStageCompletionLabel = "Topik Tuntas",
+    progressStageRetainedLabel = "Retensi Aktif",
+    progressStageMasteredLabel = "Penguasaan Penuh",
+    progressRetentionInProgressLabel = "Sedang Dipelajari",
+    progressRetentionReviewedLabel = "Pernah Direview",
+    progressRetentionDueLabel = "Jatuh Tempo",
+    progressRetentionSuccessLabel = "Keberhasilan Review",
+    progressRetentionSuccessEmpty = "Belum ada sesi review",
+    progressRetentionSuccessDenomFormat = "%1\$d%% (%2\$d/%3\$d sesi)",
+    progressRetentionTrendLabel = "Tren Performa",
+    progressRetentionTrendInsufficient = "Butuh >=4 sesi review untuk melihat tren",
+    progressRetentionTrendUpFormat = "Membaik +%d%% vs sesi awal",
+    progressRetentionTrendDownFormat = "Menurun %d%% — perkuat topik lemah",
+    progressRetentionTrendSteadyFormat = "Stabil (%d%% selisih rata-rata)",
+    progressRetentionWeakHeader = "Materi yang Membutuhkan Penguatan",
+    progressActivityReviewDone = "Selesai Review Retensi",
+    lessonReviewStatusDue = "Topik ini jatuh tempo untuk latihan mengingat aktif.",
+    lessonReviewStatusUpcomingFormat = "Jadwal review retensi berikutnya: %d hari lagi.",
+        lessonReviewStartAction = "Review Retensi",
+    ),
 )
 
 val EnglishExperienceStrings = ExperienceStrings(
@@ -529,7 +797,7 @@ val EnglishExperienceStrings = ExperienceStrings(
     decisionLabTagTrust = "Long-Term Trust",
     decisionLabTagEvidence = "Evidence First",
     decisionLabTagSafety = "Safety Buffer",
-    decisionLabBiasRadarTitle = "Cognitive Bias Radar",
+    decisionLabBiasRadarTitle = "Cognitive Bias Radar (Active or Resisted)",
     decisionLabOpenReflectionAction = "Carry Insight to Reflection",
     progressHeatmapTitle = "28-Day Consistency Heatmap",
     progressHeatmapSubtitle = "Your real 4-week daily rhythm across every offline pillar.",
@@ -602,6 +870,95 @@ val EnglishExperienceStrings = ExperienceStrings(
     lessonDoExperimentNextHint = "Try this 2–5 minute real-life action before or after your Think Check.",
     lessonDecisionOutcomeTitle = "Impact & Bias Breakdown for Your Path",
     lessonReflectSummaryReady = "Topic loop snapshot: Think Check %1\$s • Decision Lab %2\$s • Do Action %3\$s",
+    retention = RetentionExperienceStrings(
+        reviewSessionTitle = "Adaptive Retention Review",
+    reviewStepRetrievalBadge = "1/4 • Active Recall",
+    reviewStepMisconceptionBadge = "2/4 • Misconception Check",
+    reviewStepScenarioBadge = "3/4 • Apply to Situation",
+    reviewStepConfidenceBadge = "4/4 • Confidence Check",
+    reviewRetrievalTitle = "Recall the core idea before opening your notes",
+    reviewRetrievalInputPlaceholder = "Summarize in 1–2 sentences using your own words (optional)...",
+    reviewRetrievalRevealAction = "Reveal Key Takeaways & Self-Check",
+    reviewRetrievalTakeawaysHeader = "Verified Key Takeaways",
+    reviewRetrievalPriorReflectionHeader = "Your Earlier Reflection Note",
+    reviewRetrievalConfirmPrompt = "Were you able to recall the core principle accurately?",
+    reviewRetrievalPassOption = "Yes, I recalled the core principle",
+    reviewRetrievalMissOption = "Still blurry / needs reinforcement",
+    reviewMisconceptionTitle = "Spot Accurate Understanding vs. Misconception",
+    reviewMisconceptionCorrectLabel = "Spot on! Core understanding held.",
+    reviewMisconceptionTrapLabel = "Needs correction — that is a common misconception or impulse trap.",
+    reviewMisconceptionCheckAction = "Check Selection",
+    reviewMisconceptionPitfallPrefix = "Common misconception:",
+    reviewScenarioTitle = "Apply in a Fresh Situation",
+    reviewScenarioOpenPromptHint = "Write 1 sentence describing your concrete move before revealing feedback:",
+    reviewScenarioOpenPlaceholder = "How would you apply this principle in real life?",
+    reviewScenarioRevealAction = "Compare Insight & Trade-offs",
+    reviewScenarioInsightHeader = "Core Transfer Compass",
+    reviewScenarioConfirmPrompt = "After checking the trade-offs, how solid is your practical grasp?",
+    reviewScenarioAppliedPass = "Clear & ready to apply",
+    reviewScenarioAppliedNeedExample = "Unsure — schedule reinforcement",
+    reviewConfidenceTitle = "How confident are you in remembering this idea?",
+    reviewConfidenceSubtitle = "Your confidence calibrates the next spaced interval transparently without penalties.",
+    reviewConfidenceUnsure = "Not Sure",
+    reviewConfidenceUnsureHint = "Review again in ~2 days to strengthen",
+    reviewConfidenceSteady = "Steady",
+    reviewConfidenceSteadyHint = "Gradual schedule starting at ~3 days",
+    reviewConfidenceConfident = "Confident",
+    reviewConfidenceConfidentHint = "Longer interval starting at ~4 days (when score >=80%)",
+    reviewFinishAction = "Save & Schedule Next Review",
+    reviewNextStepAction = "Continue to Next Step",
+    reviewSummaryTitle = "Retention Schedule Updated",
+    reviewSummaryScoreFormat = "Session Retention Score: %d%%",
+    reviewSummaryIntervalFormat = "Next interval: %d day(s)",
+    reviewSummaryNextDueFormat = "Next scheduled review: %s",
+    reviewSummaryRuleNote = "Transparent interval rules: <60% resets to 1 day; repeated confident passes grow up to 30 days.",
+    reviewSummaryDoneAction = "Done",
+    reviewSummaryOpenLessonAction = "Open Full Topic",
+    homeReviewBadge = "ADAPTIVE RETENTION",
+    homeReviewDueTitleFormat = "%d topic(s) due for recall",
+    homeReviewDueCta = "Start Review",
+    homeReviewEmptyTitle = "No reviews scheduled yet",
+    homeReviewEmptySubtitle = "Complete your first concept check or topic to build a genuine local review schedule.",
+    homeReviewCaughtUpTitle = "All scheduled reviews caught up",
+    homeReviewCaughtUpNextFormat = "Next scheduled recall is in %d day(s).",
+    homeReviewCaughtUpUnscheduled = "Finish your in-progress topic to activate its review schedule.",
+    homeReviewCoveredByFocusFormat = "Your due review topic (%s) is already highlighted in Today's Focus.",
+    learnReviewSectionTitle = "Retention & Review Queue",
+    learnReviewSectionSubtitle = "Prioritized by due status, weak recall history, then unfinished topics.",
+    learnReviewFilterAll = "All Active",
+    learnReviewFilterDueOnly = "Due Now",
+    learnReviewEmptyTitle = "No topics in review queue yet",
+    learnReviewEmptySubtitle = "Start reading a topic, finish a quiz, or explore a Decision Lab to schedule real reviews.",
+    learnReviewDueNowBadge = "Due today",
+    learnReviewOverdueFormat = "%d day(s) overdue",
+    learnReviewBaselineBadge = "Ready for first retention check",
+    learnReviewWeakBadge = "Needs reinforcement",
+    learnReviewUnfinishedBadge = "Unfinished — complete loop first",
+    learnReviewUpcomingFormat = "Due in %d day(s)",
+    learnReviewStartCta = "Review (2–3 min)",
+    learnReviewContinueCta = "Finish Topic",
+    progressRetentionSectionTitle = "Completion, Retention & Mastery",
+    progressRetentionSectionSubtitle = "Finishing a topic once starts learning; Mastery requires repeated successful delayed recall.",
+    progressStageCompletionLabel = "Completed",
+    progressStageRetainedLabel = "Retained",
+    progressStageMasteredLabel = "Mastered",
+    progressRetentionInProgressLabel = "In Progress",
+    progressRetentionReviewedLabel = "Reviewed",
+    progressRetentionDueLabel = "Due Now",
+    progressRetentionSuccessLabel = "Review Success",
+    progressRetentionSuccessEmpty = "No review sessions yet",
+    progressRetentionSuccessDenomFormat = "%1\$d%% (%2\$d/%3\$d sessions)",
+    progressRetentionTrendLabel = "Over-Time Trend",
+    progressRetentionTrendInsufficient = "Complete >=4 review sessions to measure trend",
+    progressRetentionTrendUpFormat = "Improving +%d%% vs earlier sessions",
+    progressRetentionTrendDownFormat = "Down %d%% — reinforce weak topics",
+    progressRetentionTrendSteadyFormat = "Steady (%d%% avg delta)",
+    progressRetentionWeakHeader = "Topics Needing Reinforcement",
+    progressActivityReviewDone = "Retention Review",
+    lessonReviewStatusDue = "This topic is due for an active retention review.",
+    lessonReviewStatusUpcomingFormat = "Next retention review scheduled in %d day(s).",
+        lessonReviewStartAction = "Retention Review",
+    ),
 )
 
 fun experienceStringsForLanguage(language: AppLanguage): ExperienceStrings =

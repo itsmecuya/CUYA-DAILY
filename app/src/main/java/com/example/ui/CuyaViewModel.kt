@@ -9,6 +9,12 @@ import com.example.connectivity.ServiceDiagnosticResult
 import com.example.connectivity.runServiceDiagnostic
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
+import com.example.domain.AdaptiveReviewSessionSpec
+import com.example.domain.RetentionAnalyticsSummary
+import com.example.domain.buildReviewSessionSpec
+import com.example.domain.computeNextReviewSchedule
+import com.example.domain.computeRetentionAnalytics
+import com.example.domain.computeReviewScorePercent
 import com.example.i18n.AppStrings
 import com.example.i18n.ExperienceStrings
 import com.example.integrations.CuyaBackupEnvelope
@@ -26,8 +32,11 @@ import com.example.model.LessonDetailModel
 import com.example.model.LessonSummary
 import com.example.model.PrefLimits
 import com.example.model.ReflectionEntry
+import com.example.model.ReviewConfidence
+import com.example.model.ReviewHistoryRecord
 import com.example.model.StoredActivityData
 import com.example.model.ThemeMode
+import com.example.model.TopicReviewState
 import com.example.model.UserPreferences
 import com.example.model.UserProgressRecord
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +64,12 @@ data class CuyaUiState(
     val activityTimestamps: List<Long> = emptyList(),
     val completedLessonCount: Int = 0,
     val bookmarkCount: Int = 0,
+    val retentionAnalytics: RetentionAnalyticsSummary = computeRetentionAnalytics(
+        lessons = emptyList(),
+        activity = StoredActivityData(),
+        growthLogs = emptyList(),
+        focusCategoryIds = emptyList(),
+    ),
     val notice: String? = null,
 )
 
@@ -193,6 +208,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             .sortedByDescending { it.createdAtEpochMs }
             .take(50)
 
+        val retentionAnalytics = computeRetentionAnalytics(
+            lessons = lessons,
+            activity = act,
+            growthLogs = prefs.growthActionLogs,
+            focusCategoryIds = prefs.focusCategoryIds,
+        )
+
         return CuyaUiState(
             isLoaded = true,
             preferences = prefs,
@@ -208,7 +230,27 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             activityTimestamps = act.history.map { it.createdAtEpochMs },
             completedLessonCount = lessons.count { it.isCompleted },
             bookmarkCount = act.bookmarks.size,
+            retentionAnalytics = retentionAnalytics,
             notice = notice,
+        )
+    }
+
+    fun getReviewSessionSpec(lessonId: String): AdaptiveReviewSessionSpec? {
+        val state = _uiState.value
+        val lesson = catalog.getLessonRecord(lessonId) ?: return null
+        val lang = state.preferences.language
+        val langCode = lang.code
+        val catMeta = catalog.getCategoryMeta(lesson.categoryId)
+        val catLoc = catMeta?.localizations?.get(langCode) ?: catMeta?.localizations?.get("id")
+        val priorCount = state.activity.reviewStates[lessonId]?.reviewCount ?: 0
+        val priorReflection = state.activity.progress[lessonId]?.reflectionNote
+        return buildReviewSessionSpec(
+            lesson = lesson,
+            categoryTitle = catLoc?.title ?: lesson.categoryId,
+            growthCatalog = catalog.growthCatalog,
+            language = lang,
+            priorReviewCount = priorCount,
+            userReflectionNote = priorReflection,
         )
     }
 
@@ -419,6 +461,67 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 history = appendHistory(prev, lessonId, LearningActivityType.LESSON_COMPLETED, label),
             )
         }
+    }
+
+    fun submitReviewResult(
+        lessonId: String,
+        recallConfirmed: Boolean,
+        misconceptionPassed: Boolean,
+        scenarioPassed: Boolean,
+        conceptRecallNote: String,
+        confidence: ReviewConfidence,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): TopicReviewState {
+        val scorePercent = computeReviewScorePercent(
+            recallConfirmed = recallConfirmed,
+            misconceptionPassed = misconceptionPassed,
+            scenarioPassed = scenarioPassed,
+        )
+        val previewState = computeNextReviewSchedule(
+            lessonId = lessonId,
+            previousState = _uiState.value.activity.reviewStates[lessonId],
+            scorePercent = scorePercent,
+            confidence = confidence,
+            nowEpochMs = nowEpochMs,
+        )
+        val cleanNoteLength = conceptRecallNote.trim().length
+
+        updateActivity { prev ->
+            val nextState = computeNextReviewSchedule(
+                lessonId = lessonId,
+                previousState = prev.reviewStates[lessonId],
+                scorePercent = scorePercent,
+                confidence = confidence,
+                nowEpochMs = nowEpochMs,
+            )
+            val record = ReviewHistoryRecord(
+                id = nowEpochMs + (0..999).random(),
+                lessonId = lessonId,
+                timestampEpochMs = nowEpochMs,
+                scorePercent = scorePercent,
+                recallConfirmed = recallConfirmed,
+                misconceptionPassed = misconceptionPassed,
+                scenarioPassed = scenarioPassed,
+                conceptRecallNoteLength = cleanNoteLength,
+                confidence = confidence,
+                outcome = nextState.lastOutcome!!,
+                assignedIntervalDays = nextState.intervalDays,
+                nextDueAtEpochMs = nextState.nextReviewDueAtEpochMs,
+            )
+            val summaryLabel = "$scorePercent% • ${nextState.intervalDays}d"
+            prev.copy(
+                reviewStates = prev.reviewStates + (lessonId to nextState),
+                reviewHistory = (listOf(record) + prev.reviewHistory).take(200),
+                history = appendHistory(
+                    prev = prev,
+                    lessonId = lessonId,
+                    type = LearningActivityType.REVIEW_COMPLETED,
+                    summaryLabel = summaryLabel,
+                    scoreValue = scorePercent,
+                ),
+            )
+        }
+        return previewState
     }
 
     fun resetPrivacyAndPreferences() {

@@ -19,13 +19,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -45,11 +49,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.RetentionAnalyticsSummary
+import com.example.domain.RetentionTrendDirection
 import com.example.domain.computeAchievements
 import com.example.domain.computeHeatmapDays
 import com.example.domain.computeMindMapNodes
@@ -59,8 +66,10 @@ import com.example.domain.computeRank
 import com.example.domain.computeSevenDayAdventure
 import com.example.domain.computeStreakSummary
 import com.example.domain.mergeActivityTimestamps
+import com.example.i18n.ExperienceStrings
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
+import com.example.i18n.fmt3
 import com.example.i18n.pillarDescription
 import com.example.i18n.pillarTitle
 import com.example.i18n.rankTitle
@@ -101,11 +110,13 @@ fun ProgressScreen(
     onOpenLearn: (String) -> Unit,
     onClearAllData: () -> Unit,
     onShowNotice: (String) -> Unit,
+    onOpenReview: (String) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
     val prefs = state.preferences
     val extra = LocalCuyaColors.current
+    val retention = state.retentionAnalytics
 
     var confirmClear by rememberSaveable { mutableStateOf(false) }
 
@@ -123,7 +134,10 @@ fun ProgressScreen(
     val mindMapNodes = remember(state.categories, state.lessons) {
         computeMindMapNodes(state.categories, state.lessons)
     }
-    val personalInsights = remember(state.categories, state.lessons, prefs.growthActionLogs, streak, state.savedReflections.size, prefs.language, mergedTimestamps) {
+    val topDue = remember(retention) {
+        retention.prioritizedQueue.firstOrNull { it.isDueForReview }
+    }
+    val personalInsights = remember(state.categories, state.lessons, prefs.growthActionLogs, streak, state.savedReflections.size, prefs.language, mergedTimestamps, retention) {
         computePersonalInsights(
             categories = state.categories,
             lessons = state.lessons,
@@ -132,6 +146,10 @@ fun ProgressScreen(
             reflectionsCount = state.savedReflections.size,
             language = prefs.language,
             activityTimestampsEpochMs = mergedTimestamps,
+            dueReviewCount = retention.dueReviewsCount,
+            weakReviewCount = retention.weakTopicsCount,
+            dueReviewTopicId = topDue?.lesson?.id,
+            dueReviewTopicTitle = topDue?.lesson?.title,
         )
     }
     val adventureSteps = remember(state.lessons, prefs.growthActionLogs, prefs.language) {
@@ -196,6 +214,7 @@ fun ProgressScreen(
                 LearningActivityType.QUIZ_COMPLETED -> "${strings.progressActivityQuizDone} (${item.summaryLabel})"
                 LearningActivityType.DECISION_LAB_COMPLETED -> "${strings.progressActivityDecisionDone}: ${item.summaryLabel}"
                 LearningActivityType.REFLECTION_SAVED -> strings.progressActivityReflectionSaved
+                LearningActivityType.REVIEW_COMPLETED -> "${exp.progressActivityReviewDone} (${item.summaryLabel})"
                 else -> item.summaryLabel
             }
             TimelineEntry(
@@ -302,6 +321,13 @@ fun ProgressScreen(
                 }
             }
         }
+
+        // Completion vs. Retention vs. Mastery Intelligence
+        RetentionIntelligenceSection(
+            retention = retention,
+            exp = exp,
+            onOpenReview = onOpenReview,
+        )
 
         // Signature Experiences: Personal Intelligence, Mind Map & 7-Step Adventure
         PersonalIntelligenceCard(
@@ -559,6 +585,233 @@ private fun HeroStatTile(
             Spacer(Modifier.height(4.dp))
             Text(value, style = MaterialTheme.typography.titleSmall, color = Color.White)
             Text(label, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, color = Color(0xFFE0F2FE), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun RetentionIntelligenceSection(
+    retention: RetentionAnalyticsSummary,
+    exp: ExperienceStrings,
+    onOpenReview: (String) -> Unit,
+) {
+    val extra = LocalCuyaColors.current
+    val total = retention.totalTopics.coerceAtLeast(1)
+
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("progress_retention_section"),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            CuyaSectionHeader(
+                title = exp.progressRetentionSectionTitle,
+                subtitle = exp.progressRetentionSectionSubtitle,
+            )
+
+            // Distinct Completion vs Retention vs Mastery row
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StageMetricPill(
+                    label = exp.progressStageCompletionLabel,
+                    value = "${retention.completedCount}/$total",
+                    accent = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                StageMetricPill(
+                    label = exp.progressStageRetainedLabel,
+                    value = "${retention.retainedOnlyCount + retention.masteredCount}/$total",
+                    accent = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f),
+                )
+                StageMetricPill(
+                    label = exp.progressStageMasteredLabel,
+                    value = "${retention.masteredCount}/$total",
+                    accent = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Activity counts: in-progress, reviewed, due now
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StageMetricPill(
+                    label = exp.progressRetentionInProgressLabel,
+                    value = "${retention.inProgressCount}",
+                    accent = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                StageMetricPill(
+                    label = exp.progressRetentionReviewedLabel,
+                    value = "${retention.reviewedTopicsCount}",
+                    accent = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                StageMetricPill(
+                    label = exp.progressRetentionDueLabel,
+                    value = "${retention.dueReviewsCount}",
+                    accent = if (retention.dueReviewsCount > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Success rate + over-time trend
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = extra.surfaceTinted,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = exp.progressRetentionSuccessLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val successText = if (retention.reviewSuccessRatePercent != null) {
+                            fmt3(
+                                exp.progressRetentionSuccessDenomFormat,
+                                retention.reviewSuccessRatePercent,
+                                retention.passedReviewAttempts,
+                                retention.totalReviewAttempts,
+                            )
+                        } else {
+                            exp.progressRetentionSuccessEmpty
+                        }
+                        Text(
+                            text = successText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = exp.progressRetentionTrendLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val delta = retention.trendDeltaPercent ?: 0
+                        val trendText = when (retention.trendDirection) {
+                            RetentionTrendDirection.INSUFFICIENT_DATA -> exp.progressRetentionTrendInsufficient
+                            RetentionTrendDirection.IMPROVING -> fmt1(exp.progressRetentionTrendUpFormat, delta)
+                            RetentionTrendDirection.DECLINING -> fmt1(exp.progressRetentionTrendDownFormat, delta)
+                            RetentionTrendDirection.STEADY -> fmt1(exp.progressRetentionTrendSteadyFormat, delta)
+                        }
+                        Text(
+                            text = trendText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = when (retention.trendDirection) {
+                                RetentionTrendDirection.IMPROVING -> MaterialTheme.colorScheme.secondary
+                                RetentionTrendDirection.DECLINING -> MaterialTheme.colorScheme.error
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        )
+                    }
+                }
+            }
+
+            if (retention.weakTopics.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = exp.progressRetentionWeakHeader,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                    retention.weakTopics.take(3).forEach { item ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable { onOpenReview(item.lesson.id) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Psychology,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = item.lesson.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = item.lastScorePercent?.let { "${item.lesson.categoryTitle} • $it%" }
+                                            ?: item.lesson.categoryTitle,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = exp.homeReviewDueCta,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StageMetricPill(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = LocalCuyaColors.current.surfaceTinted,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(value, style = MaterialTheme.typography.titleMedium, color = accent)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

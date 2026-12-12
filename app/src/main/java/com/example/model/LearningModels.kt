@@ -62,6 +62,28 @@ enum class LearningActivityType {
     QUIZ_COMPLETED,
     DECISION_LAB_COMPLETED,
     REFLECTION_SAVED,
+    REVIEW_COMPLETED,
+}
+
+@Serializable
+enum class ReviewConfidence {
+    UNSURE,
+    STEADY,
+    CONFIDENT,
+}
+
+@Serializable
+enum class ReviewOutcome {
+    NEEDS_REINFORCEMENT,
+    RECALLED_HESITANT,
+    RECALLED_STRONG,
+}
+
+enum class MasteryStage {
+    NOT_STARTED,
+    LEARNING,
+    RETAINED,
+    MASTERED,
 }
 
 object PrefLimits {
@@ -376,10 +398,43 @@ data class UserPreferences(
 )
 
 @Serializable
+data class TopicReviewState(
+    val lessonId: String,
+    val intervalDays: Int = 0,
+    val nextReviewDueAtEpochMs: Long = 0L,
+    val lastReviewedAtEpochMs: Long = 0L,
+    val reviewCount: Int = 0,
+    val consecutiveSuccessCount: Int = 0,
+    val totalSuccessCount: Int = 0,
+    val weakReviewCount: Int = 0,
+    val lastScorePercent: Int = 0,
+    val lastConfidence: ReviewConfidence? = null,
+    val lastOutcome: ReviewOutcome? = null,
+)
+
+@Serializable
+data class ReviewHistoryRecord(
+    val id: Long,
+    val lessonId: String,
+    val timestampEpochMs: Long,
+    val scorePercent: Int,
+    val recallConfirmed: Boolean = true,
+    val misconceptionPassed: Boolean = false,
+    val scenarioPassed: Boolean = false,
+    val conceptRecallNoteLength: Int = 0,
+    val confidence: ReviewConfidence,
+    val outcome: ReviewOutcome,
+    val assignedIntervalDays: Int,
+    val nextDueAtEpochMs: Long,
+)
+
+@Serializable
 data class StoredActivityData(
     val progress: Map<String, UserProgressRecord> = emptyMap(),
     val bookmarks: Map<String, Long> = emptyMap(),
     val history: List<LearningHistoryItem> = emptyList(),
+    val reviewStates: Map<String, TopicReviewState> = emptyMap(),
+    val reviewHistory: List<ReviewHistoryRecord> = emptyList(),
 )
 
 data class TimelineEntry(

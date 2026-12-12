@@ -133,6 +133,17 @@ class MetricsCalculatorTest {
     }
 
     @Test
+    fun sevenDayAdventure_doesNotMarkDoCompleteFromLessonCompletionAlone() {
+        val lessonsWithCompletedFourth = sampleLessons().map { lesson ->
+            if (lesson.id == "l4") lesson.copy(isCompleted = true) else lesson
+        }
+        val steps = computeSevenDayAdventure(lessonsWithCompletedFourth, emptyList(), AppLanguage.EN)
+        assertEquals(4, steps.size)
+        assertEquals(GrowthPillar.DO, steps[3].pillar)
+        assertFalse("DO step must require an actual DO log rather than lesson.isCompleted", steps[3].isCompleted)
+    }
+
+    @Test
     fun rank_handlesZeroTotalLessonsSafely() {
         assertEquals(1, computeRank(0, 0).level)
     }

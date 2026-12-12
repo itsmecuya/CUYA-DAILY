@@ -62,6 +62,7 @@ import com.example.ui.screens.LessonDetailScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ProgressScreen
+import com.example.ui.screens.ReviewSessionScreen
 import com.example.ui.screens.SettingsScreen
 
 @Composable
@@ -108,6 +109,10 @@ fun CuyaApp(
 
     fun openLesson(lessonId: String, initialStage: LessonStage = LessonStage.LEARN) {
         navState = navState.openLesson(lessonId = lessonId, initialStage = initialStage)
+    }
+
+    fun openReview(lessonId: String) {
+        navState = navState.openReview(lessonId = lessonId)
     }
 
     fun openLearn(categoryId: String? = null) {
@@ -277,6 +282,7 @@ fun CuyaApp(
                                 viewModel.saveReflectionNote(lessonId, note)
                                 viewModel.showNotice(state.strings.lessonReflectionSaved)
                             },
+                            onOpenReview = ::openReview,
                         )
 
                         CuyaTab.LEARN -> LearnScreen(
@@ -299,6 +305,7 @@ fun CuyaApp(
                                     },
                                 )
                             },
+                            onOpenReview = ::openReview,
                         )
 
                         CuyaTab.CHALLENGE -> ChallengeScreen(
@@ -317,6 +324,7 @@ fun CuyaApp(
                             onOpenLearn = { categoryId -> openLearn(categoryId) },
                             onClearAllData = viewModel::clearAllPrivateData,
                             onShowNotice = viewModel::showNotice,
+                            onOpenReview = ::openReview,
                         )
 
                         CuyaTab.PROFILE -> ProfileScreen(
@@ -380,8 +388,32 @@ fun CuyaApp(
                             onShowNotice = viewModel::showNotice,
                             onOpenLesson = ::openLesson,
                             onOpenChallenge = ::openChallenge,
+                            onOpenReview = ::openReview,
                         )
+                    }
+
+                    is RouteState.Review -> {
+                        val spec = remember(current.lessonId, state.preferences.language) {
+                            viewModel.getReviewSessionSpec(current.lessonId)
                         }
+                        ReviewSessionScreen(
+                            lessonId = current.lessonId,
+                            spec = spec,
+                            state = state,
+                            onBack = ::goBackToTab,
+                            onOpenLesson = ::openLesson,
+                            onSubmitReview = { id, recallOk, misconceptionOk, scenarioOk, note, conf ->
+                                viewModel.submitReviewResult(
+                                    lessonId = id,
+                                    recallConfirmed = recallOk,
+                                    misconceptionPassed = misconceptionOk,
+                                    scenarioPassed = scenarioOk,
+                                    conceptRecallNote = note,
+                                    confidence = conf,
+                                )
+                            },
+                        )
+                    }
                         }
                     }
                 }

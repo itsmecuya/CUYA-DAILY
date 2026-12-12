@@ -113,11 +113,11 @@
           "questionText": "Huruf 'S' pada metode SIFT mengingatkan pengguna untuk...",
           "options": [
             "Segera membagikan berita ke grup agar orang lain ikut menilai",
-            "Berhenti sejenak (Stop) sebelum bereaksi atau menyebarkan informasi",
             "Menyimpan semua tangkapan layar tanpa memeriksa tanggal",
+            "Berhenti sejenak (Stop) sebelum bereaksi atau menyebarkan informasi",
             "Menghapus aplikasi berita ketika menemukan klaim kontroversial"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Langkah pertama SIFT adalah Stop: memberi jeda emosional agar Anda tidak menyebarkan klaim sebelum sempat memeriksanya."
         },
         {
@@ -125,12 +125,12 @@
           "orderIndex": 3,
           "questionText": "Mengapa memeriksa tanggal terbit dan konteks asli foto atau video sangat penting?",
           "options": [
-            "Karena gambar beresolusi rendah pasti selalu palsu",
-            "Karena banyak disinformasi memakai media asli dari peristiwa lama dengan narasi baru",
-            "Karena tanggal terbit menentukan ukuran file gambar di ponsel",
-            "Karena media sosial hanya menampilkan berita kurang dari 24 jam"
+            "Karena gambar beresolusi rendah pasti selalu hasil rekayasa AI",
+            "Karena tanggal terbit menentukan apakah sumbernya memiliki kolom komentar",
+            "Karena mesin pencari hanya mengindeks unggahan dengan metadata lokasi GPS",
+            "Karena banyak disinformasi memakai media asli dari peristiwa lama dengan narasi baru"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Banyak konten menyesatkan menggunakan rekaman nyata dari waktu atau lokasi berbeda agar tampak seolah baru saja terjadi."
         },
         {
@@ -140,7 +140,7 @@
           "options": [
             "Menghitung jumlah komentar yang setuju dengan unggahan tersebut",
             "Mengklik rujukan berantai hingga menemukan laporan riset atau data primernya",
-            "Mengikuti akun penyebar rumor untuk melihat unggahan berikutnya",
+            "Mengikuti akun penyebar rumor untuk memantau unggahan berikutnya",
             "Membaca ulang paragraf pembuka artikel sebanyak tiga kali"
           ],
           "correctOptionIndex": 1,
@@ -167,11 +167,11 @@
           "questionText": "What is the purpose of the 'S' (Stop) move in the SIFT framework?",
           "options": [
             "Share the post immediately so friends can fact-check it for you",
-            "Pause before reacting emotionally or forwarding unverified claims",
             "Skip checking dates if the source has a professional logo",
-            "Stop reading any topic that contains statistics"
+            "Pause before reacting emotionally or forwarding unverified claims",
+            "Close every news app whenever a claim seems controversial"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Stopping creates a brief pause between emotional reaction and sharing, giving you space to run quick verification checks."
         },
         {
@@ -180,11 +180,11 @@
           "questionText": "Why is verifying original timestamps and context vital for viral photos or clips?",
           "options": [
             "Low-resolution images are always AI-generated",
-            "Authentic older media is frequently recycled under false current-event claims",
-            "Timestamps change the color profile of screenshots",
-            "Only articles under 300 words require date checks"
+            "Timestamps determine whether a post allows reader comments",
+            "Search engines only index uploads with verified GPS coordinates",
+            "Authentic older media is frequently recycled under false current-event claims"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Recycling genuine media from an earlier date or unrelated location is one of the most common forms of misinformation."
         },
         {
@@ -194,8 +194,8 @@
           "options": [
             "Counting how many likes a viral post received",
             "Following nested links back to the primary dataset or full original quote",
-            "Re-reading the first paragraph of the blog post",
-            "Checking whether the website uses dark mode"
+            "Following the rumor account to watch its next posts",
+            "Re-reading the opening paragraph three times"
           ],
           "correctOptionIndex": 1,
           "explanationText": "Tracing means walking backward to the primary study, statement, or uncropped footage to verify accuracy."
@@ -385,12 +385,12 @@
           "orderIndex": 1,
           "questionText": "Apa yang dimaksud dengan serangan credential stuffing?",
           "options": [
-            "Mengirimkan pembaruan sistem palsu melalui Bluetooth",
+            "Mengenkripsi file perangkat untuk meminta tebusan",
+            "Mengirim pesan teks palsu yang menyamar sebagai bank untuk meminta kode OTP",
             "Mencoba pasangan email dan kata sandi dari kebocoran situs lain ke banyak layanan",
-            "Menghapus cache peramban pengguna secara otomatis",
-            "Mengenkripsi file ponsel untuk meminta tebusan"
+            "Menyimpan banyak frasa sandi panjang di pengelola kata sandi offline"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Credential stuffing memanfaatkan kebiasaan memakai kata sandi yang sama di banyak akun menggunakan data bocoran dari layanan lain."
         },
         {
@@ -398,12 +398,12 @@
           "orderIndex": 2,
           "questionText": "Mengapa 2FA berbasis aplikasi autentikator umumnya lebih disarankan daripada SMS OTP untuk akun penting?",
           "options": [
-            "Karena aplikasi autentikator selalu memerlukan kuota internet saat membuat kode",
             "Karena SMS OTP rentan terhadap penyadapan atau pengalihan nomor SIM (SIM swap)",
-            "Karena SMS OTP tidak dapat digunakan di Android",
+            "Karena aplikasi autentikator selalu memerlukan kuota internet saat membuat kode",
+            "Karena kode SMS OTP tetap berlaku aktif selama sebulan penuh",
             "Karena aplikasi autentikator menggantikan kebutuhan kata sandi unik"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Kode TOTP dari aplikasi autentikator dihasilkan secara lokal di perangkat dan tidak melewati jaringan SMS operator yang rentan SIM swap."
         },
         {
@@ -412,11 +412,11 @@
           "questionText": "Prinsip minimisasi data dalam memilih atau mengatur aplikasi berarti...",
           "options": [
             "Memberikan semua izin di awal agar aplikasi tidak sering bertanya",
-            "Hanya memberi izin akses yang benar-benar diperlukan oleh fungsi utama aplikasi",
             "Menghapus seluruh aplikasi lokal dan menyimpan semuanya di media sosial",
-            "Menggunakan kata sandi pendek agar cepat diketik"
+            "Menggunakan kata sandi pendek agar cepat diketik",
+            "Hanya memberi izin akses yang benar-benar diperlukan oleh fungsi utama aplikasi"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Hak akses minimum membatasi data yang dapat dikumpulkan aplikasi hanya pada hal yang relevan dengan kegunaannya."
         }
       ],
@@ -426,12 +426,12 @@
           "orderIndex": 1,
           "questionText": "What is credential stuffing?",
           "options": [
+            "Encrypting device files to demand a ransom payment",
+            "Sending fake bank messages to trick users into sharing a one-time code",
             "Testing leaked email-password pairs from one breach across multiple unrelated services",
-            "Compressing large password lists to save storage space",
-            "Sending fake Bluetooth firmware updates",
-            "Deleting browser cookies after signing out"
+            "Storing long unique passphrases inside an offline password manager"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Credential stuffing exploits password reuse by replaying breached login pairs on high-value services."
         },
         {
@@ -439,12 +439,12 @@
           "orderIndex": 2,
           "questionText": "Why is authenticator-app 2FA generally stronger than SMS OTP for critical accounts?",
           "options": [
-            "Authenticator apps require high-speed internet for every code",
             "SMS codes are vulnerable to SIM-swap and telecom interception risks",
-            "SMS codes cannot be used with email accounts",
+            "Authenticator apps require high-speed internet for every code",
+            "SMS codes stay valid indefinitely for thirty days",
             "Authenticator apps remove the need for unique passphrases"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Time-based codes generated on-device avoid carrier SMS routing risks such as SIM swapping."
         },
         {
@@ -453,11 +453,11 @@
           "questionText": "What does data minimization mean when configuring app permissions?",
           "options": [
             "Granting all permissions up front to skip prompts",
-            "Allowing only permissions strictly necessary for the app's intended function",
+            "Uploading local notes to public cloud folders",
             "Using identical passwords so fewer logins are stored",
-            "Uploading local notes to public cloud folders"
+            "Allowing only permissions strictly necessary for the app's intended function"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Least-privilege permissions keep personal data exposure proportional to what the tool genuinely needs."
         }
       ]
@@ -570,8 +570,8 @@
             "practicalExample": "Daripada bertanya 'aplikasi belajar lain menjual langganan apa?', tanyakan 'apa komponen minimum agar seseorang benar-benar paham dan menerapkan satu konsep per hari tanpa biaya server?'."
           },
           {
-            "heading": "Kapan Memilih Keduanya secara Seimbang",
-            "body": "Tidak semua hal perlu dibangun dari nol. Gunakan analogi untuk bagian yang sudah teruji dan stabil, serta gunakan prinsip pertama pada hambatan biaya, waktu, atau asumsi lama yang menghalangi inovasi."
+            "heading": "Memetakan Kendala ke Pohon Keputusan",
+            "body": "Tidak semua hal perlu dibangun dari nol. Gunakan analogi untuk bagian yang sudah teruji dan stabil, lalu terapkan prinsip pertama dengan menyusun pohon keputusan sederhana: pisahkan Opsi A dan Opsi B berdasarkan kendala ke depan—peluang nyata, dampak terburuk yang masih bisa ditanggung, serta langkah mitigasi—tanpa membiarkan biaya hangus (sunk cost) masa lalu mendikte pilihan Anda."
           }
         ],
         "keyTakeaways": [
@@ -606,8 +606,8 @@
             "practicalExample": "Instead of asking 'what subscription tiers do other learning apps copy?', ask 'what is the minimum structure needed for a learner to understand, test, and apply one idea daily at zero recurring cost?'."
           },
           {
-            "heading": "Balancing Speed and Depth",
-            "body": "Rebuilding everything from scratch is exhausting and unnecessary. Use analogy for reliable infrastructure, and reserve first-principles analysis for bottlenecks, inflated costs, or stagnant habits."
+            "heading": "Turning Constraints into a Clear Decision Tree",
+            "body": "Rebuilding everything from scratch is unnecessary. Use analogy for reliable infrastructure, and apply first principles on key bottlenecks by sketching a simple 2-branch decision tree: evaluate Option A versus Option B using forward-looking constraints, realistic odds, survivable downside, and a mitigation fallback—without letting unrecoverable sunk costs dictate future choices."
           }
         ],
         "keyTakeaways": [
@@ -634,11 +634,11 @@
           "questionText": "Apa risiko utama jika selalu mengandalkan penalaran analogi dalam situasi baru?",
           "options": [
             "Membutuhkan waktu lebih lama daripada analisis ilmiah",
-            "Dapat mewarisi asumsi lama yang tidak lagi sesuai dengan kondisi saat ini",
             "Tidak pernah berhasil untuk pekerjaan harian",
+            "Dapat mewarisi asumsi lama yang tidak lagi sesuai dengan kondisi saat ini",
             "Membuat proses pengambilan keputusan menjadi terlalu objektif"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Meniru pola lama memang cepat, tetapi jika kondisi dasarnya berubah, asumsi tersembunyi ikut terbawa."
         },
         {
@@ -659,12 +659,12 @@
           "orderIndex": 3,
           "questionText": "Kapan penalaran analogi justru paling tepat digunakan?",
           "options": [
-            "Pada tugas rutin dengan kondisi stabil yang sudah memiliki standar teruji",
             "Saat seluruh biaya dan teknologi dasar berubah drastis",
             "Ketika kita ingin menyembunyikan asumsi yang tidak pasti",
-            "Saat tidak ada kesamaan situasi sama sekali"
+            "Ketika kecepatan diutamakan meskipun struktur biayanya telah berubah total",
+            "Pada tugas rutin dengan kondisi stabil yang sudah memiliki standar teruji"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Menggunakan pola teruji pada hal rutin menghemat waktu dan energi mental untuk persoalan yang benar-benar baru."
         }
       ],
@@ -675,11 +675,11 @@
           "questionText": "What is the main pitfall of relying purely on analogy in a changing environment?",
           "options": [
             "It is always slower than building from scratch",
-            "It can silently carry forward outdated assumptions from older contexts",
             "It never works for routine daily tasks",
+            "It can silently carry forward outdated assumptions from older contexts",
             "It eliminates every creative option automatically"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Analogy works well in stable contexts, but hidden assumptions break when underlying constraints shift."
         },
         {
@@ -700,12 +700,12 @@
           "orderIndex": 3,
           "questionText": "When is reasoning by analogy most effective?",
           "options": [
-            "For stable, well-understood tasks where proven patterns save time",
             "When core cost or technology constraints have radically changed",
             "Whenever you want to avoid questioning conventions",
-            "Only when no prior examples exist"
+            "When speed is prioritized even though baseline economics shifted completely",
+            "For stable, well-understood tasks where proven patterns save time"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Analogy preserves mental bandwidth on well-tested routines so deeper reasoning can target key bottlenecks."
         }
       ]
@@ -837,7 +837,7 @@
           {
             "title": "Judgment under Uncertainty: Heuristics and Biases",
             "source": "Tversky & Kahneman (Science, 1974)",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://www.science.org/doi/10.1126/science.185.4157.1124"
           }
         ],
@@ -879,7 +879,7 @@
           {
             "title": "Judgment under Uncertainty: Heuristics and Biases",
             "source": "Tversky & Kahneman (Science, 1974)",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://www.science.org/doi/10.1126/science.185.4157.1124"
           }
         ],
@@ -893,12 +893,12 @@
           "orderIndex": 1,
           "questionText": "Bagaimana bias konfirmasi memengaruhi cara seseorang meneliti suatu topik?",
           "options": [
-            "Membuat seseorang hanya mencari bukti yang memperkuat keyakinan awalnya",
             "Membuat seseorang melupakan semua pengalaman pribadinya",
+            "Membuat seseorang hanya mencari bukti yang memperkuat keyakinan awalnya",
             "Mendorong seseorang selalu setuju dengan angka pertama yang muncul",
             "Menjamin seseorang berubah pikiran setiap kali membaca artikel baru"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Bias konfirmasi membuat kita memberi bobot lebih besar pada informasi yang sejalan dengan dugaan awal."
         },
         {
@@ -920,11 +920,11 @@
           "questionText": "Prosedur apa yang efektif menekan bias konfirmasi sebelum mengambil keputusan penting?",
           "options": [
             "Menanyakan pendapat hanya kepada teman yang selalu setuju",
-            "Menuliskan alasan terbaik mengapa keputusan awal kita bisa keliru",
             "Mempercepat keputusan agar tidak sempat ragu",
+            "Menuliskan alasan terbaik mengapa keputusan awal kita bisa keliru",
             "Menghapus data pembanding yang membingungkan"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Secara sadar menguji skenario 'mengapa saya bisa salah' memaksa otak mempertimbangkan bukti yang sebelumnya diabaikan."
         }
       ],
@@ -934,12 +934,12 @@
           "orderIndex": 1,
           "questionText": "How does confirmation bias skew research or evaluation?",
           "options": [
-            "It nudges us to favor evidence supporting our prior belief and discount counter-evidence",
             "It forces us to anchor on random prices",
+            "It nudges us to favor evidence supporting our prior belief and discount counter-evidence",
             "It prevents people from remembering past mistakes",
             "It makes every new article change our mind instantly"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Confirmation bias selectively filters evidence to defend an existing hypothesis."
         },
         {
@@ -961,11 +961,11 @@
           "questionText": "Which practical procedure helps counter confirmation bias before major choices?",
           "options": [
             "Consulting only peers who already share your conclusion",
-            "Writing down the strongest argument for why your initial choice could fail",
             "Deciding in under ten seconds to trust intuition",
+            "Writing down the strongest argument for why your initial choice could fail",
             "Ignoring contradictory metrics as statistical noise"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Deliberately articulating the strongest opposing case exposes blind spots."
         }
       ]
@@ -1079,13 +1079,13 @@
           },
           {
             "heading": "Aturan Skala Minimum pada Hari Berat",
-            "body": "Kebiasaan jarang putus karena satu hari sibuk; ia putus ketika standar 'sempurna' membuat kita berhenti total saat energi turun. Memiliki versi minimum 5 menit menjaga kesinambungan identitas belajar tanpa menekan mental."
+            "body": "Kebiasaan jarang putus karena satu hari sibuk; ia putus ketika standar 'sempurna' membuat kita berhenti total saat energi turun. Memiliki versi minimum 2–5 menit menjaga kesinambungan identitas belajar tanpa menekan mental."
           }
         ],
         "keyTakeaways": [
           "Kebiasaan digerakkan oleh pemicu konteks dan imbalan, bukan sekadar tekad kuat.",
           "Desain lingkungan menurunkan kebutuhan disiplin mental harian.",
-          "Tetapkan versi minimum 5 menit agar konsistensi tidak patah saat hari sibuk."
+          "Tetapkan versi minimum 2–5 menit agar konsistensi tidak patah saat hari sibuk."
         ],
         "references": [
           {
@@ -1097,11 +1097,11 @@
           {
             "title": "Psychology of Habit (Wood & Rünger, 2016)",
             "source": "Annual Review of Psychology",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://doi.org/10.1146/annurev-psych-122414-033417"
           }
         ],
-        "reflectionPrompt": "Kebiasaan positif apa yang paling sering gagal karena standar awal Anda terlalu berat, dan seperti apa versi 5 menitnya?"
+        "reflectionPrompt": "Kebiasaan positif apa yang paling sering gagal karena standar awal Anda terlalu berat, dan seperti apa versi 2–5 menitnya?"
       },
       "en": {
         "title": "Habit Architecture: Cues, Friction, and Environment Design",
@@ -1121,13 +1121,13 @@
           },
           {
             "heading": "Minimum Viable Consistency",
-            "body": "Habits rarely break from one busy day; they collapse when all-or-nothing perfectionism turns a missed hour into total abandonment. A 5-minute fallback preserves continuity on exhausting days."
+            "body": "Habits rarely break from one busy day; they collapse when all-or-nothing perfectionism turns a missed hour into total abandonment. A 2–5 minute fallback preserves continuity on exhausting days."
           }
         ],
         "keyTakeaways": [
           "Context cues and rewards sustain habits more reliably than bursts of motivation.",
           "Adding friction to distractions and removing friction from learning saves willpower.",
-          "A 5-minute floor keeps momentum alive during demanding weeks."
+          "A 2–5 minute floor keeps momentum alive during demanding weeks."
         ],
         "references": [
           {
@@ -1139,11 +1139,11 @@
           {
             "title": "Psychology of Habit (Wood & Rünger, 2016)",
             "source": "Annual Review of Psychology",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://doi.org/10.1146/annurev-psych-122414-033417"
           }
         ],
-        "reflectionPrompt": "Which helpful habit collapsed in the past because your daily minimum was too ambitious, and what would a 5-minute floor look like?"
+        "reflectionPrompt": "Which helpful habit collapsed in the past because your daily minimum was too ambitious, and what would a 2–5 minute floor look like?"
       }
     },
     "quizQuestions": {
@@ -1166,25 +1166,25 @@
           "orderIndex": 2,
           "questionText": "Mengapa desain lingkungan sering lebih andal daripada sekadar mengandalkan motivasi?",
           "options": [
+            "Karena desain lingkungan menghapus kebutuhan menentukan tujuan sejak awal",
             "Karena motivasi manusia berfluktuasi mengikuti energi dan kelelahan harian",
-            "Karena lingkungan membuat seseorang tidak perlu berpikir sama sekali",
-            "Karena motivasi tidak pernah membantu memulai kebiasaan apa pun",
-            "Karena desain lingkungan hanya berlaku pada pagi hari"
+            "Karena motivasi hanya dapat muncul ketika didorong target ekstrem",
+            "Karena lingkungan membuat seseorang tidak perlu melatih keterampilan sama sekali"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Saat lelah di akhir hari, tekad menurun; lingkungan dengan gesekan rendah memudahkan kebiasaan baik tetap berjalan."
         },
         {
           "id": "lp_01_id_q3",
           "orderIndex": 3,
-          "questionText": "Tujuan utama memiliki versi minimum 5 menit pada hari sibuk adalah...",
+          "questionText": "Tujuan utama memiliki versi minimum 2–5 menit pada hari sibuk adalah...",
           "options": [
             "Menggantikan seluruh sesi belajar selamanya",
-            "Menjaga kesinambungan kebiasaan agar tidak berhenti total akibat standar perfeksionis",
             "Menghindari mempelajari topik yang sulit",
+            "Menjaga kesinambungan kebiasaan agar tidak berhenti total akibat standar perfeksionis",
             "Membuat jadwal harian terlihat penuh"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Standar minimum menjaga rantai konsistensi tetap hidup saat energi terbatas."
         }
       ],
@@ -1207,25 +1207,25 @@
           "orderIndex": 2,
           "questionText": "Why does environment design outperform willpower alone over the long run?",
           "options": [
+            "Environment design eliminates the need to set personal goals",
             "Willpower fluctuates sharply with fatigue and daily stress",
-            "Environment design removes all personal goals",
-            "Willpower only works once a month",
-            "Environment design only applies to athletes"
+            "Motivation can only be triggered by extreme all-or-nothing targets",
+            "Environment design removes the need to practice the skill itself"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Shaping friction around cues keeps good actions easy even when energy drops."
         },
         {
           "id": "lp_01_en_q3",
           "orderIndex": 3,
-          "questionText": "Why is a 5-minute fallback useful on demanding days?",
+          "questionText": "Why is a 2–5 minute fallback useful on demanding days?",
           "options": [
             "It replaces deep learning permanently",
-            "It prevents all-or-nothing perfectionism from breaking continuity",
             "It lets you skip reflection forever",
+            "It prevents all-or-nothing perfectionism from breaking continuity",
             "It removes the need for cues"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "A realistic minimum floor keeps the habit unbroken during hectic weeks."
         }
       ]
@@ -1339,7 +1339,7 @@
           },
           {
             "heading": "Mengenali Sinyal Awal Kelelahan Kronis",
-            "body": "WHO mendefinisikan burnout sebagai fenomena pekerjaan akibat stres kronis yang tidak terkelola dengan baik, ditandai oleh kelelahan energi, jarak emosional, dan penurunan efektivitas. Menjadwal ulang beban kerja saat sinyal awal muncul jauh lebih murah daripada memulihkan kelelahan berat."
+            "body": "Dalam ICD-11, WHO mengklasifikasikan burnout khusus sebagai fenomena terkait pekerjaan (bukan diagnosis kondisi medis umum), yang timbul akibat stres kronis di tempat kerja yang tidak terkelola—ditandai oleh kelelahan energi, jarak mental dari pekerjaan, dan penurunan efektivitas. Menjadwal ulang beban saat sinyal awal muncul jauh lebih murah daripada memulihkan kelelahan berat."
           }
         ],
         "keyTakeaways": [
@@ -1357,7 +1357,7 @@
           {
             "title": "The Restorative Benefits of Nature (Attention Restoration Theory)",
             "source": "Kaplan, S. (Journal of Environmental Psychology, 1995)",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://doi.org/10.1016/0272-4944(95)90001-2"
           }
         ],
@@ -1381,7 +1381,7 @@
           },
           {
             "heading": "Catching Early Burnout Signals",
-            "body": "The World Health Organization describes burnout as unmanaged chronic workplace stress marked by energy depletion, mental distance, and reduced efficacy. Adjusting scope and recovery early prevents prolonged downturns."
+            "body": "In ICD-11, the World Health Organization classifies burnout specifically as an occupational phenomenon (not a standalone medical condition) resulting from chronic unmanaged workplace stress—marked by energy depletion, mental distance, and reduced professional efficacy. Adjusting workload early prevents prolonged downturns."
           }
         ],
         "keyTakeaways": [
@@ -1399,7 +1399,7 @@
           {
             "title": "The Restorative Benefits of Nature (Attention Restoration Theory)",
             "source": "Kaplan, S. (Journal of Environmental Psychology, 1995)",
-            "license": "Academic Reference",
+            "license": "Academic Reference (DOI verified; full text paywalled)",
             "url": "https://doi.org/10.1016/0272-4944(95)90001-2"
           }
         ],
@@ -1414,9 +1414,9 @@
           "questionText": "Mengapa menggulir media sosial saat istirahat kerja sering kurang memulihkan fokus?",
           "options": [
             "Karena otak tetap memproses arus informasi dan rangsangan baru secara intensif",
-            "Karena ponsel selalu menurunkan kecepatan memori perangkat",
-            "Karena istirahat hanya boleh dilakukan sambil tidur siang 2 jam",
-            "Karena media sosial tidak memiliki konten edukatif"
+            "Karena ponsel hanya melelahkan otot mata tanpa memengaruhi sistem perhatian",
+            "Karena jeda di bawah 30 menit tidak pernah memengaruhi kejernihan berpikir",
+            "Karena konten digital tidak pernah memberi rasa terhibur"
           ],
           "correctOptionIndex": 0,
           "explanationText": "Arus rangsangan cepat membuat sistem perhatian tetap bekerja alih-alih pulih."
@@ -1427,25 +1427,25 @@
           "questionText": "Menurut Attention Restoration Theory, aktivitas jeda mana yang paling mendukung pemulihan perhatian?",
           "options": [
             "Membuka 10 tab berita sekaligus",
-            "Berjalan singkat atau menatap pemandangan alami tanpa notifikasi",
             "Membalas seluruh email mendesak sambil makan siang",
+            "Berjalan singkat atau menatap pemandangan alami tanpa notifikasi",
             "Menonton dua rapat rekaman secara bersamaan"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Jeda bebas layar di lingkungan tenang memberi kesempatan mekanisme perhatian terarah untuk beristirahat."
         },
         {
           "id": "lp_02_id_q3",
           "orderIndex": 3,
-          "questionText": "Salah satu tanda awal burnout yang perlu ditangani sejak dini adalah...",
+          "questionText": "Menurut klasifikasi WHO ICD-11, burnout ditandai oleh kombinasi gejala pekerjaan berikut...",
           "options": [
             "Rasa ingin tahu tinggi terhadap topik baru",
-            "Kelelahan energi berkepanjangan disertai jarak emosional terhadap pekerjaan",
             "Kebutuhan tidur normal 7–8 jam per malam",
-            "Meningkatnya ketelitian dalam mengevaluasi risiko"
+            "Meningkatnya ketelitian dalam mengevaluasi risiko",
+            "Kelelahan energi, jarak mental dari pekerjaan, dan penurunan efektivitas kerja"
           ],
-          "correctOptionIndex": 1,
-          "explanationText": "WHO mencatat kelelahan energi dan jarak emosional akibat stres kronis tak terkelola sebagai ciri utama burnout."
+          "correctOptionIndex": 3,
+          "explanationText": "WHO mencatat kelelahan energi, jarak mental/sinisme, dan penurunan efektivitas akibat stres kerja kronis tak terkelola sebagai ciri utama burnout."
         }
       ],
       "en": [
@@ -1455,9 +1455,9 @@
           "questionText": "Why does rapid feed-scrolling rarely restore directed attention during a break?",
           "options": [
             "Continuous novel stimuli keep attentional circuits engaged rather than resting",
-            "Phones disable short-term memory during daylight",
-            "Recovery requires two-hour naps after every task",
-            "Digital screens cannot display calm colors"
+            "Screens only strain eye muscles without affecting mental focus",
+            "Breaks shorter than thirty minutes never help restore clarity",
+            "Digital feeds cannot provide short-term distraction"
           ],
           "correctOptionIndex": 0,
           "explanationText": "Fast-switching feeds still demand cognitive processing, preventing attentional reset."
@@ -1468,25 +1468,25 @@
           "questionText": "Which break best matches Attention Restoration Theory?",
           "options": [
             "Skimming ten news feeds rapidly",
-            "A brief screen-free walk or quiet view of natural scenery",
             "Clearing an inbox during lunch",
+            "A brief screen-free walk or quiet view of natural scenery",
             "Switching immediately to a harder spreadsheet"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Unstructured, notification-free pauses let directed-attention systems recover."
         },
         {
           "id": "lp_02_en_q3",
           "orderIndex": 3,
-          "questionText": "Which combination reflects core burnout dimensions noted by the WHO?",
+          "questionText": "Which combination reflects core burnout dimensions classified by the WHO in ICD-11?",
           "options": [
             "High curiosity and steady energy",
-            "Energy depletion, mental distance, and reduced professional efficacy",
             "Sleeping 7–8 hours nightly",
-            "Taking scheduled 5-minute pauses"
+            "Taking scheduled 5-minute pauses",
+            "Energy depletion, mental distance from work, and reduced professional efficacy"
           ],
-          "correctOptionIndex": 1,
-          "explanationText": "Unmanaged chronic stress manifests as exhaustion, cynicism/distance, and lower efficacy."
+          "correctOptionIndex": 3,
+          "explanationText": "Unmanaged chronic workplace stress manifests as exhaustion, mental distance, and lower professional efficacy."
         }
       ]
     },
@@ -1618,7 +1618,7 @@
             "title": "OECD/INFE Core Competencies Framework on Financial Literacy",
             "source": "OECD",
             "license": "OECD Open Reference",
-            "url": "https://www.oecd.org/finance/financial-education/"
+            "url": "https://www.oecd.org/en/topics/sub-issues/financial-education.html"
           }
         ],
         "reflectionPrompt": "Pengeluaran rutin apa bulan ini yang jika dilihat dalam total 12 bulan sebenarnya mengorbankan tujuan pribadi yang lebih penting?"
@@ -1660,7 +1660,7 @@
             "title": "OECD/INFE Core Competencies Framework on Financial Literacy",
             "source": "OECD",
             "license": "OECD Open Reference",
-            "url": "https://www.oecd.org/finance/financial-education/"
+            "url": "https://www.oecd.org/en/topics/sub-issues/financial-education.html"
           }
         ],
         "reflectionPrompt": "Which recurring expense in your monthly budget looks small today, yet represents a significant opportunity cost over 12 months?"
@@ -1687,11 +1687,11 @@
           "questionText": "Mengapa kenaikan gaji tidak selalu menghasilkan ketahanan finansial yang lebih baik?",
           "options": [
             "Karena inflasi selalu menghapus seluruh gaji dalam seminggu",
-            "Karena gaya hidup dan komitmen pengeluaran rutin sering ikut naik seiring pendapatan (lifestyle creep)",
             "Karena tabungan tunai dilarang dimiliki lebih dari satu bulan",
+            "Karena gaya hidup dan komitmen pengeluaran rutin sering ikut naik seiring pendapatan (lifestyle creep)",
             "Karena pengeluaran kecil tidak memengaruhi arus kas"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Tanpa menjaga selisih arus kas bersih, kenaikan pendapatan habis terserap oleh pengeluaran tetap baru."
         },
         {
@@ -1699,12 +1699,12 @@
           "orderIndex": 3,
           "questionText": "Apa peran utama dana darurat yang disimpan secara likuid?",
           "options": [
-            "Mengejar imbal hasil tertinggi jangka pendek",
             "Menjadi penyangga guncangan tak terduga agar tidak terpaksa mengambil utang mahal",
+            "Mengejar imbal hasil tertinggi jangka pendek",
             "Menggantikan anggaran kebutuhan makan harian",
             "Digunakan untuk diskon belanja musiman"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Dana darurat menjaga fleksibilitas dan mencegah keputusan panik saat keadaan tak terduga terjadi."
         }
       ],
@@ -1727,12 +1727,12 @@
           "orderIndex": 2,
           "questionText": "Why does higher income fail to improve security when lifestyle creep sets in?",
           "options": [
-            "Recurring expenses expand to absorb the new income, leaving net cash margin flat",
             "Savings accounts refuse deposits above a fixed salary",
             "Small recurring subscriptions never accumulate over a year",
+            "Recurring expenses expand to absorb the new income, leaving net cash margin flat",
             "Emergency buffers automatically shrink when income rises"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Resilience comes from the gap between income and outflow, not gross earnings alone."
         },
         {
@@ -1740,12 +1740,12 @@
           "orderIndex": 3,
           "questionText": "What is the primary purpose of a liquid emergency buffer?",
           "options": [
-            "Maximizing speculative short-term returns",
             "Absorbing sudden shocks without forcing high-interest debt",
+            "Maximizing speculative short-term returns",
             "Funding impulse seasonal upgrades",
             "Replacing normal grocery budgets"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Liquid reserves buy stability and prevent forced borrowing during disruptions."
         }
       ]
@@ -1850,7 +1850,7 @@
         "conceptSections": [
           {
             "heading": "Kesalahan Terbesar Pemula: Jatuh Cinta pada Solusi",
-            "body": "Banyak proyek usaha atau produk digital gagal bukan karena eksekusi teknis yang buruk, melainkan karena membangun sesuatu yang tidak benar-benar dibutuhkan atau dicari orang. Penulis produk sering menghabiskan berbulan-bulan menyempurnakan fitur sebelum pernah berbicara dengan lima calon pengguna nyata."
+            "body": "Banyak proyek usaha atau produk digital gagal bukan karena eksekusi teknis yang buruk, melainkan karena membangun sesuatu yang tidak benar-benar dibutuhkan atau dicari orang. Pembuat produk sering menghabiskan berbulan-bulan menyempurnakan fitur sebelum pernah berbicara dengan lima calon pengguna nyata."
           },
           {
             "heading": "Menggali Perilaku Masa Lalu, Bukan Janji Masa Depan",
@@ -1869,10 +1869,10 @@
         ],
         "references": [
           {
-            "title": "Entrepreneurship — Problem Identification and Customer Validation",
+            "title": "Entrepreneurship — Researching Potential Business Opportunities",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/entrepreneurship/pages/5-1-identifying-entrepreneurial-opportunity"
+            "url": "https://openstax.org/books/entrepreneurship/pages/5-2-researching-potential-business-opportunities"
           }
         ],
         "reflectionPrompt": "Jika Anda punya ide usaha atau produk saat ini, bukti nyata apa yang menunjukkan orang sudah berupaya menyelesaikan masalah itu hari ini?"
@@ -1905,10 +1905,10 @@
         ],
         "references": [
           {
-            "title": "Entrepreneurship — Problem Identification and Customer Validation",
+            "title": "Entrepreneurship — Researching Potential Business Opportunities",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/entrepreneurship/pages/5-1-identifying-entrepreneurial-opportunity"
+            "url": "https://openstax.org/books/entrepreneurship/pages/5-2-researching-potential-business-opportunities"
           }
         ],
         "reflectionPrompt": "Think of an idea you want to build—what concrete evidence shows people are already trying to work around that problem today?"
@@ -1921,12 +1921,12 @@
           "orderIndex": 1,
           "questionText": "Mengapa pertanyaan 'apakah Anda mau memakai aplikasi ini?' sering menghasilkan data validasi yang bias?",
           "options": [
-            "Karena responden cenderung menjawab sopan terhadap hal hipotetis tanpa komitmen nyata",
             "Karena calon pengguna tidak boleh mengetahui rencana produk",
+            "Karena responden cenderung menjawab sopan terhadap hal hipotetis tanpa komitmen nyata",
             "Karena survei hanya valid jika berjumlah lebih dari 10.000 orang",
             "Karena produk digital tidak membutuhkan wawancara"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Janji masa depan bersifat bebas biaya; bukti perilaku masa lalu jauh lebih jujur."
         },
         {
@@ -1935,11 +1935,11 @@
           "questionText": "Pertanyaan mana yang paling kuat untuk memvalidasi masalah nyata pengguna?",
           "options": [
             "'Apakah Anda suka desain warna biru kami?'",
-            "'Kapan terakhir masalah ini terjadi dan cara apa yang sudah Anda coba untuk mengatasinya?'",
             "'Seberapa keren ide fitur otomatis kami menurut Anda?'",
-            "'Berapa bintang yang akan Anda beri jika produk ini gratis?'"
+            "'Berapa bintang yang akan Anda beri jika produk ini gratis?'",
+            "'Kapan terakhir masalah ini terjadi dan cara apa yang sudah Anda coba untuk mengatasinya?'"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Menggali kejadian nyata dan usaha solusi yang sudah dilakukan membuktikan apakah masalah cukup menyakitkan."
         },
         {
@@ -1947,12 +1947,12 @@
           "orderIndex": 3,
           "questionText": "Apa tujuan sebenarnya dari Minimum Viable Product (MVP)?",
           "options": [
-            "Merilis produk yang penuh bug agar cepat selesai",
             "Menguji nilai inti solusi dengan eksperimen terkecil dan biaya risiko minimal",
+            "Merilis produk yang penuh bug agar cepat selesai",
             "Menambahkan fitur sebanyak mungkin pada versi 1.0",
             "Menunda umpan balik pengguna sampai produk sempurna"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "MVP menguji apakah nilai inti benar-benar berguna sebelum investasi waktu dan biaya membesar."
         }
       ],
@@ -1962,12 +1962,12 @@
           "orderIndex": 1,
           "questionText": "Why does asking 'would you use this app?' often mislead early builders?",
           "options": [
-            "People give polite hypothetical yeses that rarely predict actual adoption",
             "Users never understand software descriptions",
+            "People give polite hypothetical yeses that rarely predict actual adoption",
             "Interviews are useless below 10,000 responses",
             "Digital products do not require problem validation"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Hypothetical compliments cost nothing; past behavior reveals real urgency."
         },
         {
@@ -1976,11 +1976,11 @@
           "questionText": "Which discovery question gives the strongest validation signal?",
           "options": [
             "'Do you like our brand color palette?'",
-            "'When did this problem last happen and what workaround did you try?'",
             "'Wouldn't an AI button here be impressive?'",
-            "'Would you rate a free app five stars?'"
+            "'Would you rate a free app five stars?'",
+            "'When did this problem last happen and what workaround did you try?'"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Examining past incidents and active workarounds verifies whether the pain is genuine."
         },
         {
@@ -1988,12 +1988,12 @@
           "orderIndex": 3,
           "questionText": "What is the true goal of a Minimum Viable Product (MVP)?",
           "options": [
-            "Shipping sloppy code with missing checks",
             "Testing core user value via the smallest practical experiment at minimal risk",
+            "Shipping sloppy code with missing checks",
             "Packing every possible feature into version 1.0",
             "Avoiding user feedback until next year"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "An MVP validates value with minimal wasted engineering or capital."
         }
       ]
@@ -2194,12 +2194,12 @@
           "orderIndex": 2,
           "questionText": "Mengapa pengacakan (randomization) ke kelompok perlakuan dan kontrol sangat penting dalam eksperimen?",
           "options": [
+            "Agar peneliti bebas memilih peserta yang paling antusias ke kelompok perlakuan",
             "Agar kelompok pembanding memiliki karakteristik awal yang seimbang",
-            "Agar peneliti bebas memilih peserta yang paling sehat saja",
             "Agar ukuran sampel tidak perlu dicatat",
-            "Agar eksperimen selalu selesai dalam satu hari"
+            "Agar semua peserta dijamin memperoleh hasil yang identik"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Pengacakan membantu memastikan perbedaan hasil berasal dari perlakuan, bukan bias seleksi peserta."
         },
         {
@@ -2207,12 +2207,12 @@
           "orderIndex": 3,
           "questionText": "Sikap kritis yang tepat ketika melihat hasil studi berjumlah sampel sangat kecil (misal 10 orang) adalah...",
           "options": [
-            "Langsung menyatakannya sebagai hukum pasti untuk jutaan orang",
-            "Memandangnya sebagai indikasi awal yang tetap memerlukan replikasi sampel lebih besar",
-            "Menolak semua penelitian sains tanpa memeriksa metodenya",
-            "Mengabaikan kelompok pembanding"
+            "Langsung menyatakannya sebagai bukti universal untuk semua populasi",
+            "Menganggap studi kecil tidak pernah berguna meskipun menghasilkan hipotesis awal",
+            "Menerimanya tanpa mengecek apakah ada kelompok pembanding",
+            "Memandangnya sebagai sinyal awal yang tetap memerlukan replikasi sampel lebih besar"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Sampel kecil rentan terhadap kebetulan statistik dan memerlukan replikasi lebih luas."
         }
       ],
@@ -2235,12 +2235,12 @@
           "orderIndex": 2,
           "questionText": "Why do researchers use random assignment between treatment and control groups?",
           "options": [
-            "To balance pre-existing differences so outcome gaps reflect the tested intervention",
             "To ensure only enthusiastic participants enter the treatment group",
+            "To balance pre-existing differences so outcome gaps reflect the tested intervention",
             "To avoid measuring sample size",
-            "To skip peer review"
+            "To guarantee every participant improves equally"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Randomization reduces selection bias across comparison groups."
         },
         {
@@ -2249,11 +2249,11 @@
           "questionText": "How should a reader interpret an encouraging study with only 10 participants?",
           "options": [
             "As universal proof applicable to every population immediately",
-            "As an early exploratory signal that still needs larger replication",
-            "As proof that statistics never work",
-            "Without checking whether a control group existed"
+            "As proof that small exploratory studies never produce useful questions",
+            "Without checking whether a control group existed",
+            "As an early exploratory signal that still needs larger replication"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Small pilots generate hypotheses but carry higher random variance."
         }
       ]
@@ -2289,9 +2289,9 @@
           },
           {
             "id": "st_01_opt_dismiss_all",
-            "label": "Anggap semua data survei sama sekali tidak berguna dalam pengambilan keputusan",
-            "rationaleAnalysis": "Anda memilih menolak seluruh bukti statistik agar tidak pernah tertipu klaim pemasaran.",
-            "likelyConsequences": "Terhindar dari klaim lemah, namun berisiko mengabaikan data observasi yang sah ketika memang belum memungkinkan eksperimen acak.",
+            "label": "Abaikan saja survei semacam ini sebagai angka pemasaran tanpa nilai informasi",
+            "rationaleAnalysis": "Anda memilih menyingkirkan seluruh klaim berbasis survei agar tidak mudah terbujuk pemasaran.",
+            "likelyConsequences": "Terhindar dari klaim lemah, namun berisiko melewatkan sinyal deskriptif yang sah ketika eksperimen acak belum tersedia.",
             "alternativePerspective": "Data observasi tetap bernilai sebagai petunjuk awal selama kita jujur membedakan korelasi dari bukti sebab-akibat.",
             "cognitiveBiases": [
               "Cynicism Bias",
@@ -2330,9 +2330,9 @@
           },
           {
             "id": "st_01_opt_dismiss_all",
-            "label": "Dismiss all survey statistics as useless across every topic",
-            "rationaleAnalysis": "Rejecting observational data outright feels like safe armor against hype.",
-            "likelyConsequences": "Avoids weak claims while potentially discarding helpful observational patterns where controlled trials are impractical.",
+            "label": "Dismiss surveys like this outright as marketing noise with zero value",
+            "rationaleAnalysis": "Rejecting observational surveys quickly shields against hype.",
+            "likelyConsequences": "Avoids weak claims while potentially discarding helpful descriptive patterns where controlled trials are impractical.",
             "alternativePerspective": "Observational data remains useful for framing hypotheses as long as we avoid overstating causation.",
             "cognitiveBiases": [
               "Cynicism Bias",
@@ -2362,7 +2362,7 @@
           },
           {
             "heading": "Mengapa Terjadi 'Halusinasi' yang Meyakinkan",
-            "body": "Halusinasi—atau fabrikasi informasi—terjadi ketika model mengisi celah pengetahuan dengan pola kalimat yang terdengar masuk akal, seperti mengarang nomor pasal undang-undang, kutipan buku, atau tautan URL yang sebenarnya tidak ada. AI tidak otomatis memeriksa kebenaran ke dunia nyata kecuali dihubungkan dengan alat pencarian terverifikasi.",
+            "body": "Halusinasi—atau fabrikasi informasi—terjadi ketika model mengisi celah pengetahuan dengan pola kalimat yang terdengar masuk akal, seperti mengarang nomor pasal undang-undang, kutipan buku, atau tautan URL yang sebenarnya tidak ada. Alat pencarian terverifikasi (retrieval) memang menekan risiko mengarang dari nol, namun model tetap bisa salah merangkum atau mencabut kutipan dari konteksnya—sehingga pemeriksaan sumber primer tetap diperlukan.",
             "practicalExample": "Jika memakai AI untuk merangkum referensi hukum atau medis, selalu buka sumber aslinya langsung karena nomor pasal atau dosis bisa tertukar."
           },
           {
@@ -2404,7 +2404,7 @@
           },
           {
             "heading": "Why Fluent Hallucinations Occur",
-            "body": "When asked about obscure citations, exact legal clauses, or specific numbers not anchored in verified context, models may seamlessly fabricate plausible-looking paper titles, URLs, or quotes unless grounded by verified retrieval tools.",
+            "body": "When asked about obscure citations, exact legal clauses, or specific numbers not anchored in verified context, models may seamlessly fabricate plausible-looking paper titles, URLs, or quotes. Retrieval and search tools reduce pure invention, yet models can still misread, cherry-pick, or misquote retrieved snippets—so checking the primary source directly remains essential.",
             "practicalExample": "Never copy an AI-generated citation or medical dosage straight into important work—verify the primary source directly."
           },
           {
@@ -2455,11 +2455,11 @@
           "questionText": "Mengapa 'halusinasi AI' sering sulit disadari oleh pengguna awam?",
           "options": [
             "Karena AI selalu memberi tanda peringatan merah setiap kali menebak",
-            "Karena jawaban keliru sering disampaikan dengan tata bahasa yang sangat fasih dan meyakinkan",
             "Karena halusinasi hanya terjadi pada angka ganjil",
-            "Karena AI hanya mengarang jika diminta dalam bahasa asing"
+            "Karena AI hanya mengarang jika diminta dalam bahasa asing",
+            "Karena jawaban keliru sering disampaikan dengan tata bahasa yang sangat fasih dan meyakinkan"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Kefasihan gaya bahasa sering menipu pembaca seolah-olah fakta dan rujukannya juga akurat."
         },
         {
@@ -2468,11 +2468,11 @@
           "questionText": "Penggunaan AI Companion yang paling bertanggung jawab dalam belajar adalah...",
           "options": [
             "Menyalin kutipan hukum atau medis dari AI tanpa mengecek sumber aslinya",
-            "Memakainya sebagai bantuan opsional untuk diskusi/latihan sambil memverifikasi fakta penting ke sumber primer",
             "Menggantikan seluruh materi belajar offline dengan jawaban AI",
+            "Memakainya sebagai bantuan opsional untuk diskusi/latihan sambil memverifikasi fakta penting ke sumber primer",
             "Menganggap semua tautan yang dibuat AI pasti aktif"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "AI dapat memperkaya sudut pandang atau latihan, tetapi verifikasi faktual tetap menjadi tanggung jawab manusia."
         }
       ],
@@ -2496,11 +2496,11 @@
           "questionText": "Why are AI hallucinations easy to miss at first glance?",
           "options": [
             "Models highlight every guessed fact in red",
-            "Fabricated facts are phrased with the same confident, fluent prose as true ones",
             "Hallucinations only happen in mathematics",
-            "Models never invent citations"
+            "Models never invent citations",
+            "Fabricated facts are phrased with the same confident, fluent prose as true ones"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Fluency creates an illusion of authority even when citations or facts are invented."
         },
         {
@@ -2509,11 +2509,11 @@
           "questionText": "What is the healthiest role for an optional AI learning companion?",
           "options": [
             "Using unverified AI legal or medical citations verbatim",
-            "Using it for alternative explanations or practice while checking critical facts against primary sources",
             "Replacing all offline curated materials",
+            "Using it for alternative explanations or practice while checking critical facts against primary sources",
             "Assuming every AI-generated URL exists"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "AI aids exploration best when paired with independent primary-source checks."
         }
       ]
@@ -2623,7 +2623,7 @@
           {
             "heading": "Temuan Elinor Ostrom: Komunitas Tidak Selalu Gagal",
             "body": "Penerima Nobel Ekonomi Elinor Ostrom membuktikan di banyak negara bahwa sumber daya bersama tidak selalu harus diprivatisasi penuh atau dikontrol total dari pusat agar lestari. Komunitas lokal sering berhasil menjaga hutan, irigasi, dan perikanan secara adil melalui aturan bersama.",
-            "practicalExample": "Sistem irigasi tradisional Subak di Bali adalah contoh klasik bagaimana aturan lokal, pemantauan bersama, dan sanksi bertahap menjaga keadilan air selama berabad-abad."
+            "practicalExample": "Studi lapangan Ostrom juga mendokumentasikan sistem irigasi tradisional—seperti Subak di Bali dalam kajian pengelolaan sumber daya bersama—yang menjaga keadilan distribusi air antargenerasi melalui aturan lokal dan pengawasan warga."
           },
           {
             "heading": "Prinsip Inti Tata Kelola Berkelanjutan",
@@ -2646,7 +2646,7 @@
             "title": "Principles of Economics 3e — Public Goods and Common Resources",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/principles-economics-3e/pages/13-2-public-goods"
+            "url": "https://openstax.org/books/principles-economics-3e/pages/13-3-public-goods"
           }
         ],
         "reflectionPrompt": "Ruang atau fasilitas bersama apa di lingkungan sekitar Anda yang terbengkalai—dan aturan sederhana apa yang bisa membantu menjaganya bersama?"
@@ -2665,7 +2665,7 @@
           {
             "heading": "Elinor Ostrom's Breakthrough on Collective Action",
             "body": "Nobel laureate Elinor Ostrom documented real-world communities worldwide that avoided collapse without resorting solely to full privatization or rigid distant bureaucracy. Local groups frequently sustained forests, pastures, and irrigation systems for generations.",
-            "practicalExample": "Traditional community irrigation networks—like Bali's Subak system—demonstrate how transparent local rules and shared monitoring preserve scarce water."
+            "practicalExample": "Broader commons research cited alongside Ostrom's framework highlights long-enduring community irrigation networks—including Bali's Subak—where transparent local rules and shared monitoring sustain scarce water."
           },
           {
             "heading": "Design Principles for Resilient Commons",
@@ -2688,7 +2688,7 @@
             "title": "Principles of Economics 3e — Public Goods and Common Resources",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/principles-economics-3e/pages/13-2-public-goods"
+            "url": "https://openstax.org/books/principles-economics-3e/pages/13-3-public-goods"
           }
         ],
         "reflectionPrompt": "Which shared resource in your school, workplace, or neighborhood struggles with neglect, and what transparent norm could help?"
@@ -2715,11 +2715,11 @@
           "questionText": "Temuan penting Elinor Ostrom tentang pengelolaan sumber daya bersama menunjukkan bahwa...",
           "options": [
             "Hanya privatisasi total yang bisa mencegah kerusakan lingkungan",
-            "Komunitas lokal dapat mengelola sumber daya bersama secara lestari dengan aturan jelas dan partisipatif",
             "Sanksi pelanggaran harus selalu langsung hukuman maksimal",
+            "Komunitas lokal dapat mengelola sumber daya bersama secara lestari dengan aturan jelas dan partisipatif",
             "Aturan dari jauh tanpa masukan warga selalu paling efektif"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Ostrom membuktikan tata kelola lokal dengan batas jelas, pemantauan, dan sanksi bertahap mampu bertahan jangka panjang."
         },
         {
@@ -2727,12 +2727,12 @@
           "orderIndex": 3,
           "questionText": "Mengapa sanksi bertahap (graduated sanctions) lebih efektif daripada hukuman ekstrem tunggal pada komunitas?",
           "options": [
-            "Karena memberi peringatan proporsional bagi pelanggaran kecil tanpa langsung memutus kohesi sosial",
             "Karena sanksi bertahap berarti tidak ada aturan sama sekali",
             "Karena hanya berlaku untuk tamu dari luar kota",
-            "Karena tidak memerlukan pemantauan apa pun"
+            "Karena tidak memerlukan pemantauan apa pun",
+            "Karena memberi peringatan proporsional bagi pelanggaran kecil tanpa langsung memutus kohesi sosial"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Sanksi bertahap menjaga keadilan sekaligus memberi kesempatan perbaikan bagi anggota yang khilaf."
         }
       ],
@@ -2756,11 +2756,11 @@
           "questionText": "What did Elinor Ostrom's empirical research establish about shared resources?",
           "options": [
             "Only total privatization prevents collapse",
-            "Local communities can govern commons sustainably through clear, participatory rules",
             "Every violation requires maximum immediate punishment",
+            "Local communities can govern commons sustainably through clear, participatory rules",
             "Distant rules without local input always outperform local stewardship"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Ostrom showed communities govern shared resources effectively with clear boundaries, monitoring, and graduated accountability."
         },
         {
@@ -2768,12 +2768,12 @@
           "orderIndex": 3,
           "questionText": "Why do graduated sanctions support long-term community stewardship?",
           "options": [
-            "They keep accountability proportional to the infraction without tearing apart trust",
             "They eliminate all boundaries",
             "They apply only once every decade",
-            "They remove peer monitoring"
+            "They remove peer monitoring",
+            "They keep accountability proportional to the infraction without tearing apart trust"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Proportional consequences correct mistakes fairly while preserving cooperation."
         }
       ]
@@ -2961,12 +2961,12 @@
           "orderIndex": 1,
           "questionText": "Apa yang dimaksud dengan 'efek tingkat kedua' (second-order effect) dalam kebijakan?",
           "options": [
-            "Reaksi lanjutan ketika masyarakat atau organisasi menyesuaikan perilaku terhadap aturan baru",
             "Judul resmi peraturan yang diumumkan pemerintah",
-            "Biaya cetak dokumen kebijakan",
-            "Jumlah tanda tangan pada naskah aturan"
+            "Reaksi lanjutan ketika masyarakat atau organisasi menyesuaikan perilaku terhadap aturan baru",
+            "Biaya administrasi awal saat peraturan diterbitkan",
+            "Jumlah pasal penutup pada naskah aturan"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Kebijakan mengubah insentif sehingga respons adaptif sering memunculkan dampak lanjutan yang tidak langsung terlihat."
         },
         {
@@ -2974,12 +2974,12 @@
           "orderIndex": 2,
           "questionText": "Jika sebuah tim hanya dinilai berdasarkan 'jumlah tiket layanan yang ditutup per hari', risiko tak terduga apa yang mungkin muncul?",
           "options": [
-            "Masalah rumit bisa dipecah-pecah atau ditutup terburu-buru tanpa benar-benar selesai",
-            "Seluruh anggota tim akan berhenti memakai komputer",
+            "Staf mulai menolak mencatat permintaan bantuan agar antrean tampak kosong",
             "Jumlah masalah pelanggan otomatis turun menjadi nol",
-            "Kualitas dokumentasi selalu meningkat drastis"
+            "Kualitas dokumentasi akar masalah selalu meningkat drastis",
+            "Masalah rumit bisa dipecah-pecah atau ditutup terburu-buru tanpa benar-benar selesai"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Ketika satu angka dijadikan satu-satunya target insentif, orang cenderung mengoptimalkan angka itu mengorbankan kualitas substansi."
         },
         {
@@ -2987,12 +2987,12 @@
           "orderIndex": 3,
           "questionText": "Mengapa uji coba skala kecil dan metrik penyeimbang dianjurkan sebelum menerapkan kebijakan secara luas?",
           "options": [
-            "Untuk mendeteksi dampak tak terduga dan celah insentif sebelum biaya kesalahan membesar",
             "Agar kebijakan tidak pernah dievaluasi setelah berlaku",
-            "Untuk menyembunyikan aturan dari publik",
-            "Agar tidak perlu memikirkan tujuan utama kebijakan"
+            "Untuk menyembunyikan aturan dari pihak terdampak",
+            "Untuk mendeteksi dampak tak terduga dan celah insentif sebelum biaya kesalahan membesar",
+            "Agar tidak perlu menetapkan tujuan utama kebijakan"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Pilot terbatas dan metrik penyeimbang memungkinkan perbaikan berbasis bukti nyata."
         }
       ],
@@ -3002,12 +3002,12 @@
           "orderIndex": 1,
           "questionText": "What are 'second-order effects' when analyzing a policy?",
           "options": [
-            "Follow-on outcomes triggered as people adapt their behavior to the new rule",
             "The formal press headline announcing the policy",
-            "Document printing expenses",
-            "The number of pages in a regulation"
+            "Follow-on outcomes triggered as people adapt their behavior to the new rule",
+            "Administrative filing costs when drafting a rule",
+            "The total page count of a regulation"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Rules shift incentives, causing behavioral adaptations beyond the immediate first-order target."
         },
         {
@@ -3015,12 +3015,12 @@
           "orderIndex": 2,
           "questionText": "If an organization rewards staff strictly by 'tickets closed per day', what unintended effect often follows?",
           "options": [
-            "Complex issues may be rushed or split superficially to inflate ticket counts",
+            "Staff refuse to log incoming support requests so queues appear smaller",
             "Every customer issue disappears permanently",
-            "Documentation depth automatically doubles",
-            "Staff stop using ticketing software"
+            "Root-cause documentation automatically doubles",
+            "Complex issues may be rushed or split superficially to inflate ticket counts"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 3,
           "explanationText": "Narrow single-metric incentives invite gaming at the expense of real resolution quality."
         },
         {
@@ -3028,12 +3028,12 @@
           "orderIndex": 3,
           "questionText": "Why do small pilots and balancing metrics improve policy rollouts?",
           "options": [
-            "They surface unintended adaptations early while correction costs are still low",
             "They eliminate future policy reviews",
             "They hide rules from affected stakeholders",
+            "They surface unintended adaptations early while correction costs are still low",
             "They replace clear objectives"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Testing small and watching side effects prevents costly large-scale backfires."
         }
       ]
@@ -3069,8 +3069,8 @@
           },
           {
             "id": "wc_02_opt_drop_goal",
-            "label": "Batalkan target pengurangan plastik karena terlalu rumit memikirkan dampaknya",
-            "rationaleAnalysis": "Kerumitan logistik membuat Anda memilih kembali ke kebiasaan lama yang paling mudah.",
+            "label": "Tunda aturan pembatasan kemasan dulu dan fokus pada edukasi lisan saja karena logistik isi ulang terasa rumit",
+            "rationaleAnalysis": "Kerumitan logistik membuat Anda memilih kembali ke kebiasaan lama yang paling ringan persiapannya.",
             "likelyConsequences": "Persiapan panitia ringan, namun tumpukan sampah plastik sekali pakai tetap terulang.",
             "alternativePerspective": "Uji coba sederhana di satu titik acara sudah cukup memberi pembelajaran tanpa beban logistik besar.",
             "cognitiveBiases": [
@@ -3110,8 +3110,8 @@
           },
           {
             "id": "wc_02_opt_drop_goal",
-            "label": "Drop plastic-reduction goals altogether because mapping side effects feels tedious",
-            "rationaleAnalysis": "Logistics complexity pushes a retreat to familiar habits.",
+            "label": "Postpone packaging rules for now and rely on gentle reminders because refill logistics look complex",
+            "rationaleAnalysis": "Logistics complexity pushes a retreat to familiar light-touch coordination.",
             "likelyConsequences": "Easy setup today alongside the usual pile of single-use waste.",
             "alternativePerspective": "Piloting one refill hub tests feasibility without overwhelming organizers.",
             "cognitiveBiases": [
@@ -3164,10 +3164,10 @@
             "url": "https://www.unesco.org/en/media-information-literacy"
           },
           {
-            "title": "Introduction to Sociology 3e — Media and Technology",
+            "title": "Introduction to Sociology 3e — Media and Technology in Society",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-1-technology-today"
+            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-2-media-and-technology-in-society"
           }
         ],
         "reflectionPrompt": "Topik atau emosi apa yang paling sering disodorkan linimasa Anda minggu ini, dan sinyal perilaku apa yang tanpa sengaja melatihnya?"
@@ -3207,10 +3207,10 @@
             "url": "https://www.unesco.org/en/media-information-literacy"
           },
           {
-            "title": "Introduction to Sociology 3e — Media and Technology",
+            "title": "Introduction to Sociology 3e — Media and Technology in Society",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-1-technology-today"
+            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-2-media-and-technology-in-society"
           }
         ],
         "reflectionPrompt": "Which recurring theme or emotion dominated your feeds this week, and what everyday clicks or pauses kept feeding it?"
@@ -3223,12 +3223,12 @@
           "orderIndex": 1,
           "questionText": "Tujuan utama mesin peringkat (ranking) pada platform media berbasis iklan adalah...",
           "options": [
-            "Menampilkan ringkasan fakta paling netral menurut urutan waktu",
             "Memaksimalkan waktu layar, klik, dan keterlibatan interaksi pengguna",
+            "Menampilkan ringkasan fakta paling netral menurut urutan waktu",
             "Memastikan pengguna menutup aplikasi dalam lima menit",
             "Memeriksa keakuratan ilmiah setiap unggahan sebelum tampil"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Model bisnis berbasis perhatian mengoptimalkan durasi tonton dan interaksi karena keduanya meningkatkan tayangan iklan."
         },
         {
@@ -3237,11 +3237,11 @@
           "questionText": "Apa yang terjadi secara algoritmik ketika Anda berhenti lama atau berdebat di kolom komentar konten yang membuat kesal?",
           "options": [
             "Algoritma menganggap Anda tidak suka lalu langsung menghapus topik itu",
-            "Sistem membacanya sebagai keterlibatan tinggi dan menyajikan konten serupa lebih banyak",
             "Akun pembuat konten otomatis diblokir",
-            "Tidak berpengaruh apa-apa karena hanya tombol 'Suka' yang dihitung"
+            "Tidak berpengaruh apa-apa karena hanya tombol 'Suka' yang dihitung",
+            "Sistem membacanya sebagai keterlibatan tinggi dan menyajikan konten serupa lebih banyak"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Durasi diam dan balasan komentar merupakan sinyal keterlibatan kuat bagi sistem rekomendasi."
         },
         {
@@ -3264,12 +3264,12 @@
           "orderIndex": 1,
           "questionText": "What primary goal do engagement-driven feed algorithms optimize for?",
           "options": [
-            "Chronological neutrality across all publishers",
             "Maximizing watch time, clicks, and ongoing user engagement",
+            "Chronological neutrality across all publishers",
             "Encouraging users to close the app within five minutes",
             "Peer-reviewing every post for factual accuracy"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Ad-funded feeds prioritize session duration and interaction signals that keep users scrolling."
         },
         {
@@ -3278,11 +3278,11 @@
           "questionText": "How do recommendation systems interpret pausing to argue on an infuriating post?",
           "options": [
             "As a negative review that permanently hides the topic",
-            "As strong engagement, prompting more similar posts in future sessions",
             "As an automatic factual correction request",
-            "As neutral signal since only Likes matter"
+            "As neutral signal since only Likes matter",
+            "As strong engagement, prompting more similar posts in future sessions"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Dwell time and replies both register as active engagement, reinforcing similar recommendations."
         },
         {
@@ -3401,7 +3401,7 @@
           {
             "heading": "Mengganti Kepastian Palsu dengan Rentang Peluang",
             "body": "Otak menyukai jawaban 'pasti berhasil' atau 'pasti gagal', padahal dunia nyata penuh ketidakpastian. Berpikir probabilistik berarti memperkirakan peluang secara kasar—misalnya peluang berhasil 30%, hasil sedang 50%, gagal 20%—lalu melihat apakah rencana tetap aman bila skenario 20% terjadi.",
-            "practicalExample": "Jika peluang proyek sampingan berhasil menghasilkan untung diperkirakan 30% dengan biaya uji coba Rp100 ribu, eksperimen itu layak dicoba meski peluang gagalnya 70%, selama risiko terburuknya terukur."
+            "practicalExample": "Misalnya, jika estimasi kasar proyek uji coba memberi peluang 30% memperoleh hasil bersih Rp1.000.000 dan peluang 70% rugi biaya bahan Rp100.000, nilai harapannya tetap positif ((0,3 × Rp1.000.000) − (0,7 × Rp100.000) = +Rp230.000)—asal estimasi peluangnya jujur dan biaya Rp100.000 aman ditanggung."
           },
           {
             "heading": "Intuisi Nilai Harapan (Expected Value) & Risiko Asimetris",
@@ -3438,7 +3438,7 @@
           {
             "heading": "Replacing False Certainty with Odds Ranges",
             "body": "Human intuition craves guarantees ('will definitely work' vs. 'will fail'), yet real life runs on probabilities. Thinking in scenarios—say 30% strong upside, 50% modest learning, 20% flat outcome—clarifies whether a step stays safe if the 20% case happens.",
-            "practicalExample": "Testing a small skill workshop with a 30% chance of landing a client and only $10 in upfront cost can be smart even though 70% odds say it won't immediately pay off."
+            "practicalExample": "For example, if an honest estimate gives a 30% chance of netting $100 value and a 70% chance of losing a $10 upfront cost, expected value is still positive ((0.3 × $100) − (0.7 × $10) = +$23)—provided $10 is easily affordable."
           },
           {
             "heading": "Expected Value & Asymmetric Upside vs. Ruin",
@@ -3471,14 +3471,14 @@
         {
           "id": "td_03_id_q1",
           "orderIndex": 1,
-          "questionText": "Mengapa peluang kecil tetap tidak layak diambil jika risiko kegagalannya bersifat merusak permanen (ruin)?",
+          "questionText": "Mengapa taruhan dengan peluang menang 95% tetap tidak layak diambil jika kegagalan 5% sisanya menyebabkan kehancuran permanen (ruin)?",
           "options": [
-            "Karena nilai harapan bukan hanya soal seberapa sering terjadi, tetapi juga besarnya dampak bila terjadi",
-            "Karena probabilitas di bawah 10% tidak bisa dihitung secara matematis",
-            "Karena setiap keputusan harus memiliki peluang menang 100%",
-            "Karena risiko kecil selalu menghasilkan keuntungan besar"
+            "Karena probabilitas di bawah 10% tidak bisa dimodelkan secara matematis",
+            "Karena setiap keputusan yang baik harus memiliki peluang menang 100%",
+            "Karena nilai harapan menimbang peluang sekaligus besarnya dampak, dan kehancuran menutup pemulihan",
+            "Karena peluang kegagalan kecil selalu berubah menjadi 50%"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Dalam berpikir probabilistik, potensi dampak yang tak bisa dipulihkan tetap mendominasi perhitungan meski peluangnya kecil."
         },
         {
@@ -3486,12 +3486,12 @@
           "orderIndex": 2,
           "questionText": "Apa yang dimaksud dengan 'resulting bias' dalam evaluasi keputusan?",
           "options": [
-            "Menghitung rata-rata nilai harapan sebelum memilih",
             "Menilai kualitas sebuah keputusan semata-mata dari hasil akhirnya tanpa melihat informasi dan peluang saat itu",
+            "Menghitung rata-rata nilai harapan sebelum memilih",
             "Mengurangi risiko dengan membagi anggaran menjadi bagian kecil",
             "Mengumpulkan data historis sebelum memperkirakan peluang"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Keputusan berpeluang 80% benar tetap bisa gagal 20% kali karena variansi; menilai hanya dari hasil membuat pembelajaran bias."
         },
         {
@@ -3500,11 +3500,11 @@
           "questionText": "Contoh tindakan dengan asimetri risiko positif paling jelas dalam karier adalah...",
           "options": [
             "Meminjam uang berbunga tinggi untuk satu proyek tanpa cadangan darurat",
-            "Menghabiskan 30 menit mengirim portofolio ke lima kontak relevan sambil tetap menjaga pekerjaan utama",
             "Berhenti bekerja sebelum memiliki tabungan atau tawaran lain",
-            "Mengabaikan tanda bahaya kontrak demi cepat tanda tangan"
+            "Mengabaikan tanda bahaya kontrak demi cepat tanda tangan",
+            "Menghabiskan 30 menit mengirim portofolio ke lima kontak relevan sambil tetap menjaga pekerjaan utama"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Biaya waktu 30 menit sangat kecil dan risikonya terbatas, sementara potensi peluang atau umpan baliknya jauh lebih besar."
         }
       ],
@@ -3514,12 +3514,12 @@
           "orderIndex": 1,
           "questionText": "Why should you reject a bet with a 95% win chance if the 5% failure causes irreversible ruin?",
           "options": [
-            "Expected value weighs both probability and consequence severity, and ruin stops recovery",
             "Probabilities below 10% cannot be modeled",
             "Good decisions require a 100% guarantee",
+            "Expected value weighs both probability and consequence severity, and ruin stops recovery",
             "Small probabilities always flip to 50%"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Severe irreversible downside outweighs attractive odds when failure wipes out future options."
         },
         {
@@ -3527,12 +3527,12 @@
           "orderIndex": 2,
           "questionText": "What is 'resulting' (outcome bias) when reviewing past decisions?",
           "options": [
-            "Calculating expected value before acting",
             "Judging decision quality purely by its final outcome rather than the odds available at choice time",
+            "Calculating expected value before acting",
             "Sizing bets to preserve an emergency reserve",
             "Checking base rates prior to estimating"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "An 80%-likely sound call still loses 20% of the time; outcome luck should not invalidate sound process."
         },
         {
@@ -3541,11 +3541,11 @@
           "questionText": "Which everyday action reflects positive asymmetric upside?",
           "options": [
             "Borrowing high-interest debt to bet everything on an untested pitch",
-            "Spending 30 minutes sharing a crisp sample of work with five relevant contacts while keeping your baseline income",
             "Quitting a stable job with zero buffer or validation",
-            "Skipping contract checks to close faster"
+            "Skipping contract checks to close faster",
+            "Spending 30 minutes sharing a crisp sample of work with five relevant contacts while keeping your baseline income"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Downside is capped at 30 minutes of effort while potential learning or referrals carry large upside."
         }
       ]
@@ -3669,16 +3669,16 @@
         ],
         "references": [
           {
-            "title": "Organizational Behavior — Communication & Conflict Resolution",
+            "title": "Organizational Behavior — The Process of Managerial Communication",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-communication"
+            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-managerial-communication"
           },
           {
-            "title": "Psychology 2e — Social Psychology & Interpersonal Dynamics",
+            "title": "Organizational Behavior — Resolving Conflict in Organizations",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/psychology-2e/pages/12-introduction"
+            "url": "https://openstax.org/books/organizational-behavior/pages/14-3-resolving-conflict-in-organizations"
           }
         ],
         "reflectionPrompt": "Percakapan menantang apa minggu ini yang bisa menjadi lebih jernih jika Anda memulai dengan parafrasa atau pengamatan spesifik alih-alih penilaian?"
@@ -3711,16 +3711,16 @@
         ],
         "references": [
           {
-            "title": "Organizational Behavior — Communication & Conflict Resolution",
+            "title": "Organizational Behavior — The Process of Managerial Communication",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-communication"
+            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-managerial-communication"
           },
           {
-            "title": "Psychology 2e — Social Psychology & Interpersonal Dynamics",
+            "title": "Organizational Behavior — Resolving Conflict in Organizations",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/psychology-2e/pages/12-introduction"
+            "url": "https://openstax.org/books/organizational-behavior/pages/14-3-resolving-conflict-in-organizations"
           }
         ],
         "reflectionPrompt": "Think of a tense conversation coming up—how could starting with a specific observation or genuine paraphrase change its tone?"
@@ -3734,11 +3734,11 @@
           "questionText": "Manakah pembukaan kalimat umpan balik yang paling kecil memicu sikap defensif?",
           "options": [
             "'Kamu memang selalu ceroboh setiap mengirim laporan.'",
-            "'Laporan yang dikirim pukul 11.00 membuat tim perlu menunda tinjauan; bisakah besok dikirim pukul 09.00?'",
             "'Semua orang juga tahu cara kerjamu berantakan.'",
+            "'Laporan yang dikirim pukul 11.00 membuat tim perlu menunda tinjauan; bisakah besok dikirim pukul 09.00?'",
             "'Mengapa kamu tidak pernah memikirkan orang lain?'"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Kalimat tersebut menyebut fakta waktu spesifik, dampak nyata, dan permintaan konkret tanpa menyerang karakter pribadi."
         },
         {
@@ -3759,12 +3759,12 @@
           "orderIndex": 3,
           "questionText": "Tiga komponen praktis pesan tegas non-defensif terdiri dari...",
           "options": [
-            "Tuduhan, Ultimatum, dan Diam Sepihak",
             "Pengamatan Spesifik, Dampak Nyata, dan Permintaan Konkret",
+            "Tuduhan, Ultimatum, dan Diam Sepihak",
             "Sindiran Halus, Perbandingan Sosial, dan Emosi",
             "Alasan Panjang, Permintaan Maaf Berlebihan, dan Penghindaran"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Struktur Pengamatan–Dampak–Permintaan menjaga kejelasan batas sekaligus tetap hormat."
         }
       ],
@@ -3775,11 +3775,11 @@
           "questionText": "Which feedback opener is least likely to trigger immediate defensiveness?",
           "options": [
             "'You are always careless with deadlines.'",
-            "'Because the draft arrived at 11:00, our review shifted; could we target 9:00 tomorrow?'",
             "'Everyone notices how disorganized you are.'",
+            "'Because the draft arrived at 11:00, our review shifted; could we target 9:00 tomorrow?'",
             "'Why do you never care about team schedules?'"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Stating an observable fact, operational impact, and specific request avoids character attacks."
         },
         {
@@ -3800,12 +3800,12 @@
           "orderIndex": 3,
           "questionText": "Which three elements anchor clear, non-defensive feedback?",
           "options": [
-            "Accusation, Sarcasm, and Silent Treatment",
             "Observable Fact, Tangible Impact, and Concrete Request",
+            "Accusation, Sarcasm, and Silent Treatment",
             "Blanket Labels, Comparisons, and Ultimatums",
             "Over-apologizing, Hints, and Avoidance"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Observation + Impact + Clear Request keeps dialogue grounded and actionable."
         }
       ]
@@ -3910,12 +3910,12 @@
         "conceptSections": [
           {
             "heading": "Omzet Bukan Laba: Mengenal Margin Kontribusi Unit",
-            "body": "Omzet adalah total uang masuk, sedangkan margin kontribusi adalah sisa dari harga jual dikurangi biaya variabel per unit (bahan baku, kemasan, biaya transaksi, komisi platform). Jika margin kontribusi per unit negatif atau terlalu tipis, menjual lebih banyak justru mempercepat kerugian.",
-            "practicalExample": "Jika biaya bahan + kemasan + ongkos platform satu porsi adalah Rp18.000 dan harga jual Rp22.000, maka tiap porsi hanya menyumbang Rp4.000 untuk menutup listrik, sewa, dan gaji Anda sendiri."
+            "body": "Omzet adalah total uang masuk, sedangkan margin kontribusi adalah sisa dari harga jual dikurangi biaya variabel per unit (bahan baku, kemasan, biaya transaksi, komisi platform, dan upah kerja per unit jika dibayar per pesanan). Jika margin kontribusi per unit negatif atau terlalu tipis, menjual lebih banyak justru mempercepat kerugian.",
+            "practicalExample": "Jika biaya bahan + kemasan + ongkos platform satu porsi adalah Rp18.000 dan harga jual Rp22.000, maka tiap porsi menyumbang Rp4.000 untuk menutup listrik, sewa, serta imbalan waktu kerja Anda."
           },
           {
             "heading": "Titik Impas (Break-Even Point)",
-            "body": "Titik impas adalah jumlah unit minimum yang harus terjual setiap bulan agar total margin kontribusi menutup biaya tetap (sewa, internet, penyusutan alat, dan nilai waktu kerja dasar). Mengetahui angka ini memberi batas kenyataan sebelum memberi diskon.",
+            "body": "Titik impas adalah jumlah unit minimum yang harus terjual setiap bulan agar total margin kontribusi menutup biaya tetap (sewa, internet, penyusutan alat, dan gaji tetap bulanan pengelola). Hitungan titik impas linier ini mengasumsikan harga jual dan biaya variabel per unit relatif stabil dalam kapasitas produksi normal.",
             "practicalExample": "Bila biaya tetap bulanan Rp2.000.000 dan margin per unit Rp10.000, Anda butuh menjual minimal 200 unit sebulan sekadar untuk balik modal (0 laba)."
           },
           {
@@ -3924,8 +3924,8 @@
           }
         ],
         "keyTakeaways": [
-          "Selalu hitung seluruh biaya variabel, komisi platform, dan nilai waktu kerja pada setiap unit.",
-          "Titik impas = Biaya Tetap dibagi Margin Kontribusi per Unit.",
+          "Pisahkan biaya variabel per unit (bahan, komisi, upah per pesanan) dari biaya tetap bulanan saat menghitung margin.",
+          "Titik impas = Biaya Tetap dibagi Margin Kontribusi per Unit (pada kisaran kapasitas operasional normal).",
           "Diskon besar pada margin tipis dapat menuntut lonjakan volume penjualan yang tidak realistis."
         ],
         "references": [
@@ -3936,10 +3936,10 @@
             "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
           },
           {
-            "title": "Entrepreneurship — Entrepreneurial Finance and Accounting",
+            "title": "Principles of Accounting, Volume 2 — Break-Even Point Analysis",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies"
+            "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-2-calculate-a-break-even-point-in-units-and-dollars"
           }
         ],
         "reflectionPrompt": "Jika Anda menjual produk atau jasa keahlian hari ini, komponen biaya atau waktu kerja apa yang paling sering lupa dimasukkan ke dalam harga?"
@@ -3953,12 +3953,12 @@
         "conceptSections": [
           {
             "heading": "Revenue Is Not Profit: Contribution Margin Per Unit",
-            "body": "Gross revenue measures money coming in; contribution margin is selling price minus every variable cost per unit (materials, packaging, payment/marketplace fees, delivery subsidies). If unit margin is razor-thin, higher volume only creates heavier exhaustion for tiny cash.",
-            "practicalExample": "If ingredients, packaging, and platform fees cost $9 on an $11 item, each sale contributes only $2 toward fixed bills and your own hourly wage."
+            "body": "Gross revenue measures money coming in; contribution margin is selling price minus every variable cost per unit (materials, packaging, payment/marketplace fees, and per-order labor). If unit margin is razor-thin, higher volume only creates heavier exhaustion for tiny cash.",
+            "practicalExample": "If ingredients, packaging, and platform fees cost $9 on an $11 item, each sale contributes only $2 toward fixed bills and your base living draw."
           },
           {
             "heading": "The Break-Even Reality Check",
-            "body": "Break-even volume equals Monthly Fixed Costs divided by Contribution Margin per Unit. Knowing that exact number reveals immediately how risky a 20% discount promotion really is.",
+            "body": "Break-even volume equals Monthly Fixed Costs divided by Contribution Margin per Unit, assuming stable unit costs and prices across your normal operating range. Knowing that exact threshold reveals immediately how risky a 20% discount promotion really is.",
             "practicalExample": "With $1,000 in monthly fixed overhead and $10 unit contribution margin, you must sell 100 units just to hit zero profit—dropping margin to $5 doubles the required sales to 200."
           },
           {
@@ -3967,8 +3967,8 @@
           }
         ],
         "keyTakeaways": [
-          "Include marketplace fees, packaging, and your labor time in unit cost math.",
-          "Break-even units = Fixed Costs / Unit Contribution Margin.",
+          "Separate per-unit variable costs (fees, packaging, piecework labor) from monthly fixed overhead.",
+          "Break-even units = Fixed Costs / Unit Contribution Margin within your relevant operating range.",
           "A modest price cut on a slim margin often requires massively more sales just to earn the same net profit."
         ],
         "references": [
@@ -3979,10 +3979,10 @@
             "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
           },
           {
-            "title": "Entrepreneurship — Entrepreneurial Finance and Accounting",
+            "title": "Principles of Accounting, Volume 2 — Break-Even Point Analysis",
             "source": "OpenStax",
             "license": "CC BY 4.0",
-            "url": "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies"
+            "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-2-calculate-a-break-even-point-in-units-and-dollars"
           }
         ],
         "reflectionPrompt": "For any craft, product, or freelance skill you offer, which hidden cost or hour of prep work is most often left out of your price?"
@@ -3996,11 +3996,11 @@
           "questionText": "Apa yang tersisa jika harga jual per unit dikurangi seluruh biaya variabel (bahan, kemasan, komisi platform)?",
           "options": [
             "Omzet kotor",
-            "Margin kontribusi per unit",
             "Biaya tetap tahunan",
-            "Modal pinjaman awal"
+            "Modal pinjaman awal",
+            "Margin kontribusi per unit"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Margin kontribusi per unit menunjukkan berapa rupiah setiap penjualan yang tersisa untuk menutup biaya tetap dan laba."
         },
         {
@@ -4021,12 +4021,12 @@
           "orderIndex": 3,
           "questionText": "Mengapa perang diskon harga bisa sangat berbahaya bagi usaha bermargin tipis?",
           "options": [
-            "Karena diskon otomatis menaikkan mutu bahan baku",
             "Karena memotong margin membuat usaha butuh lonjakan volume penjualan jauh lebih besar hanya untuk impas",
+            "Karena diskon otomatis menaikkan mutu bahan baku",
             "Karena pelanggan selalu menolak barang diskon",
             "Karena biaya tetap ikut turun setiap kali harga dipotong"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Biaya tetap tidak turun saat harga dipotong, sehingga penurunan margin per unit melipatgandakan target jumlah penjualan."
         }
       ],
@@ -4037,11 +4037,11 @@
           "questionText": "What remains when you subtract per-unit variable costs (materials, packaging, fees) from selling price?",
           "options": [
             "Gross revenue",
-            "Unit contribution margin",
             "Annual fixed overhead",
-            "Starting seed capital"
+            "Starting seed capital",
+            "Unit contribution margin"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Unit contribution margin shows how much each sale contributes toward fixed costs and net profit."
         },
         {
@@ -4062,12 +4062,12 @@
           "orderIndex": 3,
           "questionText": "Why is aggressive price discounting risky for low-margin businesses?",
           "options": [
-            "Discounts shrink fixed rent automatically",
             "Shrinking unit margin multiplies how many units must sell just to break even",
+            "Discounts shrink fixed rent automatically",
             "Customers always distrust lower prices",
             "Variable costs drop proportionally with discounts"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Overhead stays fixed while unit contribution drops, forcing a dramatic volume jump to earn the same net income."
         }
       ]
@@ -4258,11 +4258,11 @@
           "questionText": "Manakah contoh putaran umpan balik penyeimbang (balancing feedback loop)?",
           "options": [
             "Penghasilan bunga majemuk yang terus membesar makin cepat setiap tahun",
-            "Termostat AC yang mematikan pendingin otomatis saat suhu ruangan mencapai target",
             "Rumor viral yang makin banyak dibagikan setiap jam",
+            "Termostat AC yang mematikan pendingin otomatis saat suhu ruangan mencapai target",
             "Keterampilan membaca yang membuat kosakata makin cepat bertambah"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Umpan balik penyeimbang menstabilkan kondisi mendekati titik target dan mencegah pergerakan tak terbatas."
         },
         {
@@ -4271,11 +4271,11 @@
           "questionText": "Jika proses penulisan materi sudah sangat cepat tetapi proses pemeriksaan akhir hanya ditangani satu orang dan menumpuk, apa yang terjadi jika Anda menambah dua penulis baru tanpa memperbaiki tahap pemeriksaan?",
           "options": [
             "Semua materi langsung terbit tiga kali lebih cepat",
-            "Antrean penumpukan di tahap pemeriksaan makin parah sementara hasil akhir tetap lambat",
             "Tahap pemeriksaan otomatis hilang",
-            "Kualitas tulisan naik tanpa peninjauan"
+            "Kualitas tulisan naik tanpa peninjauan",
+            "Antrean penumpukan di tahap pemeriksaan makin parah sementara hasil akhir tetap lambat"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Mempercepat tahap sebelum titik hambatan (bottleneck) hanya memperbesar tumpukan kerja setengah jadi."
         },
         {
@@ -4283,12 +4283,12 @@
           "orderIndex": 3,
           "questionText": "Mengapa memahami jeda waktu (time delay) penting dalam mengelola sistem atau kebiasaan?",
           "options": [
-            "Agar kita tidak bereaksi berlebihan mengubah aturan sebelum dampak langkah pertama sempat muncul",
             "Agar kita menunda memulai tindakan selama mungkin",
+            "Agar kita tidak bereaksi berlebihan mengubah aturan sebelum dampak langkah pertama sempat muncul",
             "Karena jeda waktu membuat hasil selalu identik dengan kemarin",
             "Karena perubahan sistem tidak pernah membutuhkan kesabaran"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Mengubah kendali terlalu agresif di tengah jeda waktu menghasilkan ayunan ekstrem."
         }
       ],
@@ -4299,11 +4299,11 @@
           "questionText": "Which example illustrates a balancing feedback loop?",
           "options": [
             "Compound savings growing faster each year",
-            "A thermostat shutting off cooling automatically once room temperature reaches target",
             "A viral post gaining exponentially more shares every hour",
+            "A thermostat shutting off cooling automatically once room temperature reaches target",
             "Reading practice accelerating future vocabulary acquisition"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 2,
           "explanationText": "Balancing loops counteract drift and keep a system near a set threshold."
         },
         {
@@ -4312,11 +4312,11 @@
           "questionText": "If drafting is already fast while a single overwhelmed reviewer bottlenecks final approval, what happens if you hire two more writers without fixing review?",
           "options": [
             "Total published output immediately triples",
-            "Backlog before review grows worse while finished output stays stuck",
             "Reviews become unnecessary",
-            "System latency drops to zero"
+            "System latency drops to zero",
+            "Backlog before review grows worse while finished output stays stuck"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 3,
           "explanationText": "Adding upstream speed before an unchanged bottleneck only expands work-in-progress queues."
         },
         {
@@ -4324,12 +4324,12 @@
           "orderIndex": 3,
           "questionText": "Why does respecting time delay matter when adjusting a system or routine?",
           "options": [
-            "It prevents frantic over-correction before earlier changes take effect",
             "It encourages postponing action indefinitely",
+            "It prevents frantic over-correction before earlier changes take effect",
             "It removes all feedback from a system",
             "It guarantees immediate overnight results"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 1,
           "explanationText": "Over-steering during natural lag causes swinging overshoot and wasted effort."
         }
       ]
@@ -4460,10 +4460,10 @@
             "url": "https://openstax.org/books/principles-economics-3e/pages/12-1-the-economics-of-pollution"
           },
           {
-            "title": "Circular Economy & Sustainable Consumption Overview",
+            "title": "Resource Efficiency & Circular Economy Overview",
             "source": "United Nations Environment Programme (UNEP)",
             "license": "UNEP Public Information",
-            "url": "https://www.unep.org/explore-topics/resource-efficiency/what-we-do/sustainable-consumption-and-production-policies"
+            "url": "https://www.unep.org/topics/resource-efficiency"
           }
         ],
         "reflectionPrompt": "Barang apa di rumah atau keseharian Anda yang jika dirawat, diperbaiki, atau dipinjam saja bisa langsung mengurangi limbah sekaligus menghemat pengeluaran?"
@@ -4503,10 +4503,10 @@
             "url": "https://openstax.org/books/principles-economics-3e/pages/12-1-the-economics-of-pollution"
           },
           {
-            "title": "Circular Economy & Sustainable Consumption Overview",
+            "title": "Resource Efficiency & Circular Economy Overview",
             "source": "United Nations Environment Programme (UNEP)",
             "license": "UNEP Public Information",
-            "url": "https://www.unep.org/explore-topics/resource-efficiency/what-we-do/sustainable-consumption-and-production-policies"
+            "url": "https://www.unep.org/topics/resource-efficiency"
           }
         ],
         "reflectionPrompt": "What item you already own—or rarely need—could save both cash and waste through simple repair, care, or community borrowing?"
@@ -4519,12 +4519,12 @@
           "orderIndex": 1,
           "questionText": "Apa yang dimaksud dengan eksternalitas negatif dalam ekonomi?",
           "options": [
-            "Diskon besar saat akhir pekan",
             "Biaya atau dampak sampingan produksi/konsumsi yang ditanggung pihak luar atau masyarakat luas",
+            "Diskon besar saat akhir pekan",
             "Keuntungan bersih perusahaan setelah pajak",
             "Laba tambahan dari barang tahan lama"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Eksternalitas negatif terjadi ketika dampak lingkungan atau sosial tidak sepenuhnya tercermin di harga barang."
         },
         {
@@ -4534,7 +4534,7 @@
           "options": [
             "Membeli tas belanja bertuliskan 'ramah lingkungan' setiap minggu lalu menumpuknya",
             "Memperbaiki barang yang ada dan menghindari pembelian barang baru yang tidak diperlukan",
-            "Mengganti barang berfungsi baik dengan versi plastik 'biodegradable' setiap bulan",
+            "Mengganti barang logam yang masih berfungsi dengan alternatif sekali pakai berlabel hijau",
             "Mengumpulkan lebih banyak wadah sekali pakai"
           ],
           "correctOptionIndex": 1,
@@ -4545,12 +4545,12 @@
           "orderIndex": 3,
           "questionText": "Bagaimana biaya per pemakaian membantu menilai nilai barang secara lebih jujur?",
           "options": [
-            "Dengan membagi harga beli dengan perkiraan lama masa pakai nyata dan kemampuan diperbaiki",
             "Dengan hanya melihat warna kemasan di toko",
             "Dengan selalu memilih barang dengan harga termurah tanpa mengecek ketahanan",
+            "Dengan membagi harga beli dengan perkiraan lama masa pakai nyata dan kemampuan diperbaiki",
             "Dengan mengabaikan garansi atau suku cadang"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Barang tahan lama dan mudah dirawat sering jauh lebih murah per tahun pakai daripada barang sekali pakai yang murah di awal."
         }
       ],
@@ -4560,12 +4560,12 @@
           "orderIndex": 1,
           "questionText": "What is a negative externality in economics?",
           "options": [
-            "A seasonal retail discount",
             "An indirect production or disposal cost borne by third parties or the broader community",
+            "A seasonal retail discount",
             "A company's post-tax profit margin",
             "Savings earned from repairing an old appliance"
           ],
-          "correctOptionIndex": 1,
+          "correctOptionIndex": 0,
           "explanationText": "Negative externalities occur when environmental or social costs sit outside the transaction price."
         },
         {
@@ -4586,12 +4586,12 @@
           "orderIndex": 3,
           "questionText": "Why does cost-per-use give a clearer picture than sticker price alone?",
           "options": [
-            "It accounts for real lifespan, repairability, and avoided replacement spending",
             "It ignores durability in favor of checkout discounts",
             "It only applies to luxury brands",
+            "It accounts for real lifespan, repairability, and avoided replacement spending",
             "It assumes every disposable item gets recycled completely"
           ],
-          "correctOptionIndex": 0,
+          "correctOptionIndex": 2,
           "explanationText": "Repairable, durable goods frequently cost less over multi-year ownership than cheap replacements."
         }
       ]
