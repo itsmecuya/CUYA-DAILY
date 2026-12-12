@@ -2,6 +2,50 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.0.4-practical] — Everyday Life Intelligence & Practical Application Engine
+
+### Added — Practical Catalog, Decision Simulator & Experiment Engine (`PracticalScenariosCatalog.kt`, `PracticalApplicationEngine.kt`, `LearningModels.kt`)
+- **Curated Bilingual Catalog (`18` Everyday Decision Scenarios & `18` Structured Experiments across all `6` domains and `8` `ExperimentCategory` values)**:
+  - Each scenario includes real situation context, problem statement, constraints, known facts, assumptions, uncertain outcomes, `3` bilingual trade-off options (`benefits`, `risks`, `shortTermConsequences`, `longTermConsequences`, `reversibleEffects`, `hardToReverseEffects`, `supportedPriorities`, `riskLevel`), reflection questions, next step, uncertainty note, knowledge connection note, and `highImpactAdvisoryRequired` flagging where relevant.
+  - Each experiment defines bilingual hypothesis, intended action, duration condition, measurement criteria, expected obstacles (`List<String>`), and follow-up recommendation, linked back to catalog topics and scenarios via `scenariosForLesson()` and `experimentsForLesson()`.
+  - Built-in validator (`validatePracticalCatalog`) enforces unique non-blank IDs, valid topic/scenario links, bilingual completeness, `>=2` options, and complete option trade-off fields.
+- **Decision Simulator Evaluator (`evaluateDecisionSimulation`)**:
+  - Compares user-selected priorities (`PracticalPriorityKeys`, up to 3) and `RiskToleranceLevel` (`CAUTIOUS`, `BALANCED`, `EXPLORATORY`) against the chosen option to compute `PriorityAlignmentState` (`ALIGNED`, `PARTIAL_TRADEOFF`, `TENSION`, `NO_PRIORITY_SELECTED`), risk-profile alignment notes, constraint reminders, and non-advisory high-impact caveats.
+- **Deterministic Experiment Lifecycle State Machine (`applyExperimentLifecycleTransition`)**:
+  - Supports voluntary lifecycle progression (`PLANNED`, `STARTED`, `COMPLETED`, `EVALUATED`, `ABANDONED`) with preserved milestone timestamps (`plannedAtEpochMs`, `startedAtEpochMs`, `completedAtEpochMs`, `evaluatedAtEpochMs`, `abandonedAtEpochMs`), calm non-shaming abandonment copy, and strict evaluation validation (requires `evaluationOutcome` or non-blank `actualOutcomeNote` before marking `EVALUATED`).
+  - Prevents duplicate actions and duplicate timeline spam: exact repeat submissions return `wasDuplicateOrNoOp = true`, and note edits within the same lifecycle status update the record without emitting duplicate `ActionHistoryEvent` entries.
+- **Separated Metrics, Insights & Action Filtering (`computePracticalMetricsSummary`, `computePracticalGrowthInsights`, `filterActionHistory`)**:
+  - Tracks simulated decisions, reflected decisions, experiment lifecycle counts, and `HELPFUL_KEEP` outcomes strictly separate from lesson completion (`isCompleted`), pillar `DISCOVER` percentages, retention mastery (`TopicReviewState`), and `KnowledgeConnectionEngine` mastery tiers (`TopicNodeStatus`).
+  - Generates conservative, non-diagnostic local `PracticalGrowthInsight` cards and filters `ActionHistoryEvent` records by domain, lifecycle status, topic ID, and date window (`ALL`, `LAST_7_DAYS`, `LAST_30_DAYS`).
+
+### Added — Decision Simulator, Action History & Reusable Components (`DecisionSimulatorScreen.kt`, `ActionHistoryScreen.kt`, `PracticalApplicationComponents.kt`, `PracticalApplicationPreviews.kt`, `CuyaNavigation.kt`)
+- **Decision Simulator (`DecisionSimulatorScreen.kt`)**: Responsive two-pane (`>=720dp`) and compact stacked simulator supporting scenario switching, domain filtering, problem check, up to 3 personal priority chips, risk tolerance selection, option comparison, reasoning/reflection notes, alignment evaluation, linked experiment expansion, and `BackHandler`.
+- **Action History (`ActionHistoryScreen.kt`)**: Local log of decision simulations and experiment lifecycle transitions filterable by date range, domain, lifecycle status, and topic ID, plus active `StructuredExperimentCard` controls.
+- **Shared UI Components (`PracticalApplicationComponents.kt`) & Previews (`PracticalApplicationPreviews.kt`)**: Added `StructuredExperimentCard`, `PracticalMetricsOverviewCard`, and `PracticalGrowthInsightsCard`, plus 5 Compose `@Preview`s.
+- **Navigation, Persistence & Bilingual Copy (`CuyaNavigation.kt`, `CuyaViewModel.kt`, `LearningModels.kt`, `ExperienceStrings.kt`)**:
+  - Added Bundle-safe `RouteState.DecisionSimulator` and `RouteState.ActionHistory` to `CuyaNavState.Saver`.
+  - Extended `StoredActivityData` with backward-compatible defaulted fields `decisionSimulations`, `actionExperiments`, and `actionHistory` (`schemaVersion = 1` intact) and ViewModel actions `saveDecisionSimulation()` and `transitionPracticalExperiment()`.
+  - Added `PracticalApplicationStrings` (ID/EN) and enum label helpers in `ExperienceStrings.kt`.
+
+### Integrated Across Core Screens (`HomeScreen.kt`, `ChallengeScreen.kt`, `LessonDetailScreen.kt`, `KnowledgeMapScreen.kt`, `ProgressScreen.kt`, `CuyaApp.kt`)
+- **Home (`HomeScreen.kt`)**: Passes practical scenario/experiment counts and simulator entry into `DiscoverySection`.
+- **Challenge (`ChallengeScreen.kt`)**: Adds simulator test links on Think Labs and curated `StructuredExperimentCard` + Action History / Simulator navigation in `DO` and `DECIDE` sections.
+- **Lesson Detail (`LessonDetailScreen.kt`)**: Renders linked scenarios and `StructuredExperimentCard` items inside `LessonStage.LEARN`.
+- **Knowledge Map (`KnowledgeMapScreen.kt`)**: Displays linked practical scenarios and experiments inside `TopicInspectorPanel` with direct navigation to Simulator and Action History.
+- **Progress (`ProgressScreen.kt`)**: Adds `PracticalMetricsOverviewCard` and `PracticalGrowthInsightsCard` alongside existing Mastery, Retention, Mind Map, and 7-Step Adventure cards.
+
+### Fixed & Verified (`101/101` JVM Unit Tests PASS across `12` Suites; Debug Compile PASS)
+- **Compilation & Wiring Fixes Resolved During Verification**:
+  - Wrapped bare `String` literals and stray closing parentheses in `listOf(...)` for `expectedObstaclesId`/`expectedObstaclesEn` across `CURATED_PRACTICAL_EXPERIMENT_SPECS` in `PracticalScenariosCatalog.kt`.
+  - Added missing `import com.example.domain.localize` in `CuyaViewModel.kt`, `ActionHistoryScreen.kt`, `ChallengeScreen.kt`, and `DecisionSimulatorScreen.kt`.
+  - Fixed property/copy mismatches: `expectedObstacles` (`List<String>`) and `followUpRecommendation` in `PracticalApplicationComponents.kt`; `state.strings.backCd` in `ActionHistoryScreen.kt` and `DecisionSimulatorScreen.kt`; `shortTermConsequences` / `longTermConsequences` and option-derived default priorities in `DecisionSimulatorScreen.kt`.
+  - Moved the linked scenario/experiment panel inside `TopicInspectorPanel` in `KnowledgeMapScreen.kt` where `lesson` and navigation callbacks are in scope.
+- **Unit Tests Added (`10` new tests, total `101/101 PASS` across `12` suites via `./gradlew :app:testDebugUnitTest --rerun-tasks`)**:
+  - Created `PracticalApplicationEngineTest.kt` (`8` tests) covering catalog validation (`18` scenarios / `18` experiments / `6` domains / `8` categories + malformed spec rejection), Decision Simulator evaluation states & high-impact caveats, Experiment Lifecycle transitions/timestamps/validation/calm abandonment, duplicate action & duplicate history prevention, Knowledge-to-Action topic mapping (`18/18`) & insight/filter behavior, metrics separation from lesson mastery, and ID/EN bilingual parity.
+  - Extended `HybridEcosystemTest.kt` (`13` tests) with backup/restore round-trip and legacy `v1` JSON compatibility for `decisionSimulations`, `actionExperiments`, and `actionHistory`.
+  - Extended `CuyaNavigationPersistenceTest.kt` (`9` tests) with `RouteState.DecisionSimulator` and `RouteState.ActionHistory` Saver round-trip tests.
+- **Build & Runtime Scope**: Debug compilation (`compile_applet`) **PASS**; unit test compilation & execution **PASS (`101/101`)**. `assembleRelease` and live emulator/physical-device UI rendering **NOT RUN** in this verification cycle.
+
 ## [1.0.3-graph] — Cross-Domain Intelligence, Knowledge Connection & Personal Growth Graph
 
 ### Added — Knowledge Connection & Personal Growth Graph Engine (`KnowledgeConnectionEngine.kt`)

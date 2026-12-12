@@ -225,16 +225,16 @@ fun StructuredExperimentCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (experiment.expectedObstacles.isNotBlank()) {
+                        if (experiment.expectedObstacles.isNotEmpty()) {
                             Text(
-                                text = "${p.experimentObstaclesLabel}: ${experiment.expectedObstacles}",
+                                text = "${p.experimentObstaclesLabel}: ${experiment.expectedObstacles.joinToString("; ")}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (experiment.followUpGuidance.isNotBlank()) {
+                        if (experiment.followUpRecommendation.isNotBlank()) {
                             Text(
-                                text = "${p.experimentFollowUpLabel}: ${experiment.followUpGuidance}",
+                                text = "${p.experimentFollowUpLabel}: ${experiment.followUpRecommendation}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )

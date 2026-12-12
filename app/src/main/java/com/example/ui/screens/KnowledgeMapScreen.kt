@@ -263,45 +263,6 @@ fun KnowledgeMapScreen(
                     }
                 }
             }
-
-            val linkedScenarios = remember(lesson.id, language) { scenariosForLesson(lesson.id, language) }
-            val linkedExperiments = remember(lesson.id, language) { experimentsForLesson(lesson.id, language) }
-            if (linkedScenarios.isNotEmpty() || linkedExperiments.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = exp.practical.mapPracticalHeader.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        linkedScenarios.forEach { sc ->
-                            OutlinedButton(
-                                onClick = { onOpenDecisionSimulator(sc.id, lesson.id) },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Icon(Icons.Rounded.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(sc.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        if (linkedExperiments.isNotEmpty()) {
-                            OutlinedButton(
-                                onClick = { onOpenActionHistory(lesson.categoryId, lesson.id) },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("${exp.practical.actionHistoryOpenAction} (${linkedExperiments.size})")
-                            }
-                        }
-                    }
-                }
-            }
         } else {
             Column(
                 modifier = Modifier
@@ -934,6 +895,45 @@ private fun TopicInspectorPanel(
                             Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(exp.crossDomain.knowledgeMapStartReviewAction, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+
+            val linkedScenarios = remember(lesson.id, language) { scenariosForLesson(lesson.id, language) }
+            val linkedExperiments = remember(lesson.id, language) { experimentsForLesson(lesson.id, language) }
+            if (linkedScenarios.isNotEmpty() || linkedExperiments.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = exp.practical.mapPracticalHeader.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        linkedScenarios.forEach { sc ->
+                            OutlinedButton(
+                                onClick = { onOpenDecisionSimulator(sc.id, lesson.id) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Rounded.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(sc.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        if (linkedExperiments.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = { onOpenActionHistory(lesson.categoryId, lesson.id) },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("${exp.practical.actionHistoryOpenAction} (${linkedExperiments.size})")
+                            }
                         }
                     }
                 }

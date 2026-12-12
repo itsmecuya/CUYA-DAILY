@@ -113,7 +113,71 @@ class HybridEcosystemTest {
         val env = decoded.getOrThrow()
         assertTrue(env.activity.reviewStates.isEmpty())
         assertTrue(env.activity.reviewHistory.isEmpty())
+        assertTrue(env.activity.decisionSimulations.isEmpty())
+        assertTrue(env.activity.actionExperiments.isEmpty())
+        assertTrue(env.activity.actionHistory.isEmpty())
         assertEquals(true, env.activity.progress["di_01"]?.isCompleted)
+    }
+
+    @Test
+    fun backupEnvelope_roundTripsPracticalSimulationsExperimentsAndActionHistory() {
+        val activity = StoredActivityData(
+            decisionSimulations = mapOf(
+                "prac_di_family_health_forward" to com.example.model.DecisionSimulationRecord(
+                    scenarioId = "prac_di_family_health_forward",
+                    domainId = "digital_intelligence",
+                    relatedTopicIds = listOf("di_01"),
+                    identifiedProblem = "Check viral claim calmly",
+                    selectedPriorities = listOf("evidence", "trust"),
+                    riskTolerance = com.example.model.RiskToleranceLevel.CAUTIOUS,
+                    selectedOptionId = "opt_a",
+                    reasoningNote = "Verify source first",
+                    reflectionNote = "Worked cleanly",
+                    unresolvedTradeOffsAck = true,
+                    updatedAtEpochMs = 1_760_000_000_000L,
+                )
+            ),
+            actionExperiments = mapOf(
+                "exp_crit_sift_pause" to com.example.model.ActionExperimentRecord(
+                    experimentId = "exp_crit_sift_pause",
+                    domainId = "digital_intelligence",
+                    relatedLessonIds = listOf("di_01"),
+                    category = com.example.model.ExperimentCategory.CRITICAL_THINKING,
+                    status = com.example.model.ExperimentLifecycleStatus.EVALUATED,
+                    plannedAtEpochMs = 1_760_000_000_000L,
+                    startedAtEpochMs = 1_760_000_100_000L,
+                    completedAtEpochMs = 1_760_000_200_000L,
+                    evaluatedAtEpochMs = 1_760_000_300_000L,
+                    actualOutcomeNote = "Paused before replying",
+                    evaluationOutcome = com.example.model.ExperimentEvaluationOutcome.HELPFUL_KEEP,
+                    updatedAtEpochMs = 1_760_000_300_000L,
+                )
+            ),
+            actionHistory = listOf(
+                com.example.model.ActionHistoryEvent(
+                    id = 42L,
+                    domainId = "digital_intelligence",
+                    topicIds = listOf("di_01"),
+                    entityId = "exp_crit_sift_pause",
+                    eventType = com.example.model.ActionHistoryEventType.EXPERIMENT_EVALUATED,
+                    title = "30-Second Pause",
+                    summary = "Paused before replying",
+                    statusTag = "EVALUATED",
+                    timestampEpochMs = 1_760_000_300_000L,
+                )
+            ),
+        )
+        val encoded = encodeCuyaBackup(UserPreferences(), activity, exportedAtEpochMs = 1_760_000_500_000L)
+        val decoded = decodeAndValidateBackup(encoded)
+        assertTrue(decoded.isSuccess)
+        val restored = decoded.getOrThrow().activity
+        assertEquals("opt_a", restored.decisionSimulations["prac_di_family_health_forward"]?.selectedOptionId)
+        assertEquals(
+            com.example.model.ExperimentLifecycleStatus.EVALUATED,
+            restored.actionExperiments["exp_crit_sift_pause"]?.status,
+        )
+        assertEquals(1, restored.actionHistory.size)
+        assertEquals(42L, restored.actionHistory.first().id)
     }
 
     @Test

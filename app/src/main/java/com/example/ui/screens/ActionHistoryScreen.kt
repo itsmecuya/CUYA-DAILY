@@ -50,6 +50,7 @@ import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.filterActionHistory
+import com.example.domain.localize
 import com.example.i18n.ExperienceStrings
 import com.example.i18n.experimentStatusLabel
 import com.example.model.ActionHistoryEvent
@@ -160,7 +161,7 @@ fun ActionHistoryScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = state.strings.actionBack,
+                            contentDescription = state.strings.backCd,
                         )
                     }
                 },

@@ -1,12 +1,22 @@
-# CUYA DAILY — Release Candidate Checkpoint (v1.0.3-graph)
+# CUYA DAILY — Release Candidate Checkpoint (v1.0.4-practical)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; cross-domain knowledge graph `1.0.3-graph`)
+- **Version**: `1.0.0` (`versionCode = 1`; practical application engine `1.0.4-practical`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
-- **Keputusan Release Candidate**: **READY FOR FIELD QA (Automated: PASS 91/91 | Debug + Previews Compile: PASS | Release Build & Physical Device Visual Render: NOT RUN)**
+- **Keputusan Release Candidate**: **READY FOR FIELD QA (Automated: PASS 101/101 | Debug + Previews Compile: PASS | Release Build & Physical Device Visual Render: NOT RUN)**
 
-## Ringkasan Pembaruan Terbaru (`1.0.3-graph`)
+## Ringkasan Pembaruan Terbaru (`1.0.4-practical`)
+- **Everyday Life Intelligence & Practical Application Engine (`PracticalScenariosCatalog.kt`, `PracticalApplicationEngine.kt`)**:
+  - **18 Skenario Keputusan & 18 Eksperimen Praktis Dwibahasa** melintasi seluruh **6 domain kehidupan** dan **8 kategori eksperimen**, lengkap dengan fakta vs asumsi vs ketidakpastian, 3 opsi trade-off (manfaat, risiko, jangka pendek/panjang, reversibilitas), hipotesis, durasi, kriteria ukur, hambatan, dan saran tindak lanjut.
+  - **Decision Simulator (`DecisionSimulatorScreen.kt`)**: Mengevaluasi keselarasan pilihan terhadap hingga 3 prioritas pribadi (`PriorityAlignmentState`) & toleransi risiko (`RiskToleranceLevel`), catatan kendala nyata, serta peringatan kehati-hatian pada skenario berdampak tinggi.
+  - **Experiment Lifecycle & Action History (`ActionHistoryScreen.kt`, `PracticalApplicationComponents.kt`)**: Mesin status deterministik (`PLANNED` -> `STARTED` -> `COMPLETED` -> `EVALUATED` / `ABANDONED`) dengan validasi evaluasi, anti-duplikasi aksi & riwayat (`wasDuplicateOrNoOp`), penonaktifan nada menghakimi saat jeda/batal, serta pemisahan metrik aplikasi praktis dari penyelesaian & penguasaan topik (`LessonSummary` / `TopicReviewState` / `TopicNodeStatus`).
+  - **Integrasi & Persistensi (`CuyaNavigation.kt`, `CuyaViewModel.kt`, `LearningModels.kt`, `HomeScreen.kt`, `ChallengeScreen.kt`, `LessonDetailScreen.kt`, `KnowledgeMapScreen.kt`, `ProgressScreen.kt`)**: Rute `DecisionSimulator` & `ActionHistory` persisten di `CuyaNavState.Saver`; `StoredActivityData` kompatibel mundur (`schemaVersion = 1`) dengan field default untuk `decisionSimulations`, `actionExperiments`, dan `actionHistory`.
+- **Perbaikan Kompilasi & Verifikasi Terbaru**:
+  - Memperbaiki sintaks `listOf(...)` & tanda kurung berlebih pada `expectedObstaclesId`/`expectedObstaclesEn` di `PracticalScenariosCatalog.kt`, menambahkan `import com.example.domain.localize` pada `CuyaViewModel.kt`, `ActionHistoryScreen.kt`, `ChallengeScreen.kt`, dan `DecisionSimulatorScreen.kt`, menyelaraskan properti model/string (`expectedObstacles`, `followUpRecommendation`, `backCd`, `shortTermConsequences`, `longTermConsequences`, prioritas default dari opsi skenario), dan memindahkan panel tautan praktis ke dalam `TopicInspectorPanel` di `KnowledgeMapScreen.kt`.
+  - **Automated Verification**: `compile_applet` (debug compile termasuk `PracticalApplicationPreviews.kt`) **PASS**; full JVM unit test suite (`./gradlew :app:testDebugUnitTest --rerun-tasks`) **PASS (`101/101` di `12` suite)** termasuk `PracticalApplicationEngineTest` (`8/8`), `HybridEcosystemTest` (`13/13`), dan `CuyaNavigationPersistenceTest` (`9/9`). Catatan minor: `PracticalApplicationPreviews.kt` memakai beberapa ID preview contoh lama (`prac_di_viral_claim`, `exp_di_sift_pause`, dll.) yang aman dengan fallback layar, dan belum dirender visual karena tidak ada emulator/ADB di container; `assembleRelease` **NOT RUN**.
+
+## Ringkasan Pembaruan Sebelumnya (`1.0.3-graph`)
 - **Cross-Domain Intelligence, Knowledge Connection & Personal Growth Graph (`KnowledgeConnectionEngine.kt`)**:
   - **28 Koneksi Kurasi Tervalidasi** melintasi seluruh **18 topik** dan **6 domain kehidupan** dengan relasi bertipe (`PREREQUISITE`, `BUILDS_ON`, `COMPLEMENTS`, `APPLIES_TO`, `CONTRASTS_WITH`, `CAUSES_OR_INFLUENCES`), penjelasan dwibahasa ID/EN, dasar konsep, dan contoh transfer praktis. Validator menolak self-loop, ID kosong/hilang, duplikat, dan siklus berarah pada `PREREQUISITE`/`BUILDS_ON`.
   - **Pemisahan Tegas Struktur Katalog vs. Penguasaan Pribadi**: `TopicNodeStatus` (`NOT_STARTED` -> `STARTED` -> `COMPLETED` -> `REVIEWED` -> `RETAINED` -> `MASTERED` / `NEEDS_REINFORCEMENT`) hanya bergerak dari bukti belajar nyata; pengguna tanpa aktivitas tetap menunjukkan progres pribadi 0 sambil tetap dapat menjelajahi peta katalog.

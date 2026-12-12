@@ -58,6 +58,7 @@ import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.computeAchievements
+import com.example.domain.localize
 import com.example.domain.computeStreakSummary
 import com.example.domain.mergeActivityTimestamps
 import com.example.i18n.fmt3

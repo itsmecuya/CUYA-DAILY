@@ -27,6 +27,7 @@ import com.example.domain.computePracticalGrowthInsights
 import com.example.domain.computePracticalMetricsSummary
 import com.example.domain.computeRetentionAnalytics
 import com.example.domain.computeReviewScorePercent
+import com.example.domain.localize
 import com.example.i18n.AppStrings
 import com.example.i18n.ExperienceStrings
 import com.example.integrations.CuyaBackupEnvelope

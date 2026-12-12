@@ -22,6 +22,7 @@
 ## Key Features
 
 - **18 Verified Bilingual Offline Lessons** across 6 life areas (`di_01..03`, `td_01..03`, `lp_01..03`, `me_01..03`, `st_01..03`, `wc_01..03`) with concepts, comparisons, 55 quizzes/language, 18 Decision Lab scenarios, micro-experiments, Think Labs, and personal reflections.
+- **Everyday Life Intelligence & Practical Application Engine**: `18` curated bilingual Decision Simulator scenarios with priority/risk trade-off evaluation (`DecisionSimulatorScreen.kt`), `18` structured practical experiments across `8` categories with full lifecycle tracking (`Planned` -> `Started` -> `Completed` -> `Evaluated` / `Abandoned`), filterable **Action History** (`ActionHistoryScreen.kt`), and conservative practical insights kept strictly separate from lesson mastery.
 - **Cross-Domain Intelligence & Interactive Knowledge Map**: Curated conceptual knowledge graph (`28` validated cross-domain & foundational links across all `6` domains and `18` topics) separating catalog structure from personal mastery (`Not Started` -> `Started` -> `Completed` -> `Reviewed` -> `Retained` -> `Mastered` / `Needs Reinforcement`), interactive visual Canvas + Focus Subgraph inspection, and Smart Cross-Domain Next Steps.
 - **Adaptive Spaced-Repetition Retention Engine**: Transparent rule-based local scheduler (`1d` / `2d` / `3d` / `4d` -> up to `30d`) with a dedicated 4-step Retrieval, Misconception Check, Scenario Application, and Confidence Review session.
 - **CUYA Mind Map & Cross-Domain Insights**: Lightweight interactive Compose `Canvas` radial overview + evidence-grounded on-device insights explaining *why* each pattern appears from real local progress.
@@ -33,7 +34,7 @@
   - **Gmail**: User-confirmed `mailto:` summary draft composer.
   - **Google Maps**: `geo:0,0?q=...` URI discovery for libraries and science museums (no Maps SDK or location permission).
   - *Note*: Direct Google OAuth API sync is **deferred** and clearly labeled in the UI.
-- **Adaptive Layout**: Bottom `NavigationBar` on compact phones (`< 600dp`), side `NavigationRail` with centered `880dp` max-width container and two-pane responsive Knowledge Map on tablets/large screens.
+- **Adaptive Layout**: Bottom `NavigationBar` on compact phones (`< 600dp`), side `NavigationRail` with centered `880dp` max-width container and two-pane responsive Knowledge Map & Decision Simulator on tablets/large screens.
 - **Themes & Typography**: Light, Dark, and System themes; bundled Outfit, Plus Jakarta Sans, and Lora fonts; optimized image assets (~590 KB total) for 3 GB RAM devices.
 
 ## Build & Test
@@ -45,8 +46,8 @@
 
 ### Current Verification Status
 - Debug compile & Compose Previews (`compile_applet`): **PASS**
-- JVM unit tests (`91/91` across `11` suites): **PASS**
-- Release APK build (`assembleRelease`): **NOT RUN** in current cloud sandbox turn (see `project-docs/CONTINUATION_CHECKPOINT.md`)
+- JVM unit tests (`101/101` across `12` suites): **PASS**
+- Release APK build (`assembleRelease`): **NOT RUN** in current verification cycle (see `project-docs/CONTINUATION_CHECKPOINT.md`)
 - Physical device / 6-viewport live visual render QA: **NOT RUN** (no emulator/ADB in cloud build environment)
 
 ## Privacy & Permissions

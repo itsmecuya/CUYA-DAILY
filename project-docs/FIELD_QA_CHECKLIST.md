@@ -15,9 +15,10 @@ Tandai setiap baris dengan `PASS` / `FAIL` / `SKIP` saat diuji di HP/tablet Anda
 - [ ] **Onboarding**: Muncul saat instalasi bersih, pilih bahasa/tema/nama, lanjut ke Beranda.
 - [ ] **Home**: Greeting sesuai jam, ringkasan harian bersih (tanpa badge `Online`/`Offline`/`Offline-first`), Hero Mission, Visual Discovery, Streak, 5 Pilar, 6 Life Areas, Quick Reflection.
 - [ ] **Discover / Explore (`LearnScreen`)**: Pencarian topik lokal, filter kategori, tombol bookmark.
-- [ ] **Lesson Detail**: Tab konsep, perbandingan, kuis, **DECIDE / Decision Lab**, refleksi, tandai selesai.
-- [ ] **THINK & DO (`ChallengeScreen`)**: Selesaikan 1 micro-experiment dan 1 think exercise.
-- [ ] **Progress (`ProgressScreen`)**: Statistik 5 pilar (`0..100%`), heatmap, Mind Map, **Analisis Aktivitas & Insight** (rentang waktu + kecukupan data + 1 tindakan), **7-Day Adventure**, jurnal refleksi.
+- [ ] **Lesson Detail**: Tab konsep, perbandingan, kuis, **DECIDE / Decision Lab**, **Skenario & Eksperimen Praktis** pada tahap Learn, refleksi, tandai selesai.
+- [ ] **THINK & DO (`ChallengeScreen`)**: Selesaikan 1 micro-experiment, 1 think exercise, dan uji alur siklus `StructuredExperimentCard` (`Rencanakan` -> `Mulai` -> `Selesai` -> `Evaluasi` / `Sesuaikan`).
+- [ ] **Decision Simulator & Action History (`DecisionSimulatorScreen`, `ActionHistoryScreen`)**: Pilih prioritas (maks 3), toleransi risiko, dan opsi keputusan -> simpan simulasi -> pastikan event muncul di **Riwayat Aksi**; ulangi simpan yang sama persis dan pastikan tidak muncul duplikat; uji filter rentang tanggal/domain/status/topik.
+- [ ] **Progress (`ProgressScreen`)**: Statistik 5 pilar (`0..100%`), heatmap, Mind Map, **Ringkasan & Wawasan Aplikasi Praktis** (terpisah dari penyelesaian/penguasaan topik), **Analisis Aktivitas & Insight**, **7-Day Adventure**, jurnal refleksi.
 - [ ] **Bookmarks, Profile, Settings**: Semua tombol dan perubahan langsung tersimpan.
 
 ## 2. Data Persistence (Force Close Test)

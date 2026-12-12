@@ -134,6 +134,37 @@ class CuyaNavigationPersistenceTest {
     }
 
     @Test
+    fun decisionSimulatorAndActionHistoryRoutesPreserveFiltersAndReturnTab() {
+        val simNav = CuyaNavState()
+            .openChallenge(ChallengeFocus.DECIDE)
+            .openDecisionSimulator(
+                scenarioId = "prac_di_family_health_forward",
+                focusLessonId = "di_01",
+            )
+        val restoredSim = roundTripNav(simNav)
+        assertEquals(
+            RouteState.DecisionSimulator(
+                scenarioId = "prac_di_family_health_forward",
+                focusLessonId = "di_01",
+            ),
+            restoredSim.route,
+        )
+        assertEquals(CuyaTab.CHALLENGE, restoredSim.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.CHALLENGE), restoredSim.goBackToTab().route)
+
+        val historyNav = CuyaNavState()
+            .navigateTab(CuyaTab.PROGRESS)
+            .openActionHistory(domainId = "money_entrepreneurship", topicId = "me_01")
+        val restoredHistory = roundTripNav(historyNav)
+        assertEquals(
+            RouteState.ActionHistory(domainId = "money_entrepreneurship", topicId = "me_01"),
+            restoredHistory.route,
+        )
+        assertEquals(CuyaTab.PROGRESS, restoredHistory.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.PROGRESS), restoredHistory.goBackToTab().route)
+    }
+
+    @Test
     fun malformedSavedPayloadFallsBackGracefullyToSafeDefaults() {
         val emptyPayload = CuyaNavState.Saver.restore(emptyList<String>())
         assertEquals(RouteState.Tab(CuyaTab.HOME), emptyPayload?.route)

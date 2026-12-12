@@ -67,6 +67,7 @@ import com.example.domain.PracticalPriorityKeys
 import com.example.domain.PracticalScenario
 import com.example.domain.PriorityAlignmentState
 import com.example.domain.evaluateDecisionSimulation
+import com.example.domain.localize
 import com.example.i18n.ExperienceStrings
 import com.example.i18n.practicalPriorityLabel
 import com.example.i18n.riskToleranceLabel
@@ -160,7 +161,10 @@ fun DecisionSimulatorScreen(
         mutableStateOf(savedRecord?.identifiedProblem.orEmpty())
     }
     var selectedPriorities by rememberSaveable(scenario.id, savedRecord?.updatedAtEpochMs) {
-        mutableStateOf(savedRecord?.selectedPriorities ?: scenario.defaultPriorities.take(2))
+        mutableStateOf(
+            savedRecord?.selectedPriorities
+                ?: scenario.options.flatMap { it.supportedPriorities }.distinct().take(2),
+        )
     }
     var riskToleranceName by rememberSaveable(scenario.id, savedRecord?.updatedAtEpochMs) {
         mutableStateOf((savedRecord?.riskTolerance ?: RiskToleranceLevel.BALANCED).name)
@@ -208,7 +212,7 @@ fun DecisionSimulatorScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = state.strings.actionBack,
+                            contentDescription = state.strings.backCd,
                         )
                     }
                 },
@@ -838,12 +842,12 @@ private fun SimulatorDecisionStepsColumn(
                                 color = MaterialTheme.colorScheme.error,
                             )
                             Text(
-                                text = "${p.simulatorShortTermLabel}: ${option.shortTermConsequence}",
+                                text = "${p.simulatorShortTermLabel}: ${option.shortTermConsequences}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = "${p.simulatorLongTermLabel}: ${option.longTermConsequence}",
+                                text = "${p.simulatorLongTermLabel}: ${option.longTermConsequences}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
