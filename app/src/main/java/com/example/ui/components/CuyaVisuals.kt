@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.FlashOn

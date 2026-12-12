@@ -66,4 +66,28 @@ class CuyaPreferencesStore(private val context: Context) {
             }
         }
     }
+
+    suspend fun replaceAllData(
+        preferences: UserPreferences,
+        activity: StoredActivityData,
+    ) {
+        val encodedPrefs = json.encodeToString(preferences)
+        val encodedActivity = json.encodeToString(activity)
+        context.cuyaDataStore.edit { prefs ->
+            prefs[prefsKey] = encodedPrefs
+            prefs[activityKey] = encodedActivity
+        }
+    }
+
+    suspend fun clearActivityAndGrowthLogs() {
+        val emptyActivity = json.encodeToString(StoredActivityData())
+        context.cuyaDataStore.edit { prefs ->
+            val currentPrefs = prefs[prefsKey]
+                ?.let { runCatching { json.decodeFromString<UserPreferences>(it) }.getOrNull() }
+                ?: UserPreferences()
+            val clearedPrefs = currentPrefs.copy(growthActionLogs = emptyList())
+            prefs[prefsKey] = json.encodeToString(clearedPrefs)
+            prefs[activityKey] = emptyActivity
+        }
+    }
 }

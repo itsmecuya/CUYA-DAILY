@@ -24,6 +24,7 @@ import com.example.data.CuyaCatalogRepository
 import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.CrossDomainRecommendation
+import com.example.domain.HomeReviewSpotlightState
 import com.example.domain.PersonalInsight
 import com.example.domain.RecommendedLesson
 import com.example.domain.computeAchievements
@@ -138,9 +139,40 @@ fun HomeScreenContent(
         computeRank(state.completedLessonCount, state.lessons.size)
     }
 
+    val startedLessonIds = remember(
+        state.savedReflections,
+        prefs.growthActionLogs,
+        state.activity.actionExperiments,
+        state.activity.decisionSimulations,
+    ) {
+        buildSet {
+            state.savedReflections.forEach { add(it.lessonId) }
+            prefs.growthActionLogs.forEach { add(it.lessonId) }
+            state.activity.actionExperiments.values.forEach { record ->
+                CURATED_PRACTICAL_EXPERIMENT_SPECS.find { it.id == record.experimentId }
+                    ?.relatedTopicIds
+                    ?.let(::addAll)
+            }
+            state.activity.decisionSimulations.values.forEach { record ->
+                addAll(record.relatedTopicIds)
+            }
+        }
+    }
+    val practicalActivityCount = remember(state.activity) {
+        state.activity.decisionSimulations.size +
+            state.activity.actionExperiments.size +
+            state.activity.reviewHistory.size
+    }
+
     // Unified Recommendation Engine (single source of truth)
-    val recommendations = remember(state.lessons, prefs.focusCategoryIds, prefs.language) {
-        pickRecommendedLessons(state.lessons, prefs.focusCategoryIds, prefs.language, limit = 3)
+    val recommendations = remember(state.lessons, prefs.focusCategoryIds, prefs.language, startedLessonIds) {
+        pickRecommendedLessons(
+            lessons = state.lessons,
+            focusCategoryIds = prefs.focusCategoryIds,
+            language = prefs.language,
+            limit = 3,
+            startedLessonIds = startedLessonIds,
+        )
     }
     val primaryRec = recommendations.firstOrNull()
     val secondaryRec = recommendations.getOrNull(1)
@@ -224,6 +256,8 @@ fun HomeScreenContent(
         mergedTimestamps,
         nowMs,
         retentionAnalytics,
+        startedLessonIds,
+        practicalActivityCount,
     ) {
         computePersonalInsights(
             categories = state.categories,
@@ -238,12 +272,21 @@ fun HomeScreenContent(
             weakReviewCount = retentionAnalytics.weakTopicsCount,
             dueReviewTopicId = topDueReview?.lesson?.id,
             dueReviewTopicTitle = topDueReview?.lesson?.title,
+            startedLessonIds = startedLessonIds,
+            practicalActivityCount = practicalActivityCount,
         )
     }
 
-    // Never duplicate Primary's lesson inside Tertiary's "finish_started" insight
-    val homeInsight = remember(personalInsights, primaryRec) {
-        selectHomePersonalInsight(personalInsights, primaryRec?.lesson?.id)
+    // Avoid duplicating Primary, Secondary Next Step, or Review Spotlight lessons inside Tertiary's insight
+    val homeInsight = remember(personalInsights, primaryRec, nextStep, reviewSpotlight) {
+        selectHomePersonalInsight(
+            insights = personalInsights,
+            primaryLessonId = primaryRec?.lesson?.id,
+            additionalExcludeIds = setOfNotNull(
+                nextStep?.lesson?.id,
+                (reviewSpotlight as? HomeReviewSpotlightState.DueReady)?.topItem?.lesson?.id,
+            ),
+        )
     }
 
     val dailyDiscovery = remember(discoveries, nowMs) { pickDailyVisualDiscovery(discoveries, nowMs) }
@@ -509,8 +552,11 @@ internal fun resolveHomeNextStep(
 internal fun selectHomePersonalInsight(
     insights: List<PersonalInsight>,
     primaryLessonId: String?,
+    additionalExcludeIds: Set<String> = emptySet(),
 ): PersonalInsight? {
     if (insights.isEmpty()) return null
-    return insights.firstOrNull { it.targetLessonId == null || it.targetLessonId != primaryLessonId }
+    val allExcluded = additionalExcludeIds + listOfNotNull(primaryLessonId)
+    return insights.firstOrNull { it.targetLessonId == null || it.targetLessonId !in allExcluded }
+        ?: insights.firstOrNull { it.targetLessonId == null || it.targetLessonId != primaryLessonId }
         ?: insights.firstOrNull()
 }

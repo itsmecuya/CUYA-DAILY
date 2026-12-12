@@ -4680,5 +4680,792 @@
         ]
       }
     }
+  },
+  {
+    "id": "di_04",
+    "categoryId": "digital_intelligence",
+    "orderIndex": 4,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Rekayasa Sosial, Phishing & Jebakan Urgensi Palsu",
+        "summaryIntro": "Keamanan digital paling sering jebol bukan karena celah kode, melainkan manipulasi psikologis yang memaksa kita bertindak tergesa-gesa sebelum memeriksa jalur resmi.",
+        "learningObjective": "Mengenali pola rekayasa sosial, tautan phishing, dan tekanan urgensi buatan, serta menerapkan verifikasi kanal terpisah sebelum membagikan kode atau membuka tautan.",
+        "whyItMatters": "Pesan penipuan modern—mulai dari resi paket, klaim rekening dibekukan, hingga peniruan suara atau akun kenalan—meniru bahasa resmi dengan rapi dan menyasar momen saat kita lelah atau panik.",
+        "commonMisconception": "Penipuan selalu penuh salah ketik dan ejaan kacau; nyatanya pesan phishing saat ini dapat ditulis sangat rapi bahkan meniru nama panggilan dan konteks kerja Anda.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Rekayasa Sosial Menyerang Emosi, Bukan Perangkat",
+            "body": "Penyerang memanfaatkan tiga pemicu psikologis cepat: rasa takut kehilangan (akun akan ditutup dalam 2 jam), otoritas palsu (mengaku dari bank, kantor pajak, atau atasan), dan kelangkaan atau hadiah mendadak. Tujuannya membuat Anda bereaksi refleks sebelum sempat bertanya.",
+            "practicalExample": "Anda menerima SMS/chat mengaku dari bank bahwa kartu dibekukan dan harus klik tautan verifikasi dalam 15 menit. Jeda 30 detik dan tutup pesan, lalu buka aplikasi bank resmi langsung dari layar utama."
+          },
+          {
+            "heading": "Anatomi Tautan Phishing & Pengirim Samaran",
+            "body": "Penipu kerap memakai domain mirip (typosquatting seperti bank-aman-login.com atau huruf l menggantikan I), pemendek tautan, atau lampiran file berbahaya berkedok faktur PDF/APK. Jangan pernah menilai keaslian hanya dari logo atau nama tampilan pengirim.",
+            "practicalExample": "Alih-alih mengetuk tombol 'Konfirmasi Pembayaran' di email tagihan tak dikenal, arahkan perhatian ke alamat domain penuh pengirim dan cek riwayat transaksi langsung di situs atau aplikasi resmi."
+          },
+          {
+            "heading": "Aturan Verifikasi Kanal Terpisah (Out-of-Band)",
+            "body": "Jika ada permintaan sensitif—transfer darurat, perubahan rekening vendor, atau permintaan kode OTP—jangan pernah memverifikasi memakai nomor atau tautan yang tercantum di pesan yang sama. Hubungi pihak tersebut lewat kontak resmi atau nomor lama yang sudah tersimpan.",
+            "practicalExample": "Jika rekan kerja mengirim pesan dari nomor baru meminta dana talangan mendadak, telepon nomor lamanya yang tersimpan atau temui lewat kanal tim internal sebelum mengirim sepeser pun."
+          }
+        ],
+        "keyTakeaways": [
+          "Urgensi ekstrem dalam pesan tak terduga adalah tanda bahaya utama rekayasa sosial.",
+          "Jangan pernah mengeklik tautan masuk atau menyerahkan OTP/PIN dari pesan yang datang tiba-tiba.",
+          "Verifikasi selalu melalui aplikasi resmi atau kanal komunikasi terpisah yang Anda mulai sendiri."
+        ],
+        "references": [
+          {
+            "title": "Recognize and Report Phishing",
+            "source": "CISA (Cybersecurity and Infrastructure Security Agency)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+          },
+          {
+            "title": "How To Recognize and Avoid Phishing Scams",
+            "source": "Federal Trade Commission (FTC)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
+          }
+        ],
+        "reflectionPrompt": "Pesan mendesak jenis apa (kurir, perbankan, kenalan, atau kerja) yang paling berisiko membuat Anda bereaksi terlalu cepat saat sibuk?"
+      },
+      "en": {
+        "title": "Social Engineering, Phishing & Impersonation Traps",
+        "summaryIntro": "Most digital security breaches happen not by cracking encryption, but by exploiting urgency, fear, or false authority so people hand over access voluntarily.",
+        "learningObjective": "Spot social-engineering triggers, lookalike phishing links, and artificial urgency, then verify sensitive requests through an independent channel.",
+        "whyItMatters": "Modern scams—fake parcel alerts, account-suspension warnings, and spoofed coworker requests—often feature polished grammar and accurate personal details, hitting hardest when you are distracted.",
+        "commonMisconception": "Phishing is always easy to spot from broken spelling; in reality, modern phishing messages can sound completely natural and impersonate trusted brands or contacts fluently.",
+        "conceptSections": [
+          {
+            "heading": "Why Social Engineering Targets Emotion Over Code",
+            "body": "Attackers trigger three fast reactions: manufactured panic ('account locked in 30 minutes'), borrowed authority (impersonating banks, tax offices, or executives), and sudden windfalls. The real goal is speeding you past deliberate checks.",
+            "practicalExample": "A text claims suspicious bank activity and offers a quick verification link. Instead of tapping it, dismiss the message and open your bank's official app or typed bookmark directly."
+          },
+          {
+            "heading": "Inspecting Lookalike Domains and Risky Attachments",
+            "body": "Spoofed domains swap subtle characters, append extra words like '-verify-login.com', or hide destinations behind link shorteners and unexpected APK/invoice attachments. Brand logos and display names are trivial to copy.",
+            "practicalExample": "Before acting on an unexpected invoice or shipping alert, inspect the actual sender domain and check your account status directly inside the vendor's official portal."
+          },
+          {
+            "heading": "Out-of-Band Verification Before High-Stakes Actions",
+            "body": "Never confirm an urgent password reset, payment redirect, or OTP request using the phone number or reply thread inside the suspicious message itself. Reach out through a previously saved contact or official website.",
+            "practicalExample": "If a colleague texts from an 'emergency new number' asking for an urgent transfer, call their known saved number directly before moving money."
+          }
+        ],
+        "keyTakeaways": [
+          "Artificial time pressure in an unsolicited message is the top warning sign of social engineering.",
+          "Never enter credentials or share one-time codes after tapping a link inside an unexpected alert.",
+          "Confirm sensitive requests out-of-band using independently known apps, bookmarks, or saved numbers."
+        ],
+        "references": [
+          {
+            "title": "Recognize and Report Phishing",
+            "source": "CISA (Cybersecurity and Infrastructure Security Agency)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+          },
+          {
+            "title": "How To Recognize and Avoid Phishing Scams",
+            "source": "Federal Trade Commission (FTC)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
+          }
+        ],
+        "reflectionPrompt": "Which urgent scam pretext (delivery issue, bank lock, or familiar contact request) would most easily catch you off guard on a busy day?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "di_04_id_q1",
+          "orderIndex": 1,
+          "questionText": "Anda mendapat pesan mendesak bahwa akun dompet digital akan dibekukan dalam 1 jam kecuali mengeklik tautan konfirmasi sekarang. Langkah paling aman adalah...",
+          "options": [
+            "Membalas pesan untuk menanyakan nama lengkap pengirim",
+            "Mengabaikan tautan pesan dan memeriksa langsung dari aplikasi resmi yang terpasang",
+            "Mengeklik tautan terlebih dahulu hanya untuk melihat tampilannya",
+            "Mengirim ulang pesan ke grup keluarga untuk menanyakan pendapat mereka"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Jangan pernah membuka tautan dari peringatan mendesak; selalu periksa status akun lewat aplikasi resmi atau alamat situs tepercaya yang Anda buka sendiri."
+        },
+        {
+          "id": "di_04_id_q2",
+          "orderIndex": 2,
+          "questionText": "Mengapa mengandalkan 'tidak ada salah ketik' tidak lagi cukup untuk mendeteksi pesan phishing?",
+          "options": [
+            "Karena semua email resmi pemerintah kini menggunakan domain publik gratis",
+            "Karena antivirus otomatis menerjemahkan seluruh email asing",
+            "Karena penipu masa kini memakai templat rapi dan alat tulis otomatis yang bebas ejaan salah",
+            "Karena tanda hubung dalam tautan selalu menandakan situs aman"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "Penyerang kini menghasilkan teks yang sangat meyakinkan secara tata bahasa, sehingga pengecekan harus fokus pada konteks permintaan, urgensi palsu, dan verifikasi kanal terpisah."
+        },
+        {
+          "id": "di_04_id_q3",
+          "orderIndex": 3,
+          "questionText": "Apa inti dari verifikasi 'kanal terpisah' (out-of-band) saat menerima permintaan transfer mendadak dari kenalan?",
+          "options": [
+            "Meminta pengirim mengirim foto kartu identitas lewat obrolan yang sama",
+            "Menghubungi nomor telepon yang tercantum di dalam pesan mencurigakan itu",
+            "Menanyakan kode OTP untuk memastikan identitas pengirim",
+            "Menghubungi kenalan melalui nomor lama yang sudah tersimpan sebelum bertindak"
+          ],
+          "correctOptionIndex": 3,
+          "explanationText": "Verifikasi kanal terpisah berarti memutus jalur penipu dengan menghubungi pihak terkait memakai nomor atau jalur resmi yang sudah Anda ketahui sebelumnya."
+        }
+      ],
+      "en": [
+        {
+          "id": "di_04_en_q1",
+          "orderIndex": 1,
+          "questionText": "An unexpected text warns your wallet account will freeze in 60 minutes unless you confirm via an included link. What is the safest first move?",
+          "options": [
+            "Reply to ask the sender for their employee ID number",
+            "Ignore the link and inspect your account directly inside the official app",
+            "Tap the link briefly just to see if the logo looks real",
+            "Forward the link to friends so they can check it for you"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Never follow login links inside urgent alerts; check account status independently through the official app or a known bookmark."
+        },
+        {
+          "id": "di_04_en_q2",
+          "orderIndex": 2,
+          "questionText": "Why is checking for typos no longer a reliable way to catch phishing?",
+          "options": [
+            "Official banks always omit punctuation in automated SMS alerts",
+            "Spam filters automatically rewrite suspicious grammar",
+            "Modern phishing campaigns use polished templates and writing tools with flawless grammar",
+            "Shortened URLs guarantee a domain belongs to a verified brand"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "CISA notes that polished language is now common in phishing; defense depends on spotting urgency tactics, domain mismatches, and verifying independently."
+        },
+        {
+          "id": "di_04_en_q3",
+          "orderIndex": 3,
+          "questionText": "What defines proper out-of-band verification when a familiar contact unexpectedly asks for an urgent payment?",
+          "options": [
+            "Asking them to confirm via a photo inside the same new chat thread",
+            "Calling the callback phone number listed inside the urgent email",
+            "Requesting a one-time security code from them first",
+            "Contacting the person directly through a previously saved phone number or known channel"
+          ],
+          "correctOptionIndex": 3,
+          "explanationText": "Out-of-band verification uses an independent, previously trusted contact method rather than any phone number or thread supplied in the suspicious request."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "di_04_id_dec",
+        "title": "Pesan 'Tagihan Belum Lunas' Menjelang Rapat",
+        "contextPrompt": "Lima menit sebelum rapat penting, masuk email berlogo jasa kurir dengan subjek 'Paket Ditahan: Biaya Bea Rp28.000 Belum Dibayar' dan tombol merah 'Bayar Sekarang' agar paket tidak dikembalikan hari ini juga.",
+        "reflectionQuestion": "Apa langkah yang Anda pilih di tengah waktu sempit?",
+        "options": [
+          {
+            "id": "opt_open_official_tracker",
+            "label": "Tutup email sejenak, catat nomor resi jika ada, dan cek langsung di situs/aplikasi resmi kurir setelah rapat",
+            "rationaleAnalysis": "Memisahkan rasa terburu-buru dari tindakan finansial dan memverifikasi lewat kanal independen.",
+            "likelyConsequences": "Jika penipuan, kartu dan data aman sepenuhnya; jika paket asli, pelacakan resmi tetap menunjukkan tagihan sah tanpa risiko.",
+            "alternativePerspective": "Paket sungguhan jarang hangus hanya karena Anda menunda 30 menit untuk mengecek langsung di aplikasi resmi.",
+            "cognitiveBiases": [
+              "Bias Urgensi (Menahan)",
+              "Verifikasi Kanal Terpisah"
+            ]
+          },
+          {
+            "id": "opt_click_link_check",
+            "label": "Klik tombol di email untuk mengintip halaman pembayarannya agar cepat selesai",
+            "rationaleAnalysis": "Mengutamakan kecepatan sesaat di atas pemisahan kanal yang aman.",
+            "likelyConsequences": "Membuka peluang halaman tiruan mencuri kredensial, mencatat pelacakan, atau menipu dengan tampilan sangat mirip.",
+            "alternativePerspective": "Halaman phishing modern dirancang persis untuk tampak meyakinkan saat Anda terburu-buru.",
+            "cognitiveBiases": [
+              "Dorongan Bertindak Cepat",
+              "Overconfidence Terhadap Visual"
+            ]
+          },
+          {
+            "id": "opt_reply_for_proof",
+            "label": "Balas email tersebut meminta rincian isi paket sebelum membayar",
+            "rationaleAnalysis": "Berupaya menguji pengirim, tetapi tetap berada di dalam jalur komunikasi yang dikendalikan pengirim.",
+            "likelyConsequences": "Mengonfirmasi alamat email Anda aktif bagi penipu dan membuka peluang manipulasi lanjutan.",
+            "alternativePerspective": "Menguji pengirim tetap lebih aman dilakukan dengan meninggalkan pesan asli dan membuka situs resmi kurir.",
+            "cognitiveBiases": [
+              "Berpikir di Dalam Jalur Pengirim"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "di_04_en_dec",
+        "title": "The 'Parcel On Hold' Alert Five Minutes Before a Meeting",
+        "contextPrompt": "Just before a meeting starts, an email with a courier logo warns 'Customs Fee $2.40 Due Today or Return to Sender' alongside a bright 'Pay Now' button.",
+        "reflectionQuestion": "How do you respond under brief time pressure?",
+        "options": [
+          {
+            "id": "opt_open_official_tracker",
+            "label": "Pause, ignore the email button, and check any real order status directly in the courier's official app after the meeting",
+            "rationaleAnalysis": "Separates artificial urgency from payment action and uses an independent verification channel.",
+            "likelyConsequences": "Protects cards and logins from lookalike checkout pages; legitimate couriers keep valid orders trackable in-app.",
+            "alternativePerspective": "A 30-minute pause to inspect official records almost never causes genuine harm, whereas rushed clicks often do.",
+            "cognitiveBiases": [
+              "Urgency Trap (Resisted)",
+              "Out-of-Band Check"
+            ]
+          },
+          {
+            "id": "opt_click_link_check",
+            "label": "Tap 'Pay Now' quickly just to see whether the checkout page looks authentic",
+            "rationaleAnalysis": "Optimizes for speed over channel isolation.",
+            "likelyConsequences": "Exposes your browser to credential harvesting, tracking confirmation, or convincing lookalike forms.",
+            "alternativePerspective": "Phishing pages succeed precisely because they clone trusted checkouts convincingly under rush.",
+            "cognitiveBiases": [
+              "Action Bias",
+              "Visual Trust Illusion"
+            ]
+          },
+          {
+            "id": "opt_reply_for_proof",
+            "label": "Reply to the email asking for package details before paying",
+            "rationaleAnalysis": "Checks for more detail while remaining inside the sender's controlled thread.",
+            "likelyConsequences": "Confirms your inbox is actively monitored and invites follow-up social engineering.",
+            "alternativePerspective": "Leaving the thread completely and checking an independent official portal is safer and faster.",
+            "cognitiveBiases": [
+              "In-Channel Verification Trap"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lp_04",
+    "categoryId": "life_personal_development",
+    "orderIndex": 4,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Cara Belajar yang Benar-Benar Menempel: Ingatan Aktif & Jeda",
+        "summaryIntro": "Membaca ulang catatan berkali-kali terasa lancar dan meyakinkan, tetapi sering membuat kita lupa saat harus memakainya dalam situasi nyata.",
+        "learningObjective": "Membedakan ilusi kefasihan pasif dari latihan mengingat aktif (retrieval practice), mengombinasikan jeda waktu (spacing), dan menguji transfer ke contoh konkret.",
+        "whyItMatters": "Waktu belajar setiap orang terbatas. Memahami mekanisme memori membantu Anda mengingat lebih lama dengan durasi belajar yang lebih singkat dan jauh lebih tahan terhadap lupa.",
+        "commonMisconception": "Semakin mulus suatu catatan terasa saat dibaca ulang, semakin kuat kita menguasainya; padahal rasa mudah itu sering hanya menandakan pengenalan visual sesaat, bukan kemampuan memanggil konsep dari memori.",
+        "conceptSections": [
+          {
+            "heading": "Ilusi Kefasihan vs. Usaha Mengingat Aktif",
+            "body": "Saat membaca ulang atau menyoroti teks, mata mengenali kata-kata sehingga otak mengira materi sudah dikuasai. Sebaliknya, latihan mengingat aktif (menutup catatan lalu menulis atau menjelaskan konsep dengan kata sendiri) terasa lebih berat—justru 'kesulitan yang bermanfaat' itulah yang menguatkan jalur memori.",
+            "practicalExample": "Setelah selesai membaca satu topik, tutup layar selama 2 menit lalu tuliskan 3 gagasan intinya sebelum mengecek kembali ringkasan."
+          },
+          {
+            "heading": "Mengapa Belajar Berjeda Mengalahkan SKS (Cramming)",
+            "body": "Penelitian memori menunjukkan sesi singkat yang disebar di beberapa hari (distributed practice) menghasilkan daya ingat jangka panjang jauh lebih tinggi dibanding belajar maraton dalam satu malam. Jeda memberi waktu konsolidasi memori dan memaksa otak memanggil ulang jejak konsep.",
+            "practicalExample": "Daripada mengulang 1 jam sekaligus di hari Minggu, lakukan sesi 10 menit pada hari ke-1, ke-3, ke-7, dan ke-14."
+          },
+          {
+            "heading": "Menghubungkan Prinsip Abstrak ke Kasus Nyata",
+            "body": "Pengetahuan lebih mudah dipanggil saat dibutuhkan jika Anda berlatih memadukan konsep dengan contoh kehidupan konkret serta mengacak variasi soal (interleaving), bukan mengulang satu pola mekanis berulang-ulang.",
+            "practicalExample": "Saat meninjau satu prinsip berpikir kritis, carilah langsung 1 berita atau keputusan minggu ini tempat prinsip tersebut diuji."
+          }
+        ],
+        "keyTakeaways": [
+          "Rasa lancar saat membaca ulang sering menipu (fluency illusion); ujilah diri dengan menutup catatan.",
+          "Kesulitan ringan saat mencoba mengingat kembali justru memperkuat memori jangka panjang.",
+          "Sesi singkat berjeda lintas hari jauh lebih efektif daripada menumpuk materi sekaligus."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — 8.4 Ways to Enhance Memory",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/8-4-ways-to-enhance-memory"
+          },
+          {
+            "title": "Organizing Instruction and Study to Improve Student Learning (WWC Practice Guide)",
+            "source": "Institute of Education Sciences (U.S. Dept. of Education)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/1"
+          }
+        ],
+        "reflectionPrompt": "Keterampilan atau materi apa yang pernah terasa sudah Anda pahami saat menonton/membaca, tetapi mendadak buntu saat harus dipraktikkan tanpa panduan?"
+      },
+      "en": {
+        "title": "How Learning Sticks: Active Recall, Spacing & Fluency Traps",
+        "summaryIntro": "Re-reading notes or watching tutorials feels smooth and productive, yet often collapses when you need to recall or apply an idea in real life.",
+        "learningObjective": "Distinguish passive familiarity from active retrieval practice, space reviews across days, and connect abstract rules to concrete everyday examples.",
+        "whyItMatters": "Your learning time is scarce. Understanding how memory consolidation works lets you retain far more in short daily sessions instead of repeating forgettable cramming.",
+        "commonMisconception": "If a page feels effortless on the third read, it must be deeply learned—in reality, visual familiarity mimics mastery while leaving recall weak.",
+        "conceptSections": [
+          {
+            "heading": "The Fluency Illusion vs. Active Retrieval Effort",
+            "body": "Highlighting and re-reading rely on recognition: the answer sits right in front of your eyes. Active retrieval—closing the material and pulling core ideas from memory—feels harder, and that desirable effort is exactly what strengthens recall pathways.",
+            "practicalExample": "After finishing a topic, close the screen for 90 seconds and jot down the three main takeaways in your own words before peeking."
+          },
+          {
+            "heading": "Why Spaced Practice Outperforms Marathon Cramming",
+            "body": "Distributed practice across days beats cramming the same total minutes into one sitting. Allowing slight forgetting between sessions makes each follow-up retrieval rebuild a sturdier memory trace.",
+            "practicalExample": "Split 40 minutes of learning into four 10-minute checks on Days 1, 3, 7, and 14 instead of one long evening block."
+          },
+          {
+            "heading": "Interleaving and Linking Concrete Everyday Cases",
+            "body": "Mixing related problem types and pairing abstract ideas with concrete personal scenarios trains your brain to choose the right principle—not just repeat one routine mechanically.",
+            "practicalExample": "During review, pair every principle with one real decision or news item from your week where it applies."
+          }
+        ],
+        "keyTakeaways": [
+          "Smooth re-reading often signals short-term familiarity rather than durable recall.",
+          "Retrieving ideas from a blank page strengthens memory more than passive highlighting.",
+          "Spacing short recall sessions across days builds lasting transfer with less total burnout."
+        ],
+        "references": [
+          {
+            "title": "Psychology 2e — 8.4 Ways to Enhance Memory",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/8-4-ways-to-enhance-memory"
+          },
+          {
+            "title": "Organizing Instruction and Study to Improve Student Learning (WWC Practice Guide)",
+            "source": "Institute of Education Sciences (U.S. Dept. of Education)",
+            "license": "Public Domain (U.S. Government Work)",
+            "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/1"
+          }
+        ],
+        "reflectionPrompt": "When did a concept feel obvious while watching or reading, yet slip away the moment you tried using it from scratch?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "lp_04_id_q1",
+          "orderIndex": 1,
+          "questionText": "Mengapa menutup buku lalu mencoba menuliskan kembali inti materi jauh lebih efektif daripada membaca ulang sorotan stabilo?",
+          "options": [
+            "Karena membaca ulang hanya memicu pengenalan visual sesaat, sedangkan mengingat aktif melatih jalur pemanggilan memori",
+            "Karena menulis tangan selalu lebih cepat selesai daripada membaca diam",
+            "Karena otak hanya mampu menyimpan informasi yang ditulis dengan pena biru",
+            "Karena pengenalan visual tidak pernah bekerja pada teks digital"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Membaca ulang mengandalkan pengenalan saat teks terlihat (memicu ilusi kefasihan), sedangkan latihan mengingat aktif memperkuat jalur penarikan informasi dari memori."
+        },
+        {
+          "id": "lp_04_id_q2",
+          "orderIndex": 2,
+          "questionText": "Dengan total waktu belajar yang sama (60 menit), pola mana yang terbukti menghasilkan ingatan jangka panjang paling kuat?",
+          "options": [
+            "Membaca 60 menit nonstop tepat sebelum tidur satu hari penuh",
+            "Membagi menjadi beberapa sesi singkat berjeda lintas beberapa hari sambil menguji diri",
+            "Menghabiskan 60 menit menyalin ulang kalimat persis kata demi kata",
+            "Mendengarkan rekaman materi sambil membuka umpan media sosial"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Efek jeda (distributed practice) dipadukan dengan kuis singkat melampaui belajar maraton sekali duduk karena memberi waktu konsolidasi di antara sesi."
+        },
+        {
+          "id": "lp_04_id_q3",
+          "orderIndex": 3,
+          "questionText": "Apa yang dimaksud dengan 'ilusi kefasihan' dalam proses belajar?",
+          "options": [
+            "Kemampuan menjelaskan topik rumit kepada pemula tanpa catatan",
+            "Kecepatan mengetik rangkuman setelah berdiskusi dengan kelompok",
+            "Perasaan yakin sudah paham hanya karena materi tampak akrab saat dibaca kembali",
+            "Kebiasaan membuat peta pikiran setelah menyelesaikan kuis"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "Ilusi kefasihan terjadi ketika keakraban membaca membuat kita mengira mampu mengingat dan menerapkan konsep, padahal kemampuan memanggilnya dari nol belum teruji."
+        }
+      ],
+      "en": [
+        {
+          "id": "lp_04_en_q1",
+          "orderIndex": 1,
+          "questionText": "Why does closing notes and recalling key ideas beat re-reading highlighted passages with the same study minutes?",
+          "options": [
+            "Re-reading relies on temporary visual recognition, whereas retrieval effort strengthens active recall pathways",
+            "Handwriting notes always finishes faster than silent reading",
+            "Long-term memory ignores anything learned from digital screens",
+            "Highlighting completely erases short-term working memory"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Seeing answers in front of you creates familiarity without testing recall; pulling concepts from memory builds durable retrieval routes."
+        },
+        {
+          "id": "lp_04_en_q2",
+          "orderIndex": 2,
+          "questionText": "Given 60 total minutes to master a new everyday framework, which schedule produces the strongest retention two weeks later?",
+          "options": [
+            "A single uninterrupted 60-minute cramming block tonight",
+            "Short 15-minute self-testing sessions spaced across four separate days",
+            "Copying the summary word-for-word twice in one evening",
+            "Re-watching a video at 2x speed while answering chat messages"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Distributed practice paired with low-stakes quizzing significantly outperforms massed cramming for durable long-term retention."
+        },
+        {
+          "id": "lp_04_en_q3",
+          "orderIndex": 3,
+          "questionText": "What is the 'fluency illusion' when studying?",
+          "options": [
+            "Being able to paraphrase a complex concept simply for a friend",
+            "Finishing a practice problem faster after multiple spaced reviews",
+            "Mistaking the smooth familiarity of re-reading for genuine ability to recall and apply",
+            "Connecting two different domains during a real-world experiment"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "Fluency illusion arises when fluent reading deceives you into overestimating how well you could retrieve or apply the idea unaided."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "lp_04_id_dec",
+        "title": "Persiapan Presentasi & Uji Kompetensi Minggu Depan",
+        "contextPrompt": "Anda punya total waktu 90 menit pekan ini untuk menguasai konsep baru sebelum presentasi kerja/ujian pada hari Jumat.",
+        "reflectionQuestion": "Bagaimana Anda menyusun 90 menit tersebut agar materi benar-benar siap saat ditanya?",
+        "options": [
+          {
+            "id": "opt_spaced_retrieval_mix",
+            "label": "Bagi menjadi tiga sesi 30 menit (Senin, Rabu, Kamis) berisi latihan menjelaskan tanpa catatan dan 2 contoh kasus nyata",
+            "rationaleAnalysis": "Menggabungkan efek jeda, latihan mengingat aktif, dan elaborasi konkret dengan durasi total yang sama.",
+            "likelyConsequences": "Terasa sedikit menantang di hari Senin-Rabu, namun ingatan paling stabil saat menghadapi pertanyaan tak terduga di hari Jumat.",
+            "alternativePerspective": "Jika persiapan terasa agak 'berat' saat latihan, itu justru tanda memori sedang bekerja membangun jalur kuat.",
+            "cognitiveBiases": [
+              "Kesulitan Bermanfaat (Dipilih)",
+              "Ilusi Kefasihan (Ditolak)"
+            ]
+          },
+          {
+            "id": "opt_reread_slides_thursday",
+            "label": "Simpan seluruh 90 menit untuk Kamis malam membaca ulang slide dari awal sampai akhir tiga kali",
+            "rationaleAnalysis": "Mengejar kenyamanan jadwal dengan sesi tunggal berbasis pengenalan pasif.",
+            "likelyConsequences": "Slide terasa sangat akrab pada Kamis malam, tetapi berisiko macet ketika ditanya tanpa melihat layar pada hari Jumat.",
+            "alternativePerspective": "Keakraban visual sering rontok tepat saat berada di bawah tekanan tanya-jawab langsung.",
+            "cognitiveBiases": [
+              "Ilusi Kefasihan",
+              "Bias Menunda"
+            ]
+          },
+          {
+            "id": "opt_highlight_summary_once",
+            "label": "Habiskan 90 menit hari ini membuat rangkuman berwarna rapi tanpa pernah menguji ingatan kembali",
+            "rationaleAnalysis": "Mengukur kemajuan dari tampilan catatan yang indah alih-alih uji pemanggilan memori.",
+            "likelyConsequences": "Menghasilkan dokumen rapi tetapi cepat pudar karena tidak ada penarikan ulang berjeda sebelum hari Jumat.",
+            "alternativePerspective": "Catatan rapi berguna hanya bila dipakai sebagai pembanding setelah mencoba mengingat terlebih dahulu.",
+            "cognitiveBiases": [
+              "Ilusi Produktivitas",
+              "Kurangnya Retrieval"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "lp_04_en_dec",
+        "title": "Preparing for a Briefing or Exam Five Days Out",
+        "contextPrompt": "You have 90 total minutes this week to master an unfamiliar framework before Friday's live Q&A or assessment.",
+        "reflectionQuestion": "How do you allocate those same 90 minutes?",
+        "options": [
+          {
+            "id": "opt_spaced_retrieval_mix",
+            "label": "Split into three 30-minute sessions (Mon, Wed, Thu) practicing blank-page recall plus two real examples",
+            "rationaleAnalysis": "Combines distributed spacing, retrieval practice, and concrete transfer with zero extra clock time.",
+            "likelyConsequences": "Feels slightly effortful midweek, yet produces crisp recall under live questioning on Friday.",
+            "alternativePerspective": "A mild struggle during recall means memory consolidation is working rather than stalling.",
+            "cognitiveBiases": [
+              "Desirable Difficulty",
+              "Anti-Fluency Check"
+            ]
+          },
+          {
+            "id": "opt_reread_slides_thursday",
+            "label": "Save all 90 minutes for Thursday night to re-read your deck three times end-to-end",
+            "rationaleAnalysis": "Optimizes for schedule convenience via passive massed familiarity.",
+            "likelyConsequences": "Slides feel effortlessly obvious Thursday night yet leave gaps when challenged without notes Friday.",
+            "alternativePerspective": "Visual smoothness decays rapidly once cues disappear in live Q&A.",
+            "cognitiveBiases": [
+              "Fluency Illusion",
+              "Massed Practice Bias"
+            ]
+          },
+          {
+            "id": "opt_highlight_summary_once",
+            "label": "Spend all 90 minutes today polishing color-coded notes without any follow-up recall test",
+            "rationaleAnalysis": "Equates neat artifacts with retained capability.",
+            "likelyConsequences": "Produces attractive notes while leaving Friday recall vulnerable to multi-day forgetting.",
+            "alternativePerspective": "Notes help most when used to verify what you recalled from memory afterward.",
+            "cognitiveBiases": [
+              "Artifact-Over-Recall Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "me_04",
+    "categoryId": "money_entrepreneurship",
+    "orderIndex": 4,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Efek Majemuk, Inflasi & Biaya Nyata Cicilan / BNPL",
+        "summaryIntro": "Angka kecil yang berulang—baik bunga tabungan maupun biaya cicilan dan inflasi—berubah menjadi selisih besar seiring waktu berjalan.",
+        "learningObjective": "Menjelaskan cara kerja bunga majemuk (positif maupun negatif), membedakan nilai nominal vs daya beli riil akibat inflasi, serta menghitung total biaya cicilan/BNPL termasuk biaya layanan.",
+        "whyItMatters": "Iklan sering menampilkan cicilan bulanan kecil atau 'bunga 0%' yang menyamarkan biaya administrasi, denda keterlambatan, dan hilangnya fleksibilitas arus kas di bulan-bulan mendatang.",
+        "commonMisconception": "Cicilan kecil terasa ringan sehingga tidak menggerus kekayaan, atau uang tunai di laci yang angkanya tetap tidak berkurang nilainya—padahal inflasi mengikis daya beli dan tumpukan cicilan mengunci pendapatan masa depan.",
+        "conceptSections": [
+          {
+            "heading": "Nilai Waktu Uang & Dua Arah Efek Majemuk",
+            "body": "Uang hari ini lebih berharga daripada jumlah nominal yang sama bertahun-tahun lagi karena dapat bertumbuh dan dipakai lebih dulu. Pada bunga majemuk, imbal hasil atau bunga periode sebelumnya ikut berbunga pada periode berikutnya—bekerja memihak Anda pada tabungan/aset produktif, tetapi berbalik menekan bila Anda menanggung utang berbunga tinggi.",
+            "practicalExample": "Dengan tingkat pertumbuhan 7% per tahun secara majemuk, dana bertumbuh jauh lebih cepat di tahun ke-10 dibanding tahun ke-1, namun utang konsumtif berbunga tinggi (mis. 24%–36%/tahun) membesar dengan pola percepatan yang sama."
+          },
+          {
+            "heading": "Daya Beli Riil: Mengapa Angka Nominal Saja Menyesatkan",
+            "body": "Inflasi membuat harga kebutuhan naik bertahap sehingga daya beli selembar uang menurun. Jika kenaikan gaji atau bunga simpanan lebih kecil daripada laju inflasi, nilai riilnya justru menyusut meski angka nominal di rekening tampak tetap atau naik tipis.",
+            "practicalExample": "Jika harga rata-rata kebutuhan naik 4% setahun sementara uang mengendap hanya memberi 1% imbal hasil bersih, daya beli riil simpanan jangka panjang tersebut turun sekitar 3% per tahun."
+          },
+          {
+            "heading": "Membongkar Biaya Nyata Cicilan & Buy-Now-Pay-Later (BNPL)",
+            "body": "Selalu hitung total uang keluar dari awal hingga lunas (pokok + biaya admin + biaya platform + asuransi wajib + potensi denda), bukan sekadar cicilan per bulan. Mengambil 3–4 cicilan 'kecil' bersamaan menyedot margin kas bulanan dan memicu krisis saat ada kejadian darurat.",
+            "practicalExample": "Sebelum menyetujui cicilan 6 bulan, jumlahkan seluruh tagihan dikurangi harga tunai. Jika ada biaya layanan tambahan atau porsi total cicilan membuat margin bulanan menipis di bawah batas aman, tunda hingga dana cukup."
+          }
+        ],
+        "keyTakeaways": [
+          "Efek majemuk mempercepat pertumbuhan tabungan sekaligus memperberat utang berbunga tinggi.",
+          "Selalu bedakan nilai nominal dari daya beli riil setelah memperhitungkan inflasi.",
+          "Evaluasi cicilan atau BNPL dari total biaya penuh dan dampaknya ke ruang napas kas bulanan, bukan sekadar angsuran kecil."
+        ],
+        "references": [
+          {
+            "title": "Principles of Finance — 7.1 Now versus Later Concepts",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-finance/pages/7-1-now-versus-later-concepts"
+          },
+          {
+            "title": "Principles of Finance — 7.2 Time Value of Money (TVM) Basics",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics"
+          }
+        ],
+        "reflectionPrompt": "Cicilan kecil atau biaya berulang mana dalam setahun terakhir yang tampak ringan di awal tetapi terasa menyempitkan arus kas ketika menumpuk?"
+      },
+      "en": {
+        "title": "Compounding, Inflation & The True Cost of Debt / BNPL",
+        "summaryIntro": "Small repeating percentages—whether compounding returns, compounding credit fees, or inflation—turn into massive real differences over time.",
+        "learningObjective": "Explain how compounding works both for savings and against high-interest debt, separate nominal balances from inflation-adjusted purchasing power, and compute total BNPL/installment costs.",
+        "whyItMatters": "Installment ads highlight tiny monthly figures or '0%' tags that obscure service fees, late penalties, and how stacked commitments squeeze your future cash flexibility.",
+        "commonMisconception": "A tiny monthly payment barely affects finances, and idle cash never loses value if its balance stays unchanged—yet stacked installments lock up future margin while inflation steadily erodes purchasing power.",
+        "conceptSections": [
+          {
+            "heading": "Time Value of Money & Two-Way Compounding",
+            "body": "Money today is worth more than the same nominal amount years later because of earning potential and uncertainty. Under compounding, prior interest earns interest too—accelerating wealth in productive assets, yet compounding rapidly against you on revolving debt.",
+            "practicalExample": "Comparing simple interest vs. compound balances shows why paying only minimums on high-APR consumer debt stretches repayment years longer than expected."
+          },
+          {
+            "heading": "Real Purchasing Power vs. Nominal Numbers",
+            "body": "Inflation gradually lifts living costs so a fixed amount of cash buys less over time. Comparing nominal yield alone without subtracting inflation hides whether real purchasing power is rising or eroding.",
+            "practicalExample": "If everyday prices rise 4% a year while excess long-term cash sits at 1%, its real purchasing power quietly falls roughly 3% annually (outside essential liquid emergency reserves)."
+          },
+          {
+            "heading": "Auditing Total Installment & BNPL Commitments",
+            "body": "Always add principal plus platform fees, admin charges, and late-fee risk before accepting an installment plan—and sum every active monthly commitment together to verify your emergency buffer remains intact.",
+            "practicalExample": "Multiply the monthly installment by the full term plus fees, compare that total directly against the cash price, and decline non-essential BNPL if total debt service narrows monthly safety margin."
+          }
+        ],
+        "keyTakeaways": [
+          "Compounding rewards early disciplined saving and punishes persistent high-interest debt.",
+          "Judge long-term money growth in real purchasing power rather than nominal face value alone.",
+          "Evaluate BNPL and loans by total all-in cost and combined monthly cash-flow strain, not per-month bait."
+        ],
+        "references": [
+          {
+            "title": "Principles of Finance — 7.1 Now versus Later Concepts",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-finance/pages/7-1-now-versus-later-concepts"
+          },
+          {
+            "title": "Principles of Finance — 7.2 Time Value of Money (TVM) Basics",
+            "source": "OpenStax (Rice University)",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics"
+          }
+        ],
+        "reflectionPrompt": "Which seemingly 'small' recurring payment or installment in the past year ended up tightening your monthly breathing room more than expected?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "me_04_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa perbedaan utama antara bunga tunggal (simple interest) dan bunga majemuk (compound interest)?",
+          "options": [
+            "Bunga majemuk hanya berlaku untuk pinjaman pemerintah, bukan tabungan",
+            "Bunga tunggal selalu menghasilkan angka lebih besar dalam 10 tahun",
+            "Bunga tunggal dihitung hanya dari pokok awal, sedangkan bunga majemuk menghitung bunga atas pokok ditambah akumulasi bunga sebelumnya",
+            "Bunga majemuk otomatis menghapus dampak inflasi sepenuhnya"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "Bunga majemuk bersifat 'bunga berbunga' karena hasil periode lalu digabungkan ke pokok untuk perhitungan periode berikutnya."
+        },
+        {
+          "id": "me_04_id_q2",
+          "orderIndex": 2,
+          "questionText": "Jika inflasi tahunan 4% dan tabungan memberi bunga bersih 1,5% per tahun, apa yang terjadi pada daya beli uang Anda selama setahun?",
+          "options": [
+            "Daya beli naik karena saldo nominal bertambah 1,5%",
+            "Daya beli tidak berubah selama uang tidak ditarik",
+            "Daya beli menjadi dua kali lipat dalam lima tahun",
+            "Daya beli riil justru menurun karena kenaikan harga lebih tinggi daripada imbal hasil"
+          ],
+          "correctOptionIndex": 3,
+          "explanationText": "Angka nominal memang bertambah, tetapi tingkat imbal hasil riil negatif saat inflasi melebihi bunga simpanan."
+        },
+        {
+          "id": "me_04_id_q3",
+          "orderIndex": 3,
+          "questionText": "Cara paling jujur mengevaluasi penawaran cicilan BNPL yang mengklaim 'ringan per bulan' adalah...",
+          "options": [
+            "Menghitung total seluruh biaya hingga lunas dan menggabungkannya dengan seluruh cicilan aktif lain terhadap kas bulanan",
+            "Melihat apakah cicilan bulan pertama muat di saldo dompet digital hari ini saja",
+            "Mengabaikan biaya layanan platform karena nilainya terasa kecil",
+            "Memilih tenor terpanjang meskipun ada biaya administrasi berulang tiap bulan"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Evaluasi yang sehat selalu menghitung total biaya penuh (pokok + biaya admin/layanan) serta pengaruh akumulasi semua cicilan terhadap ruang napas kas."
+        }
+      ],
+      "en": [
+        {
+          "id": "me_04_en_q1",
+          "orderIndex": 1,
+          "questionText": "What distinguishes compound interest from simple interest?",
+          "options": [
+            "Compound interest applies only to government bonds, not everyday accounts",
+            "Simple interest always yields higher returns over ten years",
+            "Simple interest applies only to original principal, whereas compound interest adds prior accrued interest into future calculations",
+            "Compound interest automatically cancels out inflation"
+          ],
+          "correctOptionIndex": 2,
+          "explanationText": "Compounding earns or charges 'interest on interest' by folding accumulated prior interest back into the running balance."
+        },
+        {
+          "id": "me_04_en_q2",
+          "orderIndex": 2,
+          "questionText": "If prices rise 4% over a year while a non-emergency cash account yields 1.5% net, what happens to your purchasing power?",
+          "options": [
+            "Purchasing power rises because the nominal balance grew by 1.5%",
+            "Purchasing power stays identical unless you withdraw cash",
+            "Real value doubles automatically within five years",
+            "Real purchasing power declines because inflation outpaced the nominal return"
+          ],
+          "correctOptionIndex": 3,
+          "explanationText": "Real return equals nominal yield minus inflation; when inflation exceeds nominal interest, purchasing power quietly erodes."
+        },
+        {
+          "id": "me_04_en_q3",
+          "orderIndex": 3,
+          "questionText": "What is the soundest way to evaluate a 'low monthly payment' BNPL checkout offer?",
+          "options": [
+            "Sum total payments plus all fees and weigh combined monthly obligations against your safety margin",
+            "Check only whether month one fits your current wallet balance",
+            "Ignore platform admin fees because each monthly slice looks small",
+            "Always stretch to the longest term regardless of recurring monthly charges"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "True cost requires multiplying all installments plus fees and confirming stacked monthly payments don't squeeze emergency resilience."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "me_04_id_dec",
+        "title": "Membeli Gawai Kerja: Cicilan BNPL vs Menabung Sebentar",
+        "contextPrompt": "Ponsel kerja Anda masih hidup tetapi mulai lambat. Anda ingin menggantinya dengan model Rp3.600.000. Kas darurat baru cukup untuk 1 bulan biaya hidup, sementara toko menawarkan cicilan BNPL 12x Rp345.000.",
+        "reflectionQuestion": "Apa keputusan finansial yang paling melindungi ketahanan jangka panjang Anda?",
+        "options": [
+          {
+            "id": "opt_wait_and_save_cash",
+            "label": "Hitung selisih biaya cicilan (Rp540.000 atau +15%), tunda pembelian, dan sisihkan dana 2–3 bulan sebelum beli tunai atau opsi bebas biaya",
+            "rationaleAnalysis": "Menghindari biaya bunga majemuk konsumtif sekaligus melindungi margin kas bulanan dan dana darurat.",
+            "likelyConsequences": "Menahan sedikit ketidaknyamanan sementara, tetapi menghemat Rp540.000 dan menjaga ketahanan finansial tetap utuh.",
+            "alternativePerspective": "Jika perangkat masih berfungsi, menunda pembelian adalah salah satu imbal hasil bebas risiko terbaik.",
+            "cognitiveBiases": [
+              "Present Bias (Ditahan)",
+              "Audit Biaya Penuh"
+            ]
+          },
+          {
+            "id": "opt_take_bnpl_12m",
+            "label": "Ambil cicilan BNPL 12 bulan sekarang karena Rp345.000 per bulan terasa ringan",
+            "rationaleAnalysis": "Fokus pada angsuran bulanan yang tampak kecil sambil mengabaikan biaya tambahan 15% dan penguncian arus kas.",
+            "likelyConsequences": "Membayar total Rp4.140.000 untuk barang yang nilainya terus menyusut, plus menambah risiko saat ada pengeluaran mendadak.",
+            "alternativePerspective": "Banyak orang terjebak tumpukan cicilan bukan dari satu barang mahal, melainkan gabungan beberapa 'angsuran kecil'.",
+            "cognitiveBiases": [
+              "Framing Angsuran Kecil",
+              "Hyperbolic Discounting"
+            ]
+          },
+          {
+            "id": "opt_drain_emergency_fund",
+            "label": "Kuras habis dana darurat hari ini agar terhindar dari biaya cicilan",
+            "rationaleAnalysis": "Menghindari biaya utang dengan mengorbankan penyangga likuid utama rumah tangga.",
+            "likelyConsequences": "Bebas cicilan, tetapi satu kejadian sakit atau perbaikan mendadak bulan depan langsung memaksa utang darurat berbiaya lebih tinggi.",
+            "alternativePerspective": "Dana darurat ada untuk krisis mendesak, bukan mempercepat upgrade barang yang masih berjalan.",
+            "cognitiveBiases": [
+              "Mengabaikan Risiko Ekor"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "me_04_en_dec",
+        "title": "Upgrading a Slow Phone: 12-Month BNPL vs. Waiting to Save",
+        "contextPrompt": "Your work phone still runs but feels sluggish. A $360 upgrade is offered at 12 monthly BNPL payments of $34.50 while your emergency reserve only covers one month of expenses.",
+        "reflectionQuestion": "Which move best protects your cash resilience and real wealth?",
+        "options": [
+          {
+            "id": "opt_wait_and_save_cash",
+            "label": "Calculate the all-in extra cost ($54 or +15%), hold off while setting cash aside for 2–3 months, and keep your emergency buffer intact",
+            "rationaleAnalysis": "Avoids negative consumer financing cost while safeguarding monthly cash flexibility.",
+            "likelyConsequences": "Tolerates brief inconvenience now, saves $54 cleanly, and avoids stacking debt commitments.",
+            "alternativePerspective": "Delaying a non-urgent upgrade on working hardware offers a guaranteed 15% risk-free savings.",
+            "cognitiveBiases": [
+              "Present Bias (Resisted)",
+              "All-In Cost Audit"
+            ]
+          },
+          {
+            "id": "opt_take_bnpl_12m",
+            "label": "Take the 12-month BNPL plan immediately because $34.50/month feels painless",
+            "rationaleAnalysis": "Focuses on small monthly framing while overlooking $54 in financing costs and 12 months of locked cash flow.",
+            "likelyConsequences": "Pays $414 for a depreciating device and reduces monthly resilience if another expense hits.",
+            "alternativePerspective": "Cash-flow squeeze usually arrives from three 'painless' monthly plans stacked at once.",
+            "cognitiveBiases": [
+              "Small-Slice Framing",
+              "Present Bias"
+            ]
+          },
+          {
+            "id": "opt_drain_emergency_fund",
+            "label": "Empty your emergency reserve today to buy outright without fees",
+            "rationaleAnalysis": "Avoids financing fees by stripping liquid household protection.",
+            "likelyConsequences": "Saves $54 upfront yet exposes you to high-cost emergency borrowing if an urgent bill arrives next week.",
+            "alternativePerspective": "Emergency buffers protect against surprises, not routine device upgrades.",
+            "cognitiveBiases": [
+              "Tail-Risk Blindness"
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

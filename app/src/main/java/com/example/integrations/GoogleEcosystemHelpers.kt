@@ -6,10 +6,13 @@ import android.net.Uri
 import android.provider.CalendarContract
 import com.example.model.AppLanguage
 import com.example.model.LessonSummary
+import com.example.model.PrefLimits
 import com.example.model.StoredActivityData
 import com.example.model.UserPreferences
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -39,6 +42,171 @@ private val backupJson = Json {
     ignoreUnknownKeys = true
     encodeDefaults = true
     prettyPrint = true
+}
+
+/**
+ * Reads UTF-8 text from an untrusted input stream while enforcing an upper byte limit
+ * before decoding, protecting low-RAM devices from oversized SAF file selections.
+ */
+fun readBoundedBackupUtf8(
+    inputStream: InputStream,
+    maxBytes: Int = MAX_BACKUP_SIZE_BYTES,
+): Result<String> = runCatching {
+    require(maxBytes > 0) { "Invalid size limit." }
+    val buffer = ByteArray(8192)
+    val output = ByteArrayOutputStream()
+    var total = 0
+    while (true) {
+        val read = inputStream.read(buffer)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) {
+            throw IllegalArgumentException("Backup file exceeds maximum supported size (5 MB).")
+        }
+        output.write(buffer, 0, read)
+    }
+    output.toString(Charsets.UTF_8.name())
+}
+
+fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
+    val safeFontScale = envelope.preferences.readerFontScale
+        .takeIf { it.isFinite() }
+        ?.coerceIn(PrefLimits.MIN_FONT_SCALE, PrefLimits.MAX_FONT_SCALE)
+        ?: 1.0f
+    val safeGoal = if (envelope.preferences.dailyGoalMinutes in PrefLimits.SUPPORTED_DAILY_GOALS) {
+        envelope.preferences.dailyGoalMinutes
+    } else {
+        PrefLimits.DEFAULT_DAILY_GOAL_MINUTES
+    }
+    val safePrefs = envelope.preferences.copy(
+        readerFontScale = safeFontScale,
+        learnerName = envelope.preferences.learnerName.trim().take(28),
+        dailyGoalMinutes = safeGoal,
+        focusCategoryIds = envelope.preferences.focusCategoryIds
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .take(3),
+        growthActionLogs = envelope.preferences.growthActionLogs
+            .filter { it.actionId.isNotBlank() && it.lessonId.isNotBlank() }
+            .distinctBy { it.actionId }
+            .take(500)
+            .map { log ->
+                log.copy(
+                    timestampEpochMs = log.timestampEpochMs.coerceAtLeast(0L),
+                    note = log.note.trim().take(140),
+                )
+            },
+    )
+
+    val act = envelope.activity
+    val safeProgress = act.progress
+        .filterKeys { it.isNotBlank() }
+        .mapValues { (_, record) ->
+            record.copy(
+                bestQuizScore = record.bestQuizScore?.coerceAtLeast(0),
+                selectedDecisionOptionId = record.selectedDecisionOptionId?.trim()?.takeIf { it.isNotEmpty() },
+                decisionDrivers = record.decisionDrivers.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+                decisionReasoningNote = record.decisionReasoningNote.trim().take(180),
+                reflectionNote = record.reflectionNote?.trim()?.takeIf { it.isNotEmpty() }?.take(2000),
+                updatedAtEpochMs = record.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeBookmarks = act.bookmarks
+        .filterKeys { it.isNotBlank() }
+        .mapValues { (_, ts) -> ts.coerceAtLeast(0L) }
+    val safeHistory = act.history
+        .filter { it.lessonId.isNotBlank() }
+        .map { item ->
+            item.copy(
+                createdAtEpochMs = item.createdAtEpochMs.coerceAtLeast(0L),
+                summaryLabel = item.summaryLabel.trim().take(120),
+            )
+        }
+        .distinctBy { Triple(it.id, it.lessonId, it.activityType) }
+        .take(200)
+    val safeReviewStates = act.reviewStates
+        .filter { (key, state) -> key.isNotBlank() && state.lessonId.isNotBlank() }
+        .mapValues { (key, state) ->
+            state.copy(
+                lessonId = state.lessonId.ifBlank { key },
+                intervalDays = state.intervalDays.coerceAtLeast(0),
+                nextReviewDueAtEpochMs = state.nextReviewDueAtEpochMs.coerceAtLeast(0L),
+                lastReviewedAtEpochMs = state.lastReviewedAtEpochMs.coerceAtLeast(0L),
+                reviewCount = state.reviewCount.coerceAtLeast(0),
+                consecutiveSuccessCount = state.consecutiveSuccessCount.coerceAtLeast(0),
+                totalSuccessCount = state.totalSuccessCount.coerceAtLeast(0),
+                weakReviewCount = state.weakReviewCount.coerceAtLeast(0),
+                lastScorePercent = state.lastScorePercent.coerceIn(0, 100),
+            )
+        }
+    val safeReviewHistory = act.reviewHistory
+        .filter { it.lessonId.isNotBlank() }
+        .map { item ->
+            item.copy(
+                timestampEpochMs = item.timestampEpochMs.coerceAtLeast(0L),
+                scorePercent = item.scorePercent.coerceIn(0, 100),
+                conceptRecallNoteLength = item.conceptRecallNoteLength.coerceAtLeast(0),
+                assignedIntervalDays = item.assignedIntervalDays.coerceAtLeast(0),
+                nextDueAtEpochMs = item.nextDueAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+        .distinctBy { Triple(it.id, it.lessonId, it.timestampEpochMs) }
+        .take(200)
+    val safeSimulations = act.decisionSimulations
+        .filter { (key, sim) -> key.isNotBlank() && sim.scenarioId.isNotBlank() }
+        .mapValues { (key, sim) ->
+            sim.copy(
+                scenarioId = sim.scenarioId.ifBlank { key },
+                identifiedProblem = sim.identifiedProblem.trim().take(240),
+                selectedPriorities = sim.selectedPriorities.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3),
+                reasoningNote = sim.reasoningNote.trim().take(280),
+                reflectionNote = sim.reflectionNote.trim().take(280),
+                updatedAtEpochMs = sim.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeExperiments = act.actionExperiments
+        .filter { (key, exp) -> key.isNotBlank() && exp.experimentId.isNotBlank() }
+        .mapValues { (key, exp) ->
+            exp.copy(
+                experimentId = exp.experimentId.ifBlank { key },
+                plannedAtEpochMs = exp.plannedAtEpochMs?.coerceAtLeast(0L),
+                startedAtEpochMs = exp.startedAtEpochMs?.coerceAtLeast(0L),
+                completedAtEpochMs = exp.completedAtEpochMs?.coerceAtLeast(0L),
+                evaluatedAtEpochMs = exp.evaluatedAtEpochMs?.coerceAtLeast(0L),
+                abandonedAtEpochMs = exp.abandonedAtEpochMs?.coerceAtLeast(0L),
+                actualOutcomeNote = exp.actualOutcomeNote.trim().take(280),
+                obstacleNote = exp.obstacleNote.trim().take(280),
+                reflectionNote = exp.reflectionNote.trim().take(280),
+                abandonedReason = exp.abandonedReason.trim().take(240),
+                updatedAtEpochMs = exp.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeActionHistory = act.actionHistory
+        .filter { it.entityId.isNotBlank() }
+        .map { ev ->
+            ev.copy(
+                summary = ev.summary.trim().take(140),
+                timestampEpochMs = ev.timestampEpochMs.coerceAtLeast(0L),
+            )
+        }
+        .distinctBy { Triple(it.id, it.entityId, it.eventType) }
+        .take(250)
+
+    return envelope.copy(
+        exportedAtEpochMs = envelope.exportedAtEpochMs.coerceAtLeast(0L),
+        preferences = safePrefs,
+        activity = act.copy(
+            progress = safeProgress,
+            bookmarks = safeBookmarks,
+            history = safeHistory,
+            reviewStates = safeReviewStates,
+            reviewHistory = safeReviewHistory,
+            decisionSimulations = safeSimulations,
+            actionExperiments = safeExperiments,
+            actionHistory = safeActionHistory,
+        ),
+    )
 }
 
 fun encodeCuyaBackup(
@@ -73,17 +241,20 @@ fun decodeAndValidateBackup(rawJson: String): Result<CuyaBackupEnvelope> {
         require(parsed.preferences.readerFontScale.isFinite()) {
             "Invalid reader font scale in backup."
         }
-        parsed
+        sanitizeBackupEnvelope(parsed)
     }
 }
 
 private fun sanitizeSpreadsheetFormula(value: String): String {
+    val firstChar = value.firstOrNull()
     val trimmed = value.trimStart()
-    return if (trimmed.startsWith('=') || trimmed.startsWith('+') || trimmed.startsWith('@')) {
-        "'$value"
-    } else {
-        value
-    }
+    val isFormula = firstChar == '\t' ||
+        firstChar == '\r' ||
+        trimmed.startsWith('=') ||
+        trimmed.startsWith('+') ||
+        trimmed.startsWith('@') ||
+        (trimmed.startsWith('-') && trimmed.length > 1)
+    return if (isFormula) "'$value" else value
 }
 
 private fun csvEscape(value: String): String {

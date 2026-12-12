@@ -101,8 +101,8 @@ class PracticalApplicationEngineTest {
         )
 
         assertTrue("Expected zero validation issues, got: ${result.issues}", result.issues.isEmpty())
-        assertEquals(18, result.validScenarios.size)
-        assertEquals(18, result.validExperiments.size)
+        assertEquals(21, result.validScenarios.size)
+        assertEquals(21, result.validExperiments.size)
         assertEquals(domainIds, result.validScenarios.map { it.domainId }.toSet())
         assertEquals(domainIds, result.validExperiments.map { it.domainId }.toSet())
         assertEquals(
@@ -444,8 +444,8 @@ class PracticalApplicationEngineTest {
         )
 
         val metrics = computePracticalMetricsSummary(activityWithPracticalOnly)
-        assertEquals(18, metrics.totalScenarios)
-        assertEquals(18, metrics.totalExperiments)
+        assertEquals(21, metrics.totalScenarios)
+        assertEquals(21, metrics.totalExperiments)
         assertEquals(1, metrics.simulatedDecisionsCount)
         assertEquals(1, metrics.decisionsWithReflectionCount)
         assertEquals(1, metrics.evaluatedCount)
@@ -456,8 +456,8 @@ class PracticalApplicationEngineTest {
         val pillars = computePillarProgressStats(
             lessons = lessons,
             growthLogs = emptyList(),
-            totalExperiments = 18,
-            totalThinkExercises = 18,
+            totalExperiments = 21,
+            totalThinkExercises = 21,
             reflectionsCount = 0,
         )
         assertEquals(0, pillars.first { it.pillar == GrowthPillar.DISCOVER }.completed)

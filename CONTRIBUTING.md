@@ -8,8 +8,8 @@ Thank you for helping improve **CUYA DAILY**.
 2. **Offline-First & Automatic Hybrid**: Every core feature must remain usable offline. Never add manual Offline/Online mode switches.
 3. **Privacy-First**: Follow least-privilege permissions. Do not log sensitive user notes, tokens, or personal identifiers. Do not commit API keys or client secrets.
 4. **Honest Capabilities**: Never add fake connected states, mock cloud sync claims, or placeholder buttons.
-5. **Bilingual Parity**: Keep all user-facing strings consistent in both **Bahasa Indonesia** and **English**.
-6. **Adaptive & Accessible UI**: Respect Light/Dark/System themes, `contentDescription` semantics, 48dp touch targets, and compact/medium/expanded layouts.
+5. **Bilingual Parity & Verified Catalog Integrity**: Keep all user-facing strings and catalog assets (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog`, `KnowledgeConnectionEngine`) synchronized in both **Bahasa Indonesia** and **English** with verified HTTPS references.
+6. **Adaptive, Zero-Warning & Accessible UI**: Respect Light/Dark/System themes, `contentDescription` semantics, `>= 48dp` touch targets, `BackHandler` on non-tab screens, compact/medium/expanded layouts, and zero Kotlin deprecation warnings.
 
 ## Development Setup
 
@@ -20,10 +20,10 @@ Thank you for helping improve **CUYA DAILY**.
 
 Run and verify:
 ```bash
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testDebugUnitTest --rerun-tasks
 ./gradlew :app:assembleDebug
 ```
-Document what was verified and clearly mark anything not tested (e.g., physical device or emulator checks).
+Document exact test counts and clearly mark anything not tested (e.g., physical device, live network clicks, or emulator checks).
 
 ## Documentation Placement
 

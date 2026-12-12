@@ -171,11 +171,12 @@ class KnowledgeConnectionEngineTest {
             language = AppLanguage.EN,
         )
 
-        assertEquals(18, graph.totalTopicsCount)
-        assertTrue(graph.crossDomainConnectionCount >= 20)
+        assertEquals(21, graph.totalTopicsCount)
+        assertTrue(graph.crossDomainConnectionCount >= 24)
+        assertEquals(35, CURATED_TOPIC_CONNECTION_SPECS.size)
         assertEquals(6, graph.domainClusters.size)
         assertTrue("All 6 domains must participate in cross-domain links", graph.domainClusters.all { it.crossDomainLinksCount > 0 })
-        assertTrue("All 18 topics must have >=1 curated connection", graph.nodes.all { it.totalConnectionCount >= 1 })
+        assertTrue("All 21 topics must have >=1 curated connection", graph.nodes.all { it.totalConnectionCount >= 1 })
     }
 
     @Test
@@ -198,7 +199,7 @@ class KnowledgeConnectionEngineTest {
             timeZone = testTz,
         )
 
-        assertEquals(18, emptyGraph.totalTopicsCount)
+        assertEquals(21, emptyGraph.totalTopicsCount)
         assertEquals(CURATED_TOPIC_CONNECTION_SPECS.size, emptyGraph.totalConnectionsCount)
         assertFalse(emptyGraph.hasAnyPersonalActivity)
         assertEquals(0, emptyGraph.activeDomainCount)

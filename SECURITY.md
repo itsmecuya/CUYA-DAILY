@@ -12,21 +12,21 @@ If you discover a security or privacy issue, please report it privately to the r
 
 ## Privacy & Data Principles
 
-- **100% Local Source of Truth**: User preferences, progress, bookmarks, quiz scores, Decision Lab choices, growth logs, and reflections are stored locally via Jetpack DataStore Preferences (`cuya_daily_store`).
+- **100% Local Source of Truth**: User preferences, progress, bookmarks, quiz scores, Decision Lab choices, growth logs, practical simulations/experiments, and reflections are stored locally via Jetpack DataStore Preferences (`cuya_daily_store`) using atomic single-transaction writes (`replaceAllData()`, `clearActivityAndGrowthLogs()`).
 - **Minimal Permissions**: The manifest declares only two normal install-time permissions (no runtime popups):
   - `android.permission.ACCESS_NETWORK_STATE` — used by `ConnectivityManager.NetworkCallback` to detect offline/online status automatically.
-  - `android.permission.INTERNET` — used strictly for explicit HTTPS queries to public open knowledge APIs (Wikipedia, Open Library, OpenAlex) with zero personal data transmitted.
+  - `android.permission.INTERNET` — used strictly for explicit HTTPS queries to public open knowledge APIs (Wikipedia, Open Library, OpenAlex) with `512 KB` bounded response reads, `14`-day enveloped disk caching (max `40` files), and zero personal data transmitted.
   The app does **not** request storage, location, camera, microphone, contacts, or calendar-read permissions.
 - **No Tracking or Ads**: Zero advertising SDKs, zero analytics trackers, zero telemetry.
 - **No Embedded Secrets**: No API keys, OAuth client secrets, or service-account credentials are included in source code or builds.
 
 ## Backup, Export & Google Ecosystem Limitations
 
-- **SAF Backup & Restore**: Versioned JSON backup (`schemaVersion = 1`) uses Android's Storage Access Framework so the user chooses where to store or load files (including the Google Drive app). Restore validates the `app` marker and `schemaVersion` before asking for confirmation.
-- **User-Mediated Intents**: Calendar (`ACTION_INSERT`), CSV export (SAF `text/csv`), Gmail (`ACTION_SENDTO`), and Maps (`geo:` URI) hand control directly to the user's chosen app. CUYA DAILY never reads inbox contents, never auto-sends emails, never silently creates events, and never reads location history.
-- **Direct OAuth APIs**: Not active in v1.0.0; no OAuth tokens are collected, stored, or transmitted.
+- **Bounded & Sanitized SAF Backup / Restore**: Versioned JSON backup (`schemaVersion = 1`) uses Android's Storage Access Framework so the user chooses where to store or load files (including the Google Drive app). Restores read streams through `readBoundedBackupUtf8()` (`5 MB` hard cap prior to JSON decoding), validate `app`/`schemaVersion`, sanitize/clamp values and deduplicate records via `sanitizeBackupEnvelope()`, ask for confirmation, and apply changes in a single atomic DataStore transaction.
+- **Formula-Safe User-Mediated Exports & Intents**: Calendar (`ACTION_INSERT`), RFC-4180 CSV export (SAF `text/csv`, neutralizing leading `=`, `+`, `-`, `@`, `\t`, `\r` spreadsheet formula injections while keeping `"-"` empty scores), Gmail (`ACTION_SENDTO`), and Maps (`geo:` URI) hand control directly to the user's chosen app. CUYA DAILY never reads inbox contents, never auto-sends emails, never silently creates events, and never reads location history.
+- **Direct OAuth APIs**: Not active; no OAuth tokens are collected, stored, or transmitted.
 
 ## Honest Limitations
 
 - Local DataStore files rely on standard Android app-sandbox isolation. If a user exports a JSON or CSV file to shared storage or a third-party app, protection of that exported copy is governed by the destination app/provider.
-- Physical device security, dynamic runtime testing, and R8/ProGuard shrinking (`isMinifyEnabled = false` in current release config) have not yet been fully audited on hardware.
+- Physical device security, live HTTP endpoint testing, and R8/ProGuard shrinking (`isMinifyEnabled = false` in current release config) have not yet been audited on hardware.

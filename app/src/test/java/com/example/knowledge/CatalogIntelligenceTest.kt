@@ -1,20 +1,30 @@
 package com.example.knowledge
 
+import com.example.domain.buildPersonalKnowledgeGraph
 import com.example.domain.computeAchievements
+import com.example.domain.computeCrossDomainRecommendations
 import com.example.domain.computeNextLoopTopics
 import com.example.domain.computePillarProgressStats
+import com.example.domain.computeRetentionAnalytics
 import com.example.domain.computeStreakSummary
 import com.example.domain.pickDecisionLabSpotlight
 import com.example.domain.pickRecommendedLessons
 import com.example.model.AchievementId
 import com.example.model.AppLanguage
 import com.example.model.CategoryMeta
+import com.example.model.CategorySummary
 import com.example.model.GrowthActionRecord
 import com.example.model.GrowthCatalogBundle
 import com.example.model.GrowthPillar
 import com.example.model.LessonRecord
 import com.example.model.LessonStage
 import com.example.model.LessonSummary
+import com.example.model.ReviewConfidence
+import com.example.model.ReviewHistoryRecord
+import com.example.model.ReviewOutcome
+import com.example.model.StoredActivityData
+import com.example.model.TopicReviewState
+import com.example.model.UserProgressRecord
 import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -54,15 +64,15 @@ class CatalogIntelligenceTest {
         val lessons = loadLessons()
 
         assertEquals(6, categories.size)
-        assertEquals(18, lessons.size)
-        assertEquals(18, lessons.map { it.id }.toSet().size)
+        assertEquals(21, lessons.size)
+        assertEquals(21, lessons.map { it.id }.toSet().size)
 
         val categoryIds = categories.map { it.id }.toSet()
         categories.forEach { cat ->
             assertTrue("Category ${cat.id} missing id localization", cat.localizations["id"]?.title?.isNotBlank() == true)
             assertTrue("Category ${cat.id} missing en localization", cat.localizations["en"]?.title?.isNotBlank() == true)
             val count = lessons.count { it.categoryId == cat.id }
-            assertEquals("Category ${cat.id} should have 3 core lessons", 3, count)
+            assertTrue("Category ${cat.id} should have >=3 core lessons (was $count)", count >= 3)
         }
         assertTrue(lessons.all { it.categoryId in categoryIds })
     }
@@ -158,9 +168,9 @@ class CatalogIntelligenceTest {
             }
 
             val experiments = catalog.microExperiments[lang].orEmpty()
-            assertEquals("MicroExperiment count mismatch [$lang]", 18, experiments.size)
+            assertEquals("MicroExperiment count mismatch [$lang]", 21, experiments.size)
             assertEquals("MicroExperiment lesson coverage [$lang]", lessonIds, experiments.map { it.lessonId }.toSet())
-            assertEquals("Duplicate experiment ids [$lang]", 18, experiments.map { it.id }.toSet().size)
+            assertEquals("Duplicate experiment ids [$lang]", 21, experiments.map { it.id }.toSet().size)
             experiments.forEach { exp ->
                 assertEquals(lessonCategoryMap[exp.lessonId], exp.categoryId)
                 assertTrue("${exp.id} [$lang] missing steps", exp.actionSteps.size >= 3)
@@ -168,9 +178,9 @@ class CatalogIntelligenceTest {
             }
 
             val thinks = catalog.thinkExercises[lang].orEmpty()
-            assertEquals("ThinkExercise count mismatch [$lang]", 18, thinks.size)
+            assertEquals("ThinkExercise count mismatch [$lang]", 21, thinks.size)
             assertEquals("ThinkExercise lesson coverage [$lang]", lessonIds, thinks.map { it.lessonId }.toSet())
-            assertEquals("Duplicate think ids [$lang]", 18, thinks.map { it.id }.toSet().size)
+            assertEquals("Duplicate think ids [$lang]", 21, thinks.map { it.id }.toSet().size)
             thinks.forEach { think ->
                 assertEquals(lessonCategoryMap[think.lessonId], think.categoryId)
                 assertTrue("${think.id} invalid kind ${think.kind}", think.kind in allowedKinds)
@@ -183,9 +193,9 @@ class CatalogIntelligenceTest {
             }
 
             val discoveries = catalog.visualDiscoveries[lang].orEmpty()
-            assertEquals("VisualDiscovery count mismatch [$lang]", 18, discoveries.size)
+            assertEquals("VisualDiscovery count mismatch [$lang]", 21, discoveries.size)
             assertEquals("VisualDiscovery lesson coverage [$lang]", lessonIds, discoveries.map { it.lessonId }.toSet())
-            assertEquals("Duplicate discovery ids [$lang]", 18, discoveries.map { it.id }.toSet().size)
+            assertEquals("Duplicate discovery ids [$lang]", 21, discoveries.map { it.id }.toSet().size)
             discoveries.forEach { disc ->
                 assertEquals(lessonCategoryMap[disc.lessonId], disc.categoryId)
                 assertTrue("${disc.id} [$lang] blank takeaway", disc.practicalTakeaway.isNotBlank())
@@ -263,7 +273,7 @@ class CatalogIntelligenceTest {
         assertNotNull(spotlight)
         assertFalse(spotlight!!.id == "di_01")
 
-        // 4. Pillar progress & Core Master target scale to 18 lessons
+        // 4. Pillar progress & Core Master target scale to 21 lessons
         val catalog = loadGrowthCatalog()
         val stats = computePillarProgressStats(
             lessons = summaries.mapIndexed { idx, s -> if (idx < 9) s.copy(isCompleted = true, bestQuizScore = 3, isDecisionLabCompleted = true) else s },
@@ -276,13 +286,13 @@ class CatalogIntelligenceTest {
             reflectionsCount = 9,
         )
         val discoverStat = stats.first { it.pillar == GrowthPillar.DISCOVER }
-        assertEquals(50, discoverStat.percent)
-        assertEquals("9/18", discoverStat.label)
+        assertEquals(43, discoverStat.percent)
+        assertEquals("9/21", discoverStat.label)
 
         val streak = computeStreakSummary(emptyList(), AppLanguage.EN, 1_760_000_000_000L)
         val partialAchievements = computeAchievements(summaries.mapIndexed { idx, s -> if (idx == 0) s.copy(isCompleted = true) else s }, streak)
         val coreMasterPartial = partialAchievements.first { it.id == AchievementId.CORE_MASTER }
-        assertEquals(18, coreMasterPartial.targetProgress)
+        assertEquals(21, coreMasterPartial.targetProgress)
         assertFalse(coreMasterPartial.isUnlocked)
 
         val allDoneAchievements = computeAchievements(summaries.map { it.copy(isCompleted = true) }, streak)
@@ -295,10 +305,10 @@ class CatalogIntelligenceTest {
         val catalog = loadGrowthCatalog()
 
         val expectedIds = setOf(
-            "di_01", "di_02", "di_03",
+            "di_01", "di_02", "di_03", "di_04",
             "td_01", "td_02", "td_03",
-            "lp_01", "lp_02", "lp_03",
-            "me_01", "me_02", "me_03",
+            "lp_01", "lp_02", "lp_03", "lp_04",
+            "me_01", "me_02", "me_03", "me_04",
             "st_01", "st_02", "st_03",
             "wc_01", "wc_02", "wc_03",
         )
@@ -356,10 +366,10 @@ class CatalogIntelligenceTest {
             }
         }
 
-        assertEquals(55, indexCounts.values.sum())
+        assertEquals(64, indexCounts.values.sum())
         (0..3).forEach { idx ->
             val count = indexCounts[idx] ?: 0
-            assertTrue("Correct option index $idx distribution too skewed: $count", count >= 10)
+            assertTrue("Correct option index $idx distribution too skewed: $count", count >= 14)
         }
 
         // Regression guards for audited bilingual & cross-catalog fixes
@@ -374,5 +384,114 @@ class CatalogIntelligenceTest {
 
         val idRecovery = catalog.visualDiscoveries["id"]!!.first { it.id == "disc_deep_recovery" }
         assertFalse("Mixed jargon 'Ultradian' should not appear in disc_deep_recovery", idRecovery.visualCueTitle.contains("Ultradian", ignoreCase = true))
+    }
+
+    @Test
+    fun stage4_catalogGraphAndDenseHistoryAnalyticsScaleFast() {
+        val startMs = System.currentTimeMillis()
+        val categories = loadCategories()
+        val lessons = loadLessons()
+        val catalog = loadGrowthCatalog()
+        val catSummaries = categories.map { meta ->
+            val loc = meta.localizations["en"]!!
+            CategorySummary(
+                id = meta.id,
+                sortOrder = meta.sortOrder,
+                iconKey = meta.iconKey,
+                accentHex = meta.accentHex,
+                title = loc.title,
+                subtitle = loc.subtitle,
+                totalLessons = lessons.count { it.categoryId == meta.id },
+                completedLessons = 1,
+            )
+        }
+        val catTitles = catSummaries.associate { it.id to it.title }
+        val summaries = lessons.mapIndexed { idx, record ->
+            val loc = record.localizations["en"]!!
+            LessonSummary(
+                id = record.id,
+                categoryId = record.categoryId,
+                categoryTitle = catTitles[record.categoryId].orEmpty(),
+                title = loc.title,
+                summaryIntro = loc.summaryIntro,
+                estimatedMinutes = record.estimatedMinutes,
+                isCompleted = idx < 12,
+                isBookmarked = idx % 3 == 0,
+                bestQuizScore = if (idx < 12) 3 else null,
+                totalQuizQuestions = record.quizQuestions["en"]?.size ?: 0,
+                isDecisionLabCompleted = idx < 10,
+            )
+        }
+        val baseNow = 1_760_000_000_000L
+        val denseReviewHistory = (0 until 200).map { i ->
+            val lessonId = lessons[i % lessons.size].id
+            ReviewHistoryRecord(
+                id = (i + 1).toLong(),
+                lessonId = lessonId,
+                timestampEpochMs = baseNow - (200 - i) * 3_600_000L,
+                scorePercent = if (i % 5 == 0) 50 else 90,
+                confidence = ReviewConfidence.STEADY,
+                outcome = if (i % 5 == 0) ReviewOutcome.NEEDS_REINFORCEMENT else ReviewOutcome.RECALLED_STRONG,
+                assignedIntervalDays = 3,
+                nextDueAtEpochMs = baseNow + 86_400_000L,
+            )
+        }
+        val reviewStates = lessons.take(12).associate { lesson ->
+            lesson.id to TopicReviewState(
+                lessonId = lesson.id,
+                intervalDays = 3,
+                nextReviewDueAtEpochMs = baseNow - 86_400_000L,
+                lastReviewedAtEpochMs = baseNow - 4 * 86_400_000L,
+                reviewCount = 2,
+                consecutiveSuccessCount = 1,
+                totalSuccessCount = 2,
+                lastScorePercent = 85,
+                lastConfidence = ReviewConfidence.CONFIDENT,
+                lastOutcome = ReviewOutcome.RECALLED_STRONG,
+            )
+        }
+        val progress = lessons.take(12).associate { lesson ->
+            lesson.id to UserProgressRecord(
+                isCompleted = true,
+                bestQuizScore = 3,
+                updatedAtEpochMs = baseNow - 5 * 86_400_000L,
+            )
+        }
+        val activity = StoredActivityData(
+            progress = progress,
+            reviewStates = reviewStates,
+            reviewHistory = denseReviewHistory,
+        )
+        val analytics = computeRetentionAnalytics(
+            lessons = summaries,
+            activity = activity,
+            growthLogs = emptyList(),
+            focusCategoryIds = listOf("digital_intelligence", "money_entrepreneurship"),
+            nowEpochMs = baseNow,
+        )
+        val graph = buildPersonalKnowledgeGraph(
+            categories = catSummaries,
+            lessons = summaries,
+            activity = activity,
+            growthLogs = emptyList(),
+            focusCategoryIds = listOf("digital_intelligence", "money_entrepreneurship"),
+            language = AppLanguage.EN,
+            retentionAnalytics = analytics,
+            nowEpochMs = baseNow,
+        )
+        val recs = computeCrossDomainRecommendations(
+            graph = graph,
+            retentionAnalytics = analytics,
+            focusCategoryIds = listOf("digital_intelligence", "money_entrepreneurship"),
+            language = AppLanguage.EN,
+            limit = 4,
+        )
+        val elapsedMs = System.currentTimeMillis() - startMs
+
+        assertEquals(21, graph.nodes.size)
+        assertEquals(35, graph.connections.size)
+        assertTrue(catalog.microExperiments["en"]!!.size == 21)
+        assertTrue(recs.isNotEmpty())
+        assertTrue("Dense catalog + graph + 200-entry analytics took too long: ${elapsedMs}ms", elapsedMs < 2000L)
     }
 }

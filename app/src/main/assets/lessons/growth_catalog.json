@@ -126,6 +126,27 @@
         "instinctPoint": "Membeli barang sekali pakai berlabel 'eco' padahal barang lama masih bisa dirawat atau diperbaiki.",
         "intentionalTitle": "Kurangi, Rawat & Perbaiki",
         "intentionalPoint": "Prioritaskan perpanjangan umur pakai, perbaikan sederhana, dan pemakaian ulang nyata."
+      },
+      "di_04": {
+        "title": "Tekanan Urgensi vs. Verifikasi Terpisah",
+        "instinctTitle": "Klik Refleks Saat Panik",
+        "instinctPoint": "Mengeklik tautan atau mengirim OTP dari pesan mendesak karena takut akun dibekukan hari ini.",
+        "intentionalTitle": "Jeda & Cek Kanal Resmi",
+        "intentionalPoint": "Menutup pesan tak dikenal, lalu membuka aplikasi resmi atau menelepon nomor tersimpan untuk verifikasi."
+      },
+      "lp_04": {
+        "title": "Ilusi Kefasihan vs. Mengingat Aktif",
+        "instinctTitle": "Baca Ulang Berulang Kali",
+        "instinctPoint": "Menyoroti dan membaca catatan hingga terasa akrab di mata, lalu mengira konsep sudah dikuasai.",
+        "intentionalTitle": "Tutup Catatan & Uji Diri Berjeda",
+        "intentionalPoint": "Menulis ulang gagasan inti dari memori di hari ke-1, ke-3, dan ke-7 untuk membangun jalur ingat tahan lama."
+      },
+      "me_04": {
+        "title": "Angsuran Bulanan Kecil vs. Biaya Total Riil",
+        "instinctTitle": "Fokus Angka Cicilan Ringan",
+        "instinctPoint": "Menilai penawaran BNPL dari cicilan per bulan yang tampak kecil tanpa menjumlahkan biaya layanan.",
+        "intentionalTitle": "Audit Total & Ruang Napas Kas",
+        "intentionalPoint": "Menjumlahkan pokok plus semua biaya, membandingkan daya beli riil, dan menjaga kelonggaran kas bulanan."
       }
     },
     "en": {
@@ -254,6 +275,27 @@
         "instinctPoint": "Buying new 'eco-labeled' items while neglecting simple maintenance or repair of what you own.",
         "intentionalTitle": "Reduce, Maintain & Repair",
         "intentionalPoint": "Prioritize fewer needless purchases, longer item lifespan, and practical repair over labels."
+      },
+      "di_04": {
+        "title": "Urgency Panic vs. Out-of-Band Check",
+        "instinctTitle": "Reflex Tap Under Fear",
+        "instinctPoint": "Following a sudden SMS/email link or sharing a code because the alert threatens an immediate lock.",
+        "intentionalTitle": "Pause & Verify Independently",
+        "intentionalPoint": "Close the unsolicited alert and check account status directly inside the official app or saved contact."
+      },
+      "lp_04": {
+        "title": "Fluency Illusion vs. Active Retrieval",
+        "instinctTitle": "Passive Re-Reading",
+        "instinctPoint": "Highlighting and re-reading notes until every line feels smooth and familiar on the page.",
+        "intentionalTitle": "Blank-Page Recall Across Days",
+        "intentionalPoint": "Close notes, pull key frameworks from memory on Days 1, 3, and 7, and test with concrete examples."
+      },
+      "me_04": {
+        "title": "Small Monthly Slice vs. All-In Real Cost",
+        "instinctTitle": "Monthly Payment Framing",
+        "instinctPoint": "Evaluating BNPL or credit offers solely by whether the first small installment fits today's wallet.",
+        "intentionalTitle": "Total Cost & Cash-Buffer Audit",
+        "intentionalPoint": "Sum all payments and fees against cash price, factor inflation/compounding, and guard monthly margin."
       }
     }
   },
@@ -510,6 +552,48 @@
         ],
         "estimatedMinutes": 3,
         "reflectionPrompt": "Kebiasaan rawat atau pakai ulang mana yang paling realistis dipertahankan?"
+      },
+      {
+        "id": "exp_di_04",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "title": "Latihan Cek Kanal Terpisah 1 Pesan Mendesak",
+        "context": "Pesan tagihan, kurir, atau permintaan mendadak sering memancing klik cepat sebelum berpikir.",
+        "actionSteps": [
+          "Simpan 1 aturan pribadi: pesan berunsur urgensi + tautan login tidak pernah dibuka langsung.",
+          "Cek 1 pesan promo/notifikasi akun terbaru dengan membuka aplikasinya langsung dari layar utama.",
+          "Catat apakah pengirim asli memang tercatat di pusat notifikasi aplikasi resmi tersebut."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Apakah membuka aplikasi resmi langsung terasa lebih tenang dan jelas dibanding mengeklik tautan pesan?"
+      },
+      {
+        "id": "exp_lp_04",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "title": "Uji Halaman Kosong 90 Detik Setelah Belajar",
+        "context": "Catatan yang terasa lancar saat dibaca sering cepat menguap keesokan harinya.",
+        "actionSteps": [
+          "Setelah menyelesaikan 1 topik atau bacaan hari ini, tutup layarnya.",
+          "Tulis 2–3 poin inti dan 1 contoh nyata dari ingatan tanpa mengintip.",
+          "Buka kembali catatan hanya untuk memeriksa bagian mana yang terlewat."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Bagian mana yang Anda kira sudah paham saat membaca, namun sempat tersendat ketika ditulis dari memori?"
+      },
+      {
+        "id": "exp_me_04",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "title": "Hitung Biaya Penuh 1 Penawaran Cicilan / Langganan",
+        "context": "Biaya layanan dan angsuran kecil sering menyamarkan beban total selama 6–12 bulan.",
+        "actionSteps": [
+          "Ambil 1 penawaran cicilan BNPL atau rencana langganan tahunan yang sedang Anda pertimbangkan.",
+          "Kalikan pembayaran bulanan dengan tenor lalu tambahkan semua biaya admin/layanan.",
+          "Bandingkan selisih persennya terhadap harga tunai dan cek apakah masih wajar."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Berapa selisih biaya riil yang baru terlihat setelah seluruh bulan dan biaya admin dijumlahkan?"
       }
     ],
     "en": [
@@ -764,6 +848,48 @@
         ],
         "estimatedMinutes": 3,
         "reflectionPrompt": "Which repair or reuse swap feels easiest to keep every week?"
+      },
+      {
+        "id": "exp_di_04",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "title": "3-Minute Out-of-Band Check on 1 Alert",
+        "context": "Urgent parcel, billing, or account alerts count on reflexive taps before you verify.",
+        "actionSteps": [
+          "Set one firm rule: never tap a login or payment button inside an unexpected urgent message.",
+          "Check your next account or delivery notice by opening the official app directly from your home screen.",
+          "Confirm whether any legitimate alert appears inside the official in-app inbox."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Did checking straight inside the official app clear up the alert calmly without link risk?"
+      },
+      {
+        "id": "exp_lp_04",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "title": "90-Second Blank-Page Recall Check",
+        "context": "Material that reads smoothly often fades unless pulled actively from memory.",
+        "actionSteps": [
+          "Right after finishing one topic or article today, close the screen.",
+          "Write 2–3 core takeaways plus 1 real-life example purely from memory.",
+          "Re-open the source only afterward to spot blind spots."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Which detail felt obvious while reading yet slipped when recalling from a blank page?"
+      },
+      {
+        "id": "exp_me_04",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "title": "All-In Cost Audit on 1 Installment Offer",
+        "context": "Tiny monthly figures obscure admin fees and cumulative cash-flow drag.",
+        "actionSteps": [
+          "Pick 1 BNPL checkout offer or recurring monthly plan you recently noticed.",
+          "Multiply the monthly amount by full months plus every service or admin fee.",
+          "Compare that total against the upfront cash price and your monthly safety margin."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "What hidden fee percentage or monthly margin squeeze appeared once you summed the full term?"
       }
     ]
   },
@@ -1040,6 +1166,52 @@
         "promptsOrOptions": [],
         "idealInsight": "Memproduksi dan mendaur ulang tetap menghabiskan energi serta bahan baku baru; merawat dan memakai barang lama berkali-kali menghindari limbah sejak hulu sekaligus menghemat biaya.",
         "estimatedMinutes": 3
+      },
+      {
+        "id": "think_di_04_phishing",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "kind": "LOGIC_TRAP",
+        "title": "Uji Pesan 'Akun Dibatasi' yang Tampak Sempurna",
+        "context": "Anda menerima email berlogo bank tanpa satu pun kesalahan ejaan, menyebut nama lengkap Anda, dan meminta klik 'Pulihkan Akses' dalam 20 menit karena transaksi mencurigakan.",
+        "prompt": "Indikator mana yang paling membuktikan Anda tidak boleh langsung mengeklik tombol tersebut?",
+        "promptsOrOptions": [
+          "Ejaannya sempurna sehingga pasti berasal dari tim komunikasi resmi bank",
+          "Kombinasi tekanan waktu ekstrem + permintaan membuka tautan login di luar aplikasi resmi adalah ciri utama rekayasa sosial",
+          "Email mencantumkan nama depan Anda sehingga tidak mungkin penipuan",
+          "Mengetuk tombol hanya untuk melihat alamat situs aman dilakukan kapan saja"
+        ],
+        "idealInsight": "Bahasa yang rapi dan nama panggilan bisa disalin atau bocor dari basis data lain. Batas waktu panik + tombol login di pesan adalah pemicu phishing; selalu buka aplikasi bank resmi secara terpisah.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_04_recall",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Menguji Klaim: 'Membaca Ulang 5x Lebih Efektif'",
+        "context": "Dua pelajar punya waktu sama 45 menit: Pelajar A membaca ringkasan 5 kali hingga terasa hafal; Pelajar B membaca 1 kali lalu menguji diri 3 sesi singkat tanpa catatan di hari berbeda.",
+        "prompt": "Pernyataan mana yang paling sesuai bukti psikologi kognitif?",
+        "promptsOrOptions": [
+          "Pelajar A pasti unggul karena mengulang bacaan paling banyak kali dalam sekali duduk",
+          "Pelajar B mempertahankan ingatan lebih kuat karena menggabungkan ingatan aktif (retrieval) dan jeda waktu",
+          "Rasa mudah saat Pelajar A membaca kali kelima membuktikan daya ingat jangka panjangnya sudah maksimal",
+          "Menguji diri sebelum benar-benar hafal justru merusak proses belajar"
+        ],
+        "idealInsight": "Rasa mudah saat membaca ulang adalah ilusi kefasihan. Upaya mengingat aktif secara berjeda menghasilkan retensi dan transfer jauh lebih kokoh.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_me_04_compounding",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Jelaskan Mengapa 'Cicilan 0%' Bisa Tetap Mahal",
+        "context": "Seorang teman berkata, 'Ambil saja cicilan BNPL-nya, bunganya 0% kok, cuma ada biaya admin dan proteksi kecil tiap bulan.'",
+        "prompt": "Tuliskan penjelasan singkat (1–2 kalimat sederhana) bagaimana menghitung biaya nyatanya dan pengaruhnya ke arus kas:",
+        "promptsOrOptions": [],
+        "idealInsight": "Total biaya cicilan mencakup biaya admin, layanan, dan risiko denda—yang sering setara bunga tahunan tinggi—sekaligus mengunci sebagian pendapatan bulan depan sehingga ruang darurat menipis.",
+        "estimatedMinutes": 3
       }
     ],
     "en": [
@@ -1314,6 +1486,52 @@
         "promptsOrOptions": [],
         "idealInsight": "Manufacturing and even recycling consume raw energy and resources; maintaining and repairing what already exists prevents waste upstream and saves cash.",
         "estimatedMinutes": 3
+      },
+      {
+        "id": "think_di_04_phishing",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "kind": "LOGIC_TRAP",
+        "title": "Evaluating a Flawlessly Written Urgent Bank Alert",
+        "context": "You get an email using your real full name, crisp bank branding, zero typos, and a 20-minute deadline to click 'Verify Account Now' or lose card access.",
+        "prompt": "Which judgment is soundest?",
+        "promptsOrOptions": [
+          "Clean grammar guarantees the message came from the bank's security team",
+          "Extreme time pressure paired with a login link in an unsolicited alert demands an independent in-app check",
+          "Using your real full name proves the sender is authenticated",
+          "Opening the link just to preview the login box carries zero risk"
+        ],
+        "idealInsight": "Modern phishing often uses flawless grammar and leaked names. Urgency + embedded login links are classic social-engineering cues—always verify directly inside the official app.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_04_recall",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Testing the Claim: '5 Re-Reads Beats Quick Self-Quizzing'",
+        "context": "With the same 45 total minutes, Learner A re-reads a summary 5 times tonight until it feels effortless; Learner B reads once and self-quizzes briefly across 3 separate days.",
+        "prompt": "Which conclusion matches cognitive psychology findings?",
+        "promptsOrOptions": [
+          "Learner A retains more long-term because re-reading felt much smoother by pass five",
+          "Learner B builds stronger durable recall by combining active retrieval with spaced intervals",
+          "Feeling zero difficulty during reading proves long-term mastery is locked in",
+          "Self-quizzing before feeling fluent weakens memory consolidation"
+        ],
+        "idealInsight": "Effortless re-reading creates the fluency illusion; distributed active recall strengthens memory traces far more reliably.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_me_04_compounding",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Explain Why '0% Installments' Can Still Cost More",
+        "context": "A friend argues: 'Just split it on BNPL—it says 0% interest, only a small monthly platform and admin fee.'",
+        "prompt": "Explain in 1–2 plain sentences how to expose the real cost and cash-flow impact:",
+        "promptsOrOptions": [],
+        "idealInsight": "Admin, platform, and late fees still add a steep effective percentage over the cash price while locking up next month's flexible cash buffer.",
+        "estimatedMinutes": 3
       }
     ]
   },
@@ -1552,6 +1770,45 @@
         "visualCueMetric": "Kurangi • Rawat • Perbaiki",
         "interactiveRevealPrompt": "Ketuk untuk langkah harian",
         "practicalTakeaway": "Sebelum membeli pengganti atau kemasan baru, cek apakah barang lama cukup diperbaiki atau dipakai ulang."
+      },
+      {
+        "id": "disc_out_of_band",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Kecerdasan Digital",
+        "badgeLabel": "Pola Keamanan",
+        "headline": "Jangan Verifikasi di Jalur yang Sama",
+        "coreInsight": "Penipu mengendalikan tautan dan nomor telepon di dalam pesan pancingan; menutup pesan lalu membuka aplikasi resmi langsung memutus kendali mereka.",
+        "visualCueTitle": "Putus Jalur Urgensi",
+        "visualCueMetric": "Pesan Masuk → Tutup → Aplikasi Resmi",
+        "interactiveRevealPrompt": "Ketuk untuk melihat aturan 10 detik anti-phishing",
+        "practicalTakeaway": "Apa pun urgensinya, jangan pernah memasukkan kata sandi atau OTP lewat tautan yang datang tiba-tiba."
+      },
+      {
+        "id": "disc_retrieval_spacing",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Kehidupan & Pengembangan Diri",
+        "badgeLabel": "Ilmu Belajar",
+        "headline": "Usaha Mengingat Mengalahkan Rasa Akrab",
+        "coreInsight": "Sesi singkat berjeda yang memaksa otak memanggil konsep dari nol jauh lebih tahan lama daripada membaca ulang berjam-jam.",
+        "visualCueTitle": "Kurva Retensi Berjeda",
+        "visualCueMetric": "Hari 1 → Hari 3 → Hari 7 (Aktif)",
+        "interactiveRevealPrompt": "Ketuk untuk melihat perbandingan retensi",
+        "practicalTakeaway": "Tutup catatan selama 60 detik setelah belajar dan tuliskan 2 inti terpenting dengan bahasa Anda sendiri."
+      },
+      {
+        "id": "disc_compounding_bnpl",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Uang & Kewirausahaan",
+        "badgeLabel": "Matematika Uang",
+        "headline": "Persentase Kecil Berulang Menentukan Arah",
+        "coreInsight": "Bunga majemuk membesarkan tabungan seiring waktu, tetapi biaya cicilan BNPL dan inflasi diam-diam mengikis daya beli jika diabaikan.",
+        "visualCueTitle": "Audit Biaya Penuh",
+        "visualCueMetric": "Angsuran × Tenor + Biaya Admin",
+        "interactiveRevealPrompt": "Ketuk untuk melihat rumus cepat sebelum cicil",
+        "practicalTakeaway": "Selalu hitung total rupiah yang keluar hingga lunas dan bandingkan langsung dengan harga tunai."
       }
     ],
     "en": [
@@ -1788,6 +2045,45 @@
         "visualCueMetric": "Reduce • Maintain • Repair",
         "interactiveRevealPrompt": "Tap for everyday swap",
         "practicalTakeaway": "Before replacing an everyday item, check whether simple maintenance, repair, or borrowing solves it."
+      },
+      {
+        "id": "disc_out_of_band",
+        "lessonId": "di_04",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Digital Intelligence",
+        "badgeLabel": "Safety Pattern",
+        "headline": "Never Verify Inside the Suspicious Thread",
+        "coreInsight": "Scammers control every link and callback number inside the lure; closing it and opening your official app breaks their leverage instantly.",
+        "visualCueTitle": "Break the Urgency Loop",
+        "visualCueMetric": "Alert → Close → Official App",
+        "interactiveRevealPrompt": "Tap for the 10-second anti-phishing rule",
+        "practicalTakeaway": "Never type a password or read back a one-time code from a link sent inside an unexpected alert."
+      },
+      {
+        "id": "disc_retrieval_spacing",
+        "lessonId": "lp_04",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Life & Personal Development",
+        "badgeLabel": "Learning Science",
+        "headline": "Effortful Recall Beats Smooth Re-Reading",
+        "coreInsight": "Short spaced sessions pulling concepts from blank memory outlast hours of passive highlighting by fighting the fluency illusion.",
+        "visualCueTitle": "Spaced Recall Curve",
+        "visualCueMetric": "Day 1 → Day 3 → Day 7 (Active)",
+        "interactiveRevealPrompt": "Tap to see why spacing works",
+        "practicalTakeaway": "Close the screen for 60 seconds after any lesson and summarize two key takeaways from scratch."
+      },
+      {
+        "id": "disc_compounding_bnpl",
+        "lessonId": "me_04",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Money & Entrepreneurship",
+        "badgeLabel": "Money Math",
+        "headline": "Small Repeating Rates Compound Both Ways",
+        "coreInsight": "Compounding builds savings patiently over years, while stacked BNPL fees and inflation quietly erode real cash flexibility.",
+        "visualCueTitle": "All-In Installment Audit",
+        "visualCueMetric": "Monthly × Term + All Fees",
+        "interactiveRevealPrompt": "Tap for the quick checkout reality check",
+        "practicalTakeaway": "Always sum total cash paid including admin fees and check how combined monthly plans affect your buffer."
       }
     ]
   }

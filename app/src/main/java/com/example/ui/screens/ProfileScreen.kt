@@ -19,16 +19,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
@@ -186,9 +187,12 @@ fun ProfileScreen(
                             shape = RoundedCornerShape(12.dp),
                             color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
                             border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.weight(1f).clickable { onSetDailyGoal(mins) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clickable { onSetDailyGoal(mins) },
                         ) {
-                            Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                            Box(modifier = Modifier.heightIn(min = 48.dp).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                 Text(
                                     fmt1(exp.profileDailyGoalOptionFormat, mins),
                                     style = MaterialTheme.typography.labelMedium,
@@ -268,7 +272,7 @@ fun ProfileScreen(
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProfileStatTile(Icons.Outlined.Lightbulb, MaterialTheme.colorScheme.primary, "$thinkDoneCount", exp.progressThinkCountLabel, Modifier.weight(1f))
-                ProfileStatTile(Icons.Outlined.HelpOutline, MaterialTheme.colorScheme.secondary, "$quizDoneCount", exp.profileQuizStatLabel, Modifier.weight(1f))
+                ProfileStatTile(Icons.AutoMirrored.Outlined.HelpOutline, MaterialTheme.colorScheme.secondary, "$quizDoneCount", exp.profileQuizStatLabel, Modifier.weight(1f))
                 ProfileStatTile(Icons.Outlined.BookmarkBorder, MaterialTheme.colorScheme.primary, "${state.bookmarkCount}", strings.profileBookmarksStatLabel, Modifier.weight(1f))
             }
         }
@@ -285,7 +289,7 @@ fun ProfileScreen(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             CuyaSectionHeader(title = strings.profileQuickActionsTitle)
             QuickLinkCard(Icons.Outlined.BookmarkBorder, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, strings.profileOpenBookmarks, onOpenBookmarks)
-            QuickLinkCard(Icons.Outlined.TrendingUp, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, strings.profileOpenProgress, onOpenProgress)
+            QuickLinkCard(Icons.AutoMirrored.Outlined.TrendingUp, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, strings.profileOpenProgress, onOpenProgress)
             QuickLinkCard(Icons.Outlined.Settings, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary, strings.profileOpenSettings, onOpenSettings)
         }
 
@@ -346,7 +350,7 @@ private fun QuickLinkCard(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onClick() },
     ) {
         Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

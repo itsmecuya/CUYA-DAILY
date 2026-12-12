@@ -4,9 +4,9 @@
 
 | ID | Source | Life Area | Access / Auth | Status | License / Attribution | Integration |
 | --- | --- | --- | --- | --- | --- | --- |
-| `wikipedia` | Wikipedia REST API (`id`/`en`) | All 6 Areas | Public HTTPS, no key | `VERIFIED_FREE` / `ATTRIBUTION_REQUIRED` | CC BY-SA 4.0 (attribution required) | **Implemented (Wave 1)** |
-| `open_library` | Open Library Search API | Books & Reading | Public HTTPS, no key | `FREE_WITH_LIMITS` | Metadata only; verify individual book rights | **Implemented (Wave 1)** |
-| `openalex` | OpenAlex Works API | Science & Research | Public HTTPS, no key (polite pool recommended) | `OPEN_DATA` / `VERIFIED_FREE` | CC0 scholarly metadata | **Implemented (Wave 1)** |
+| `wikipedia` | Wikipedia REST Summary + MediaWiki Search API fallback (`id`/`en`) | All 6 Areas | Public HTTPS, no key | `VERIFIED_FREE` / `ATTRIBUTION_REQUIRED` | CC BY-SA 4.0 (attribution required) | **Implemented (Wave 1 + fallback & 14d cache)** |
+| `open_library` | Open Library Search API | Books & Reading | Public HTTPS, no key | `FREE_WITH_LIMITS` | Metadata only; verify individual book rights | **Implemented (Wave 1 + 14d cache)** |
+| `openalex` | OpenAlex Works API | Science & Research | Public HTTPS, no key (polite pool recommended) | `OPEN_DATA` / `VERIFIED_FREE` | CC0 scholarly metadata | **Implemented (Wave 1 + abstract & DOI HTTPS)** |
 | `wikimedia_commons` | Wikimedia Commons API | Culture, Science, Visuals | Public HTTPS | `ATTRIBUTION_REQUIRED` | Per-file license (CC / Public Domain) | Planned (Wave 2) |
 | `project_gutenberg` | Project Gutenberg / OPDS | Books & Reading | Public catalogs | `PUBLIC_DOMAIN` | US public domain (verify local jurisdiction) | Planned (Wave 2) |
 | `world_bank` | World Bank Indicators API | World, Money, Economics | Public HTTPS, no key | `OPEN_DATA` | CC BY 4.0 (attribution required) | Planned (Wave 2) |

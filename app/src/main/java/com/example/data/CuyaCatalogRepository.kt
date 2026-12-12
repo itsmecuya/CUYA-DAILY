@@ -38,11 +38,25 @@ class CuyaCatalogRepository(context: Context) {
         }.getOrDefault(GrowthCatalogBundle())
     }
 
+    private val categoriesById: Map<String, CategoryMeta> by lazy {
+        categories.associateBy { it.id }
+    }
+
+    private val lessonsById: Map<String, LessonRecord> by lazy {
+        lessons.associateBy { it.id }
+    }
+
+    fun preloadAll() {
+        categoriesById
+        lessonsById
+        growthCatalog
+    }
+
     fun getCategoryMeta(categoryId: String): CategoryMeta? =
-        categories.find { it.id == categoryId }
+        categoriesById[categoryId]
 
     fun getLessonRecord(lessonId: String): LessonRecord? =
-        lessons.find { it.id == lessonId }
+        lessonsById[lessonId]
 
     fun comparisonForLesson(lessonId: String, language: AppLanguage): TopicComparisonSpec? =
         growthCatalog.comparisons[language.code]?.get(lessonId)

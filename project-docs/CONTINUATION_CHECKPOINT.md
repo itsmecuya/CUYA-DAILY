@@ -1,12 +1,66 @@
-# CUYA DAILY — Release Candidate Checkpoint (v1.0.4-practical)
+# CUYA DAILY — Continuation Checkpoint (v1.0.5)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; practical application engine `1.0.4-practical`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.0.5`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
-- **Keputusan Release Candidate**: **READY FOR FIELD QA (Automated: PASS 101/101 | Debug + Previews Compile: PASS | Release Build & Physical Device Visual Render: NOT RUN)**
+- **Status Stage 1 (Content Expansion & Open Knowledge Discovery)**: **PASS (`106/106` JVM unit tests PASS across `12` suites)**
+- **Status Stage 2 (Personalization & Intelligence Refinement)**: **PASS (`109/109` JVM unit tests PASS across `12` suites)**
+- **Status Stage 3 (Privacy, Security & Data Reliability)**: **PASS (`112/112` JVM unit tests PASS across `12` suites)**
+- **Status Stage 4 (Performance & Android Compatibility)**: **PASS (`113/113` JVM unit tests PASS across `12` suites | 0 Kotlin compiler warnings)**
+- **Status Stage 5 (Product Differentiation, Completeness Audit & Final Docs)**: **PASS (`113/113` JVM unit tests PASS across `12` suites | Debug Compile `compile_applet` PASS | `assembleRelease` & live device QA: NOT RUN)**
 
-## Ringkasan Pembaruan Terbaru (`1.0.4-practical`)
+## Ringkasan Pembaruan Terbaru — Stage 5 (`1.0.5`)
+- **Penyelarasan Preview & Audit Loop Produk (`PracticalApplicationPreviews.kt`, `CuyaApp.kt`)**:
+  - Memperbarui ID preview pada `PracticalApplicationPreviews.kt` agar mengacu ke skenario & eksperimen kurasi aktif (`prac_di_family_health_forward`, `opt_sift_gentle_reply`, `exp_crit_sift_pause`, `prac_me_unit_margin_discount`, `prac_td_upskill_program_choice`).
+  - Memastikan seluruh 8 layar sekunder (`Bookmarks`, `Settings`, `LessonDetail`, `ReviewSession`, `KnowledgeMap`, `DecisionSimulator`, `ActionHistory`, dan langkah `Onboarding`) memiliki `BackHandler`, serta `0` placeholder `TODO`/`FIXME`.
+- **Sinkronisasi Dokumentasi Proyek**:
+  - Memperbarui `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `project-docs/FIELD_QA_CHECKLIST.md`, dan `project-docs/CONTINUATION_CHECKPOINT.md` agar akurat terhadap baseline `21` topik, `64` kuis/bahasa, `21` skenario & eksperimen praktis, `35` tautan graf tervalidasi, keamanan SAF `5 MB`, dan eksekusi thread off-UI. (`LICENSE` sengaja tidak disentuh).
+- **Verifikasi Final `v1.0.5`**:
+  - `compile_applet` (Debug compile termasuk Compose `@Preview`): **PASS** (0 peringatan Kotlin).
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`113/113` di `12` suite: `ConnectivityPresentationTest` 8, `ServiceDiagnosticsTest` 3, `AdaptiveReviewEngineTest` 8, `KnowledgeConnectionEngineTest` 7, `MetricsCalculatorTest` 13, `PersonalIntelligenceIntegrityTest` 16, `PracticalApplicationEngineTest` 8, `HybridEcosystemTest` 16, `CatalogIntelligenceTest` 6, `DynamicContentAndKnowledgeTest` 13, `CuyaNavigationPersistenceTest` 9, `HomePersonalizationTest` 6)**.
+
+## Ringkasan Pembaruan Sebelumnya — Stage 4 (`1.0.5-stage4`)
+- **Off-Main-Thread Catalog & Analytics (`CuyaCatalogRepository.kt`, `CuyaViewModel.kt`)**:
+  - Menambahkan peta lookup O(1) lazy (`categoriesById`, `lessonsById`) dan `preloadAll()` pada `CuyaCatalogRepository`, dijalankan pada `Dispatchers.IO` saat inisialisasi ViewModel, serta memindahkan pipeline `combine(preferencesFlow, activityFlow)` (pembangunan grafik pengetahuan & analitik retensi) ke `Dispatchers.Default`.
+- **Optimasi Render Compose & Target Sentuh Aksesibilitas (`KnowledgeMapScreen.kt`, `LearnScreen.kt`, `ProfileScreen.kt`)**:
+  - Meng-hoist `PathEffect.dashPathEffect(...)` di luar `Canvas.onDraw` pada `KnowledgeMapScreen`.
+  - Memperbesar tombol panah carousel (`34.dp` -> `48.dp`) dan `FilterChipPill` (`heightIn(min = 48.dp)`) di `LearnScreen.kt`, serta memastikan opsi target harian & `QuickLinkCard` di `ProfileScreen.kt` memenuhi standar sentuh `>=48dp`.
+- **Kompatibilitas Android & Pembersihan Deprecation (`ActionHistoryScreen.kt`, `ProfileScreen.kt`, `CuyaVisuals.kt`)**:
+  - Mengganti konstruktor usang `Locale("id", "ID")` dengan `Locale.forLanguageTag("id-ID")`, mengadopsi ikon `Icons.AutoMirrored.Outlined.*` untuk dukungan RTL, dan menghapus impor ikon tak terpakai di `CuyaVisuals.kt` sehingga kompilasi Debug menghasilkan **0 peringatan Kotlin**.
+- **Verifikasi Stage 4**: `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` **PASS (`113/113` di `12` suite)**, dengan tambahan uji skala & performa `stage4_catalogGraphAndDenseHistoryAnalyticsScaleFast` di `CatalogIntelligenceTest` (`6/6`).
+
+## Ringkasan Pembaruan Sebelumnya — Stage 3 (`1.0.5-stage3`)
+- **Pembacaan Backup SAF Berbatas RAM (`GoogleEcosystemHelpers.kt`, `ConnectedServicesCard.kt`)**:
+  - Menambahkan `readBoundedBackupUtf8()` untuk membaca aliran input SAF per chunk hingga batas maksimum `5 MB` sebelum decoding JSON, mencegah kehabisan memori bila pengguna memilih berkas besar lewat pemilih dokumen `*/*`.
+- **Sanitasi Skema & Batas Cadangan (`GoogleEcosystemHelpers.kt`, `CuyaViewModel.kt`)**:
+  - Menambahkan `sanitizeBackupEnvelope()` (dipanggil pada `decodeAndValidateBackup()` & `restoreBackup()`) untuk menormalisasi `readerFontScale`, memvalidasi `dailyGoalMinutes`, membatasi `learnerName` & `focusCategoryIds`, menghapus entri kosong/duplikat, serta menjepit skor dan stempel waktu negatif (`schemaVersion = 1` lama tetap kompatibel penuh).
+  - Menjepit rentang skor pada `submitQuizResult()`, dan memperkuat `sanitizeSpreadsheetFormula()` agar menetralkan awalan tab (`\t`), carriage return (`\r`), dan formula `-...` sambil mempertahankan nilai kosong `"-"`.
+- **Transaksi DataStore Tunggal Atomik (`CuyaPreferencesStore.kt`, `CuyaViewModel.kt`)**:
+  - Menambahkan `replaceAllData()` dan `clearActivityAndGrowthLogs()` agar pemulihan cadangan serta penghapusan data privat berjalan atomik dalam satu transaksi `DataStore.edit`.
+- **Verifikasi Stage 3**: `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` **PASS (`112/112` di `12` suite)**, dengan 3 unit test baru pada `HybridEcosystemTest` (`16/16`).
+
+## Ringkasan Pembaruan Sebelumnya — Stage 2 (`1.0.5-stage2`)
+- **Konsistensi Rekomendasi & Pengakuan Aktivitas Praktis (`MetricsCalculator.kt`, `HomeScreen.kt`, `LearnScreen.kt`)**:
+  - Menambahkan parameter opsional `startedLessonIds` pada `pickRecommendedLessons()` dan `computePersonalInsights()`, serta `practicalActivityCount` pada `computePersonalInsights()` tanpa mencampur metrik aplikasi praktis ke skor penguasaan materi.
+  - Topik yang sudah memiliki catatan refleksi, micro-experiment, simulasi keputusan, atau eksperimen terstruktur kini terbaca sebagai `startedLessonIds`, sehingga Home/Explore tidak melaporkan `"0 aktivitas tercatat"` ketika pengguna baru memulai dari jalur praktik.
+- **Anti-Duplikasi Lintas Kartu (`HomeScreen.kt`, `LearnScreen.kt`)**:
+  - Memperluas `selectHomePersonalInsight()` dengan `additionalExcludeIds` agar kartu `TertiaryGrowthSection` tidak mengulang topik yang sedang tampil di `PrimaryFocusCard`, `SecondaryJourneySection`, atau `HomeReviewSpotlightState.DueReady`.
+  - Di `LearnScreen.kt`, **Smart Cross-Domain Next Steps** menyaring topik yang sedang tampil di **Antrean Review & Retensi** bila tersedia alternatif lintas domain lain.
+- **Prioritas Challenge Hub & Kejujuran Salinan AI (`ChallengeScreen.kt`, `AppStrings.kt`)**:
+  - Memprioritaskan eksperimen terstruktur `STARTED`/`COMPLETED` yang menunggu evaluasi serta item yang sesuai `focusCategoryIds` dan `startedLessonIds` pada `nextSuggested` maupun ringkasan `ChallengeFocus.ALL`.
+  - Membersihkan label internal `"Phase 1/3"` / `"Tahap 1/3"` pada `AppStrings.kt` menjadi salinan produk Rp0 offline-first yang jujur bahwa pendamping AI tidak aktif.
+- **Verifikasi Stage 2**: `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` **PASS (`109/109` di `12` suite)**, dengan 3 unit test baru pada `PersonalIntelligenceIntegrityTest` (`16/16`) dan `HomePersonalizationTest` (`6/6`).
+
+## Ringkasan Pembaruan Sebelumnya — Stage 1 (`1.0.5-stage1`)
+- **Ekspansi Konten Kurasi Berdampak Tinggi (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog.kt`, `KnowledgeConnectionEngine.kt`, `ExperienceStrings.kt`)**:
+  - Menambah **3 topik dwibahasa (ID/EN)** untuk menutup celah praktis kritis: `di_04` (*Social Engineering, Phishing & Impersonation Traps*), `lp_04` (*How Learning Sticks: Active Recall, Spacing & Fluency Traps*), dan `me_04` (*Compounding, Inflation & The True Cost of Debt / BNPL*), sehingga katalog kini berisi **21 topik dwibahasa** dengan **64 kuis/bahasa** (seluruh 64/64 kuis memiliki `explanationText` & distribusi indeks `{0: 16, 1: 16, 2: 17, 3: 15}`), **21** set `growth_catalog.json` (`comparisons`, `microExperiments`, `thinkExercises`, `visualDiscoveries`), **21** skenario & **21** eksperimen praktis, serta **35** tautan `KnowledgeConnectionEngine` tervalidasi lintas seluruh 6 domain.
+  - Seluruh 6 URL referensi baru (`CISA`, `FTC`, `OpenStax Psychology 2e`, `WWC Practice Guide`, `OpenStax Principles of Finance`) terverifikasi melalui *web search grounding* (live device HTTP click-check tetap pending di QA lapangan). Menghapus angka hardcoded `"18"` pada `knowledgeMapSubtitle`.
+- **Hardening Open Knowledge Discovery (`OpenKnowledgeRepository.kt`, `OpenKnowledgeExplorerCard.kt`, `OPEN_KNOWLEDGE_SOURCE_REGISTRY.md`)**:
+  - Menambahkan fallback `parseWikipediaSearchApiJson` (`w/api.php`) saat ringkasan Wikipedia mengembalikan `404` atau halaman `disambiguation`, sanitasi tag HTML & entitas, rekonstruksi abstrak pendek & upgrade `http://doi.org|dx.doi.org|openalex.org` -> `https://` pada OpenAlex, deduplikasi hasil, pembacaan respons berbatas `512 KB`, envelope cache **14 hari** dengan batas **40 file** & `clearCache()`, serta pemisahan status kosong yang tenang vs banner galat + tombol Retry dan atribusi/tahun pada UI.
+- **Verifikasi Stage 1**: `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` **PASS (`106/106` di `12` suite)**, termasuk `DynamicContentAndKnowledgeTest` (`13/13`), `CatalogIntelligenceTest` (`5/5`), `KnowledgeConnectionEngineTest` (`7/7`), `PracticalApplicationEngineTest` (`8/8`), dan `AdaptiveReviewEngineTest` (`8/8`).
+
+## Ringkasan Pembaruan Sebelumnya (`1.0.4-practical`)
 - **Everyday Life Intelligence & Practical Application Engine (`PracticalScenariosCatalog.kt`, `PracticalApplicationEngine.kt`)**:
   - **18 Skenario Keputusan & 18 Eksperimen Praktis Dwibahasa** melintasi seluruh **6 domain kehidupan** dan **8 kategori eksperimen**, lengkap dengan fakta vs asumsi vs ketidakpastian, 3 opsi trade-off (manfaat, risiko, jangka pendek/panjang, reversibilitas), hipotesis, durasi, kriteria ukur, hambatan, dan saran tindak lanjut.
   - **Decision Simulator (`DecisionSimulatorScreen.kt`)**: Mengevaluasi keselarasan pilihan terhadap hingga 3 prioritas pribadi (`PriorityAlignmentState`) & toleransi risiko (`RiskToleranceLevel`), catatan kendala nyata, serta peringatan kehati-hatian pada skenario berdampak tinggi.
@@ -46,9 +100,14 @@
 - **Checklist Pengujian Manual**: Tersedia di `project-docs/FIELD_QA_CHECKLIST.md`.
 
 ## Catatan Terbuka Sebelum Rilis Publik
-1. Lakukan uji perangkat fisik untuk alur lengkap `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW` termasuk rotasi layar pada `ReviewSessionScreen`, verifikasi transisi tanggal jatuh tempo lokal, serta uji restore file JSON lama (`v1`) & baru (`reviewStates`).
-2. Lakukan verifikasi klik langsung pada seluruh **29 URL publik + 3 tautan DOI** di jaringan/perangkat nyata saat QA lapangan, dan pertimbangkan pengganti open-access jika ingin seluruh 32 tautan bebas paywall bagi pembaca.
-3. Bangun ulang APK Release (`./gradlew :app:assembleRelease`) saat siap melakukan uji lapangan di perangkat fisik Android 7.0+.
-4. Jika akan dirilis ke Google Play Store, ganti penandatanganan dari `debugConfig` ke production release keystore milik proyek.
+1. Lakukan uji perangkat fisik menggunakan `project-docs/FIELD_QA_CHECKLIST.md` untuk alur lengkap `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW -> APPLY AGAIN`, rotasi layar & tablet split-screen (`>= 600dp` / `>= 720dp`), pencarian Open Knowledge online & airplane mode, serta uji restore SAF (`v1` lama + data lengkap + file >5 MB).
+2. Lakukan verifikasi klik langsung di perangkat nyata pada seluruh tautan referensi (`35` publik + `3` DOI berbayar pada `td_02`, `lp_01`, `lp_02`), dan pertimbangkan pengganti open-access bagi 3 DOI berbayar bila diperlukan.
+3. Bangun APK Release (`./gradlew :app:assembleRelease`) di mesin lokal saat siap melakukan uji perangkat fisik Android 7.0+ (`minSdk 24`).
+4. Ganti penandatanganan rilis dari `debugConfig` ke production release keystore milik proyek sebelum distribusi ke Google Play Store (serta audit opsional R8/ProGuard `isMinifyEnabled`).
 5. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
+
+## Panduan Lanjutan Workspace Berikutnya
+- **Konteks Workspace**: Tidak ada direktori `.git` bawaan di lingkungan impor; anggap `project-docs/CONTINUATION_CHECKPOINT.md` dan `CHANGELOG.md` sebagai sumber catatan historis resmi.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini `113/113` di `12` suite) sebelum memulai perubahan baru.
+- **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, dan kompatibilitas `schemaVersion = 1`.
 

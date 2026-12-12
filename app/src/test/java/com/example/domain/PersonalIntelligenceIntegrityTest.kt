@@ -352,6 +352,48 @@ class PersonalIntelligenceIntegrityTest {
         val spotlight = pickDecisionLabSpotlight(lessons, excludeLessonId = "l1")
         assertEquals("l2", spotlight?.id)
     }
+
+    @Test
+    fun pickRecommendedLessons_treatsStartedLessonIdsAsInProgressEvenBeforeQuiz() {
+        val lessons = listOf(
+            emptyLessons[0].copy(id = "digital_1", categoryId = "digital", isCompleted = false),
+            emptyLessons[1].copy(id = "money_focus", categoryId = "money", isCompleted = false),
+        )
+        val picked = pickRecommendedLessons(
+            lessons = lessons,
+            focusCategoryIds = listOf("money"),
+            language = AppLanguage.EN,
+            limit = 2,
+            startedLessonIds = setOf("digital_1"),
+        )
+
+        assertEquals(listOf("digital_1", "money_focus"), picked.map { it.lesson.id })
+        assertTrue(picked[0].isInProgress)
+        assertTrue(picked[0].reason.contains("started", ignoreCase = true))
+        assertEquals(com.example.model.LessonStage.QUIZ, picked[0].targetStage)
+    }
+
+    @Test
+    fun computePersonalInsights_recognizesPracticalActivityWithoutZeroActivityNotice() {
+        val nowMs = 1_760_000_000_000L
+        val streak = computeStreakSummary(listOf(nowMs), AppLanguage.EN, nowEpochMs = nowMs)
+        val insights = computePersonalInsights(
+            categories = sampleCategories,
+            lessons = emptyLessons,
+            growthLogs = emptyList(),
+            streakSummary = streak,
+            reflectionsCount = 0,
+            language = AppLanguage.EN,
+            activityTimestampsEpochMs = listOf(nowMs),
+            nowEpochMs = nowMs,
+            startedLessonIds = setOf("l1"),
+            practicalActivityCount = 2,
+        )
+
+        assertFalse(insights.any { it.id == "start_exploring" })
+        val finishInsight = insights.firstOrNull { it.id == "finish_started" }
+        assertEquals("l1", finishInsight?.targetLessonId)
+        val nextArea = insights.firstOrNull { it.id == "next_area" }
+        assertEquals("money", nextArea?.targetCategoryId)
+    }
 }
-
-

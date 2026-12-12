@@ -31,6 +31,7 @@ import com.example.domain.localize
 import com.example.i18n.AppStrings
 import com.example.i18n.ExperienceStrings
 import com.example.integrations.CuyaBackupEnvelope
+import com.example.integrations.sanitizeBackupEnvelope
 import com.example.knowledge.OpenKnowledgeRepository
 import com.example.i18n.experienceStringsForLanguage
 import com.example.i18n.stringsForLanguage
@@ -58,14 +59,17 @@ import com.example.model.ThemeMode
 import com.example.model.TopicReviewState
 import com.example.model.UserPreferences
 import com.example.model.UserProgressRecord
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 data class CuyaUiState(
@@ -137,11 +141,16 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                catalog.preloadAll()
+            }
             combine(store.preferencesFlow, store.activityFlow) { prefs, act ->
                 buildUiState(prefs, act, _uiState.value.notice)
-            }.collect { state ->
-                _uiState.value = state
             }
+                .flowOn(Dispatchers.Default)
+                .collect { state ->
+                    _uiState.value = state
+                }
         }
     }
 
@@ -457,13 +466,15 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun submitQuizResult(lessonId: String, score: Int, totalQuestions: Int) {
+        val safeTotal = totalQuestions.coerceAtLeast(0)
+        val safeScore = score.coerceIn(0, safeTotal)
         updateActivity { prev ->
             val current = prev.progress[lessonId] ?: UserProgressRecord()
-            val best = if (current.bestQuizScore == null) score else maxOf(current.bestQuizScore, score)
+            val best = if (current.bestQuizScore == null) safeScore else maxOf(current.bestQuizScore, safeScore)
             val now = System.currentTimeMillis()
             prev.copy(
                 progress = prev.progress + (lessonId to current.copy(bestQuizScore = best, updatedAtEpochMs = now)),
-                history = appendHistory(prev, lessonId, LearningActivityType.QUIZ_COMPLETED, "$score/$totalQuestions", score),
+                history = appendHistory(prev, lessonId, LearningActivityType.QUIZ_COMPLETED, "$safeScore/$safeTotal", safeScore),
             )
         }
     }
@@ -743,15 +754,17 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearAllPrivateData() {
         viewModelScope.launch {
-            store.saveActivity(StoredActivityData())
-            store.updatePreferences { it.copy(growthActionLogs = emptyList()) }
+            store.clearActivityAndGrowthLogs()
         }
     }
 
     fun restoreBackup(envelope: CuyaBackupEnvelope) {
+        val sanitized = sanitizeBackupEnvelope(envelope)
         viewModelScope.launch {
-            store.savePreferences(envelope.preferences.copy(onboardingCompleted = true))
-            store.saveActivity(envelope.activity)
+            store.replaceAllData(
+                preferences = sanitized.preferences.copy(onboardingCompleted = true),
+                activity = sanitized.activity,
+            )
         }
     }
 }

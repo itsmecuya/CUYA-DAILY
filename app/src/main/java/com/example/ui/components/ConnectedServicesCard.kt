@@ -60,6 +60,7 @@ import com.example.integrations.encodeCuyaBackup
 import com.example.integrations.launchCalendarSchedule
 import com.example.integrations.launchGmailDraft
 import com.example.integrations.launchMapsDiscovery
+import com.example.integrations.readBoundedBackupUtf8
 import com.example.model.AppLanguage
 import com.example.ui.CuyaUiState
 import com.example.ui.theme.LocalCuyaColors
@@ -110,8 +111,9 @@ fun ConnectedServicesCard(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val result = runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                .orEmpty()
+            val raw = context.contentResolver.openInputStream(uri)?.use { stream ->
+                readBoundedBackupUtf8(stream).getOrThrow()
+            } ?: error("Unable to open backup file")
             decodeAndValidateBackup(raw).getOrThrow()
         }
         result.onSuccess { envelope ->

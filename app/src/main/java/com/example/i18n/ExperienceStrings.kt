@@ -827,7 +827,7 @@ val IndonesianExperienceStrings = ExperienceStrings(
     ),
     crossDomain = CrossDomainExperienceStrings(
         knowledgeMapTitle = "Peta Pengetahuan & Koneksi",
-        knowledgeMapSubtitle = "Amati bagaimana 18 topik lintas 6 area kehidupan saling terhubung dan berkembang dari aktivitas nyata Anda.",
+        knowledgeMapSubtitle = "Amati bagaimana topik lintas 6 area kehidupan saling terhubung dan berkembang dari aktivitas nyata Anda.",
         knowledgeMapOverviewMode = "Peta Penuh",
         knowledgeMapSubgraphMode = "Fokus Topik",
         knowledgeMapAllDomainsFilter = "Semua Domain",
@@ -1267,7 +1267,7 @@ val EnglishExperienceStrings = ExperienceStrings(
     ),
     crossDomain = CrossDomainExperienceStrings(
         knowledgeMapTitle = "Knowledge Connection Map",
-        knowledgeMapSubtitle = "Explore how 18 topics across 6 life areas reinforce each other and reflect your real local progress.",
+        knowledgeMapSubtitle = "Explore how topics across 6 life areas reinforce each other and reflect your real local progress.",
         knowledgeMapOverviewMode = "Full Map",
         knowledgeMapSubgraphMode = "Topic Focus",
         knowledgeMapAllDomainsFilter = "All Domains",

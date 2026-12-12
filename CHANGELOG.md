@@ -2,6 +2,60 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.0.5] — Product Intelligence & Maturity Upgrade (Stages 1–5 Complete)
+
+### Fixed & Polished — Stage 5 (`PracticalApplicationPreviews.kt`, Documentation & End-to-End Loop Audit)
+- **Compose Preview Alignment (`PracticalApplicationPreviews.kt`)**: Updated sample simulation/option/experiment IDs from deprecated sample names (`prac_di_viral_claim`, `exp_di_sift_pause`, `prac_me_side_hustle_pricing`, `prac_td_career_offer`) to verified curated IDs (`prac_di_family_health_forward`, `opt_sift_gentle_reply`, `exp_crit_sift_pause`, `prac_me_unit_margin_discount`, `prac_td_upskill_program_choice`).
+- **End-to-End Loop & Documentation Sync**: Audited `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW -> APPLY AGAIN` routing and `BackHandler` coverage across all secondary screens (`0` `TODO`/`FIXME` placeholders), and synchronized `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `project-docs/CONTINUATION_CHECKPOINT.md`, and `project-docs/FIELD_QA_CHECKLIST.md`.
+- **Final Verification (`v1.0.5`)**: Debug build & Compose Previews (`compile_applet`) **PASS** (`0` Kotlin compiler warnings); full JVM unit test suite (`./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`) **PASS (`113/113` across `12` suites)**. `assembleRelease` and physical device/emulator rendering **NOT RUN** in container.
+
+## [1.0.5-stage4] — Performance & Android Compatibility Optimization
+
+### Improved — Threading, Compose Efficiency, Accessibility & API Compatibility (`CuyaCatalogRepository.kt`, `CuyaViewModel.kt`, `KnowledgeMapScreen.kt`, `LearnScreen.kt`, `ProfileScreen.kt`, `ActionHistoryScreen.kt`, `CuyaVisuals.kt`)
+- **Off-UI Asset Decoding & Graph Pipeline**: Added lazy O(1) lookup maps (`categoriesById`, `lessonsById`) and `preloadAll()` on `CuyaCatalogRepository` dispatched on `Dispatchers.IO`, and moved the `CuyaViewModel` reactive state combination (knowledge graph, retention analytics, and practical metrics) onto `Dispatchers.Default`.
+- **Compose Canvas & Touch Target Polish**: Hoisted `PathEffect.dashPathEffect` outside `KnowledgeMapScreen` `Canvas` `onDraw`, increased `LearnScreen` carousel buttons and `FilterChipPill` heights to `>=48.dp`, and enforced `heightIn(min = 48.dp)` on `ProfileScreen` goal/quick-link targets.
+- **Zero-Warning Kotlin Compatibility**: Replaced deprecated `Locale("id", "ID")` with `Locale.forLanguageTag("id-ID")`, updated deprecated `ProfileScreen` icons to `Icons.AutoMirrored.Outlined.*`, and removed an unused icon import in `CuyaVisuals.kt`.
+
+### Verified — Stage 4 (`113/113` JVM Unit Tests PASS across `12` Suites, 0 Compiler Warnings)
+- Added `stage4_catalogGraphAndDenseHistoryAnalyticsScaleFast` in `CatalogIntelligenceTest` (`6/6`), verified via `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`.
+
+## [1.0.5-stage3] — Privacy, Security & Data Reliability Hardening
+
+### Hardened — SAF Backup Safety, Sanitization, Atomic DataStore & CSV Escaping (`GoogleEcosystemHelpers.kt`, `ConnectedServicesCard.kt`, `CuyaPreferencesStore.kt`, `CuyaViewModel.kt`)
+- **Bounded SAF Input Stream (`readBoundedBackupUtf8`)**: Enforced the `5 MB` cap while streaming SAF backup files before JSON decoding, protecting low-RAM devices from OOM on oversized selections.
+- **Full Backup Sanitization (`sanitizeBackupEnvelope`)**: Clamped `readerFontScale`, validated `dailyGoalMinutes`, trimmed `learnerName`/notes, deduplicated logs/history/focus tags, removed blank keys/IDs, and clamped out-of-range scores/negative timestamps while keeping legacy `v1` backups compatible.
+- **Atomic DataStore Transactions (`replaceAllData`, `clearActivityAndGrowthLogs`)**: Consolidated `restoreBackup()` and `clearAllPrivateData()` into single-transaction `DataStore.edit` operations and clamped `submitQuizResult()` bounds.
+- **Hardened CSV Export (`sanitizeSpreadsheetFormula`)**: Extended spreadsheet formula neutralization to raw leading `\t`, `\r`, and multi-character `-...` inputs while preserving standalone `"-"` empty scores.
+
+### Verified — Stage 3 (`112/112` JVM Unit Tests PASS across `12` Suites)
+- Added 3 unit tests in `HybridEcosystemTest` (`16/16`) verifying bounded stream reads, backup sanitization/deduplication, and CSV formula escaping via `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`.
+
+## [1.0.5-stage2] — Personalization & Cross-Surface Intelligence Refinement
+
+### Refined — Personalization, Deduplication & Honest Copy (`MetricsCalculator.kt`, `HomeScreen.kt`, `LearnScreen.kt`, `ChallengeScreen.kt`, `AppStrings.kt`)
+- **Practice-Aware Recommendation & Insight Signals (`MetricsCalculator.kt`, `HomeScreen.kt`, `LearnScreen.kt`)**: Added defaulted `startedLessonIds` and `practicalActivityCount` parameters so reflections, micro-experiments, decision simulations, and structured experiments surface started topics cleanly and avoid falsely reporting `0 activities recorded` without mixing practical counts into mastery.
+- **Cross-Surface Non-Collision (`HomeScreen.kt`, `LearnScreen.kt`)**: Extended `selectHomePersonalInsight()` to exclude `nextStep` and `HomeReviewSpotlightState.DueReady` topic IDs alongside `primaryRec`, and filtered visible Review Queue topics out of **Smart Cross-Domain Next Steps** on `LearnScreen` when alternatives exist.
+- **Challenge Hub Prioritization (`ChallengeScreen.kt`)**: Ranked awaiting `STARTED`/`COMPLETED` structured experiments and user-focused/started topics first in the Challenge hero suggestion and `ChallengeFocus.ALL` previews.
+- **Honest Offline-First AI Readiness Copy (`AppStrings.kt`)**: Removed internal roadmap `"Phase 1/3"` / `"Tahap 1/3"` phrasing from `settingsPrivacySection` and `settingsAiCompanion*` in both ID and EN while clearly stating AI remains inactive.
+
+### Verified — Stage 2 (`109/109` JVM Unit Tests PASS across `12` Suites)
+- Added 3 unit tests across `PersonalIntelligenceIntegrityTest` (`16/16`) and `HomePersonalizationTest` (`6/6`), verified via `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`.
+
+## [1.0.5-stage1] — Content Expansion & Open Knowledge Discovery Hardening
+
+### Added & Updated — Curated Bilingual Catalog (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog.kt`, `KnowledgeConnectionEngine.kt`, `ExperienceStrings.kt`)
+- **Expanded Catalog from `18` to `21` Bilingual Topics (preserving all existing IDs)**:
+  - `di_04`: *Social Engineering, Phishing & Impersonation Traps* (Digital Intelligence) grounded in CISA & FTC public guides.
+  - `lp_04`: *How Learning Sticks: Active Recall, Spacing & Fluency Traps* (Life & Personal Development) grounded in OpenStax *Psychology 2e* & IES WWC Practice Guide.
+  - `me_04`: *Compounding, Inflation & The True Cost of Debt / BNPL* (Money & Entrepreneurship) grounded in OpenStax *Principles of Finance*.
+- **Full Cross-Catalog Parity (`21/21` across ID & EN)**: Expanded quizzes to `64` questions per language (all `64/64` with `explanationText` and balanced `{0..3}` answers), `growth_catalog.json` to `21/21/21/21`, `PracticalScenariosCatalog` to `21` scenarios & `21` experiments, and `KnowledgeConnectionEngine` to `35` validated curated relationships across all `6` domains. Removed hardcoded `"18"` from `knowledgeMapSubtitle`.
+
+### Hardened — Open Knowledge Discovery (`OpenKnowledgeRepository.kt`, `OpenKnowledgeExplorerCard.kt`, `OPEN_KNOWLEDGE_SOURCE_REGISTRY.md`)
+- Added `parseWikipediaSearchApiJson` fallback (`w/api.php`) on Wikipedia `404` or `"disambiguation"` responses, HTML tag/entity cleanup, OpenAlex abstract reconstruction + `https://` DOI upgrades, cross-result deduplication, bounded `512 KB` response reads, `14`-day enveloped TTL cache (max `40` files) with backward-compatible legacy reads and `clearCache()`, plus calm empty-state vs error+Retry separation and attribution/year display in `OpenKnowledgeExplorerCard`.
+
+### Verified — Stage 1 (`106/106` JVM Unit Tests PASS across `12` Suites)
+- Expanded `DynamicContentAndKnowledgeTest` (`13` tests) and updated `CatalogIntelligenceTest` (`5`), `KnowledgeConnectionEngineTest` (`7`), `PracticalApplicationEngineTest` (`8`), and `AdaptiveReviewEngineTest` (`8`) to validate all `21` topics, `64` quizzes, `35` graph edges, Open Knowledge parsers/URL sanitizer, and repository cache/offline handling.
+
 ## [1.0.4-practical] — Everyday Life Intelligence & Practical Application Engine
 
 ### Added — Practical Catalog, Decision Simulator & Experiment Engine (`PracticalScenariosCatalog.kt`, `PracticalApplicationEngine.kt`, `LearningModels.kt`)

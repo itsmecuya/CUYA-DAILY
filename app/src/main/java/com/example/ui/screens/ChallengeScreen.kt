@@ -126,7 +126,35 @@ fun ChallengeScreen(
     val quizDoneCount = state.lessons.count { it.bestQuizScore != null }
     val decisionDoneCount = state.lessons.count { it.isDecisionLabCompleted }
 
-    val filteredLessons = remember(state.lessons, decisionFilter) {
+    val focusLessonIds = remember(state.lessons, prefs.focusCategoryIds) {
+        val focusSet = prefs.focusCategoryIds.toSet()
+        state.lessons.filter { it.categoryId in focusSet }.map { it.id }.toSet()
+    }
+    val startedLessonIds = remember(
+        state.savedReflections,
+        prefs.growthActionLogs,
+        state.activity.actionExperiments,
+        state.activity.decisionSimulations,
+    ) {
+        buildSet {
+            state.savedReflections.forEach { add(it.lessonId) }
+            prefs.growthActionLogs.forEach { add(it.lessonId) }
+            state.activity.actionExperiments.values.forEach { record ->
+                CURATED_PRACTICAL_EXPERIMENT_SPECS.find { it.id == record.experimentId }
+                    ?.relatedTopicIds
+                    ?.let(::addAll)
+            }
+            state.activity.decisionSimulations.values.forEach { record ->
+                addAll(record.relatedTopicIds)
+            }
+        }
+    }
+    val priorityLessonIds = remember(focusLessonIds, startedLessonIds) {
+        focusLessonIds + startedLessonIds
+    }
+
+    val filteredLessons = remember(state.lessons, decisionFilter, prefs.focusCategoryIds, startedLessonIds) {
+        val focusSet = prefs.focusCategoryIds.toSet()
         state.lessons.filter { l ->
             when (decisionFilter) {
                 DecisionFilter.PENDING_QUIZ -> l.bestQuizScore == null
@@ -134,21 +162,63 @@ fun ChallengeScreen(
                 DecisionFilter.COMPLETED -> l.bestQuizScore != null && l.isDecisionLabCompleted
                 DecisionFilter.ALL -> true
             }
-        }
+        }.sortedWith(
+            compareBy<com.example.model.LessonSummary>(
+                { if (!it.isDecisionLabCompleted || it.bestQuizScore == null) 0 else 1 },
+                { if (it.id in startedLessonIds) 0 else 1 },
+                { if (it.categoryId in focusSet) 0 else 1 },
+            )
+        )
     }
 
-    val nextSuggested = remember(experiments, exercises, state.lessons, completedLogsByAction, strings.challengeDecisionPending) {
-        val pendingExp = experiments.find { it.id !in completedLogsByAction }
-        if (pendingExp != null) {
-            Triple(pendingExp.title, pendingExp.context) { onChangeFocus(ChallengeFocus.DO) }
-        } else {
-            val pendingThink = exercises.find { it.id !in completedLogsByAction }
-            if (pendingThink != null) {
-                Triple(pendingThink.title, pendingThink.context) { onChangeFocus(ChallengeFocus.THINK) }
+    val practicalExps = remember(prefs.language) {
+        CURATED_PRACTICAL_EXPERIMENT_SPECS.map { it.localize(prefs.language) }
+    }
+
+    val nextSuggested = remember(
+        experiments,
+        exercises,
+        practicalExps,
+        state.lessons,
+        completedLogsByAction,
+        state.activity.actionExperiments,
+        priorityLessonIds,
+        strings.challengeDecisionPending,
+        prefs.language,
+    ) {
+        val awaitingPractical = practicalExps.firstOrNull { spec ->
+            val rec = state.activity.actionExperiments[spec.id]
+            rec != null && (rec.status == ExperimentLifecycleStatus.STARTED || rec.status == ExperimentLifecycleStatus.COMPLETED)
+        }
+        if (awaitingPractical != null) {
+            val subtitle = if (prefs.language == AppLanguage.ID) {
+                "Eksperimen terstruktur aktif — catat hasil atau evaluasi agar siklus aksi tuntas."
             } else {
-                val pendingDec = state.lessons.find { !it.isDecisionLabCompleted }
-                pendingDec?.let {
-                    Triple(it.title, strings.challengeDecisionPending) { onOpenLesson(it.id, LessonStage.DECISION_LAB) }
+                "Active structured experiment — log results or evaluate to close your action loop."
+            }
+            Triple(awaitingPractical.title, subtitle) { onChangeFocus(ChallengeFocus.DO) }
+        } else {
+            val pendingExp = experiments
+                .filter { it.id !in completedLogsByAction }
+                .sortedBy { if (it.lessonId in priorityLessonIds) 0 else 1 }
+                .firstOrNull()
+            if (pendingExp != null) {
+                Triple(pendingExp.title, pendingExp.context) { onChangeFocus(ChallengeFocus.DO) }
+            } else {
+                val pendingThink = exercises
+                    .filter { it.id !in completedLogsByAction }
+                    .sortedBy { if (it.lessonId in priorityLessonIds) 0 else 1 }
+                    .firstOrNull()
+                if (pendingThink != null) {
+                    Triple(pendingThink.title, pendingThink.context) { onChangeFocus(ChallengeFocus.THINK) }
+                } else {
+                    val pendingDec = state.lessons
+                        .filter { !it.isDecisionLabCompleted }
+                        .sortedBy { if (it.id in priorityLessonIds) 0 else 1 }
+                        .firstOrNull()
+                    pendingDec?.let {
+                        Triple(it.title, strings.challengeDecisionPending) { onOpenLesson(it.id, LessonStage.DECISION_LAB) }
+                    }
                 }
             }
         }
@@ -269,7 +339,12 @@ fun ChallengeScreen(
                 }
             }
             val list = if (focus == ChallengeFocus.ALL) {
-                exercises.sortedBy { if (it.id in completedLogsByAction) 1 else 0 }.take(2)
+                exercises.sortedWith(
+                    compareBy<com.example.model.ThinkExerciseSpec>(
+                        { if (it.id in completedLogsByAction) 1 else 0 },
+                        { if (it.lessonId in priorityLessonIds) 0 else 1 },
+                    )
+                ).take(2)
             } else exercises
             list.forEach { exercise ->
                 ThinkExerciseCard(
@@ -328,7 +403,12 @@ fun ChallengeScreen(
                 }
             }
             val list = if (focus == ChallengeFocus.ALL) {
-                experiments.sortedBy { if (it.id in completedLogsByAction) 1 else 0 }.take(2)
+                experiments.sortedWith(
+                    compareBy<com.example.model.MicroExperimentSpec>(
+                        { if (it.id in completedLogsByAction) 1 else 0 },
+                        { if (it.lessonId in priorityLessonIds) 0 else 1 },
+                    )
+                ).take(2)
             } else experiments
             list.forEach { experiment ->
                 MicroExperimentActionCard(
@@ -341,19 +421,22 @@ fun ChallengeScreen(
                 )
             }
 
-            val practicalExps = remember(prefs.language) {
-                CURATED_PRACTICAL_EXPERIMENT_SPECS.map { it.localize(prefs.language) }
-            }
-            val visiblePracticalExps = remember(practicalExps, focus, state.activity.actionExperiments) {
-                val sorted = practicalExps.sortedBy {
-                    when (state.activity.actionExperiments[it.id]?.status) {
-                        ExperimentLifecycleStatus.STARTED -> 0
-                        ExperimentLifecycleStatus.COMPLETED -> 1
-                        ExperimentLifecycleStatus.PLANNED -> 2
-                        null -> 3
-                        else -> 4
-                    }
-                }
+            val focusCatSet = prefs.focusCategoryIds.toSet()
+            val visiblePracticalExps = remember(practicalExps, focus, state.activity.actionExperiments, focusCatSet, priorityLessonIds) {
+                val sorted = practicalExps.sortedWith(
+                    compareBy<com.example.domain.PracticalExperimentSpec>(
+                        {
+                            when (state.activity.actionExperiments[it.id]?.status) {
+                                ExperimentLifecycleStatus.STARTED -> 0
+                                ExperimentLifecycleStatus.COMPLETED -> 1
+                                ExperimentLifecycleStatus.PLANNED -> 2
+                                null -> 3
+                                else -> 4
+                            }
+                        },
+                        { if (it.domainId in focusCatSet || it.relatedTopicIds.any { tid -> tid in priorityLessonIds }) 0 else 1 },
+                    )
+                )
                 if (focus == ChallengeFocus.ALL) sorted.take(2) else sorted
             }
             Surface(

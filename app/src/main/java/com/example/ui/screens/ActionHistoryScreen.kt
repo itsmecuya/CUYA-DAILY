@@ -138,7 +138,7 @@ fun ActionHistoryScreen(
     }
 
     val dateFormatter = remember(lang) {
-        val locale = if (lang == AppLanguage.ID) Locale("id", "ID") else Locale.ENGLISH
+        val locale = if (lang == AppLanguage.ID) Locale.forLanguageTag("id-ID") else Locale.ENGLISH
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
     }
 

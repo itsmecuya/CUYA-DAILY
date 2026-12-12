@@ -166,4 +166,45 @@ class HomePersonalizationTest {
         assertEquals(InsightDataSufficiency.GOOD, goodSelected?.dataSufficiency)
         assertNotEquals("d2", goodSelected?.targetLessonId)
     }
+
+    @Test
+    fun selectHomePersonalInsight_excludesPrimaryNextStepAndReviewSpotlight() {
+        val insights = listOf(
+            com.example.domain.PersonalInsight(
+                id = "retention_due",
+                title = "Review due",
+                detail = "Detail",
+                reason = "Reason",
+                targetLessonId = "d2",
+            ),
+            com.example.domain.PersonalInsight(
+                id = "finish_started",
+                title = "Finish",
+                detail = "Detail",
+                reason = "Reason",
+                targetLessonId = "m1",
+            ),
+            com.example.domain.PersonalInsight(
+                id = "healthy_rhythm",
+                title = "Rhythm",
+                detail = "Detail",
+                reason = "Reason",
+                targetLessonId = null,
+            ),
+        )
+
+        val picked = selectHomePersonalInsight(
+            insights = insights,
+            primaryLessonId = "d1",
+            additionalExcludeIds = setOf("d2", "m1"),
+        )
+        assertEquals("healthy_rhythm", picked?.id)
+
+        val fallback = selectHomePersonalInsight(
+            insights = insights.take(2),
+            primaryLessonId = "d1",
+            additionalExcludeIds = setOf("d2", "m1"),
+        )
+        assertEquals("retention_due", fallback?.id)
+    }
 }

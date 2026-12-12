@@ -318,7 +318,7 @@ class AdaptiveReviewEngineTest {
         val growth = json.decodeFromString<GrowthCatalogBundle>(growthFile.readText())
         val categories = json.decodeFromString<List<CategoryMeta>>(categoriesFile.readText()).associateBy { it.id }
 
-        assertEquals(18, lessons.size)
+        assertEquals(21, lessons.size)
 
         val seenCorrectIndices = mutableSetOf<Int>()
         for (lang in AppLanguage.entries) {

@@ -1,9 +1,9 @@
-# CUYA DAILY — Physical Device Field QA Checklist (RC v1.0.0)
+# CUYA DAILY — Physical Device Field QA Checklist (v1.0.5)
 
 **Artifact under test**
-- File: `app/build/outputs/apk/release/app-release.apk` (`14M`)
+- File: `app/build/outputs/apk/release/app-release.apk` *(pending local `./gradlew :app:assembleRelease` run)*
 - Package ID: `com.aistudio.cuyadaily.qxrptk`
-- Version: `1.0.0` (`versionCode = 1`)
+- Version: `1.0.0` (`versionCode = 1`; milestone `1.0.5`)
 - Min Android: **API 24 (Android 7.0+)** | Target: **API 36**
 - Status di cloud build environment: **NOT RUN** *(tidak ada perangkat fisik/emulator ADB)*
 
@@ -14,10 +14,11 @@ Tandai setiap baris dengan `PASS` / `FAIL` / `SKIP` saat diuji di HP/tablet Anda
 ## 1. Core Navigation
 - [ ] **Onboarding**: Muncul saat instalasi bersih, pilih bahasa/tema/nama, lanjut ke Beranda.
 - [ ] **Home**: Greeting sesuai jam, ringkasan harian bersih (tanpa badge `Online`/`Offline`/`Offline-first`), Hero Mission, Visual Discovery, Streak, 5 Pilar, 6 Life Areas, Quick Reflection.
-- [ ] **Discover / Explore (`LearnScreen`)**: Pencarian topik lokal, filter kategori, tombol bookmark.
-- [ ] **Lesson Detail**: Tab konsep, perbandingan, kuis, **DECIDE / Decision Lab**, **Skenario & Eksperimen Praktis** pada tahap Learn, refleksi, tandai selesai.
+- [ ] **Discover / Explore (`LearnScreen`)**: Pencarian topik lokal di 21 topik (termasuk `di_04`, `lp_04`, `me_04`), filter kategori, tombol bookmark.
+- [ ] **Lesson Detail**: Tab konsep, perbandingan, kuis (64 soal/bahasa), **DECIDE / Decision Lab**, **Skenario & Eksperimen Praktis** pada tahap Learn, refleksi, tandai selesai.
 - [ ] **THINK & DO (`ChallengeScreen`)**: Selesaikan 1 micro-experiment, 1 think exercise, dan uji alur siklus `StructuredExperimentCard` (`Rencanakan` -> `Mulai` -> `Selesai` -> `Evaluasi` / `Sesuaikan`).
-- [ ] **Decision Simulator & Action History (`DecisionSimulatorScreen`, `ActionHistoryScreen`)**: Pilih prioritas (maks 3), toleransi risiko, dan opsi keputusan -> simpan simulasi -> pastikan event muncul di **Riwayat Aksi**; ulangi simpan yang sama persis dan pastikan tidak muncul duplikat; uji filter rentang tanggal/domain/status/topik.
+- [ ] **Decision Simulator & Action History (`DecisionSimulatorScreen`, `ActionHistoryScreen`)**: Uji dari 21 skenario & 21 eksperimen kurasi; pilih prioritas (maks 3), toleransi risiko, dan opsi keputusan -> simpan simulasi -> pastikan event muncul di **Riwayat Aksi**; ulangi simpan yang sama persis dan pastikan tidak muncul duplikat; uji filter rentang tanggal/domain/status/topik.
+- [ ] **Knowledge Map (`KnowledgeMapScreen`)**: Cek 21 node & 35 relasi tervalidasi, filter 6 domain, Focus Subgraph, dan tombol aksi di `TopicInspectorPanel`.
 - [ ] **Progress (`ProgressScreen`)**: Statistik 5 pilar (`0..100%`), heatmap, Mind Map, **Ringkasan & Wawasan Aplikasi Praktis** (terpisah dari penyelesaian/penguasaan topik), **Analisis Aktivitas & Insight**, **7-Day Adventure**, jurnal refleksi.
 - [ ] **Bookmarks, Profile, Settings**: Semua tombol dan perubahan langsung tersimpan.
 

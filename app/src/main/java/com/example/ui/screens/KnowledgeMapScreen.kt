@@ -549,6 +549,7 @@ private fun InteractiveKnowledgeCanvasCard(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(9f, 7f), 0f) }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -596,7 +597,6 @@ private fun InteractiveKnowledgeCanvasCard(
                     }
 
                     val selectedId = selectedNode?.lesson?.id
-                    val dashEffect = PathEffect.dashPathEffect(floatArrayOf(9f, 7f), 0f)
 
                     // Draw inactive background edges softly first, then highlighted edges on top
                     visibleEdges.forEach { conn ->

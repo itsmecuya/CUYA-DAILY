@@ -9,10 +9,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +59,7 @@ import com.example.model.AppLanguage
 import com.example.ui.theme.LocalCuyaColors
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OpenKnowledgeExplorerCard(
     repository: OpenKnowledgeRepository,
@@ -73,12 +77,14 @@ fun OpenKnowledgeExplorerCard(
     var selectedSource by rememberSaveable { mutableStateOf(OpenKnowledgeSource.WIKIPEDIA) }
     var isLoading by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<OpenKnowledgeResult>>(emptyList()) }
+    var emptyMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     fun performSearch() {
         val trimmed = query.trim()
         if (trimmed.isEmpty() || isLoading) return
         isLoading = true
+        emptyMessage = null
         errorMessage = null
         scope.launch {
             val res = repository.search(
@@ -91,15 +97,19 @@ fun OpenKnowledgeExplorerCard(
             res.onSuccess { list ->
                 results = list
                 if (list.isEmpty()) {
-                    errorMessage = if (isId) "Tidak ada hasil ditemukan." else "No results found."
+                    emptyMessage = if (isId) {
+                        "Tidak ada entri yang cocok di ${selectedSource.label} untuk “$trimmed”. Coba kata kunci lebih umum atau sumber lain."
+                    } else {
+                        "No matching entries found in ${selectedSource.label} for “$trimmed”. Try a broader keyword or another source."
+                    }
                 }
             }.onFailure {
                 results = emptyList()
                 errorMessage = if (!onlineEnabled) {
                     if (isId) {
-                        "Eksplorasi online sedang dinonaktifkan di Pengaturan. Hasil cache lokal tetap tersedia jika ada."
+                        "Eksplorasi online sedang dinonaktifkan di Pengaturan. Hasil cache lokal tetap tersedia jika pernah dicari."
                     } else {
-                        "Online exploration is turned off in Settings. Cached local results remain available when present."
+                        "Online exploration is turned off in Settings. Previously cached local results remain available."
                     }
                 } else {
                     resolveContextualActionError(
@@ -164,6 +174,7 @@ fun OpenKnowledgeExplorerCard(
                         selected = selectedSource == source,
                         onClick = { selectedSource = source },
                         label = { Text(source.label, maxLines = 1) },
+                        modifier = Modifier.heightIn(min = 48.dp),
                     )
                 }
             }
@@ -178,7 +189,7 @@ fun OpenKnowledgeExplorerCard(
                     onValueChange = { if (it.length <= 80) query = it },
                     placeholder = {
                         Text(
-                            if (isId) "Cari topik (mis. Fotosintesis)" else "Search topic (e.g. Photosynthesis)",
+                            if (isId) "Cari topik (mis. Bias konfirmasi)" else "Search topic (e.g. Confirmation bias)",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -193,7 +204,9 @@ fun OpenKnowledgeExplorerCard(
                     onClick = ::performSearch,
                     enabled = !isLoading && query.isNotBlank(),
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.testTag("open_knowledge_search_button"),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("open_knowledge_search_button"),
                 ) {
                     if (isLoading) {
                         CircularProgressIndicator(
@@ -202,8 +215,30 @@ fun OpenKnowledgeExplorerCard(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     } else {
-                        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            Icons.Outlined.Search,
+                            contentDescription = if (isId) "Cari pengetahuan terbuka" else "Search open knowledge",
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
+                }
+            }
+
+            if (emptyMessage != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = extra.surfaceTinted,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("open_knowledge_empty_banner"),
+                ) {
+                    Text(
+                        text = emptyMessage.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    )
                 }
             }
 
@@ -227,11 +262,15 @@ fun OpenKnowledgeExplorerCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(
-                            onClick = ::performSearch,
-                            modifier = Modifier.testTag("open_knowledge_retry_button"),
-                        ) {
-                            Text(if (isId) "Coba lagi" else "Retry")
+                        if (onlineEnabled) {
+                            TextButton(
+                                onClick = ::performSearch,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("open_knowledge_retry_button"),
+                            ) {
+                                Text(if (isId) "Coba lagi" else "Retry")
+                            }
                         }
                     }
                 }
@@ -244,9 +283,20 @@ fun OpenKnowledgeExplorerCard(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .clickable {
-                            runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.originalUrl)))
+                            val safeUrl = item.originalUrl.trim()
+                            if (safeUrl.startsWith("https://")) {
+                                val launched = runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)))
+                                }.isSuccess
+                                if (!launched) {
+                                    emptyMessage = if (isId) {
+                                        "Tidak ada peramban yang tersedia untuk membuka tautan sumber."
+                                    } else {
+                                        "No browser is available to open this source link."
+                                    }
+                                }
                             }
                         },
                 ) {
@@ -263,16 +313,16 @@ fun OpenKnowledgeExplorerCard(
                                 text = item.title,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
                                 Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
+                                contentDescription = if (isId) "Buka sumber: ${item.title}" else "Open source: ${item.title}",
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                         if (item.summary.isNotBlank()) {
@@ -284,10 +334,26 @@ fun OpenKnowledgeExplorerCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
+                        val metaLine = buildString {
+                            append(item.attribution)
+                            if (item.year != null) {
+                                append(" • ")
+                                append(item.year)
+                            }
+                        }
+                        if (metaLine.isNotBlank()) {
+                            Text(
+                                text = metaLine,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Spacer(Modifier.height(2.dp))
-                        Row(
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                                 Text(

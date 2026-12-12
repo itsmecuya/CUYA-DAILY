@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.TopicReviewAssessment
 import com.example.domain.TopicReviewStatus
 import com.example.domain.localDayKey
@@ -106,8 +107,34 @@ fun LearnScreen(
         }
     }
 
-    val recommendedLessons = remember(state.lessons, prefs.focusCategoryIds, prefs.language) {
-        pickRecommendedLessons(state.lessons, prefs.focusCategoryIds, prefs.language, limit = 2)
+    val startedLessonIds = remember(
+        state.savedReflections,
+        prefs.growthActionLogs,
+        state.activity.actionExperiments,
+        state.activity.decisionSimulations,
+    ) {
+        buildSet {
+            state.savedReflections.forEach { add(it.lessonId) }
+            prefs.growthActionLogs.forEach { add(it.lessonId) }
+            state.activity.actionExperiments.values.forEach { record ->
+                CURATED_PRACTICAL_EXPERIMENT_SPECS.find { it.id == record.experimentId }
+                    ?.relatedTopicIds
+                    ?.let(::addAll)
+            }
+            state.activity.decisionSimulations.values.forEach { record ->
+                addAll(record.relatedTopicIds)
+            }
+        }
+    }
+
+    val recommendedLessons = remember(state.lessons, prefs.focusCategoryIds, prefs.language, startedLessonIds) {
+        pickRecommendedLessons(
+            lessons = state.lessons,
+            focusCategoryIds = prefs.focusCategoryIds,
+            language = prefs.language,
+            limit = 2,
+            startedLessonIds = startedLessonIds,
+        )
     }
 
     val isUnfiltered = normalizedQuery.isEmpty() && selectedCategoryId == null
@@ -274,13 +301,13 @@ fun LearnScreen(
                                 )
                                 IconButton(
                                     onClick = { deckIndex = (deckIndex - 1 + discoveries.size) % discoveries.size },
-                                    modifier = Modifier.size(34.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(Icons.Outlined.ChevronLeft, contentDescription = "Previous discovery")
                                 }
                                 IconButton(
                                     onClick = { deckIndex = (deckIndex + 1) % discoveries.size },
-                                    modifier = Modifier.size(34.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(Icons.Outlined.ChevronRight, contentDescription = "Next discovery")
                                 }
@@ -296,7 +323,13 @@ fun LearnScreen(
             }
 
             // Cross-Domain Smart Recommendations & Knowledge Map Shortcut
-            val crossDomainRecs = state.crossDomainRecommendations
+            val visibleReviewIds = remember(visibleQueue) {
+                visibleQueue.map { it.lesson.id }.toSet()
+            }
+            val crossDomainRecs = remember(state.crossDomainRecommendations, visibleReviewIds) {
+                val distinct = state.crossDomainRecommendations.filter { it.lesson.id !in visibleReviewIds }
+                if (distinct.isNotEmpty()) distinct else state.crossDomainRecommendations
+            }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CuyaSectionHeader(
                     title = if (crossDomainRecs.isNotEmpty()) exp.crossDomain.learnCrossDomainTitle else exp.exploreRecommendedHeader,
@@ -432,15 +465,23 @@ internal fun FilterChipPill(
         shape = CircleShape,
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.clickable { onClick() },
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable { onClick() },
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            maxLines = 1,
-        )
+        androidx.compose.foundation.layout.Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
 }
 

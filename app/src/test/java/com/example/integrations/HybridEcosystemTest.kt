@@ -271,4 +271,89 @@ class HybridEcosystemTest {
             buildMapsWebUrl("museum sains"),
         )
     }
+
+    @Test
+    fun readBoundedBackupUtf8_enforcesLimitAndReadsWithinCap() {
+        val okBytes = "hello-backup".toByteArray(Charsets.UTF_8)
+        val okRes = readBoundedBackupUtf8(okBytes.inputStream(), maxBytes = 64)
+        assertTrue(okRes.isSuccess)
+        assertEquals("hello-backup", okRes.getOrThrow())
+
+        val tooBig = ByteArray(100) { 'x'.code.toByte() }
+        val failRes = readBoundedBackupUtf8(tooBig.inputStream(), maxBytes = 50)
+        assertTrue(failRes.isFailure)
+    }
+
+    @Test
+    fun backupSanitizer_clampsOutOfBoundsPreferencesAndDeduplicatesActivity() {
+        val raw = """
+            {
+              "app": "CUYA DAILY",
+              "schemaVersion": 1,
+              "exportedAtEpochMs": 1000,
+              "preferences": {
+                "readerFontScale": 99.0,
+                "dailyGoalMinutes": 999,
+                "learnerName": "   VeryLongLearnerNameExceedingTwentyEightCharacters   ",
+                "focusCategoryIds": ["digital_intelligence", "digital_intelligence", "money_entrepreneurship", "science_technology", "extra"],
+                "growthActionLogs": [
+                  {"actionId": "exp_1", "pillar": "DO", "lessonId": "di_01", "timestampEpochMs": -50, "note": "first"},
+                  {"actionId": "exp_1", "pillar": "DO", "lessonId": "di_01", "timestampEpochMs": 200, "note": "dup"},
+                  {"actionId": "", "pillar": "DO", "lessonId": "di_01", "timestampEpochMs": 300, "note": "blank"}
+                ]
+              },
+              "activity": {
+                "progress": {
+                  "": {"isCompleted": true},
+                  "di_01": {"isCompleted": true, "bestQuizScore": -3, "updatedAtEpochMs": -100}
+                },
+                "bookmarks": {"": 10, "di_01": -5},
+                "reviewStates": {
+                  "di_01": {"lessonId": "di_01", "intervalDays": -2, "lastScorePercent": 150, "reviewCount": -1}
+                }
+              }
+            }
+        """.trimIndent()
+
+        val decoded = decodeAndValidateBackup(raw)
+        assertTrue(decoded.isSuccess)
+        val env = decoded.getOrThrow()
+        assertEquals(com.example.model.PrefLimits.MAX_FONT_SCALE, env.preferences.readerFontScale, 0.001f)
+        assertEquals(com.example.model.PrefLimits.DEFAULT_DAILY_GOAL_MINUTES, env.preferences.dailyGoalMinutes)
+        assertTrue(env.preferences.learnerName.length <= 28)
+        assertEquals(listOf("digital_intelligence", "money_entrepreneurship", "science_technology"), env.preferences.focusCategoryIds)
+        assertEquals(1, env.preferences.growthActionLogs.size)
+        assertEquals(0L, env.preferences.growthActionLogs.first().timestampEpochMs)
+
+        assertFalse(env.activity.progress.containsKey(""))
+        assertEquals(0, env.activity.progress["di_01"]?.bestQuizScore)
+        assertEquals(0L, env.activity.progress["di_01"]?.updatedAtEpochMs)
+        assertEquals(0L, env.activity.bookmarks["di_01"])
+        assertEquals(0, env.activity.reviewStates["di_01"]?.intervalDays)
+        assertEquals(100, env.activity.reviewStates["di_01"]?.lastScorePercent)
+        assertEquals(0, env.activity.reviewStates["di_01"]?.reviewCount)
+    }
+
+    @Test
+    fun csvReport_neutralizesMinusAndTabFormulasWhilePreservingDashEmptyScore() {
+        val lessons = listOf(
+            LessonSummary(
+                id = "l3",
+                categoryId = "digital_intelligence",
+                categoryTitle = "-1+1",
+                title = "\tCMD",
+                summaryIntro = "",
+                estimatedMinutes = 4,
+                isCompleted = false,
+                isBookmarked = false,
+                bestQuizScore = null,
+                totalQuizQuestions = 3,
+                isDecisionLabCompleted = false,
+            )
+        )
+        val csv = buildProgressCsvReport(lessons, AppLanguage.EN, exportedAtEpochMs = 0L)
+        assertTrue(csv.contains("'-1+1"))
+        assertTrue(csv.contains("'\tCMD"))
+        assertTrue(csv.contains(",-,3,Pending,"))
+    }
 }

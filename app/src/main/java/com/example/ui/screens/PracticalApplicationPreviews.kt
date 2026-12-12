@@ -42,14 +42,14 @@ private fun previewPracticalUiState(empty: Boolean = false): CuyaUiState {
     } else {
         StoredActivityData(
             decisionSimulations = mapOf(
-                "prac_di_viral_claim" to DecisionSimulationRecord(
-                    scenarioId = "prac_di_viral_claim",
+                "prac_di_family_health_forward" to DecisionSimulationRecord(
+                    scenarioId = "prac_di_family_health_forward",
                     domainId = "digital_intelligence",
-                    relatedTopicIds = listOf("di_01"),
+                    relatedTopicIds = listOf("di_01", "st_01", "lp_03"),
                     identifiedProblem = "Perlu memverifikasi klaim viral sebelum meneruskan ke grup keluarga.",
                     selectedPriorities = listOf(PracticalPriorityKeys.EVIDENCE, PracticalPriorityKeys.TRUST_RELATIONSHIP),
                     riskTolerance = RiskToleranceLevel.CAUTIOUS,
-                    selectedOptionId = "opt_sift_2_min",
+                    selectedOptionId = "opt_sift_gentle_reply",
                     reasoningNote = "Menahan 2 menit menjaga akurasi tanpa mempermalukan pengirim.",
                     reflectionNote = "SIFT membantu mencegah informasi menyesatkan menyebar.",
                     unresolvedTradeOffsAck = true,
@@ -57,8 +57,8 @@ private fun previewPracticalUiState(empty: Boolean = false): CuyaUiState {
                 ),
             ),
             actionExperiments = mapOf(
-                "exp_di_sift_pause" to ActionExperimentRecord(
-                    experimentId = "exp_di_sift_pause",
+                "exp_crit_sift_pause" to ActionExperimentRecord(
+                    experimentId = "exp_crit_sift_pause",
                     domainId = "digital_intelligence",
                     relatedLessonIds = listOf("di_01"),
                     category = ExperimentCategory.CRITICAL_THINKING,
@@ -78,7 +78,7 @@ private fun previewPracticalUiState(empty: Boolean = false): CuyaUiState {
                     id = 2L,
                     domainId = "digital_intelligence",
                     topicIds = listOf("di_01"),
-                    entityId = "exp_di_sift_pause",
+                    entityId = "exp_crit_sift_pause",
                     eventType = ActionHistoryEventType.EXPERIMENT_EVALUATED,
                     title = "Jeda Verifikasi SIFT 60 Detik",
                     summary = "Berhasil menahan 2 pesan berantai sebelum meneruskan.",
@@ -121,7 +121,7 @@ private fun DecisionSimulatorCompactLightPreview() {
     CuyaTheme(darkTheme = false) {
         DecisionSimulatorScreen(
             state = previewPracticalUiState(),
-            initialScenarioId = "prac_di_viral_claim",
+            initialScenarioId = "prac_di_family_health_forward",
             onBack = {},
             onSaveSimulation = { _, _, _, _, _, _, _, _ -> },
             onTransitionExperiment = previewNoOpTransition,
@@ -138,7 +138,7 @@ private fun DecisionSimulatorCompactDarkPreview() {
     CuyaTheme(darkTheme = true) {
         DecisionSimulatorScreen(
             state = previewPracticalUiState(),
-            initialScenarioId = "prac_me_side_hustle_pricing",
+            initialScenarioId = "prac_me_unit_margin_discount",
             onBack = {},
             onSaveSimulation = { _, _, _, _, _, _, _, _ -> },
             onTransitionExperiment = previewNoOpTransition,
@@ -155,7 +155,7 @@ private fun DecisionSimulatorExpandedPreview() {
     CuyaTheme(darkTheme = false) {
         DecisionSimulatorScreen(
             state = previewPracticalUiState(),
-            initialScenarioId = "prac_td_career_offer",
+            initialScenarioId = "prac_td_upskill_program_choice",
             onBack = {},
             onSaveSimulation = { _, _, _, _, _, _, _, _ -> },
             onTransitionExperiment = previewNoOpTransition,
@@ -172,7 +172,7 @@ private fun DecisionSimulatorNarrowLargeFontPreview() {
     CuyaTheme(darkTheme = false) {
         DecisionSimulatorScreen(
             state = previewPracticalUiState(),
-            initialScenarioId = "prac_di_viral_claim",
+            initialScenarioId = "prac_di_family_health_forward",
             onBack = {},
             onSaveSimulation = { _, _, _, _, _, _, _, _ -> },
             onTransitionExperiment = previewNoOpTransition,

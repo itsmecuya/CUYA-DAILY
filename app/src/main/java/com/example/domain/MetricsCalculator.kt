@@ -133,6 +133,7 @@ fun pickRecommendedLessons(
     focusCategoryIds: List<String>,
     language: AppLanguage,
     limit: Int = 2,
+    startedLessonIds: Set<String> = emptySet(),
 ): List<RecommendedLesson> {
     if (lessons.isEmpty() || limit <= 0) return emptyList()
     val isId = language == AppLanguage.ID
@@ -141,15 +142,22 @@ fun pickRecommendedLessons(
     val allCompleted = uncompleted.isEmpty()
     val pool = if (allCompleted) lessons else uncompleted
 
+    fun isStarted(lesson: LessonSummary): Boolean =
+        !lesson.isCompleted && (
+            lesson.bestQuizScore != null ||
+                lesson.isDecisionLabCompleted ||
+                lesson.id in startedLessonIds
+            )
+
     val ranked = pool.sortedWith(
         compareBy<LessonSummary>(
-            { if (!it.isCompleted && (it.bestQuizScore != null || it.isDecisionLabCompleted)) 0 else 1 },
+            { if (isStarted(it)) 0 else 1 },
             { if (it.categoryId in focusSet) 0 else 1 },
         )
     )
 
     return ranked.take(limit).map { lesson ->
-        val inProgress = !lesson.isCompleted && (lesson.bestQuizScore != null || lesson.isDecisionLabCompleted)
+        val inProgress = isStarted(lesson)
         val stage = when {
             inProgress && lesson.bestQuizScore == null -> com.example.model.LessonStage.QUIZ
             inProgress && !lesson.isDecisionLabCompleted -> com.example.model.LessonStage.DECISION_LAB
@@ -591,6 +599,8 @@ fun computePersonalInsights(
     weakReviewCount: Int = 0,
     dueReviewTopicId: String? = null,
     dueReviewTopicTitle: String? = null,
+    startedLessonIds: Set<String> = emptySet(),
+    practicalActivityCount: Int = 0,
 ): List<PersonalInsight> {
     val isId = language == AppLanguage.ID
     val insights = mutableListOf<PersonalInsight>()
@@ -598,7 +608,7 @@ fun computePersonalInsights(
     val completedLessons = lessons.count { it.isCompleted }
     val decisionDone = lessons.count { it.isDecisionLabCompleted }
     val quizDone = lessons.count { it.bestQuizScore != null }
-    val totalEvents = completedLessons + decisionDone + quizDone + growthLogs.size + reflectionsCount
+    val totalEvents = completedLessons + decisionDone + quizDone + growthLogs.size + reflectionsCount + practicalActivityCount.coerceAtLeast(0)
     val hasAnyActivity = totalEvents > 0
 
     if (!hasAnyActivity) {
@@ -662,8 +672,14 @@ fun computePersonalInsights(
         )
     }
 
-    // 1. Unfinished started activity (quiz or Decision Lab attempted, lesson not yet marked complete)
-    val unfinished = lessons.firstOrNull { !it.isCompleted && (it.bestQuizScore != null || it.isDecisionLabCompleted) }
+    // 1. Unfinished started activity (quiz, Decision Lab, reflection, or practical action attempted)
+    val unfinished = lessons.firstOrNull {
+        !it.isCompleted && (
+            it.bestQuizScore != null ||
+                it.isDecisionLabCompleted ||
+                it.id in startedLessonIds
+            )
+    }
     if (unfinished != null) {
         insights.add(
             PersonalInsight(
@@ -687,7 +703,10 @@ fun computePersonalInsights(
     val categoryActivity = categories.map { cat ->
         val catLessons = lessons.filter { it.categoryId == cat.id }
         val score = catLessons.sumOf {
-            (if (it.isCompleted) 3 else 0) + (if (it.bestQuizScore != null) 1 else 0) + (if (it.isDecisionLabCompleted) 1 else 0)
+            (if (it.isCompleted) 3 else 0) +
+                (if (it.bestQuizScore != null) 1 else 0) +
+                (if (it.isDecisionLabCompleted) 1 else 0) +
+                (if (!it.isCompleted && it.id in startedLessonIds) 1 else 0)
         }
         Triple(cat, score, catLessons.count { it.isCompleted })
     }
