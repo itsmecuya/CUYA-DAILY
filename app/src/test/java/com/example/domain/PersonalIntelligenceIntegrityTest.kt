@@ -262,4 +262,96 @@ class PersonalIntelligenceIntegrityTest {
         }
         assertEquals(1, localDayKey(wibAfter.timeInMillis, wibTz) - localDayKey(wibBefore.timeInMillis, wibTz))
     }
+
+    @Test
+    fun nextLoopTopics_prioritizesUncompletedCrossDisciplinaryAndExcludesCurrent() {
+        val lessons = listOf(
+            emptyLessons[0].copy(id = "d1", categoryId = "digital", isCompleted = false),
+            emptyLessons[0].copy(id = "d2", categoryId = "digital", isCompleted = false),
+            emptyLessons[1].copy(id = "m1", categoryId = "money", isCompleted = false),
+            emptyLessons[1].copy(id = "s1", categoryId = "science", isCompleted = true),
+            emptyLessons[1].copy(id = "h1", categoryId = "health", isCompleted = false),
+        )
+
+        val picked = computeNextLoopTopics(
+            currentLessonId = "d1",
+            currentCategoryId = "digital",
+            allLessons = lessons,
+            limit = 2,
+        )
+
+        assertEquals(2, picked.size)
+        assertFalse(picked.any { it.id == "d1" })
+        assertEquals(listOf("m1", "h1"), picked.map { it.id })
+    }
+
+    @Test
+    fun nextLoopTopics_fallsBackToSameCategoryThenCompletedWhenNeeded() {
+        val lessons = listOf(
+            emptyLessons[0].copy(id = "d1", categoryId = "digital", isCompleted = true),
+            emptyLessons[0].copy(id = "d2", categoryId = "digital", isCompleted = false),
+            emptyLessons[1].copy(id = "m1", categoryId = "money", isCompleted = true),
+        )
+
+        val picked = computeNextLoopTopics(
+            currentLessonId = "d1",
+            currentCategoryId = "digital",
+            allLessons = lessons,
+            limit = 2,
+        )
+
+        assertEquals(listOf("d2", "m1"), picked.map { it.id })
+    }
+
+    @Test
+    fun nextLoopTopics_handlesEmptySingleAndZeroLimitSafely() {
+        assertTrue(computeNextLoopTopics("d1", "digital", emptyList(), limit = 2).isEmpty())
+        assertTrue(computeNextLoopTopics("l1", "digital", listOf(emptyLessons[0]), limit = 2).isEmpty())
+        assertTrue(computeNextLoopTopics("l1", "digital", emptyLessons, limit = 0).isEmpty())
+    }
+
+    @Test
+    fun pickRecommendedLessons_prioritizesInProgressThenFocusAndExplainsWhy() {
+        val lessons = listOf(
+            emptyLessons[0].copy(id = "done", categoryId = "money", isCompleted = true),
+            emptyLessons[0].copy(id = "new_other", categoryId = "science", isCompleted = false),
+            emptyLessons[1].copy(id = "focus_new", categoryId = "money", isCompleted = false),
+            emptyLessons[0].copy(id = "started", categoryId = "digital", isCompleted = false, bestQuizScore = 2, isDecisionLabCompleted = false),
+        )
+
+        val picked = pickRecommendedLessons(
+            lessons = lessons,
+            focusCategoryIds = listOf("money"),
+            language = AppLanguage.ID,
+            limit = 2,
+        )
+
+        assertEquals(listOf("started", "focus_new"), picked.map { it.lesson.id })
+        assertEquals(com.example.model.LessonStage.DECISION_LAB, picked[0].targetStage)
+        assertTrue(picked[0].isInProgress)
+        assertTrue(picked[0].reason.contains("dimulai", ignoreCase = true))
+        assertTrue(picked[1].reason.contains("fokus", ignoreCase = true))
+        assertFalse(picked.any { it.lesson.id == "done" })
+    }
+
+    @Test
+    fun pickRecommendedLessons_allCompletedFallsBackToHonestReviewReason() {
+        val doneLessons = emptyLessons.map { it.copy(isCompleted = true) }
+        val picked = pickRecommendedLessons(doneLessons, emptyList(), AppLanguage.EN, limit = 1)
+        assertEquals(1, picked.size)
+        assertFalse(picked.first().isInProgress)
+        assertTrue(picked.first().reason.contains("review", ignoreCase = true))
+    }
+
+    @Test
+    fun pickDecisionLabSpotlight_excludesMainContinueLessonWhenAlternativeExists() {
+        val lessons = listOf(
+            emptyLessons[0].copy(id = "l1", isDecisionLabCompleted = false),
+            emptyLessons[1].copy(id = "l2", isDecisionLabCompleted = false),
+        )
+        val spotlight = pickDecisionLabSpotlight(lessons, excludeLessonId = "l1")
+        assertEquals("l2", spotlight?.id)
+    }
 }
+
+

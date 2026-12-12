@@ -53,8 +53,9 @@ import com.example.domain.localDayKey
 import com.example.domain.mergeActivityTimestamps
 import com.example.domain.pickDailyInsight
 import com.example.domain.pickDailyVisualDiscovery
-import com.example.domain.pickMissionLesson
+import com.example.domain.pickDecisionLabSpotlight
 import com.example.domain.pickPrimaryGrowthMission
+import com.example.domain.pickRecommendedLessons
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
 import com.example.i18n.greetingByHour
@@ -130,26 +131,16 @@ fun HomeScreen(
 
     val dailyDiscovery = remember(discoveries, nowMs) { pickDailyVisualDiscovery(discoveries, nowMs) }
     val dailyInsight = remember(state.dailyInsights, nowMs) { pickDailyInsight(state.dailyInsights, nowMs) }
-    val continuePick = remember(state.lessons) { pickMissionLesson(state.lessons) }
-
-    val decisionSpotlight = remember(state.lessons, continuePick) {
-        val excludeId = continuePick?.first?.id
-        state.lessons.find { !it.isDecisionLabCompleted && it.id != excludeId }
-            ?: state.lessons.find { !it.isDecisionLabCompleted }
-            ?: state.lessons.find { it.id != excludeId }
-            ?: state.lessons.firstOrNull()
+    val continueRec = remember(state.lessons, prefs.focusCategoryIds, prefs.language) {
+        pickRecommendedLessons(state.lessons, prefs.focusCategoryIds, prefs.language, limit = 1).firstOrNull()
     }
 
-    val continueStage = remember(continuePick) {
-        val pair = continuePick ?: return@remember LessonStage.LEARN
-        val l = pair.first
-        when {
-            l.bestQuizScore == null && pair.second -> LessonStage.QUIZ
-            !l.isDecisionLabCompleted && l.bestQuizScore != null -> LessonStage.DECISION_LAB
-            l.isDecisionLabCompleted && !l.isCompleted -> LessonStage.REFLECT
-            else -> LessonStage.LEARN
-        }
+    val decisionSpotlight = remember(state.lessons, continueRec) {
+        pickDecisionLabSpotlight(state.lessons, excludeLessonId = continueRec?.lesson?.id)
     }
+
+    val continueStage = continueRec?.targetStage ?: LessonStage.LEARN
+    val quickReflectionTargetTitle = activeMission?.title ?: continueRec?.lesson?.title
 
     val unlockedCount = achievements.count { it.isUnlocked }
     val greeting = greetingByHour(exp, hour, prefs.learnerName)
@@ -293,7 +284,7 @@ fun HomeScreen(
         }
 
         // Continue Journey Card
-        if (continuePick != null) {
+        if (continueRec != null) {
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -307,10 +298,16 @@ fun HomeScreen(
                         Text(exp.homeContinueTitle.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(continuePick.first.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(continueRec.lesson.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        continueRec.reason,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        continuePick.first.summaryIntro,
+                        continueRec.lesson.summaryIntro,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -324,17 +321,17 @@ fun HomeScreen(
                     ) {
                         Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                             Text(
-                                continuePick.first.categoryTitle,
+                                continueRec.lesson.categoryTitle,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
                         Button(
-                            onClick = { onOpenLesson(continuePick.first.id, continueStage) },
+                            onClick = { onOpenLesson(continueRec.lesson.id, continueStage) },
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text(if (continuePick.second) strings.homeContinueLessonAction else strings.homeStartLessonAction)
+                            Text(if (continueRec.isInProgress) strings.homeContinueLessonAction else strings.homeStartLessonAction)
                             Spacer(Modifier.width(4.dp))
                             Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
                         }
@@ -358,6 +355,20 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(exp.homeQuickReflectSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!quickReflectionTargetTitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = if (prefs.language == com.example.model.AppLanguage.ID) {
+                            "Topik terkait: $quickReflectionTargetTitle"
+                        } else {
+                            "Linked topic: $quickReflectionTargetTitle"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = quickReflection,
@@ -396,8 +407,8 @@ fun HomeScreen(
                     Button(
                         enabled = quickReflection.isNotBlank(),
                         onClick = {
-                            val targetId = activeMission?.linkedLessonId ?: continuePick?.first?.id ?: return@Button
-                            val targetTitle = activeMission?.title ?: continuePick?.first?.title ?: strings.appName
+                            val targetId = activeMission?.linkedLessonId ?: continueRec?.lesson?.id ?: return@Button
+                            val targetTitle = activeMission?.title ?: continueRec?.lesson?.title ?: strings.appName
                             onSaveReflection(targetId, quickReflection)
                             quickReflection = ""
                             quickReflectionSavedTitle = targetTitle

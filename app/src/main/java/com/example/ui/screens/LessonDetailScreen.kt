@@ -65,8 +65,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CuyaCatalogRepository
+import com.example.domain.computeNextLoopTopics
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
+import com.example.model.AppLanguage
+import com.example.model.ChallengeFocus
 import com.example.model.GrowthPillar
 import com.example.model.LessonDetailModel
 import com.example.model.LessonStage
@@ -97,6 +100,8 @@ fun LessonDetailScreen(
     onSaveReflection: (String, String) -> Unit,
     onMarkCompleted: (String) -> Unit,
     onShowNotice: (String) -> Unit,
+    onOpenLesson: ((String, LessonStage) -> Unit)? = null,
+    onOpenChallenge: ((ChallengeFocus) -> Unit)? = null,
 ) {
     BackHandler { onBack() }
 
@@ -739,6 +744,110 @@ fun LessonDetailScreen(
                             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(if (detail.isCompleted) strings.lessonAlreadyCompleted else strings.lessonMarkCompleted)
+                        }
+                    }
+                }
+
+                // Closed CUYA Growth Loop: GROW -> DO / DISCOVER AGAIN
+                val isId = prefs.language == AppLanguage.ID
+                val nextTopics = remember(detail.id, detail.categoryId, state.lessons) {
+                    computeNextLoopTopics(detail.id, detail.categoryId, state.lessons, limit = 2)
+                }
+                if (nextTopics.isNotEmpty() || onOpenChallenge != null) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = if (isId) "LANJUTKAN SIKLUS BERTUMBUH" else "CONTINUE YOUR GROWTH LOOP",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = if (isId) {
+                                    "Ubah refleksi menjadi aksi nyata atau jelajahi topik lintas bidang."
+                                } else {
+                                    "Turn reflection into action or explore a cross-disciplinary topic next."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (onOpenChallenge != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { onOpenChallenge(ChallengeFocus.THINK) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(if (isId) "Latihan Think" else "Think Practice", maxLines = 1)
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onOpenChallenge(ChallengeFocus.DO) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(if (isId) "Eksperimen Do" else "Do Experiment", maxLines = 1)
+                                    }
+                                }
+                            }
+                            if (onOpenLesson != null) {
+                                nextTopics.forEach { topic ->
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = extra.surfaceTinted,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onOpenLesson(topic.id, LessonStage.LEARN) },
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(12.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                val topicReason = when {
+                                                    topic.categoryId != detail.categoryId && !topic.isCompleted ->
+                                                        if (isId) "Lintas bidang • belum selesai" else "Cross-area • unfinished"
+                                                    !topic.isCompleted ->
+                                                        if (isId) "Topik lanjutan • belum selesai" else "Follow-up • unfinished"
+                                                    else ->
+                                                        if (isId) "Tinjau ulang lintas bidang" else "Cross-area review"
+                                                }
+                                                Text(
+                                                    text = "${topic.categoryTitle} • $topicReason",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = topic.title,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            Icon(
+                                                Icons.AutoMirrored.Rounded.ArrowForward,
+                                                contentDescription = topic.title,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

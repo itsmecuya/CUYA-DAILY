@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.CuyaCatalogRepository
 import com.example.domain.localDayKey
+import com.example.domain.pickRecommendedLessons
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
 import com.example.model.LessonStage
@@ -88,15 +89,8 @@ fun LearnScreen(
         }
     }
 
-    val recommendedLessons = remember(state.lessons, prefs.focusCategoryIds) {
-        val focusSet = prefs.focusCategoryIds.toSet()
-        val pool = state.lessons.filter { !it.isCompleted }.ifEmpty { state.lessons }
-        pool.sortedWith(
-            compareBy<com.example.model.LessonSummary>(
-                { if (it.categoryId in focusSet) 0 else 1 },
-                { if (it.bestQuizScore != null || it.isDecisionLabCompleted) 0 else 1 },
-            )
-        ).take(2)
+    val recommendedLessons = remember(state.lessons, prefs.focusCategoryIds, prefs.language) {
+        pickRecommendedLessons(state.lessons, prefs.focusCategoryIds, prefs.language, limit = 2)
     }
 
     val isUnfiltered = normalizedQuery.isEmpty() && selectedCategoryId == null
@@ -205,14 +199,22 @@ fun LearnScreen(
             if (recommendedLessons.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CuyaSectionHeader(title = exp.exploreRecommendedHeader, subtitle = exp.exploreRecommendedSubtitle)
-                    recommendedLessons.forEach { lesson ->
-                        CuyaLessonCard(
-                            lesson = lesson,
-                            strings = strings,
-                            exp = exp,
-                            onOpen = { onOpenLesson(lesson.id, LessonStage.LEARN) },
-                            onToggleBookmark = { onToggleBookmark(lesson.id) },
-                        )
+                    recommendedLessons.forEach { rec ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = rec.reason,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                            CuyaLessonCard(
+                                lesson = rec.lesson,
+                                strings = strings,
+                                exp = exp,
+                                onOpen = { onOpenLesson(rec.lesson.id, rec.targetStage) },
+                                onToggleBookmark = { onToggleBookmark(rec.lesson.id) },
+                            )
+                        }
                     }
                 }
             }

@@ -31,7 +31,20 @@ All notable changes to the **CUYA DAILY** native Android application are recorde
   - Bottom `NavigationBar` on compact widths (`< 600dp`), side `NavigationRail` + centered `880dp` max-width layout on medium/expanded screens.
   - Light, Dark, and System themes with bundled Outfit, Plus Jakarta Sans, and Lora typography.
   - Optimized hero/pillar JPEG assets (~590 KB total, down from ~5.2 MB) for 3 GB RAM comfort.
-- **Automated Tests**: 50 JVM unit tests (`MetricsCalculatorTest.kt` 12, `PersonalIntelligenceIntegrityTest.kt` 8, `HybridEcosystemTest.kt` 11, `DynamicContentAndKnowledgeTest.kt` 8, `ServiceDiagnosticsTest.kt` 3, `ConnectivityPresentationTest.kt` 8).
+- **Automated Tests**: 56 JVM unit tests total (`MetricsCalculatorTest.kt` 12, `PersonalIntelligenceIntegrityTest.kt` 14, `HybridEcosystemTest.kt` 11, `DynamicContentAndKnowledgeTest.kt` 8, `ServiceDiagnosticsTest.kt` 3, `ConnectivityPresentationTest.kt` 8).
+
+### Improved — Product Experience Depth & Unified Recommendations
+- **Unified Recommendation Engine (`pickRecommendedLessons`, `pickDecisionLabSpotlight`)**: Consolidated previously fragmented recommendation logic across `HomeScreen` and `LearnScreen` into pure domain helpers in `MetricsCalculator.kt`, prioritizing started-but-uncompleted topics (with direct smart `targetStage`), then user `focusCategoryIds`, and never flagging completed topics as unfinished.
+- **Transparent Recommendation & Reflection Context**:
+  - `HomeScreen` **Continue Journey** and `LearnScreen` **Recommended** now display explicit bilingual reasons for why each topic is suggested.
+  - `HomeScreen` **Quick Reflection** now shows the exact linked topic name before saving (instead of silently binding to the active mission or continue lesson).
+  - `LessonDetailScreen` **Continue Your Growth Loop** cards now label whether each suggestion is cross-area unfinished, follow-up unfinished, or cross-area review.
+- **Targeted Tests**: Added 3 focused tests in `PersonalIntelligenceIntegrityTest.kt` (now **14/14 PASS**).
+
+### Added — Product Transformation: Closed CUYA Growth Loop
+- **Cross-Disciplinary Next-Topic Engine (`computeNextLoopTopics`)**: Added pure selector in `MetricsCalculator.kt` that excludes the current lesson and prioritizes uncompleted topics from *different* Life Areas before falling back to same-area or completed lessons.
+- **Growth Loop Continuation in `LessonDetailScreen`**: Inside `LessonStage.REFLECT` (`GROW`), added a **Lanjutkan Siklus Bertumbuh / Continue Your Growth Loop** card linking directly to **Think Practice / Do Experiment** and up to 2 cross-disciplinary next topics via `CuyaApp` navigation callbacks (`onOpenLesson`, `onOpenChallenge`), eliminating the dead end back to Home.
+- **Growth Loop Unit Tests**: Added 3 focused JVM tests in `PersonalIntelligenceIntegrityTest.kt` covering cross-disciplinary prioritization, fallback order, and boundary cases (empty list, single lesson, `limit <= 0`).
 
 ### Fixed — Metric Validation, Data Integrity & Release Reliability
 - **Fixed Mixed-Unit `GROW` Pillar Formula**: Replaced `(reflections + activeDays) / (totalLessons + 7)` with apples-to-apples `reflectionsCount / totalLessons` inside pure `computePillarProgressStats()` so numerator and denominator share the exact same unit. Active days remain reported separately in the habit/streak metric.

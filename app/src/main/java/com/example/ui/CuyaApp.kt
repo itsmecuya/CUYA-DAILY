@@ -413,6 +413,8 @@ fun CuyaApp(
                             onSaveReflection = viewModel::saveReflectionNote,
                             onMarkCompleted = viewModel::markLessonCompleted,
                             onShowNotice = viewModel::showNotice,
+                            onOpenLesson = ::openLesson,
+                            onOpenChallenge = ::openChallenge,
                         )
                         }
                         }

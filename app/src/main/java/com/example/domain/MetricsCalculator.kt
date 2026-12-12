@@ -92,6 +92,99 @@ fun computePillarProgressStats(
     )
 }
 
+/**
+ * Selects real next-step topics to close the CUYA Growth Loop (GROW -> DISCOVER AGAIN).
+ * Prioritizes uncompleted topics from DIFFERENT life areas to encourage cross-disciplinary
+ * exploration, then falls back to remaining uncompleted topics or other areas.
+ */
+fun computeNextLoopTopics(
+    currentLessonId: String,
+    currentCategoryId: String,
+    allLessons: List<LessonSummary>,
+    limit: Int = 2,
+): List<LessonSummary> {
+    if (limit <= 0) return emptyList()
+    val candidates = allLessons.filter { it.id != currentLessonId }
+    if (candidates.isEmpty()) return emptyList()
+
+    val prioritized = candidates.sortedWith(
+        compareBy<LessonSummary>(
+            { it.isCompleted },
+            { it.categoryId == currentCategoryId },
+        )
+    )
+    return prioritized.take(limit)
+}
+
+data class RecommendedLesson(
+    val lesson: LessonSummary,
+    val reason: String,
+    val targetStage: com.example.model.LessonStage,
+    val isInProgress: Boolean,
+)
+
+/**
+ * Unified recommendation engine shared by Home and Discover (Learn) screens.
+ * Never recommends already-completed lessons as unfinished work.
+ * Every recommendation carries a transparent, human-readable reason.
+ */
+fun pickRecommendedLessons(
+    lessons: List<LessonSummary>,
+    focusCategoryIds: List<String>,
+    language: AppLanguage,
+    limit: Int = 2,
+): List<RecommendedLesson> {
+    if (lessons.isEmpty() || limit <= 0) return emptyList()
+    val isId = language == AppLanguage.ID
+    val focusSet = focusCategoryIds.toSet()
+    val uncompleted = lessons.filter { !it.isCompleted }
+    val allCompleted = uncompleted.isEmpty()
+    val pool = if (allCompleted) lessons else uncompleted
+
+    val ranked = pool.sortedWith(
+        compareBy<LessonSummary>(
+            { if (!it.isCompleted && (it.bestQuizScore != null || it.isDecisionLabCompleted)) 0 else 1 },
+            { if (it.categoryId in focusSet) 0 else 1 },
+        )
+    )
+
+    return ranked.take(limit).map { lesson ->
+        val inProgress = !lesson.isCompleted && (lesson.bestQuizScore != null || lesson.isDecisionLabCompleted)
+        val stage = when {
+            inProgress && lesson.bestQuizScore == null -> com.example.model.LessonStage.QUIZ
+            inProgress && !lesson.isDecisionLabCompleted -> com.example.model.LessonStage.DECISION_LAB
+            inProgress && lesson.isDecisionLabCompleted -> com.example.model.LessonStage.REFLECT
+            else -> com.example.model.LessonStage.LEARN
+        }
+        val reason = when {
+            allCompleted -> if (isId) "Semua topik selesai — tinjau ulang kapan saja" else "All topics completed — review anytime"
+            inProgress -> if (isId) "Sudah dimulai — tinggal dituntaskan" else "Already started — ready to finish"
+            lesson.categoryId in focusSet -> if (isId) "Sesuai bidang fokus pilihan Anda" else "Matches your selected focus area"
+            else -> if (isId) "Topik baru untuk memperluas perspektif" else "New topic to broaden your perspective"
+        }
+        RecommendedLesson(
+            lesson = lesson,
+            reason = reason,
+            targetStage = stage,
+            isInProgress = inProgress,
+        )
+    }
+}
+
+/**
+ * Picks a Decision Lab spotlight lesson, preferring uncompleted labs distinct from the main continue card.
+ */
+fun pickDecisionLabSpotlight(
+    lessons: List<LessonSummary>,
+    excludeLessonId: String? = null,
+): LessonSummary? {
+    if (lessons.isEmpty()) return null
+    return lessons.find { !it.isDecisionLabCompleted && it.id != excludeLessonId }
+        ?: lessons.find { !it.isDecisionLabCompleted }
+        ?: lessons.find { it.id != excludeLessonId }
+        ?: lessons.firstOrNull()
+}
+
 private fun dayShortName(dayOfWeekCalendar: Int, language: AppLanguage): String {
     val idx = (dayOfWeekCalendar - Calendar.SUNDAY).coerceIn(0, 6)
     return if (language == AppLanguage.ID) {
