@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.connectivity.ConnectivityState
+import com.example.connectivity.resolveContextualActionError
 import com.example.knowledge.OpenKnowledgeRepository
 import com.example.knowledge.OpenKnowledgeResult
 import com.example.knowledge.OpenKnowledgeSource
@@ -58,6 +60,7 @@ fun OpenKnowledgeExplorerCard(
     repository: OpenKnowledgeRepository,
     connectivity: ConnectivityState,
     language: AppLanguage,
+    onlineEnabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -70,6 +73,42 @@ fun OpenKnowledgeExplorerCard(
     var isLoading by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<OpenKnowledgeResult>>(emptyList()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    fun performSearch() {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty() || isLoading) return
+        isLoading = true
+        errorMessage = null
+        scope.launch {
+            val res = repository.search(
+                query = trimmed,
+                source = selectedSource,
+                language = language,
+                allowNetwork = onlineEnabled && connectivity.isOnline,
+            )
+            isLoading = false
+            res.onSuccess { list ->
+                results = list
+                if (list.isEmpty()) {
+                    errorMessage = if (isId) "Tidak ada hasil ditemukan." else "No results found."
+                }
+            }.onFailure {
+                results = emptyList()
+                errorMessage = if (!onlineEnabled) {
+                    if (isId) {
+                        "Eksplorasi online sedang dinonaktifkan di Pengaturan. Hasil cache lokal tetap tersedia jika ada."
+                    } else {
+                        "Online exploration is turned off in Settings. Cached local results remain available when present."
+                    }
+                } else {
+                    resolveContextualActionError(
+                        connectivity = connectivity,
+                        isIndonesian = isId,
+                    )
+                }
+            }
+        }
+    }
 
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -103,12 +142,10 @@ fun OpenKnowledgeExplorerCard(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = if (connectivity.isOnline) {
-                            if (isId) "Online otomatis • sumber terbuka HTTPS + cache offline"
-                            else "Online automatically • HTTPS open sources + offline cache"
+                        text = if (isId) {
+                            "Wikipedia, Open Library & OpenAlex • gratis tanpa kunci API"
                         } else {
-                            if (isId) "Sedang offline • menampilkan cache lokal jika tersedia"
-                            else "Currently offline • shows cached results if available"
+                            "Wikipedia, Open Library & OpenAlex • free, no API key needed"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
@@ -152,30 +189,7 @@ fun OpenKnowledgeExplorerCard(
                         .testTag("open_knowledge_query_input"),
                 )
                 Button(
-                    onClick = {
-                        val trimmed = query.trim()
-                        if (trimmed.isEmpty()) return@Button
-                        isLoading = true
-                        errorMessage = null
-                        scope.launch {
-                            val res = repository.search(
-                                query = trimmed,
-                                source = selectedSource,
-                                language = language,
-                                allowNetwork = connectivity.isOnline,
-                            )
-                            isLoading = false
-                            res.onSuccess { list ->
-                                results = list
-                                if (list.isEmpty()) {
-                                    errorMessage = if (isId) "Tidak ada hasil ditemukan." else "No results found."
-                                }
-                            }.onFailure { err ->
-                                results = emptyList()
-                                errorMessage = err.message ?: (if (isId) "Gagal memuat sumber." else "Unable to load source.")
-                            }
-                        }
-                    },
+                    onClick = ::performSearch,
                     enabled = !isLoading && query.isNotBlank(),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.testTag("open_knowledge_search_button"),
@@ -193,11 +207,33 @@ fun OpenKnowledgeExplorerCard(
             }
 
             if (errorMessage != null) {
-                Text(
-                    text = errorMessage.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = extra.surfaceTinted,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("open_knowledge_error_banner"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = errorMessage.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            onClick = ::performSearch,
+                            modifier = Modifier.testTag("open_knowledge_retry_button"),
+                        ) {
+                            Text(if (isId) "Coba lagi" else "Retry")
+                        }
+                    }
+                }
             }
 
             results.forEach { item ->

@@ -49,7 +49,9 @@ class CuyaPreferencesStore(private val context: Context) {
                 ?.let { runCatching { json.decodeFromString<UserPreferences>(it) }.getOrNull() }
                 ?: UserPreferences()
             val next = transform(current)
-            prefs[prefsKey] = json.encodeToString(next)
+            if (next != current) {
+                prefs[prefsKey] = json.encodeToString(next)
+            }
         }
     }
 

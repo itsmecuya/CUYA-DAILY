@@ -17,20 +17,79 @@ import com.example.model.ThinkExerciseSpec
 import com.example.model.VisualDiscoveryHighlight
 import com.example.model.WeeklyActivityDay
 import java.util.Calendar
+import java.util.TimeZone
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 private const val DAY_MS = 24L * 60L * 60L * 1000L
 
-fun localDayKey(epochMs: Long): Int {
-    val cal = Calendar.getInstance().apply {
+/**
+ * Maps an epoch timestamp to a unique integer index for the user's local calendar date.
+ * Adds the local timezone offset before floor-dividing by 24h so consecutive local dates
+ * always differ by exactly 1, even across DST transitions or negative epochs.
+ */
+fun localDayKey(epochMs: Long, timeZone: TimeZone = TimeZone.getDefault()): Int {
+    val cal = Calendar.getInstance(timeZone).apply {
         timeInMillis = epochMs
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
     }
-    return (cal.timeInMillis / DAY_MS).toInt()
+    val offsetMs = cal.timeZone.getOffset(cal.timeInMillis).toLong()
+    return Math.floorDiv(cal.timeInMillis + offsetMs, DAY_MS).toInt()
+}
+
+data class PillarProgressStat(
+    val pillar: GrowthPillar,
+    val percent: Int,
+    val label: String,
+    val completed: Int,
+    val total: Int,
+)
+
+/**
+ * Computes mathematically consistent, deduplicated, bounded (0..100%) progress
+ * for all five pillars using comparable units (numerator and denominator share units):
+ * - DISCOVER: completed lessons / total lessons
+ * - THINK: (unique THINK logs + quiz-attempted lessons) / (total THINK exercises + total lessons)
+ * - DECIDE: Decision Lab completed lessons / total lessons
+ * - DO: unique DO micro-experiment logs / total micro-experiments
+ * - GROW: lessons with saved reflections / total lessons
+ */
+fun computePillarProgressStats(
+    lessons: List<LessonSummary>,
+    growthLogs: List<GrowthActionRecord>,
+    totalExperiments: Int,
+    totalThinkExercises: Int,
+    reflectionsCount: Int,
+): List<PillarProgressStat> {
+    fun pct(done: Int, total: Int): Int {
+        if (total <= 0) return 0
+        return ((done.coerceAtLeast(0).toFloat() / total) * 100f).roundToInt().coerceIn(0, 100)
+    }
+
+    val totalLessons = lessons.size.coerceAtLeast(0)
+    val completedLessons = lessons.count { it.isCompleted }
+    val quizDone = lessons.count { it.bestQuizScore != null }
+    val decisionDone = lessons.count { it.isDecisionLabCompleted }
+
+    val uniqueDoLogs = growthLogs.filter { it.pillar == GrowthPillar.DO }.distinctBy { it.actionId }.size
+    val uniqueThinkLogs = growthLogs.filter { it.pillar == GrowthPillar.THINK }.distinctBy { it.actionId }.size
+
+    val thinkDone = uniqueThinkLogs + quizDone
+    val thinkTotal = totalThinkExercises.coerceAtLeast(0) + totalLessons
+    val safeExperimentsTotal = totalExperiments.coerceAtLeast(0)
+    val safeReflections = reflectionsCount.coerceIn(0, max(totalLessons, reflectionsCount))
+
+    return listOf(
+        PillarProgressStat(GrowthPillar.DISCOVER, pct(completedLessons, totalLessons), "$completedLessons/$totalLessons", completedLessons, totalLessons),
+        PillarProgressStat(GrowthPillar.THINK, pct(thinkDone, thinkTotal), "$thinkDone/$thinkTotal", thinkDone, thinkTotal),
+        PillarProgressStat(GrowthPillar.DECIDE, pct(decisionDone, totalLessons), "$decisionDone/$totalLessons", decisionDone, totalLessons),
+        PillarProgressStat(GrowthPillar.DO, pct(uniqueDoLogs, safeExperimentsTotal), "$uniqueDoLogs/$safeExperimentsTotal", uniqueDoLogs, safeExperimentsTotal),
+        PillarProgressStat(GrowthPillar.GROW, pct(safeReflections, totalLessons), "$safeReflections/$totalLessons", safeReflections, totalLessons),
+    )
 }
 
 private fun dayShortName(dayOfWeekCalendar: Int, language: AppLanguage): String {
@@ -330,13 +389,58 @@ fun buildDailyMissions(
     return missions
 }
 
+enum class InsightDataSufficiency {
+    INSUFFICIENT,
+    LOW,
+    GOOD,
+}
+
+data class PeriodComparison(
+    val recentActiveDays: Int,
+    val previousActiveDays: Int,
+) {
+    val deltaDays: Int
+        get() = recentActiveDays - previousActiveDays
+}
+
 data class PersonalInsight(
     val id: String,
     val title: String,
     val detail: String,
     val reason: String,
     val targetCategoryId: String? = null,
+    val timeframeLabel: String = "",
+    val dataSufficiency: InsightDataSufficiency = InsightDataSufficiency.INSUFFICIENT,
+    val actionLabel: String? = null,
+    val targetLessonId: String? = null,
 )
+
+/**
+ * Compares unique active local calendar days in the last 7 days vs the previous 7 days.
+ * Deduplicates multiple events on the same day to prevent double-counting.
+ */
+fun computePeriodComparison(
+    activityTimestampsEpochMs: List<Long>,
+    nowEpochMs: Long = System.currentTimeMillis(),
+): PeriodComparison {
+    val todayKey = localDayKey(nowEpochMs)
+    val recentDays = mutableSetOf<Int>()
+    val previousDays = mutableSetOf<Int>()
+    for (ts in activityTimestampsEpochMs) {
+        if (ts <= 0L) continue
+        val day = localDayKey(ts)
+        val daysAgo = todayKey - day
+        if (daysAgo in 0..6) {
+            recentDays.add(day)
+        } else if (daysAgo in 7..13) {
+            previousDays.add(day)
+        }
+    }
+    return PeriodComparison(
+        recentActiveDays = recentDays.size,
+        previousActiveDays = previousDays.size,
+    )
+}
 
 data class AdventureStep(
     val dayNumber: Int,
@@ -388,6 +492,8 @@ fun computePersonalInsights(
     streakSummary: LearningStreakSummary,
     reflectionsCount: Int,
     language: AppLanguage,
+    activityTimestampsEpochMs: List<Long> = emptyList(),
+    nowEpochMs: Long = System.currentTimeMillis(),
 ): List<PersonalInsight> {
     val isId = language == AppLanguage.ID
     val insights = mutableListOf<PersonalInsight>()
@@ -395,7 +501,8 @@ fun computePersonalInsights(
     val completedLessons = lessons.count { it.isCompleted }
     val decisionDone = lessons.count { it.isDecisionLabCompleted }
     val quizDone = lessons.count { it.bestQuizScore != null }
-    val hasAnyActivity = completedLessons > 0 || decisionDone > 0 || quizDone > 0 || growthLogs.isNotEmpty() || reflectionsCount > 0
+    val totalEvents = completedLessons + decisionDone + quizDone + growthLogs.size + reflectionsCount
+    val hasAnyActivity = totalEvents > 0
 
     if (!hasAnyActivity) {
         val firstCat = categories.firstOrNull()
@@ -410,9 +517,39 @@ fun computePersonalInsights(
                 },
                 reason = if (isId) "Berdasarkan data lokal: 0 aktivitas tercatat" else "Based on local data: 0 activities recorded",
                 targetCategoryId = firstCat?.id,
+                timeframeLabel = if (isId) "Semua waktu (data lokal)" else "All time (local data)",
+                dataSufficiency = InsightDataSufficiency.INSUFFICIENT,
+                actionLabel = if (isId) "Mulai 1 topik singkat" else "Start 1 short topic",
             )
         )
         return insights
+    }
+
+    val sufficiency = when {
+        streakSummary.activeDaysCount >= 3 || totalEvents >= 5 -> InsightDataSufficiency.GOOD
+        else -> InsightDataSufficiency.LOW
+    }
+
+    // 1. Unfinished started activity (quiz or Decision Lab attempted, lesson not yet marked complete)
+    val unfinished = lessons.firstOrNull { !it.isCompleted && (it.bestQuizScore != null || it.isDecisionLabCompleted) }
+    if (unfinished != null) {
+        insights.add(
+            PersonalInsight(
+                id = "finish_started",
+                title = if (isId) "Lanjutkan: ${unfinished.title}" else "Finish Started Topic: ${unfinished.title}",
+                detail = if (isId) {
+                    "Anda sudah mencoba latihan atau Decision Lab pada topik ini, namun belum menandainya selesai."
+                } else {
+                    "You already started a check or Decision Lab on this topic, and it is not marked completed yet."
+                },
+                reason = if (isId) "Status lokal topik: sudah dimulai, belum tuntas" else "Local topic state: started, not completed",
+                targetCategoryId = unfinished.categoryId,
+                timeframeLabel = if (isId) "Riwayat topik saat ini" else "Current topic history",
+                dataSufficiency = InsightDataSufficiency.GOOD,
+                actionLabel = if (isId) "Selesaikan topik ini" else "Finish this topic",
+                targetLessonId = unfinished.id,
+            )
+        )
     }
 
     val categoryActivity = categories.map { cat ->
@@ -423,6 +560,7 @@ fun computePersonalInsights(
         Triple(cat, score, catLessons.count { it.isCompleted })
     }
 
+    // 2. Strongest active area
     val strongest = categoryActivity.filter { it.second > 0 }.maxByOrNull { it.second }
     if (strongest != null) {
         insights.add(
@@ -435,15 +573,19 @@ fun computePersonalInsights(
                     "You have completed ${strongest.third} of ${strongest.first.totalLessons} topics in this life area."
                 },
                 reason = if (isId) {
-                    "Dihitung dari jumlah topik selesai, kuis, dan Decision Lab di perangkat ini"
+                    "Dihitung dari topik selesai, kuis, dan Decision Lab di perangkat ini"
                 } else {
                     "Computed from completed lessons, quizzes, and Decision Labs on this device"
                 },
                 targetCategoryId = strongest.first.id,
+                timeframeLabel = if (isId) "Semua waktu (data lokal)" else "All time (local data)",
+                dataSufficiency = sufficiency,
+                actionLabel = if (isId) "Jelajahi area ini" else "Explore this area",
             )
         )
     }
 
+    // 3. Unexplored area recommendation
     val unexplored = categoryActivity.firstOrNull { it.second == 0 }
     if (unexplored != null) {
         insights.add(
@@ -461,10 +603,42 @@ fun computePersonalInsights(
                     "This life area has no recorded activity yet"
                 },
                 targetCategoryId = unexplored.first.id,
+                timeframeLabel = if (isId) "Semua waktu (data lokal)" else "All time (local data)",
+                dataSufficiency = sufficiency,
+                actionLabel = if (isId) "Buka area baru" else "Open new area",
             )
         )
     }
 
+    // 4. Period comparison (7 days vs previous 7 days) when timestamps are supplied
+    val comparison = computePeriodComparison(activityTimestampsEpochMs, nowEpochMs)
+    if (comparison.recentActiveDays > 0 || comparison.previousActiveDays > 0) {
+        val trendText = when {
+            comparison.deltaDays > 0 && isId -> "Naik ${comparison.deltaDays} hari aktif dibandingkan 7 hari sebelumnya."
+            comparison.deltaDays > 0 -> "Up ${comparison.deltaDays} active day(s) compared with the previous 7 days."
+            comparison.deltaDays < 0 && isId -> "Lebih tenang (${-comparison.deltaDays} hari lebih sedikit) dari minggu lalu — lanjutkan sesuai ritme Anda."
+            comparison.deltaDays < 0 -> "Quieter (${-comparison.deltaDays} fewer active day(s)) than last week — continue at your own pace."
+            isId -> "Ritme stabil (${comparison.recentActiveDays} hari aktif pada dua periode 7 hari terakhir)."
+            else -> "Steady rhythm (${comparison.recentActiveDays} active day(s) across both 7-day periods)."
+        }
+        insights.add(
+            PersonalInsight(
+                id = "period_comparison",
+                title = if (isId) "Perbandingan 7 Hari" else "7-Day Rhythm Comparison",
+                detail = trendText,
+                reason = if (isId) {
+                    "${comparison.recentActiveDays} hari aktif (7 hari ini) vs ${comparison.previousActiveDays} hari aktif (7 hari sebelumnya)"
+                } else {
+                    "${comparison.recentActiveDays} active day(s) (last 7d) vs ${comparison.previousActiveDays} active day(s) (prior 7d)"
+                },
+                timeframeLabel = if (isId) "14 hari terakhir" else "Last 14 days",
+                dataSufficiency = if (comparison.previousActiveDays > 0) InsightDataSufficiency.GOOD else InsightDataSufficiency.LOW,
+                actionLabel = if (isId) "Luangkan 3–5 menit hari ini" else "Take 3–5 min today",
+            )
+        )
+    }
+
+    // 5. Healthy rhythm summary
     val consistencyText = if (isId) {
         "Aktif pada ${streakSummary.activeDaysCount} hari. Tidak ada penalti jika Anda beristirahat—lanjutkan saat siap."
     } else {
@@ -480,6 +654,9 @@ fun computePersonalInsights(
             } else {
                 "Based on ${streakSummary.activeDaysCount} local active day(s) & $reflectionsCount saved reflection(s)"
             },
+            timeframeLabel = if (isId) "Semua waktu (data lokal)" else "All time (local data)",
+            dataSufficiency = sufficiency,
+            actionLabel = if (isId) "Tulis refleksi singkat" else "Write a short reflection",
         )
     )
 

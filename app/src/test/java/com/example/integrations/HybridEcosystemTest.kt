@@ -102,9 +102,70 @@ class HybridEcosystemTest {
                 isDecisionLabCompleted = true,
             )
         )
-        val csv = buildProgressCsvReport(lessons, AppLanguage.EN)
+        val csv = buildProgressCsvReport(lessons, AppLanguage.EN, exportedAtEpochMs = 1_700_000_000_000L)
         assertTrue(csv.contains("Lesson ID,Category,Title"))
+        assertTrue(csv.contains("Exported At (UTC)"))
         assertTrue(csv.contains("\"Digital, AI\""))
         assertTrue(csv.contains("\"Thinking \"\"Clearly\"\"\""))
+        assertTrue(csv.contains("2023-11-14T22:13:20Z"))
+    }
+
+    @Test
+    fun csvReport_neutralizesFormulaInjectionAndHandlesNewlines() {
+        val lessons = listOf(
+            LessonSummary(
+                id = "l2",
+                categoryId = "money",
+                categoryTitle = "=SUM(A1:A2)",
+                title = "Line 1\nLine 2",
+                summaryIntro = "",
+                estimatedMinutes = 4,
+                isCompleted = false,
+                isBookmarked = true,
+                bestQuizScore = null,
+                totalQuizQuestions = 3,
+                isDecisionLabCompleted = false,
+            )
+        )
+        val csv = buildProgressCsvReport(lessons, AppLanguage.ID, exportedAtEpochMs = 0L)
+        assertTrue(csv.contains("'=SUM(A1:A2)"))
+        assertTrue(csv.contains("\"Line 1\nLine 2\""))
+    }
+
+    @Test
+    fun backupValidator_rejectsNegativeTimestamp() {
+        val raw = """{"app":"CUYA DAILY","schemaVersion":1,"exportedAtEpochMs":-5}"""
+        assertTrue(decodeAndValidateBackup(raw).isFailure)
+    }
+
+    @Test
+    fun backupValidator_rejectsOversizedPayload() {
+        val oversized = "a".repeat(MAX_BACKUP_SIZE_BYTES + 1)
+        assertTrue(decodeAndValidateBackup(oversized).isFailure)
+    }
+
+    @Test
+    fun calendarEventWindow_clampsDurationAndSetsFutureStart() {
+        val now = 1_700_000_000_000L
+        val tooShort = computeCalendarEventWindow(durationMinutes = 1, nowEpochMs = now)
+        val tooLong = computeCalendarEventWindow(durationMinutes = 500, nowEpochMs = now)
+
+        assertEquals(5, tooShort.durationMinutes)
+        assertEquals(5 * 60_000L, tooShort.endEpochMs - tooShort.startEpochMs)
+        assertTrue(tooShort.startEpochMs > now)
+
+        assertEquals(120, tooLong.durationMinutes)
+        assertEquals(120 * 60_000L, tooLong.endEpochMs - tooLong.startEpochMs)
+    }
+
+    @Test
+    fun mapsUriBuilders_encodeQueriesAndRejectBlank() {
+        assertEquals(null, buildMapsGeoUriString("   "))
+        assertEquals(null, buildMapsWebUrl(""))
+        assertEquals("geo:0,0?q=public%20library", buildMapsGeoUriString("public library"))
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=museum%20sains",
+            buildMapsWebUrl("museum sains"),
+        )
     }
 }

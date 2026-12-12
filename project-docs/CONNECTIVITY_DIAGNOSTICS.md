@@ -24,9 +24,17 @@ adb shell dumpsys package com.aistudio.cuyadaily.qxrptk | grep -E "versionName|v
 adb logcat -s CUYA_CONNECTIVITY
 ```
 
-## D. Status Pengujian
+## D. Temuan Desinkronisasi Label Home (`"Mode Offline Aktif"`)
+- **Bukti Perangkat Fisik**: `Transport: WIFI`, `Internet: TRUE`, `Validated: TRUE`, `CaptivePortal: FALSE`, `Metered: FALSE`, `Android SDK: 33`, `API: OK`, `HTTP Status: 200`, `132 ms`.
+- **Akar Masalah**: Strip status di `HomeScreen.kt:246` merender string statis `strings.offlineBadgeTitle` (`"Mode Offline Aktif"` di `AppStrings.kt:177`) tanpa membaca `ConnectivityState` dari `NetworkMonitor`.
+- **Perbaikan**:
+  - Ditambahkan `ConnectivityPresentation.kt` (`resolveConnectivityPresentation`) sebagai single source of truth untuk label `CHECKING`, `CONNECTED`, `CONNECTED_SERVICE_ISSUE`, `LIMITED`, dan `OFFLINE` di `HomeScreen.kt` dan banner global `CuyaApp.kt`.
+  - Diperbarui `AppStrings.kt` dan `ExperienceStrings.kt` (ID/EN) untuk memisahkan arsitektur *offline-first* dari status koneksi perangkat aktual, serta menghapus teks usang `"Tahap 1 ... tanpa izin internet"`.
+  - Ditambahkan `ConnectivityPresentationTest.kt` (6 regression tests).
+
+## E. Status Pengujian
 - Debug Build (`compile_applet`): **PASS**
 - Release Build (`:app:assembleRelease`): **PASS** (`app/build/outputs/apk/release/app-release.apk`, `14M`)
 - Release Vital Lint (`:app:lintVitalRelease`): **PASS**
-- JVM Unit Tests (`:app:testDebugUnitTest`): **PASS** (**29/29**)
+- JVM Unit Tests (`:app:testDebugUnitTest`): **PASS** (**35/35**)
 - Physical Device / ADB Test: **NOT RUN** (tidak ada perangkat/emulator ADB di environment build ini)

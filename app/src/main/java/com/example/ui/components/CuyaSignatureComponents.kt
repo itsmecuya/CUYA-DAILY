@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.AdventureStep
+import com.example.domain.InsightDataSufficiency
 import com.example.domain.MindMapNode
 import com.example.domain.PersonalInsight
 import com.example.i18n.ExperienceStrings
@@ -272,6 +273,7 @@ fun PersonalIntelligenceCard(
     insights: List<PersonalInsight>,
     language: AppLanguage,
     onOpenCategory: (String) -> Unit,
+    onOpenLesson: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val isId = language == AppLanguage.ID
@@ -301,15 +303,15 @@ fun PersonalIntelligenceCard(
                 }
                 Column {
                     Text(
-                        text = if (isId) "CUYA Personal Intelligence" else "CUYA Personal Intelligence",
+                        text = if (isId) "Analisis Aktivitas & Insight" else "Personal Insights",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = if (isId) {
-                            "Wawasan lokal transparan — hanya dari aktivitas di perangkat ini"
+                            "Berbasis aturan lokal — hanya dari aktivitas di perangkat ini"
                         } else {
-                            "Transparent local insights — derived only from on-device activity"
+                            "Rule-based local analysis — derived only from on-device activity"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -318,6 +320,12 @@ fun PersonalIntelligenceCard(
             }
 
             insights.forEach { insight ->
+                val hasAction = (insight.targetLessonId != null && onOpenLesson != null) || insight.targetCategoryId != null
+                val sufficiencyLabel = when (insight.dataSufficiency) {
+                    InsightDataSufficiency.GOOD -> if (isId) "Data cukup" else "Sufficient data"
+                    InsightDataSufficiency.LOW -> if (isId) "Data terbatas" else "Limited data"
+                    InsightDataSufficiency.INSUFFICIENT -> if (isId) "Data belum cukup" else "Insufficient data"
+                }
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = extra.surfaceTinted,
@@ -325,8 +333,15 @@ fun PersonalIntelligenceCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
-                            if (insight.targetCategoryId != null) {
-                                Modifier.clickable { onOpenCategory(insight.targetCategoryId) }
+                            if (hasAction) {
+                                Modifier.clickable {
+                                    val lessonId = insight.targetLessonId
+                                    if (lessonId != null && onOpenLesson != null) {
+                                        onOpenLesson(lessonId)
+                                    } else if (insight.targetCategoryId != null) {
+                                        onOpenCategory(insight.targetCategoryId)
+                                    }
+                                }
                             } else {
                                 Modifier
                             }
@@ -334,7 +349,7 @@ fun PersonalIntelligenceCard(
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -347,10 +362,10 @@ fun PersonalIntelligenceCard(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (insight.targetCategoryId != null) {
+                            if (hasAction) {
                                 Icon(
                                     Icons.AutoMirrored.Rounded.ArrowForward,
-                                    contentDescription = null,
+                                    contentDescription = insight.actionLabel,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp),
                                 )
@@ -378,6 +393,36 @@ fun PersonalIntelligenceCard(
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.primary,
                             )
+                        }
+                        if (insight.timeframeLabel.isNotBlank() || insight.actionLabel != null) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = buildString {
+                                        if (insight.timeframeLabel.isNotBlank()) append(insight.timeframeLabel)
+                                        if (insight.timeframeLabel.isNotBlank()) append(" • ")
+                                        append(sufficiencyLabel)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (insight.actionLabel != null && hasAction) {
+                                    Text(
+                                        text = insight.actionLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

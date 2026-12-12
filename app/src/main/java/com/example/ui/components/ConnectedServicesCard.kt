@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +50,10 @@ import androidx.compose.ui.unit.sp
 import com.example.connectivity.ConnectivityState
 import com.example.connectivity.ConnectivityStatus
 import com.example.connectivity.ServiceDiagnosticResult
+import com.example.integrations.CalendarEventWindow
 import com.example.integrations.CuyaBackupEnvelope
 import com.example.integrations.buildProgressCsvReport
+import com.example.integrations.computeCalendarEventWindow
 import com.example.integrations.decodeAndValidateBackup
 import com.example.integrations.encodeCuyaBackup
 import com.example.integrations.launchCalendarSchedule
@@ -59,6 +62,9 @@ import com.example.integrations.launchMapsDiscovery
 import com.example.model.AppLanguage
 import com.example.ui.CuyaUiState
 import com.example.ui.theme.LocalCuyaColors
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ConnectedServicesCard(
@@ -76,6 +82,8 @@ fun ConnectedServicesCard(
     val isId = state.preferences.language == AppLanguage.ID
 
     var pendingRestore by remember { mutableStateOf<CuyaBackupEnvelope?>(null) }
+    var pendingCalendarWindow by remember { mutableStateOf<CalendarEventWindow?>(null) }
+    var showDiagnostics by remember { mutableStateOf(false) }
 
     val saveBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -83,13 +91,13 @@ fun ConnectedServicesCard(
         if (uri == null) return@rememberLauncherForActivityResult
         val ok = runCatching {
             val payload = encodeCuyaBackup(state.preferences, state.activity)
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(payload) }
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(payload) }
                 ?: error("Unable to open destination")
         }.isSuccess
         onShowNotice(
             when {
-                ok && isId -> "Cadangan JSON berhasil disimpan"
-                ok -> "JSON backup saved successfully"
+                ok && isId -> "Cadangan JSON berhasil disimpan ke lokasi pilihan"
+                ok -> "JSON backup saved to your chosen location"
                 isId -> "Gagal menyimpan cadangan"
                 else -> "Failed to save backup"
             },
@@ -101,7 +109,7 @@ fun ConnectedServicesCard(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val result = runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                 .orEmpty()
             decodeAndValidateBackup(raw).getOrThrow()
         }
@@ -121,13 +129,13 @@ fun ConnectedServicesCard(
         if (uri == null) return@rememberLauncherForActivityResult
         val ok = runCatching {
             val csv = buildProgressCsvReport(state.lessons, state.preferences.language)
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(csv) }
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(csv) }
                 ?: error("Unable to open CSV destination")
         }.isSuccess
         onShowNotice(
             when {
-                ok && isId -> "Laporan CSV (siap untuk Google Sheets) tersimpan"
-                ok -> "CSV report saved (ready for Google Sheets)"
+                ok && isId -> "File CSV tersimpan (belum diunggah ke Google Sheets)"
+                ok -> "CSV file saved (not uploaded to Google Sheets)"
                 isId -> "Gagal mengekspor laporan CSV"
                 else -> "Failed to export CSV report"
             },
@@ -161,93 +169,91 @@ fun ConnectedServicesCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (isId) "Layanan Terhubung & Hybrid Mode" else "Connected Services & Hybrid Mode",
+                        text = if (isId) "Layanan Terhubung" else "Connected Services",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = if (isId) {
-                            "Offline selalu lengkap. Integrasi Google opsional & Rp0 tanpa izin luas."
+                            "Cadangan & integrasi Google opsional tanpa izin luas (Rp0)."
                         } else {
-                            "Offline stays complete. Google integrations are optional & Rp0 with zero broad scopes."
+                            "Optional backups & Google integrations with zero broad scopes (Rp0)."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(8.dp))
-                Surface(
-                    shape = CircleShape,
-                    color = statusColor.copy(alpha = 0.14f),
+                TextButton(
+                    onClick = { showDiagnostics = !showDiagnostics },
+                    modifier = Modifier.testTag("toggle_diagnostics_button"),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    Text(
+                        text = when {
+                            showDiagnostics && isId -> "Tutup Info"
+                            showDiagnostics -> "Hide Info"
+                            isId -> "Diagnostik"
+                            else -> "Diagnostics"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+
+            // Organized technical diagnostics (hidden from ordinary view until expanded)
+            if (showDiagnostics) {
+                val d = connectivity.diagnostics
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = extra.surfaceTinted,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(
-                            imageVector = if (connectivity.isOnline) Icons.Outlined.Wifi else Icons.Outlined.WifiOff,
-                            contentDescription = statusLabel,
-                            tint = statusColor,
-                            modifier = Modifier.size(13.dp),
-                        )
                         Text(
-                            text = statusLabel,
+                            text = if (isId) "Diagnostik Teknis • Status: $statusLabel" else "Technical Diagnostics • Status: $statusLabel",
                             style = MaterialTheme.typography.labelSmall,
                             color = statusColor,
                             fontWeight = FontWeight.Bold,
                         )
-                    }
-                }
-            }
-
-            // Compact non-sensitive diagnostic readout + real on-demand HTTPS probe
-            val d = connectivity.diagnostics
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = extra.surfaceTinted,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = buildString {
-                            append("Transport: ${d.transport.name} • Internet: ${d.hasInternetCapability} • Validated: ${d.isValidated} • CaptivePortal: ${d.isCaptivePortal} • Metered: ${d.isMetered} • SDK ${d.sdkInt}")
-                            if (!d.lastError.isNullOrBlank()) append(" • Err: ${d.lastError}")
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (lastDiagnostic != null) {
                         Text(
-                            text = "API: ${lastDiagnostic.category.name} • ${lastDiagnostic.detail} • ${lastDiagnostic.durationMs}ms",
+                            text = buildString {
+                                append("Transport: ${d.transport.name} • Internet: ${d.hasInternetCapability} • Validated: ${d.isValidated} • CaptivePortal: ${d.isCaptivePortal} • Metered: ${d.isMetered} • SDK ${d.sdkInt}")
+                                if (!d.lastError.isNullOrBlank()) append(" • Err: ${d.lastError}")
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,
-                            color = if (lastDiagnostic.isReachable) extra.success else MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    }
-                    OutlinedButton(
-                        onClick = onRunDiagnostic,
-                        enabled = !isDiagnosticRunning,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("run_diagnostic_button"),
-                    ) {
-                        Text(
-                            text = when {
-                                isDiagnosticRunning && isId -> "Memeriksa Koneksi HTTPS..."
-                                isDiagnosticRunning -> "Running HTTPS Diagnostic..."
-                                isId -> "Jalankan Diagnosis"
-                                else -> "Run Diagnostic"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                        if (lastDiagnostic != null) {
+                            Text(
+                                text = "API: ${lastDiagnostic.category.name} • ${lastDiagnostic.detail} • ${lastDiagnostic.durationMs}ms",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = if (lastDiagnostic.isReachable) extra.success else MaterialTheme.colorScheme.error,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onRunDiagnostic,
+                            enabled = !isDiagnosticRunning,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("run_diagnostic_button"),
+                        ) {
+                            Text(
+                                text = when {
+                                    isDiagnosticRunning && isId -> "Memeriksa Koneksi HTTPS..."
+                                    isDiagnosticRunning -> "Running HTTPS Diagnostic..."
+                                    isId -> "Jalankan Diagnosis"
+                                    else -> "Run Diagnostic"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
                 }
             }
@@ -302,19 +308,7 @@ fun ConnectedServicesCard(
             ) {
                 OutlinedButton(
                     onClick = {
-                        val ok = launchCalendarSchedule(
-                            context = context,
-                            title = if (isId) "CUYA DAILY • Sesi Belajar" else "CUYA DAILY • Growth Session",
-                            description = if (isId) {
-                                "Discover. Think. Do. Grow. — Luangkan ${state.preferences.dailyGoalMinutes} menit hari ini."
-                            } else {
-                                "Discover. Think. Do. Grow. — Take ${state.preferences.dailyGoalMinutes} minutes today."
-                            },
-                            durationMinutes = state.preferences.dailyGoalMinutes,
-                        )
-                        if (!ok) {
-                            onShowNotice(if (isId) "Tidak ada aplikasi Kalender tersedia" else "No Calendar app available")
-                        }
+                        pendingCalendarWindow = computeCalendarEventWindow(state.preferences.dailyGoalMinutes)
                     },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -367,9 +361,14 @@ fun ConnectedServicesCard(
                             "CUYA DAILY Progress:\n- Completed lessons: ${state.completedLessonCount}/${state.lessons.size}\n- Bookmarks: ${state.bookmarkCount}\n- Reflections: ${state.savedReflections.size}\n\nDiscover. Think. Do. Grow."
                         }
                         val ok = launchGmailDraft(context, subject, body)
-                        if (!ok) {
-                            onShowNotice(if (isId) "Tidak ada aplikasi email tersedia" else "No email app available")
-                        }
+                        onShowNotice(
+                            when {
+                                ok && isId -> "Layar draf email dibuka — belum terkirim"
+                                ok -> "Email draft opened — not sent yet"
+                                isId -> "Tidak ada aplikasi email tersedia"
+                                else -> "No email app available"
+                            },
+                        )
                     },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -484,6 +483,55 @@ fun ConnectedServicesCard(
                 onShowNotice(if (isId) "Cadangan berhasil dipulihkan" else "Backup restored successfully")
             }
             pendingRestore = null
+        },
+    )
+
+    val calWindow = pendingCalendarWindow
+    val calTitle = if (isId) "CUYA DAILY • Sesi Belajar" else "CUYA DAILY • Growth Session"
+    val calDescription = if (isId) {
+        "Discover. Think. Do. Grow. — Luangkan ${state.preferences.dailyGoalMinutes} menit hari ini."
+    } else {
+        "Discover. Think. Do. Grow. — Take ${state.preferences.dailyGoalMinutes} minutes today."
+    }
+    val calPreviewTime = remember(calWindow, isId) {
+        if (calWindow == null) "" else {
+            val locale = if (isId) Locale.forLanguageTag("id-ID") else Locale.US
+            val dateFmt = SimpleDateFormat("EEE, d MMM yyyy • HH:mm", locale)
+            val endFmt = SimpleDateFormat("HH:mm", locale)
+            "${dateFmt.format(Date(calWindow.startEpochMs))}–${endFmt.format(Date(calWindow.endEpochMs))}"
+        }
+    }
+    ConfirmDialog(
+        open = calWindow != null,
+        title = if (isId) "Konfirmasi Jadwal Kalender" else "Review Calendar Event",
+        body = if (isId) {
+            "Judul: $calTitle\nWaktu: $calPreviewTime\nCatatan: $calDescription\n\nAplikasi Kalender akan dibuka agar Anda dapat meninjau & menyimpan acara secara manual."
+        } else {
+            "Title: $calTitle\nTime: $calPreviewTime\nNotes: $calDescription\n\nYour Calendar app will open so you can review and save the event yourself."
+        },
+        confirmLabel = if (isId) "Buka Kalender" else "Open Calendar",
+        cancelLabel = if (isId) "Batal" else "Cancel",
+        destructive = false,
+        onCancel = { pendingCalendarWindow = null },
+        onConfirm = {
+            if (calWindow != null) {
+                val ok = launchCalendarSchedule(
+                    context = context,
+                    title = calTitle,
+                    description = calDescription,
+                    durationMinutes = calWindow.durationMinutes,
+                    window = calWindow,
+                )
+                onShowNotice(
+                    when {
+                        ok && isId -> "Aplikasi Kalender dibuka — simpan acara untuk mengonfirmasi"
+                        ok -> "Calendar app opened — save the event to confirm"
+                        isId -> "Tidak ada aplikasi Kalender tersedia"
+                        else -> "No Calendar app available"
+                    },
+                )
+            }
+            pendingCalendarWindow = null
         },
     )
 }

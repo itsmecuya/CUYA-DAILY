@@ -31,7 +31,36 @@ All notable changes to the **CUYA DAILY** native Android application are recorde
   - Bottom `NavigationBar` on compact widths (`< 600dp`), side `NavigationRail` + centered `880dp` max-width layout on medium/expanded screens.
   - Light, Dark, and System themes with bundled Outfit, Plus Jakarta Sans, and Lora typography.
   - Optimized hero/pillar JPEG assets (~590 KB total, down from ~5.2 MB) for 3 GB RAM comfort.
-- **Automated Tests**: 18 JVM unit tests (`MetricsCalculatorTest.kt` + `HybridEcosystemTest.kt`).
+- **Automated Tests**: 50 JVM unit tests (`MetricsCalculatorTest.kt` 12, `PersonalIntelligenceIntegrityTest.kt` 8, `HybridEcosystemTest.kt` 11, `DynamicContentAndKnowledgeTest.kt` 8, `ServiceDiagnosticsTest.kt` 3, `ConnectivityPresentationTest.kt` 8).
+
+### Fixed — Metric Validation, Data Integrity & Release Reliability
+- **Fixed Mixed-Unit `GROW` Pillar Formula**: Replaced `(reflections + activeDays) / (totalLessons + 7)` with apples-to-apples `reflectionsCount / totalLessons` inside pure `computePillarProgressStats()` so numerator and denominator share the exact same unit. Active days remain reported separately in the habit/streak metric.
+- **Prevented Action-Log Double Counting**: Deduplicated `DO` and `THINK` logs by `actionId` in both `computePillarProgressStats()` and `ProgressScreen`, with safe zero-denominator handling and `0..100%` clamping.
+- **Timezone & DST-Safe `localDayKey()`**: Updated `localDayKey()` to add the local timezone offset before `Math.floorDiv(..., DAY_MS)` so consecutive local dates always differ by exactly 1 across DST transitions and negative epochs.
+- **Backup Size Guard**: Added `MAX_BACKUP_SIZE_BYTES = 5 MB` check in `decodeAndValidateBackup()` to protect low-RAM devices against oversized JSON payloads.
+
+### Enhanced — Personal Intelligence & Growth Engine
+- **6-Field Transparent Insights**: Enriched `PersonalInsight` with `timeframeLabel`, `dataSufficiency` (`INSUFFICIENT` / `LOW` / `GOOD`), `actionLabel`, and `targetLessonId`. Relabeled UI honestly as **Analisis Aktivitas & Insight / Personal Insights** (rule-based local analysis, not generative AI).
+- **Period Comparison & Incomplete-Activity Detection**: Added `computePeriodComparison()` (deduplicated active calendar days in last 7d vs previous 7d) and unfinished-started topic detection with direct 1-tap navigation to finish the topic.
+
+### Improved — Google Ecosystem Integration & Privacy-First UX
+- **Calendar Review Confirmation**: Added `computeCalendarEventWindow()` and a review `ConfirmDialog` in `ConnectedServicesCard` displaying title, date, start–end time, and notes before opening the Calendar app via `ACTION_INSERT`.
+- **Honest External Action Notices**: Clarified explicitly that CSV files are saved locally via SAF (not uploaded to Google Sheets), email drafts merely open the composer (not sent yet), and Calendar merely opens for user confirmation.
+- **CSV Export Hardening**: Added spreadsheet formula neutralization (`=`, `+`, `@`), UTC ISO-8601 `Exported At (UTC)` column, and explicit `Charsets.UTF_8` SAF read/write streams.
+- **Backup & Maps Hardening**: Added negative timestamp and non-finite `readerFontScale` validation in `decodeAndValidateBackup()`, and pure-Kotlin `buildMapsGeoUriString()` / `buildMapsWebUrl()` helpers with blank-query protection.
+
+### Fixed — Core Experience & Feature Integrity
+- **Enforced `onlineExplorerEnabled` Opt-In Toggle**: Wired `prefs.onlineExplorerEnabled` from `LearnScreen` into `OpenKnowledgeExplorerCard` so turning off Open Knowledge HTTPS access in Settings genuinely blocks live network requests while still serving local cached results.
+- **Atomic `clearAllPrivateData()`**: Switched `CuyaViewModel.clearAllPrivateData()` from `savePreferences(snapshot.copy(...))` to atomic `store.updatePreferences { it.copy(growthActionLogs = emptyList()) }` to prevent overwriting concurrent preference changes.
+- **Reduced Redundant DataStore Writes**: Guarded `CuyaPreferencesStore.updatePreferences()` with `if (next != current)` to match `updateActivity()`.
+
+### Refined — Invisible Connectivity & Calm Home Experience
+- **Removed Permanent Connectivity UI**: Removed the status pill from `HomeScreen`, the global `OFFLINE`/`LIMITED` banner in `CuyaApp`, the permanent online/offline subtitle in `OpenKnowledgeExplorerCard`, and the header status badge in `ConnectedServicesCard`.
+- **Smart Contextual Connectivity**: Added `resolveContextualActionError()` and `SyncOperationState` / `shouldShowSyncIndicator()` in `ConnectivityPresentation.kt`. Internet-dependent searches in `OpenKnowledgeExplorerCard` now show concise bilingual contextual errors with a **Retry / Coba lagi** action while preserving user input.
+- **Collapsible Technical Diagnostics**: `ConnectedServicesCard` keeps full `NetworkMonitor` + HTTPS diagnostic capabilities tucked behind a collapsed-by-default **Diagnostics / Diagnostik** toggle in Settings.
+- **Calm Product Copy**: Replaced decorative technical labels (`offlineBadgeTitle`, `settingsAppVersionLabel`) with clean user-facing language (`"Privat & Selalu Siap"` / `"Private & Always Ready"`, `"v1.0.0 • Rp0"`).
+- **Fixed Home Connectivity Desynchronization**: Earlier hardcoded `offlineBadgeTitle` (`"Mode Offline Aktif"`) defect resolved and superseded by the invisible-connectivity architecture.
+
 
 ### Deferred / Not Yet Implemented
 - **Direct Google Account OAuth Sync** (direct Drive/Sheets/Calendar API calls): Deferred to avoid unconfigured OAuth secrets, verification burdens, or billing risks.

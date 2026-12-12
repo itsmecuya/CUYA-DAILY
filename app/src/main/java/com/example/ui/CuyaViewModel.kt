@@ -430,7 +430,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     fun clearAllPrivateData() {
         viewModelScope.launch {
             store.saveActivity(StoredActivityData())
-            store.savePreferences(_uiState.value.preferences.copy(growthActionLogs = emptyList()))
+            store.updatePreferences { it.copy(growthActionLogs = emptyList()) }
         }
     }
 

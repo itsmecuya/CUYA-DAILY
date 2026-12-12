@@ -14,7 +14,6 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.ui.Alignment
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -30,9 +29,6 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.WifiOff
-import androidx.compose.material3.Surface
-import com.example.connectivity.ConnectivityStatus
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -296,40 +292,6 @@ fun CuyaApp(
                             .fillMaxHeight()
                             .widthIn(max = 880.dp),
                     ) {
-                        val isId = state.preferences.language == AppLanguage.ID
-                        AnimatedVisibility(
-                            visible = connectivity.status == ConnectivityStatus.OFFLINE ||
-                                connectivity.status == ConnectivityStatus.LIMITED,
-                        ) {
-                            val limited = connectivity.status == ConnectivityStatus.LIMITED
-                            Surface(
-                                color = if (limited) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.WifiOff,
-                                        contentDescription = null,
-                                        tint = if (limited) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = when {
-                                            limited && isId -> "Koneksi terbatas — semua fitur lokal tetap aktif"
-                                            limited -> "Limited connection — all local features stay active"
-                                            isId -> "Offline otomatis — semua data & materi lokal tetap tersedia"
-                                            else -> "Automatic offline mode — all local content & data stay ready"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (limited) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
                         Box(modifier = Modifier.weight(1f)) {
                         Crossfade(
                             targetState = activeRoute,

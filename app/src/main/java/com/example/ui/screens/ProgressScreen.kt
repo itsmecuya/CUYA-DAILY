@@ -53,6 +53,7 @@ import com.example.domain.computeAchievements
 import com.example.domain.computeHeatmapDays
 import com.example.domain.computeMindMapNodes
 import com.example.domain.computePersonalInsights
+import com.example.domain.computePillarProgressStats
 import com.example.domain.computeRank
 import com.example.domain.computeSevenDayAdventure
 import com.example.domain.computeStreakSummary
@@ -121,8 +122,16 @@ fun ProgressScreen(
     val mindMapNodes = remember(state.categories, state.lessons) {
         computeMindMapNodes(state.categories, state.lessons)
     }
-    val personalInsights = remember(state.categories, state.lessons, prefs.growthActionLogs, streak, state.savedReflections.size, prefs.language) {
-        computePersonalInsights(state.categories, state.lessons, prefs.growthActionLogs, streak, state.savedReflections.size, prefs.language)
+    val personalInsights = remember(state.categories, state.lessons, prefs.growthActionLogs, streak, state.savedReflections.size, prefs.language, mergedTimestamps) {
+        computePersonalInsights(
+            categories = state.categories,
+            lessons = state.lessons,
+            growthLogs = prefs.growthActionLogs,
+            streakSummary = streak,
+            reflectionsCount = state.savedReflections.size,
+            language = prefs.language,
+            activityTimestampsEpochMs = mergedTimestamps,
+        )
     }
     val adventureSteps = remember(state.lessons, prefs.growthActionLogs, prefs.language) {
         computeSevenDayAdventure(state.lessons, prefs.growthActionLogs, prefs.language)
@@ -132,23 +141,24 @@ fun ProgressScreen(
     val overallRatio = state.completedLessonCount.toFloat() / totalCount
     val quizDoneCount = state.lessons.count { it.bestQuizScore != null }
     val decisionDoneCount = state.lessons.count { it.isDecisionLabCompleted }
-    val experimentsDoneCount = prefs.growthActionLogs.count { it.pillar == GrowthPillar.DO }
-    val thinkDoneCount = prefs.growthActionLogs.count { it.pillar == GrowthPillar.THINK }
+    val experimentsDoneCount = remember(prefs.growthActionLogs) {
+        prefs.growthActionLogs.filter { it.pillar == GrowthPillar.DO }.distinctBy { it.actionId }.size
+    }
+    val thinkDoneCount = remember(prefs.growthActionLogs) {
+        prefs.growthActionLogs.filter { it.pillar == GrowthPillar.THINK }.distinctBy { it.actionId }.size
+    }
 
-    val allExperimentsCount = remember(prefs.language) { catalog.microExperiments(prefs.language).size.coerceAtLeast(1) }
+    val allExperimentsCount = remember(prefs.language) { catalog.microExperiments(prefs.language).size }
     val allThinkCount = remember(prefs.language) { catalog.thinkExercises(prefs.language).size }
 
-    val pillarStats = remember(state.completedLessonCount, quizDoneCount, decisionDoneCount, experimentsDoneCount, thinkDoneCount, state.savedReflections.size, streak.activeDaysCount, totalCount, allExperimentsCount, allThinkCount) {
-        val thinkTarget = (allThinkCount + totalCount).coerceAtLeast(1)
-        val growTarget = (totalCount + 7).coerceAtLeast(1)
-        val growCurrent = state.savedReflections.size + streak.activeDaysCount
-        listOf(
-            Triple(GrowthPillar.DISCOVER, min(100, ((state.completedLessonCount.toFloat() / totalCount) * 100).roundToInt()), "${state.completedLessonCount}/$totalCount"),
-            Triple(GrowthPillar.THINK, min(100, (((thinkDoneCount + quizDoneCount).toFloat() / thinkTarget) * 100).roundToInt()), "${thinkDoneCount + quizDoneCount}/$thinkTarget"),
-            Triple(GrowthPillar.DECIDE, min(100, ((decisionDoneCount.toFloat() / totalCount) * 100).roundToInt()), "$decisionDoneCount/$totalCount"),
-            Triple(GrowthPillar.DO, min(100, ((experimentsDoneCount.toFloat() / allExperimentsCount) * 100).roundToInt()), "$experimentsDoneCount/$allExperimentsCount"),
-            Triple(GrowthPillar.GROW, min(100, ((growCurrent.toFloat() / growTarget) * 100).roundToInt()), "${state.savedReflections.size} + ${streak.activeDaysCount}d"),
-        )
+    val pillarStats = remember(state.lessons, prefs.growthActionLogs, allExperimentsCount, allThinkCount, state.savedReflections.size) {
+        computePillarProgressStats(
+            lessons = state.lessons,
+            growthLogs = prefs.growthActionLogs,
+            totalExperiments = allExperimentsCount,
+            totalThinkExercises = allThinkCount,
+            reflectionsCount = state.savedReflections.size,
+        ).map { Triple(it.pillar, it.percent, it.label) }
     }
 
     val strongestCategory = remember(state.categories, state.lessons) {
@@ -297,6 +307,7 @@ fun ProgressScreen(
             insights = personalInsights,
             language = prefs.language,
             onOpenCategory = onOpenLearn,
+            onOpenLesson = { lessonId -> onOpenLesson(lessonId, LessonStage.LEARN) },
         )
 
         CuyaMindMapCard(

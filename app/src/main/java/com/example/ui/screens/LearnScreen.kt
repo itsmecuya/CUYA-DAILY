@@ -280,6 +280,7 @@ fun LearnScreen(
             repository = openKnowledgeRepository,
             connectivity = connectivity,
             language = prefs.language,
+            onlineEnabled = prefs.onlineExplorerEnabled,
         )
 
         Spacer(Modifier.height(12.dp))

@@ -323,7 +323,7 @@ val IndonesianExperienceStrings = ExperienceStrings(
     profileFocusAreasTitle = "Area Fokus Pribadi (Maks. 3)",
     profileFocusAreasSubtitle = "Memprioritaskan rekomendasi di halaman Eksplorasi dan tersimpan privat secara lokal.",
     settingsAppInfoSection = "Tentang Aplikasi",
-    settingsAppVersionLabel = "v1.0.0 • Offline (Rp0)",
+    settingsAppVersionLabel = "v1.0.0 • Rp0",
 )
 
 val EnglishExperienceStrings = ExperienceStrings(
@@ -484,7 +484,7 @@ val EnglishExperienceStrings = ExperienceStrings(
     profileFocusAreasTitle = "Personal Focus Areas (Max 3)",
     profileFocusAreasSubtitle = "Shapes recommendations on Explore and remains strictly private on your device.",
     settingsAppInfoSection = "About Application",
-    settingsAppVersionLabel = "v1.0.0 • Offline (Rp0)",
+    settingsAppVersionLabel = "v1.0.0 • Rp0",
 )
 
 fun experienceStringsForLanguage(language: AppLanguage): ExperienceStrings =
