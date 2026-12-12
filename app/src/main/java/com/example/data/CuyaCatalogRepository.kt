@@ -56,6 +56,12 @@ class CuyaCatalogRepository(context: Context) {
     fun thinkExercises(language: AppLanguage): List<ThinkExerciseSpec> =
         growthCatalog.thinkExercises[language.code].orEmpty()
 
+    fun thinkExerciseForLesson(lessonId: String, language: AppLanguage): ThinkExerciseSpec? =
+        thinkExercises(language).find { it.lessonId == lessonId }
+
     fun visualDiscoveries(language: AppLanguage): List<VisualDiscoveryHighlight> =
         growthCatalog.visualDiscoveries[language.code].orEmpty()
+
+    fun visualDiscoveryForLesson(lessonId: String, language: AppLanguage): VisualDiscoveryHighlight? =
+        visualDiscoveries(language).find { it.lessonId == lessonId }
 }

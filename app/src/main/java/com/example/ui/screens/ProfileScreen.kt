@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +84,7 @@ fun ProfileScreen(
     val prefs = state.preferences
     val extra = LocalCuyaColors.current
 
-    var nameDraft by remember(prefs.learnerName) { mutableStateOf(prefs.learnerName) }
+    var nameDraft by rememberSaveable(prefs.learnerName) { mutableStateOf(prefs.learnerName) }
 
     val mergedTimestamps = remember(state.activityTimestamps, prefs.growthActionLogs) {
         mergeActivityTimestamps(state.activityTimestamps, prefs.growthActionLogs)

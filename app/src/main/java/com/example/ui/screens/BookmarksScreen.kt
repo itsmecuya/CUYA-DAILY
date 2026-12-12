@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,7 @@ fun BookmarksScreen(
 
     val strings = state.strings
     val exp = state.exp
-    var selectedCategoryId by remember { mutableStateOf<String?>(null) }
+    var selectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     var undoTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val filtered = remember(state.bookmarkedLessons, selectedCategoryId) {

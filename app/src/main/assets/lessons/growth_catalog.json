@@ -15,6 +15,13 @@
         "intentionalTitle": "Kontrol Sadar",
         "intentionalPoint": "Gunakan sandi unik + 2FA, audit izin aplikasi, dan batasi data yang tidak perlu."
       },
+      "di_03": {
+        "title": "Guliran Pasif vs. Perhatian Terarah",
+        "instinctTitle": "Dipandu Rekomendasi Emosional",
+        "instinctPoint": "Membuka aplikasi tanpa tujuan lalu terseret autoplay dan debat komentar berjam-jam.",
+        "intentionalTitle": "Sesi Niat Sadar",
+        "intentionalPoint": "Matikan autoplay, mulai dari pencarian spesifik, dan hentikan umpan balik pada pancingan amarah."
+      },
       "td_01": {
         "title": "Tebakan Kabur vs. Pohon Keputusan",
         "instinctTitle": "Terjebak Hasil Tunggal",
@@ -28,6 +35,13 @@
         "instinctPoint": "Hanya membaca argumen yang menguatkan pendapat awal dan meremehkan kritik.",
         "intentionalTitle": "Uji Versi Terkuat Lawan",
         "intentionalPoint": "Rumuskan argumen lawan dalam versi paling masuk akal sebelum memutuskan."
+      },
+      "td_03": {
+        "title": "Menuntut Pasti vs. Nilai Harapan",
+        "instinctTitle": "Mentalitas Hitam-Putih",
+        "instinctPoint": "Menolak langkah kecil bernilai tinggi hanya karena tidak ada jaminan sukses 100%.",
+        "intentionalTitle": "Menimbang Peluang & Asimetri",
+        "intentionalPoint": "Bandingkan biaya gagal yang terbatas dengan potensi belajar atau hasil positif yang besar."
       },
       "lp_01": {
         "title": "Mengandalkan Niat vs. Desain Kebiasaan",
@@ -43,6 +57,13 @@
         "intentionalTitle": "Blok Fokus & Pemulihan",
         "intentionalPoint": "Lindungi 1 blok fokus tanpa gangguan dan jadwalkan jeda pemulihan sadar."
       },
+      "lp_03": {
+        "title": "Serangan Defensif vs. Mendengar Aktif",
+        "instinctTitle": "Melabeli & Membalas Cepat",
+        "instinctPoint": "Memakai kata 'selalu/tidak pernah' dan menyiapkan sanggahan saat orang lain masih bicara.",
+        "intentionalTitle": "Pengamatan + Parafrasa",
+        "intentionalPoint": "Sebutkan fakta spesifik, dampaknya, permintaan jelas, dan rangkum sudut pandang lawan dulu."
+      },
       "me_01": {
         "title": "Uang Mengalir Tak Terasa vs. Arus Kas Sadar",
         "instinctTitle": "Lupa Biaya Peluang",
@@ -56,6 +77,13 @@
         "instinctPoint": "Menghabiskan waktu dan biaya membuat fitur sebelum menguji apakah masalahnya nyata.",
         "intentionalTitle": "Uji Hipotesis Terkecil",
         "intentionalPoint": "Wawancarai calon pengguna dan uji minat nyata lewat eksperimen berbiaya nol."
+      },
+      "me_03": {
+        "title": "Mengejar Omzet vs. Margin Kontribusi",
+        "instinctTitle": "Asal Ramai & Diskon Besar",
+        "instinctPoint": "Mengira pesanan membludak otomatis untung padahal biaya variabel dan waktu kerja tak terhitung.",
+        "intentionalTitle": "Titik Impas & Harga Bernilai",
+        "intentionalPoint": "Hitung margin unit bersih setelah komisi, ukur titik impas, dan jaga nilai kualitas."
       },
       "st_01": {
         "title": "Angka Mentah vs. Membaca Konteks Data",
@@ -71,6 +99,13 @@
         "intentionalTitle": "Alat Bantu + Cek Primer",
         "intentionalPoint": "Gunakan AI untuk draf atau ide awal, lalu verifikasi fakta dan angka ke sumber asli."
       },
+      "st_03": {
+        "title": "Menambal Gejala vs. Titik Ungkit Sistem",
+        "instinctTitle": "Dorong Langkah yang Sudah Cepat",
+        "instinctPoint": "Mempercepat pembuatan draf padahal antrean macet di satu titik tinjauan akhir.",
+        "intentionalTitle": "Urai Bottleneck & Jeda Waktu",
+        "intentionalPoint": "Petakan putaran umpan balik, tunggu efek jeda waktu, dan bebaskan titik hambatan utama."
+      },
       "wc_01": {
         "title": "Ego Jangka Pendek vs. Merawat Ruang Bersama",
         "instinctTitle": "Biar Orang Lain yang Jaga",
@@ -79,11 +114,18 @@
         "intentionalPoint": "Bangun kesepakatan transparan, contoh nyata, dan rasa memiliki bersama."
       },
       "wc_02": {
+        "title": "Niat Baik di Atas Kertas vs. Realitas Insentif",
+        "instinctTitle": "Hanya Lihat Dampak Pertama",
+        "instinctPoint": "Membuat larangan keras tanpa memikirkan bagaimana orang beradaptasi mencari celah baru.",
+        "intentionalTitle": "Uji Efek Tingkat Kedua",
+        "intentionalPoint": "Selaraskan aturan dengan alternatif praktis, lakukan uji coba kecil, dan pantau efek samping."
+      },
+      "wc_03": {
         "title": "Slogan Hijau vs. Dampak Siklus Hidup",
         "instinctTitle": "Simbolisme Permukaan",
-        "instinctPoint": "Memilih opsi bermerek ramah lingkungan tanpa melihat penggunaan ulang dan limbahnya.",
-        "intentionalTitle": "Kurangi & Pakai Ulang Nyata",
-        "intentionalPoint": "Utamakan mengurangi konsumsi berlebih dan memakai barang yang ada lebih lama."
+        "instinctPoint": "Membeli barang sekali pakai berlabel 'eco' padahal barang lama masih bisa dirawat atau diperbaiki.",
+        "intentionalTitle": "Kurangi, Rawat & Perbaiki",
+        "intentionalPoint": "Prioritaskan perpanjangan umur pakai, perbaikan sederhana, dan pemakaian ulang nyata."
       }
     },
     "en": {
@@ -101,6 +143,13 @@
         "intentionalTitle": "Deliberate Control",
         "intentionalPoint": "Unique passphrases + 2FA, regular permission audits, and minimal data sharing."
       },
+      "di_03": {
+        "title": "Passive Scrolling vs. Intentional Attention",
+        "instinctTitle": "Driven by Engagement Hooks",
+        "instinctPoint": "Opening an app idly and getting pulled into autoplay debates and endless algorithmic feeds.",
+        "intentionalTitle": "Purposeful Session Control",
+        "intentionalPoint": "Disable autoplay, start from explicit search, and refuse to feed outrage traps."
+      },
       "td_01": {
         "title": "Fuzzy Guessing vs. Decision Tree",
         "instinctTitle": "Single-Outcome Trap",
@@ -114,6 +163,13 @@
         "instinctPoint": "Reading only what confirms your first hunch and dismissing weak counterarguments.",
         "intentionalTitle": "Steelman Counter-Check",
         "intentionalPoint": "Articulate the strongest version of the opposing view before committing."
+      },
+      "td_03": {
+        "title": "Demanding Certainty vs. Expected Value",
+        "instinctTitle": "All-or-Nothing Thinking",
+        "instinctPoint": "Rejecting affordable asymmetric bets purely because success isn't guaranteed.",
+        "intentionalTitle": "Odds & Asymmetry Lens",
+        "intentionalPoint": "Weigh capped downside against meaningful learning or upside while avoiding ruin."
       },
       "lp_01": {
         "title": "Willpower Only vs. Habit Design",
@@ -129,6 +185,13 @@
         "intentionalTitle": "Focus Blocks & Recovery",
         "intentionalPoint": "Protect one distraction-free block daily and schedule deliberate recovery breaks."
       },
+      "lp_03": {
+        "title": "Defensive Labeling vs. Active Listening",
+        "instinctTitle": "Blame & Instant Rebuttal",
+        "instinctPoint": "Using 'always/never' generalizations and rehearsing your counterattack while listening.",
+        "intentionalTitle": "Observation + Paraphrase",
+        "intentionalPoint": "State specific facts, real impact, concrete requests, and paraphrase first to de-escalate."
+      },
       "me_01": {
         "title": "Leaky Spending vs. Cashflow Clarity",
         "instinctTitle": "Invisible Trade-offs",
@@ -142,6 +205,13 @@
         "instinctPoint": "Spending months building features before testing if real people feel the pain.",
         "intentionalTitle": "Smallest Real-World Test",
         "intentionalPoint": "Talk to real users and test genuine willingness to act with a zero-cost experiment."
+      },
+      "me_03": {
+        "title": "Chasing Revenue vs. Unit Margin",
+        "instinctTitle": "Busy Sales & Steep Discounts",
+        "instinctPoint": "Equating packed order volume with profit while forgetting fees, discounts, and personal labor.",
+        "intentionalTitle": "Break-Even & Value Pricing",
+        "intentionalPoint": "Track per-unit contribution margin, know your break-even floor, and compete on reliability."
       },
       "st_01": {
         "title": "Headline Numbers vs. Data Literacy",
@@ -157,6 +227,13 @@
         "intentionalTitle": "Co-Pilot + Primary Verification",
         "intentionalPoint": "Use AI for brainstorming or structure, then verify facts and numbers directly."
       },
+      "st_03": {
+        "title": "Pushing Symptoms vs. System Leverage",
+        "instinctTitle": "Speeding Up Non-Bottlenecks",
+        "instinctPoint": "Cranking out faster drafts while finished work piles up at one strained review gate.",
+        "intentionalTitle": "Relieve Bottlenecks & Lag",
+        "intentionalPoint": "Map circular feedback loops, wait for natural delays, and clear the real constraint."
+      },
       "wc_01": {
         "title": "Short-Term Extraction vs. Commons Care",
         "instinctTitle": "Someone Else's Problem",
@@ -165,11 +242,18 @@
         "intentionalPoint": "Build transparent norms, visible examples, and shared community accountability."
       },
       "wc_02": {
+        "title": "Paper Intent vs. Real Incentives",
+        "instinctTitle": "First-Order Assumption",
+        "instinctPoint": "Issuing strict bans without mapping how people adapt around missing infrastructure.",
+        "intentionalTitle": "Second-Order Policy Design",
+        "intentionalPoint": "Pair rules with workable alternatives, run small pilots, and monitor balancing metrics."
+      },
+      "wc_03": {
         "title": "Green Slogans vs. Lifecycle Impact",
         "instinctTitle": "Surface Symbolism",
-        "instinctPoint": "Choosing eco-labeled single-use items without checking durability or reuse.",
-        "intentionalTitle": "Reduce & Reuse Impact",
-        "intentionalPoint": "Prioritize reducing excess consumption and extending the life of what you already own."
+        "instinctPoint": "Buying new 'eco-labeled' items while neglecting simple maintenance or repair of what you own.",
+        "intentionalTitle": "Reduce, Maintain & Repair",
+        "intentionalPoint": "Prioritize fewer needless purchases, longer item lifespan, and practical repair over labels."
       }
     }
   },
@@ -204,6 +288,20 @@
         "reflectionPrompt": "Izin apa yang paling mengejutkan saat Anda audit?"
       },
       {
+        "id": "exp_di_03",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "title": "Reset 5 Menit Umpan Algoritma & Notifikasi",
+        "context": "Ambil alih kemudi perhatian dari sistem putar-otomatis hari ini.",
+        "actionSteps": [
+          "Matikan fitur putar-otomatis (autoplay) di satu aplikasi video atau media yang paling sering Anda buka.",
+          "Bisukan atau berhenti mengikuti 2 akun pemicu emosi yang tidak memberi manfaat nyata.",
+          "Saat membuka aplikasi berikutnya, langsung ketik kata kunci topik yang memang ingin dipelajari."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Bagaimana rasanya membuka aplikasi dengan tujuan pencarian jelas alih-alih menggulir pasif?"
+      },
+      {
         "id": "exp_td_01",
         "lessonId": "td_01",
         "categoryId": "thinking_decision_making",
@@ -230,6 +328,20 @@
         ],
         "estimatedMinutes": 4,
         "reflectionPrompt": "Asumsi pribadi apa yang teruji dari latihan ini?"
+      },
+      {
+        "id": "exp_td_03",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "title": "Eksekusi 1 Langkah Asimetri Positif",
+        "context": "Terapkan nilai harapan pada satu peluang berbiaya kecil hari ini.",
+        "actionSteps": [
+          "Pilih 1 peluang kecil yang Anda tunda karena takut ditolak (kirim pesan belajar, ajukan ide, atau lamar).",
+          "Pastikan risiko terburuknya kecil dan sepenuhnya bisa ditanggung (mis. hanya 15 menit waktu).",
+          "Lakukan satu pengiriman atau percobaan kecilnya hari ini tanpa menuntut hasil sempurna."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Mengapa langkah ini terasa lebih ringan saat risikonya terukur jelas?"
       },
       {
         "id": "exp_lp_01",
@@ -260,6 +372,20 @@
         "reflectionPrompt": "Apa yang berhasil diselesaikan dalam 15 menit penuh?"
       },
       {
+        "id": "exp_lp_03",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "title": "Latihan Parafrasa & Kalimat 'Saya'",
+        "context": "Latih komunikasi non-defensif dalam percakapan nyata hari ini.",
+        "actionSteps": [
+          "Pada satu percakapan atau pesan penting hari ini, rangkum dulu maksud lawan bicara dengan kalimat Anda sendiri.",
+          "Jika menyampaikan koreksi atau batas, pakai pola: Fakta Spesifik + Dampak Nyata + Permintaan Jelas.",
+          "Hindari kata 'selalu' atau 'tidak pernah' selama percakapan tersebut."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Bagaimana perubahan nada respons lawan bicara saat Anda memparafrasakan dulu?"
+      },
+      {
         "id": "exp_me_01",
         "lessonId": "me_01",
         "categoryId": "money_entrepreneurship",
@@ -286,6 +412,20 @@
         ],
         "estimatedMinutes": 4,
         "reflectionPrompt": "Akar masalah apa yang paling jelas terlihat?"
+      },
+      {
+        "id": "exp_me_03",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "title": "Hitung Margin Bersih 1 Produk atau Jam Kerja",
+        "context": "Ubah perkiraan kasar menjadi hitungan margin unit yang jujur.",
+        "actionSteps": [
+          "Pilih 1 produk jualan, layanan jasa, atau proyek lepas yang Anda kenal.",
+          "Kurangi harga jualnya dengan semua biaya variabel (bahan, kemasan, potongan platform, ongkos kirim).",
+          "Catat berapa sisa margin unitnya dan berapa unit perlu terjual untuk menutup biaya tetap bulanan."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Komponen biaya tersembunyi apa yang paling mengurangi margin?"
       },
       {
         "id": "exp_st_01",
@@ -316,6 +456,20 @@
         "reflectionPrompt": "Pelajaran apa yang Anda dapat soal batas keandalan AI?"
       },
       {
+        "id": "exp_st_03",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "title": "Temukan 1 Bottleneck di Alur Kerja Harian",
+        "context": "Terapkan cara pandang sistem sebelum menambah kecepatan di tahap awal.",
+        "actionSteps": [
+          "Amati 1 rutinitas atau alur kerja tim yang sering membuat tugas menumpuk.",
+          "Tandai tepat di langkah mana pekerjaan paling lama mengantre (titik hambatan).",
+          "Rancang 1 langkah kecil untuk meringankan titik hambatan itu alih-alih menambah tugas baru."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Titik hambatan mana yang diam-diam memperlambat keseluruhan proses?"
+      },
+      {
         "id": "exp_wc_01",
         "lessonId": "wc_01",
         "categoryId": "world_civics_environment",
@@ -333,15 +487,29 @@
         "id": "exp_wc_02",
         "lessonId": "wc_02",
         "categoryId": "world_civics_environment",
-        "title": "Audit Siklus Pakai Barang Harian",
-        "context": "Fokus pada dampak nyata, bukan sekadar label.",
+        "title": "Audit Efek Tingkat Kedua pada 1 Aturan",
+        "context": "Membaca aturan kerja, kampus, atau komunitas lewat lensa insentif nyata.",
+        "actionSteps": [
+          "Pilih 1 aturan, target KPI, atau kebijakan di kantor, sekolah, atau grup Anda.",
+          "Tanyakan: perilaku apa yang sebenarnya diberi insentif oleh aturan itu?",
+          "Catat 1 efek samping tak terduga dan alternatif metrik penyeimbang yang lebih sehat."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "Celah insentif apa yang terlihat saat melihat efek tingkat keduanya?"
+      },
+      {
+        "id": "exp_wc_03",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "title": "Audit Siklus Pakai & Rawat Barang Harian",
+        "context": "Fokus pada pengurangan limbah nyata dan perpanjangan umur pakai barang.",
         "actionSteps": [
           "Perhatikan 1 barang sekali pakai yang paling sering Anda gunakan minggu ini.",
           "Ganti dengan barang pakai ulang yang sudah Anda miliki (botol, tas, wadah).",
-          "Rawat satu barang lama agar masa pakainya bertambah panjang."
+          "Rawat atau perbaiki satu barang lama agar masa pakainya bertambah panjang alih-alih membeli baru."
         ],
         "estimatedMinutes": 3,
-        "reflectionPrompt": "Kebiasaan mana yang paling realistis dipertahankan?"
+        "reflectionPrompt": "Kebiasaan rawat atau pakai ulang mana yang paling realistis dipertahankan?"
       }
     ],
     "en": [
@@ -374,6 +542,20 @@
         "reflectionPrompt": "Which permission surprised you most?"
       },
       {
+        "id": "exp_di_03",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "title": "5-Minute Feed & Autoplay Reset",
+        "context": "Take steering back from engagement-optimized feeds today.",
+        "actionSteps": [
+          "Turn off autoplay on one video or social platform you open most often.",
+          "Mute or unfollow 2 high-outrage accounts that add stress without real insight.",
+          "Next time you open the app, type an intentional search instead of scrolling Home."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "How did starting from search change the value of your session?"
+      },
+      {
         "id": "exp_td_01",
         "lessonId": "td_01",
         "categoryId": "thinking_decision_making",
@@ -400,6 +582,20 @@
         ],
         "estimatedMinutes": 4,
         "reflectionPrompt": "Which assumption of yours got tested?"
+      },
+      {
+        "id": "exp_td_03",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "title": "Take 1 Asymmetric Low-Risk Shot",
+        "context": "Apply expected-value thinking to a reversible opportunity today.",
+        "actionSteps": [
+          "Identify one positive-upside action you delayed out of fear of rejection (pitch, outreach, application).",
+          "Confirm the downside is strictly small and affordable (e.g., 15 minutes of effort).",
+          "Send one small version today without waiting for a guarantee."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "What shifted once you capped and named the small downside?"
       },
       {
         "id": "exp_lp_01",
@@ -430,6 +626,20 @@
         "reflectionPrompt": "What moved forward in 15 uninterrupted minutes?"
       },
       {
+        "id": "exp_lp_03",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "title": "Paraphrase-First & Observation Practice",
+        "context": "Use non-defensive framing in one real conversation today.",
+        "actionSteps": [
+          "In one meaningful exchange today, summarize the other person's concern in your own words before replying.",
+          "When stating a boundary or critique, use Observation + Impact + Concrete Request.",
+          "Notice and replace any 'always' or 'never' generalizations."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "How did paraphrasing first change the emotional temperature?"
+      },
+      {
         "id": "exp_me_01",
         "lessonId": "me_01",
         "categoryId": "money_entrepreneurship",
@@ -456,6 +666,20 @@
         ],
         "estimatedMinutes": 4,
         "reflectionPrompt": "What root bottleneck stood out?"
+      },
+      {
+        "id": "exp_me_03",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "title": "Check Real Unit Margin on 1 Offer",
+        "context": "Replace rough revenue guesses with honest contribution math.",
+        "actionSteps": [
+          "Pick one item, freelance deliverable, or service you sell or might offer.",
+          "Subtract all variable costs (materials, packaging, marketplace fees, shipping) from the price.",
+          "Compute how many units cover monthly fixed costs—or if your hourly time needs pricing in."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Which hidden fee or prep hour shrunk your unit margin most?"
       },
       {
         "id": "exp_st_01",
@@ -486,6 +710,20 @@
         "reflectionPrompt": "What nuance did the automated summary miss?"
       },
       {
+        "id": "exp_st_03",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "title": "Spot 1 Bottleneck in Your Daily Workflow",
+        "context": "Look for system leverage instead of rushing upstream work.",
+        "actionSteps": [
+          "Trace one personal or team workflow where tasks keep piling up.",
+          "Pinpoint the exact gate where work sits waiting longest (the bottleneck).",
+          "Design one fix that relieves that gate instead of pushing faster drafts upstream."
+        ],
+        "estimatedMinutes": 4,
+        "reflectionPrompt": "Which downstream bottleneck was quietly slowing the whole routine?"
+      },
+      {
         "id": "exp_wc_01",
         "lessonId": "wc_01",
         "categoryId": "world_civics_environment",
@@ -503,7 +741,21 @@
         "id": "exp_wc_02",
         "lessonId": "wc_02",
         "categoryId": "world_civics_environment",
-        "title": "Everyday Reuse & Lifecycle Check",
+        "title": "Second-Order Audit on 1 Everyday Rule",
+        "context": "Inspect a workplace, school, or community rule through real incentives.",
+        "actionSteps": [
+          "Pick one rule, KPI target, or house policy around you.",
+          "Ask: what behavior does this rule reward or discourage in practice?",
+          "Note one unintended side effect and one balancing check that would fix it."
+        ],
+        "estimatedMinutes": 3,
+        "reflectionPrompt": "What hidden adaptation appeared when checking second-order effects?"
+      },
+      {
+        "id": "exp_wc_03",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "title": "Everyday Reuse, Care & Repair Check",
         "context": "Focus on real lifecycle reduction over surface eco-labels.",
         "actionSteps": [
           "Spot one single-use item you reach for automatically this week.",
@@ -511,7 +763,7 @@
           "Maintain or repair one existing item instead of replacing it."
         ],
         "estimatedMinutes": 3,
-        "reflectionPrompt": "Which swap feels easiest to keep every week?"
+        "reflectionPrompt": "Which repair or reuse swap feels easiest to keep every week?"
       }
     ]
   },
@@ -534,6 +786,54 @@
         "estimatedMinutes": 2
       },
       {
+        "id": "think_di_02_hygiene",
+        "lessonId": "di_02",
+        "categoryId": "digital_intelligence",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Pilih Praktik Kebersihan Digital Teraman",
+        "context": "Banyak aplikasi meminta izin penuh atas kontak dan lokasi serta menawarkan login cepat satu klik.",
+        "prompt": "Kebiasaan keamanan mana yang paling melindungi seluruh akun utama Anda?",
+        "promptsOrOptions": [
+          "Memakai satu kata sandi panjang yang sama agar mudah diingat di 12 situs",
+          "Memakai kata sandi unik tiap layanan + autentikasi dua faktor (2FA) berbasis aplikasi",
+          "Mengubah angka terakhir sandi tiap bulan dengan pola yang sama"
+        ],
+        "idealInsight": "Satu kebocoran data di situs kecil dapat membuka akun bank atau email jika kata sandi dipakai ulang. Sandi unik + 2FA memutus efek berantai tersebut.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_di_03_algorithm",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "kind": "LOGIC_TRAP",
+        "title": "Mengapa Debat di Komentar Memperbanyak Konten Serupa",
+        "context": "Anda kesal melihat video hoaks lalu berhenti 4 menit membaca komentar dan menulis bantahan panjang.",
+        "prompt": "Apa yang sebenarnya disimpulkan oleh sistem peringkat algoritma dari aksi Anda?",
+        "promptsOrOptions": [
+          "Konten tersebut bermutu rendah dan langsung disembunyikan dari semua orang",
+          "Topik ini memicu keterlibatan tinggi sehingga video serupa perlu diprioritaskan lagi",
+          "Komentar koreksi langsung menghapus rekomendasi topik itu di beranda Anda"
+        ],
+        "idealInsight": "Algoritma keterlibatan mengukur waktu diam dan interaksi komentar—bukan apakah perasaan Anda senang atau kesal. Diam dan gulir lewat justru memutus sinyal tersebut.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_bias_sunk",
+        "lessonId": "td_01",
+        "categoryId": "thinking_decision_making",
+        "kind": "LOGIC_TRAP",
+        "title": "Kenali Jebakan Biaya Hangus",
+        "context": "Anda sudah membeli tiket film, lalu turun hujan deras dan Anda sedang kelelahan.",
+        "prompt": "Pertimbangan mana yang bebas dari bias biaya hangus (sunk cost fallacy)?",
+        "promptsOrOptions": [
+          "Tetap pergi karena uang tiket sudah terlanjur keluar",
+          "Menilai mana yang lebih baik untuk malam ini: istirahat atau memaksakan pergi",
+          "Mengajak orang lain agar merasa tiket tidak sia-sia"
+        ],
+        "idealInsight": "Uang tiket sudah keluar dan tidak kembali apa pun pilihan Anda. Keputusan jernih selalu menimbang manfaat dan biaya ke depan, bukan masa lalu.",
+        "estimatedMinutes": 2
+      },
+      {
         "id": "think_two_perspectives",
         "lessonId": "td_02",
         "categoryId": "thinking_decision_making",
@@ -547,6 +847,106 @@
           "Sintesis Hibrida: Atur ritme sesuai jenis pekerjaan"
         ],
         "idealInsight": "Kedua pihak melindungi nilai nyata—autonomi vs. koordinasi spontan. Solusi matang jarang memilih ekstrem; ia merancang kapan fokus individu dan kapan kolaborasi langsung dibutuhkan.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_td_03_expected_value",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "kind": "LOGIC_TRAP",
+        "title": "Pisahkan Kualitas Keputusan dari Hasil Tunggal",
+        "context": "Dua orang memilih jalur investasi: A berisiko kehilangan seluruh tabungan demi untung kecil (kebetulan menang sekali); B mengambil peluang 40% untung besar dengan risiko rugi 1% (kebetulan gagal sekali).",
+        "prompt": "Evaluasi probabilistik mana yang paling tepat?",
+        "promptsOrOptions": [
+          "Keputusan A pasti lebih cerdas karena kali ini menghasilkan untung",
+          "Keputusan B lebih sehat karena menghindari risiko hancur (ruin) dan menjaga asimetri positif",
+          "Semua peluang di bawah 50% selalu keputusan buruk"
+        ],
+        "idealInsight": "Menghindari bias hasil (resulting) berarti menilai risiko dan nilai harapan saat memilih—bukan mengagungkan keberuntungan jangka pendek pada taruhan berbahaya.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_01_habit_cue",
+        "lessonId": "lp_01",
+        "categoryId": "life_personal_development",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Rancang Pemicu Kebiasaan 2 Menit",
+        "context": "Niat seperti 'saya ingin lebih sehat atau rajin membaca' sering menguap karena terlalu kabur.",
+        "prompt": "Tuliskan rumus kebiasaan 1 baris Anda sendiri: Setelah [rutinitas lama], saya akan [aksi 2 menit] di [tempat spesifik].",
+        "promptsOrOptions": [],
+        "idealInsight": "Menempelkan aksi super kecil pada isyarat rutinitas yang sudah otomatis menghilangkan kebutuhan akan motivasi tinggi untuk memulai.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_lp_02_focus_energy",
+        "lessonId": "lp_02",
+        "categoryId": "life_personal_development",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Responsif Cepat vs. Fokus Mendalam",
+        "context": "Sebuah tim sering memperdebatkan apakah anggota harus selalu membalas chat dalam 2 menit atau menjaga blok fokus sunyi.",
+        "prompt": "Pilih perspektif untuk memetakan kebutuhan yang sah di balik keduanya:",
+        "promptsOrOptions": [
+          "Sudut Pandang Koordinasi Darurat (Butuh Kejelasan Kanal Cepat)",
+          "Sudut Pandang Pekerjaan Mendalam (Butuh Blok Bebas Interupsi)",
+          "Kesepakatan Tim: Jam Fokus Senyap + Kanal Darurat Terpisah"
+        ],
+        "idealInsight": "Pekerjaan bermutu tinggi menuntut blok tanpa interupsi, sementara darurat butuh kejelasan jalur. Memisahkan kanal darurat dari notifikasi rutin melindungi keduanya.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_03_active_listening",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Saring Kalimat yang Meredakan Konflik",
+        "context": "Saat rekan kecewa karena perubahan jadwal mendadak, cara pembukaan kalimat menentukan apakah diskusi menjadi buntu atau produktif.",
+        "prompt": "Respons pembuka mana yang menerapkan mendengar aktif & komunikasi non-defensif?",
+        "promptsOrOptions": [
+          "\"Kamu selalu panik kalau ada perubahan kecil, santai saja dong.\"",
+          "\"Sepertinya perubahan jadwal ini bikin waktu pengerjaanmu makin sempit ya—bagian mana yang paling terdampak?\"",
+          "\"Bukan salahku, aturan dari awal memang bisa berubah sewaktu-waktu.\""
+        ],
+        "idealInsight": "Memvalidasi pemahaman lewat parafrasa singkat tidak berarti Anda lemah; itu membuktikan Anda mendengar masalah nyatanya sebelum mencari solusi bersama.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_feynman_sift",
+        "lessonId": "me_01",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Jelaskan dengan Kata-Katamu Sendiri",
+        "context": "Teknik Feynman: konsep baru benar-benar dikuasai saat bisa dijelaskan sederhana kepada teman.",
+        "prompt": "Coba tuliskan 1–2 kalimat sederhana: apa itu 'biaya peluang' dalam keputusan waktu atau uang sehari-hari?",
+        "promptsOrOptions": [],
+        "idealInsight": "Inti biaya peluang: setiap pilihan 'ya' pada satu hal selalu berarti 'tidak' pada alternatif terbaik berikutnya yang waktunya atau dananya ikut terpakai.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_me_02_problem_fit",
+        "lessonId": "me_02",
+        "categoryId": "money_entrepreneurship",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Antusiasme Pencipta vs. Kebutuhan Nyata Pasar",
+        "context": "Banyak pendiri usaha jatuh cinta pada solusi yang tampak keren sebelum menguji urgensi masalahnya.",
+        "prompt": "Uji cara pandang mana yang menjaga eksperimen usaha tetap sehat:",
+        "promptsOrOptions": [
+          "Visi Produk Lengkap: Sempurnakan fitur dulu sebelum tunjukkan ke orang",
+          "Validasi Masalah Dulu: Tanya pengalaman masa lalu pembeli sebelum membangun",
+          "Uji Coba Minimal: Bukti komitmen kecil sebelum investasi penuh"
+        ],
+        "idealInsight": "Pujian sopan teman bukan validasi. Pertanyaan tentang perilaku nyata di masa lalu dan uji coba komitmen kecil melindungi waktu dan modal usaha.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_me_03_margin_break_even",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Bedakan Omzet & Titik Impas dengan Sederhana",
+        "context": "Banyak pedagang kecil bingung: penjualan harian ramai tetapi uang di laci tetap menipis di akhir bulan.",
+        "prompt": "Tuliskan penjelasan singkat 1–2 kalimat: mengapa omzet besar belum tentu berarti usaha sedang untung?",
+        "promptsOrOptions": [],
+        "idealInsight": "Omzet hanya menghitung uang masuk kotor; usaha baru benar-benar untung setelah margin kontribusi per unit menutup penuh biaya tetap dan nilai waktu kerja.",
         "estimatedMinutes": 3
       },
       {
@@ -566,34 +966,6 @@
         "estimatedMinutes": 2
       },
       {
-        "id": "think_feynman_sift",
-        "lessonId": "me_01",
-        "categoryId": "money_entrepreneurship",
-        "kind": "FEYNMAN_EXPLAIN",
-        "title": "Jelaskan dengan Kata-Katamu Sendiri",
-        "context": "Teknik Feynman: konsep baru benar-benar dikuasai saat bisa dijelaskan sederhana kepada teman.",
-        "prompt": "Coba tuliskan 1–2 kalimat sederhana: apa itu 'biaya peluang' dalam keputusan waktu atau uang sehari-hari?",
-        "promptsOrOptions": [],
-        "idealInsight": "Inti biaya peluang: setiap pilihan 'ya' pada satu hal selalu berarti 'tidak' pada alternatif terbaik berikutnya yang waktunya atau dananya ikut terpakai.",
-        "estimatedMinutes": 3
-      },
-      {
-        "id": "think_bias_sunk",
-        "lessonId": "td_01",
-        "categoryId": "thinking_decision_making",
-        "kind": "LOGIC_TRAP",
-        "title": "Kenali Jebakan Biaya Hangus",
-        "context": "Anda sudah membeli tiket film, lalu turun hujan deras dan Anda sedang kelelahan.",
-        "prompt": "Pertimbangan mana yang bebas dari bias biaya hangus (sunk cost fallacy)?",
-        "promptsOrOptions": [
-          "Tetap pergi karena uang tiket sudah terlanjur keluar",
-          "Menilai mana yang lebih baik untuk malam ini: istirahat atau memaksakan pergi",
-          "Mengajak orang lain agar merasa tiket tidak sia-sia"
-        ],
-        "idealInsight": "Uang tiket sudah keluar dan tidak kembali apa pun pilihan Anda. Keputusan jernih selalu menimbang manfaat dan biaya ke depan, bukan masa lalu.",
-        "estimatedMinutes": 2
-      },
-      {
         "id": "think_ai_check",
         "lessonId": "st_02",
         "categoryId": "science_technology",
@@ -608,6 +980,66 @@
         ],
         "idealInsight": "Kefasihan bahasa bukan bukti akurasi faktual. Jadikan teknologi sebagai akselerator draf, tetap jadikan nalar manusia sebagai pengawas utama.",
         "estimatedMinutes": 2
+      },
+      {
+        "id": "think_st_03_systems_bottleneck",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "kind": "LOGIC_TRAP",
+        "title": "Diagnosis Kemacetan Alur Kerja Sistem",
+        "context": "Sebuah bengkel mempercepat proses pencucian 2x lipat, tetapi hanya ada 1 mekanik mesin yang sudah kewalahan di tahap berikutnya.",
+        "prompt": "Apa hasil nyata pada total kendaraan yang selesai diservis per hari?",
+        "promptsOrOptions": [
+          "Total hasil bengkel langsung naik 2x lipat seketika",
+          "Mobil bersih hanya menumpuk antre sebelum mekanik; total selesai hampir tidak berubah",
+          "Mekanik otomatis bekerja dua kali lebih cepat tanpa perubahan alat"
+        ],
+        "idealInsight": "Dalam setiap sistem berantai, kapasitas total dikunci oleh titik hambatan (bottleneck) paling sempit. Perbaikan paling efektif selalu menyasar titik itu.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_01_commons_rules",
+        "lessonId": "wc_01",
+        "categoryId": "world_civics_environment",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Merawat Ruang Bersama Tanpa Otoritarianisme",
+        "context": "Sebuah dapur bersama di kos/kantor sering kotor sehingga muncul dua usulan ekstrem: mengunci total atau membiarkannya.",
+        "prompt": "Bandingkan pendekatan tata kelola berikut untuk melihat solusi Ostrom yang berkelanjutan:",
+        "promptsOrOptions": [
+          "Larangan & Denda Kaku Tanpa Musyawarah Penghuni",
+          "Bebas Sepenuhnya Mengandalkan Kesadaran Masing-Masing",
+          "Norma Disepakati Bersama + Jadwal Terlihat + Pengingat Bertahap"
+        ],
+        "idealInsight": "Elinor Ostrom menunjukkan ruang bersama paling awet saat aturan dirumuskan bersama penggunanya, transparan, dan punya teguran proporsional.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_02_incentive_effects",
+        "lessonId": "wc_02",
+        "categoryId": "world_civics_environment",
+        "kind": "LOGIC_TRAP",
+        "title": "Membaca Efek Tingkat Kedua Sebuah Kebijakan",
+        "context": "Suatu kampus mengenakan denda Rp50.000 bagi mahasiswa yang terlambat 1 menit mengumpulkan tugas tanpa opsi perpanjangan izin sakit.",
+        "prompt": "Efek tingkat kedua apa yang paling mungkin muncul di semester berikutnya?",
+        "promptsOrOptions": [
+          "Semua tugas menjadi jauh lebih mendalam dan bebas plagiarisme",
+          "Sebagian mahasiswa mengirim berkas setengah jadi atau surat izin mendadak demi menghindari denda",
+          "Beban penilaian dosen berkurang drastis tanpa keluhan"
+        ],
+        "idealInsight": "Aturan kaku yang menghukum keterlambatan kecil sekeras kegagalan total sering mendorong perilaku defensif atau akal-akalan. Desain insentif yang sehat menyeimbangkan ketegasan dan kualitas.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_03_circular_hierarchy",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Urutkan Prioritas Dampak Ekonomi Sirkular",
+        "context": "Sering kali konsumen mengira membeli tas kanvas baru setiap bulan atau mendaur ulang botol plastik sudah menjadi langkah hijau terbaik.",
+        "prompt": "Jelaskan dengan kalimat sederhana mengapa 'mengurangi pembelian & merawat barang yang sudah ada' mengalahkan daur ulang atau belanja produk berlabel eco:",
+        "promptsOrOptions": [],
+        "idealInsight": "Memproduksi dan mendaur ulang tetap menghabiskan energi serta bahan baku baru; merawat dan memakai barang lama berkali-kali menghindari limbah sejak hulu sekaligus menghemat biaya.",
+        "estimatedMinutes": 3
       }
     ],
     "en": [
@@ -628,6 +1060,54 @@
         "estimatedMinutes": 2
       },
       {
+        "id": "think_di_02_hygiene",
+        "lessonId": "di_02",
+        "categoryId": "digital_intelligence",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Pick the Safest Everyday Hygiene Habit",
+        "context": "Many free apps request broad phone permissions and tempt people to reuse a single easy password.",
+        "prompt": "Which daily security habit best limits cascading damage from a single site breach?",
+        "promptsOrOptions": [
+          "Reusing one strong passphrase across 12 accounts so you never forget it",
+          "Using unique passphrases per service plus app-based two-factor authentication (2FA)",
+          "Appending the current month number to the same base password everywhere"
+        ],
+        "idealInsight": "One leaked database lets attackers try credential stuffing across your important email and bank logins. Unique passphrases + 2FA break that chain.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_di_03_algorithm",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "kind": "LOGIC_TRAP",
+        "title": "Why Arguing in Comments Feeds the Same Drama",
+        "context": "You spot an annoying misleading clip and spend four minutes reading replies and typing a firm rebuttal.",
+        "prompt": "What does the feed ranking system actually learn from that behavior?",
+        "promptsOrOptions": [
+          "The clip annoyed you and gets suppressed across the network",
+          "High dwell time and comment heat signal strong interest, serving even more similar clips",
+          "Your reply automatically turns off future outrage recommendations"
+        ],
+        "idealInsight": "Engagement models measure dwell seconds and comment velocity—not whether you felt happy or frustrated. Scrolling away cleanly starves that loop.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_bias_sunk",
+        "lessonId": "td_01",
+        "categoryId": "thinking_decision_making",
+        "kind": "LOGIC_TRAP",
+        "title": "Spot the Sunk Cost Bias",
+        "context": "You already bought a non-refundable movie ticket, then heavy rain hits while you're exhausted.",
+        "prompt": "Which reasoning is free from the sunk cost fallacy?",
+        "promptsOrOptions": [
+          "Force yourself to go purely so the spent money isn't 'wasted'",
+          "Evaluate tonight's well-being forward: rest vs. going out",
+          "Push someone else to go so the receipt feels justified"
+        ],
+        "idealInsight": "The ticket cost is already gone either way. Clear thinking weighs future energy and value forward, not past unrecoverable costs.",
+        "estimatedMinutes": 2
+      },
+      {
         "id": "think_two_perspectives",
         "lessonId": "td_02",
         "categoryId": "thinking_decision_making",
@@ -641,6 +1121,106 @@
           "Hybrid Synthesis: Match setting to task type"
         ],
         "idealInsight": "Both sides protect real value—deep autonomy versus spontaneous coordination. Mature thinking designs when each mode fits best.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_td_03_expected_value",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "kind": "LOGIC_TRAP",
+        "title": "Separate Sound Process From Lucky Outcomes",
+        "context": "Person A bets all savings for a tiny gain (and happens to get lucky); Person B takes a 40% high-upside shot risking 1% effort (and happens to miss once).",
+        "prompt": "Which probabilistic assessment holds up over repeated decisions?",
+        "promptsOrOptions": [
+          "Person A made the smarter call simply because this one round paid off",
+          "Person B showed better judgment by capping downside against ruin while keeping asymmetric upside",
+          "Any move under 50% odds is automatically irrational"
+        ],
+        "idealInsight": "Avoiding 'resulting' means evaluating risk of ruin and expected payoff at decision time—not praising reckless gambles after one lucky outcome.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_01_habit_cue",
+        "lessonId": "lp_01",
+        "categoryId": "life_personal_development",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Design a 2-Minute Habit Anchor",
+        "context": "Vague resolutions like 'read more' or 'exercise daily' collapse whenever energy dips.",
+        "prompt": "Write your own 1-line habit stack: After [existing cue], I will [2-minute action] at [specific spot].",
+        "promptsOrOptions": [],
+        "idealInsight": "Anchoring a tiny 2-minute start onto an existing automatic routine eliminates willpower friction when starting.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_lp_02_focus_energy",
+        "lessonId": "lp_02",
+        "categoryId": "life_personal_development",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Instant Responsiveness vs. Deep Focus Blocks",
+        "context": "Teams often clash over whether people should reply within two minutes or guard quiet deep-work hours.",
+        "prompt": "Compare the legitimate constraint protected by each stance:",
+        "promptsOrOptions": [
+          "Urgent Coordination Lens (Needs Clear Escalation Channel)",
+          "Deep Cognitive Work Lens (Needs Unbroken Attention Blocks)",
+          "Team Protocol: Protected Focus Windows + Dedicated Urgent Channel"
+        ],
+        "idealInsight": "Complex problem-solving requires uninterrupted blocks while genuine emergencies need fast escalation. Separating urgent channels from chat noise protects both.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_lp_03_active_listening",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "kind": "VERIFY_CLAIMS",
+        "title": "Spot the De-Escalating Opener",
+        "context": "When a teammate is stressed about a late schedule shift, your first sentence sets whether dialogue stays constructive or turns defensive.",
+        "prompt": "Which response best applies active listening and non-defensive framing?",
+        "promptsOrOptions": [
+          "\"You always panic over minor timeline tweaks—just relax.\"",
+          "\"It sounds like this schedule change squeezes your testing window—which part hits hardest?\"",
+          "\"Not my fault; schedules shift everywhere all the time.\""
+        ],
+        "idealInsight": "Paraphrasing the other person's pressure shows accuracy—not surrender—and shifts both people onto solving the bottleneck together.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_feynman_sift",
+        "lessonId": "me_01",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Explain Opportunity Cost Simply",
+        "context": "Feynman check: you truly grasp an idea when you can explain it plainly in one breath.",
+        "prompt": "Write 1–2 plain sentences: what is 'opportunity cost' in everyday time or money decisions?",
+        "promptsOrOptions": [],
+        "idealInsight": "Core idea: every 'yes' to one option silently spends the time or money of the best alternative you gave up.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_me_02_problem_fit",
+        "lessonId": "me_02",
+        "categoryId": "money_entrepreneurship",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Builder Excitement vs. Real Customer Friction",
+        "context": "First-time builders often polish features for months before checking whether anyone actively wants the problem solved.",
+        "prompt": "Compare these approaches to early-stage execution:",
+        "promptsOrOptions": [
+          "Polish Everything First: Build full product before asking buyers",
+          "Validate Behavior First: Ask about real past workarounds before coding",
+          "Minimal Commitment Test: Verify concrete action before scaling effort"
+        ],
+        "idealInsight": "Polite compliments from friends aren't demand. Asking about actual past workarounds and running zero-cost commitment checks protects time and savings.",
+        "estimatedMinutes": 3
+      },
+      {
+        "id": "think_me_03_margin_break_even",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Explain Why High Revenue Can Still Lose Money",
+        "context": "Many busy small shops wonder why sales records feel exciting while the bank balance stays tight.",
+        "prompt": "Write 1–2 plain sentences explaining the gap between gross sales revenue and unit break-even profit:",
+        "promptsOrOptions": [],
+        "idealInsight": "Gross sales count all money entering the register; real profit begins only after per-unit contribution margin covers fixed overhead and your labor time.",
         "estimatedMinutes": 3
       },
       {
@@ -660,34 +1240,6 @@
         "estimatedMinutes": 2
       },
       {
-        "id": "think_feynman_sift",
-        "lessonId": "me_01",
-        "categoryId": "money_entrepreneurship",
-        "kind": "FEYNMAN_EXPLAIN",
-        "title": "Explain Opportunity Cost Simply",
-        "context": "Feynman check: you truly grasp an idea when you can explain it plainly in one breath.",
-        "prompt": "Write 1–2 plain sentences: what is 'opportunity cost' in everyday time or money decisions?",
-        "promptsOrOptions": [],
-        "idealInsight": "Core idea: every 'yes' to one option silently spends the time or money of the best alternative you gave up.",
-        "estimatedMinutes": 3
-      },
-      {
-        "id": "think_bias_sunk",
-        "lessonId": "td_01",
-        "categoryId": "thinking_decision_making",
-        "kind": "LOGIC_TRAP",
-        "title": "Spot the Sunk Cost Bias",
-        "context": "You already bought a non-refundable movie ticket, then heavy rain hits while you're exhausted.",
-        "prompt": "Which reasoning is free from the sunk cost fallacy?",
-        "promptsOrOptions": [
-          "Force yourself to go purely so the spent money isn't 'wasted'",
-          "Evaluate tonight's well-being forward: rest vs. going out",
-          "Push someone else to go so the receipt feels justified"
-        ],
-        "idealInsight": "The ticket cost is already gone either way. Clear thinking weighs future energy and value forward, not past unrecoverable costs.",
-        "estimatedMinutes": 2
-      },
-      {
         "id": "think_ai_check",
         "lessonId": "st_02",
         "categoryId": "science_technology",
@@ -702,6 +1254,66 @@
         ],
         "idealInsight": "Fluency is not factual accuracy. Use tools to accelerate drafts while keeping human verification as the final gate.",
         "estimatedMinutes": 2
+      },
+      {
+        "id": "think_st_03_systems_bottleneck",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "kind": "LOGIC_TRAP",
+        "title": "Diagnose a Bottlenecked Workflow",
+        "context": "A repair shop doubles car-washing speed upstream, while only one overloaded mechanic handles engine diagnostics downstream.",
+        "prompt": "What happens to total completed repairs per day?",
+        "promptsOrOptions": [
+          "Total completed cars immediately double",
+          "Clean cars queue up before the mechanic while daily completed output barely budges",
+          "The mechanic automatically finishes twice as fast without help"
+        ],
+        "idealInsight": "Total throughput in a chained workflow is governed by its tightest bottleneck. True system improvement targets the real constraint.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_01_commons_rules",
+        "lessonId": "wc_01",
+        "categoryId": "world_civics_environment",
+        "kind": "TWO_PERSPECTIVES",
+        "title": "Governing Shared Spaces Without Lockdowns",
+        "context": "A shared apartment kitchen keeps overflowing, sparking calls to either lock it up completely or give up.",
+        "prompt": "Compare governance models through Elinor Ostrom's commons lens:",
+        "promptsOrOptions": [
+          "Top-Down Lockdown & Heavy Fines Without Resident Input",
+          "Zero Rules Hoping Everyone Figures It Out Alone",
+          "Co-Designed Simple Norms + Visible Duty Log + Gentle Nudges"
+        ],
+        "idealInsight": "Ostrom showed shared spaces stay cleanest when users help shape simple rules, see clear visibility, and apply proportional follow-up.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_02_incentive_effects",
+        "lessonId": "wc_02",
+        "categoryId": "world_civics_environment",
+        "kind": "LOGIC_TRAP",
+        "title": "Trace Second-Order Policy Incentives",
+        "context": "A school slaps a flat severe penalty on turning an assignment in even two minutes late, with zero grace window.",
+        "prompt": "What second-order adaptation most commonly follows over the semester?",
+        "promptsOrOptions": [
+          "Every submission becomes dramatically deeper and error-free",
+          "Students rush half-finished files or invent emergency excuses just to beat the clock",
+          "Grading complaints drop to zero"
+        ],
+        "idealInsight": "Rules that punish minor lateness as harshly as total omission often incentivize rushed shortcuts or gaming rather than mastery.",
+        "estimatedMinutes": 2
+      },
+      {
+        "id": "think_wc_03_circular_hierarchy",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "kind": "FEYNMAN_EXPLAIN",
+        "title": "Order the Real Circular Impact Ladder",
+        "context": "People often assume tossing items into recycling or buying newly branded 'eco' totes is the peak environmental move.",
+        "prompt": "Explain plainly in 1–2 sentences why skipping needless buys and repairing existing gear beats recycling alone:",
+        "promptsOrOptions": [],
+        "idealInsight": "Manufacturing and even recycling consume raw energy and resources; maintaining and repairing what already exists prevents waste upstream and saves cash.",
+        "estimatedMinutes": 3
       }
     ]
   },
@@ -721,17 +1333,43 @@
         "practicalTakeaway": "Cari nama penerbit + kata 'kredibilitas' atau sumber beritanya di luar halaman itu sebelum percaya."
       },
       {
-        "id": "disc_two_minute_rule",
-        "lessonId": "lp_01",
-        "categoryId": "life_personal_development",
-        "categoryTitle": "Pengembangan Diri",
-        "badgeLabel": "Psikologi Kebiasaan",
-        "headline": "Mengapa Memulai Lebih Sulit Daripada Melanjutkan",
-        "coreInsight": "Otak sering menolak tugas yang terasa terlalu besar. Mengecilkan awal kebiasaan menjadi versi 2 menit menurunkan hambatan mental secara drastis.",
-        "visualCueTitle": "Pintu Masuk Kebiasaan",
-        "visualCueMetric": "2 Menit Awal",
+        "id": "disc_digital_hygiene",
+        "lessonId": "di_02",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Kecerdasan Digital",
+        "badgeLabel": "Keamanan Dasar",
+        "headline": "Satu Sandi Unik Memutus Efek Domino Kebocoran",
+        "coreInsight": "Peretas jarang membobol akun satu per satu; mereka memakai daftar sandi bocor dari situs lama untuk mencoba masuk ke email dan layanan penting Anda.",
+        "visualCueTitle": "Lapis Pertahanan",
+        "visualCueMetric": "Sandi Unik + 2FA",
+        "interactiveRevealPrompt": "Ketuk untuk lihat cek cepat",
+        "practicalTakeaway": "Mulailah dari email utama dan layanan keuangan: gunakan frasa sandi unik dan aktifkan 2FA berbasis aplikasi."
+      },
+      {
+        "id": "disc_attention_loop",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Kecerdasan Digital",
+        "badgeLabel": "Ekonomi Perhatian",
+        "headline": "Berhenti Marah di Komentar Melatih Algoritma",
+        "coreInsight": "Mesin peringkat tidak menilai apakah Anda setuju atau kesal; ia hanya membaca durasi berhenti dan jumlah balasan sebagai sinyal minat kuat.",
+        "visualCueTitle": "Sinyal Umpan Balik",
+        "visualCueMetric": "Autoplay Off • Cari Niat",
+        "interactiveRevealPrompt": "Ketuk untuk langkah kendali",
+        "practicalTakeaway": "Matikan putar-otomatis dan mulai sesi digital dari bilah pencarian, bukan guliran beranda tanpa tujuan."
+      },
+      {
+        "id": "disc_decision_tree",
+        "lessonId": "td_01",
+        "categoryId": "thinking_decision_making",
+        "categoryTitle": "Berpikir & Keputusan",
+        "badgeLabel": "Struktur Keputusan",
+        "headline": "Memetakan Cabang Risiko Mengalahkan Rasa Cemas Kabur",
+        "coreInsight": "Otak merasa buntu saat semua kemungkinan bercampur dalam satu kekhawatiran besar; memisahkannya menjadi Opsi A/B beserta mitigasi menjernihkan pilihan.",
+        "visualCueTitle": "Peta 2 Cabang",
+        "visualCueMetric": "Opsi • Peluang • Mitigasi",
         "interactiveRevealPrompt": "Ketuk untuk melihat prinsipnya",
-        "practicalTakeaway": "Standarkan konsistensi sebelum mengoptimalkan intensitas: sebuah kebiasaan harus berdiri dulu sebelum diperbesar."
+        "practicalTakeaway": "Tuliskan konsekuensi terburuk setiap pilihan di kertas beserta satu langkah daruratnya jika skenario itu terjadi."
       },
       {
         "id": "disc_steelman",
@@ -747,6 +1385,58 @@
         "practicalTakeaway": "Sebelum memilih langkah besar, tulis 1 alasan terkuat mengapa langkah sebaliknya bisa tepat."
       },
       {
+        "id": "disc_asymmetric_odds",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "categoryTitle": "Berpikir & Keputusan",
+        "badgeLabel": "Berpikir Probabilistik",
+        "headline": "Keputusan Sehat Menimbang Peluang sekaligus Risiko Terburuk",
+        "coreInsight": "Langkah berpeluang sukses 35% sangat layak dicoba jika biaya gagalnya kecil, sedangkan peluang 95% berbahaya jika 5% sisanya menyebabkan kehancuran permanen.",
+        "visualCueTitle": "Lensa Asimetri",
+        "visualCueMetric": "Rugi Terbatas • Hasil Besar",
+        "interactiveRevealPrompt": "Ketuk untuk cara menilai risiko",
+        "practicalTakeaway": "Evaluasi kualitas proses berpikir Anda saat memilih—jangan menilai hanya dari keberuntungan hasil akhir."
+      },
+      {
+        "id": "disc_two_minute_rule",
+        "lessonId": "lp_01",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Pengembangan Diri",
+        "badgeLabel": "Psikologi Kebiasaan",
+        "headline": "Mengapa Memulai Lebih Sulit Daripada Melanjutkan",
+        "coreInsight": "Otak sering menolak tugas yang terasa terlalu besar. Mengecilkan awal kebiasaan menjadi versi 2 menit menurunkan hambatan mental secara drastis.",
+        "visualCueTitle": "Pintu Masuk Kebiasaan",
+        "visualCueMetric": "2 Menit Awal",
+        "interactiveRevealPrompt": "Ketuk untuk melihat prinsipnya",
+        "practicalTakeaway": "Standarkan konsistensi sebelum mengoptimalkan intensitas: sebuah kebiasaan harus berdiri dulu sebelum diperbesar."
+      },
+      {
+        "id": "disc_deep_recovery",
+        "lessonId": "lp_02",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Pengembangan Diri",
+        "badgeLabel": "Manajemen Energi",
+        "headline": "Biaya Pindah Tugas Tersembunyi di Setiap Notifikasi",
+        "coreInsight": "Setiap kali perhatian terpotong pesan singkat di tengah kerja berat, dibutuhkan beberapa menit bagi konsentrasi penuh untuk pulih kembali.",
+        "visualCueTitle": "Ritme Ultradian",
+        "visualCueMetric": "1 Blok Fokus + Jeda",
+        "interactiveRevealPrompt": "Ketuk untuk kebiasaan fokus",
+        "practicalTakeaway": "Lindungi satu blok 15–45 menit bebas notifikasi untuk pekerjaan paling penting lalu beri jeda pemulihan singkat."
+      },
+      {
+        "id": "disc_paraphrase_bridge",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Pengembangan Diri",
+        "badgeLabel": "Komunikasi Jernih",
+        "headline": "Parafrasa 10 Detik Meredakan Pertahanan Diri",
+        "coreInsight": "Lawan bicara baru bersedia mendengarkan solusi Anda setelah yakin kekhawatiran intinya benar-benar tertangkap dengan akurat.",
+        "visualCueTitle": "Pola Non-Defensif",
+        "visualCueMetric": "Fakta • Dampak • Arah",
+        "interactiveRevealPrompt": "Ketuk untuk lihat polanya",
+        "practicalTakeaway": "Ganti label umum seperti 'kamu selalu...' dengan fakta spesifik, dampak nyata, dan permintaan konkret."
+      },
+      {
         "id": "disc_opportunity_cost",
         "lessonId": "me_01",
         "categoryId": "money_entrepreneurship",
@@ -760,6 +1450,32 @@
         "practicalTakeaway": "Tanyakan sebelum transaksi impulsif: 'Apa satu hal penting yang tertunda jika saya membeli ini hari ini?'"
       },
       {
+        "id": "disc_problem_validation",
+        "lessonId": "me_02",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Keuangan & Usaha",
+        "badgeLabel": "Validasi Nilai",
+        "headline": "Bukti Masalah Mengalahkan Pujian Sopan",
+        "coreInsight": "Teman sering memuji ide baru demi menjaga perasaan; bukti validasi sejati terlihat dari apa yang sudah dicoba atau dibayar orang selama ini.",
+        "visualCueTitle": "Uji Kenyataan",
+        "visualCueMetric": "Masalah Nyata → Solusi",
+        "interactiveRevealPrompt": "Ketuk untuk lihat cek validasi",
+        "practicalTakeaway": "Tanyakan 'Apa hal paling merepotkan yang Anda alami minggu lalu saat melakukannya?' sebelum membangun produk."
+      },
+      {
+        "id": "disc_unit_margin",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Keuangan & Usaha",
+        "badgeLabel": "Ekonomi Unit",
+        "headline": "Diskon Tipis Bisa Memaksa Volume Penjualan Berlipat",
+        "coreInsight": "Saat margin bersih per unit tipis karena komisi dan kemasan, memangkas harga 20% dapat menggandakan target jualan hanya untuk sekadar balik modal.",
+        "visualCueTitle": "Titik Impas",
+        "visualCueMetric": "Tetap ÷ Margin Unit",
+        "interactiveRevealPrompt": "Ketuk untuk rumus praktiknya",
+        "practicalTakeaway": "Masukkan biaya komisi, kemasan, dan jam kerja pribadi sebelum menyetujui diskon pesanan massal."
+      },
+      {
         "id": "disc_confounders",
         "lessonId": "st_01",
         "categoryId": "science_technology",
@@ -768,9 +1484,35 @@
         "headline": "Dua Grafik Naik Bersama Belum Tentu Saling Menyebabkan",
         "coreInsight": "Banyak kesimpulan keliru lahir karena mengabaikan variabel ketiga (confounder) atau angka dasar yang kecil.",
         "visualCueTitle": "3 Pertanyaan Data",
-        "visualCueMetric": "Base • Sample • Cause",
+        "visualCueMetric": "Dasar • Sampel • Sebab",
         "interactiveRevealPrompt": "Ketuk untuk lihat cek cepat",
         "practicalTakeaway": "Saat membaca persentase besar ('naik 300%'), selalu cari angka awalnya agar proporsinya nyata."
+      },
+      {
+        "id": "disc_ai_verification",
+        "lessonId": "st_02",
+        "categoryId": "science_technology",
+        "categoryTitle": "Sains & Teknologi",
+        "badgeLabel": "Nalar Teknologi",
+        "headline": "Kefasihan Kalimat AI Bukan Jaminan Fakta Primer",
+        "coreInsight": "Model bahasa merangkai kata berdasarkan pola probabilitas teks—bukan memeriksa database kebenaran—sehingga detail angka dan kutipan tetap wajib dicek ulang.",
+        "visualCueTitle": "Human-in-the-Loop",
+        "visualCueMetric": "Draf AI + Cek Primer",
+        "interactiveRevealPrompt": "Ketuk untuk aturan pakai aman",
+        "practicalTakeaway": "Gunakan alat bantu untuk kerangka atau ide cepat, lalu verifikasi sendiri angka dan klaim pentingnya."
+      },
+      {
+        "id": "disc_system_bottleneck",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "categoryTitle": "Sains & Teknologi",
+        "badgeLabel": "Berpikir Sistem",
+        "headline": "Mempercepat Hulu Saat Hilir Macet Hanya Menambah Antrean",
+        "coreInsight": "Aliran kerja atau kebiasaan dibatasi oleh satu titik hambatan tersempitnya (bottleneck) dan sering memiliki jeda waktu sebelum efek perbaikan terlihat.",
+        "visualCueTitle": "Titik Ungkit",
+        "visualCueMetric": "Alur • Jeda • Bottleneck",
+        "interactiveRevealPrompt": "Ketuk untuk lihat cara kerja sistem",
+        "practicalTakeaway": "Tanyakan 'di mana tugas paling lama menunggu?' sebelum menambah kecepatan atau rapat baru."
       },
       {
         "id": "disc_commons",
@@ -784,6 +1526,32 @@
         "visualCueMetric": "Norma + Transparansi",
         "interactiveRevealPrompt": "Ketuk untuk penerapannya",
         "practicalTakeaway": "Di tim atau keluarga, kesepakatan sederhana yang jelas jauh lebih efektif daripada teguran berulang."
+      },
+      {
+        "id": "disc_second_order_policy",
+        "lessonId": "wc_02",
+        "categoryId": "world_civics_environment",
+        "categoryTitle": "Dunia & Lingkungan",
+        "badgeLabel": "Literasi Kebijakan",
+        "headline": "Setiap Aturan Dinilai dari Insentifnya, Bukan Niat Awalnya",
+        "coreInsight": "Ketika satu target angka dikejar kaku tanpa jalur alternatif praktis, orang cenderung beradaptasi lewat efek tingkat kedua yang tak terduga.",
+        "visualCueTitle": "Lensa Kebijakan",
+        "visualCueMetric": "Insentif • Efek ke-2 • Pilot",
+        "interactiveRevealPrompt": "Ketuk untuk uji aturan sekitar",
+        "practicalTakeaway": "Sebelum mendukung atau menerapkan aturan baru, tanyakan: 'Bagaimana orang akan beradaptasi menyiasatinya?'"
+      },
+      {
+        "id": "disc_circular_lifecycle",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "categoryTitle": "Dunia & Lingkungan",
+        "badgeLabel": "Ekonomi Sirkular",
+        "headline": "Merawat dan Memperbaiki Mengalahkan Label 'Eco' Baru",
+        "coreInsight": "Biaya siklus hidup barang murah sekali pakai tersembunyi pada limbah dan penggantian berulang; menjaga barang yang sudah dimiliki jauh lebih hemat dampak dan biaya.",
+        "visualCueTitle": "Hierarki Sirkular",
+        "visualCueMetric": "Kurangi • Rawat • Perbaiki",
+        "interactiveRevealPrompt": "Ketuk untuk langkah harian",
+        "practicalTakeaway": "Sebelum membeli pengganti atau kemasan baru, cek apakah barang lama cukup diperbaiki atau dipakai ulang."
       }
     ],
     "en": [
@@ -796,22 +1564,48 @@
         "headline": "Lateral Reading Beats Deep Re-Reading",
         "coreInsight": "Professional fact-checkers don't stare at a suspicious site top-to-bottom—they open a new tab within 10 seconds to inspect reputation.",
         "visualCueTitle": "The 30-Second Rule",
-        "visualCueMetric": "1 Tab → 3 Sumber",
+        "visualCueMetric": "1 Tab → 3 Sources",
         "interactiveRevealPrompt": "Tap to reveal instant move",
         "practicalTakeaway": "Search the publisher's name outside the page before trusting any chart, quote, or urgent headline."
       },
       {
-        "id": "disc_two_minute_rule",
-        "lessonId": "lp_01",
-        "categoryId": "life_personal_development",
-        "categoryTitle": "Personal Growth",
-        "badgeLabel": "Habit Science",
-        "headline": "Why Starting Beats Intensity Every Time",
-        "coreInsight": "Resistance spikes when a goal feels oversized. Shrinking the entry step to 2 minutes bypasses mental friction.",
-        "visualCueTitle": "Habit Entry Threshold",
-        "visualCueMetric": "2-Min Entry",
-        "interactiveRevealPrompt": "Tap to reveal the principle",
-        "practicalTakeaway": "Standardize showing up before optimizing duration: a habit must exist before it can scale."
+        "id": "disc_digital_hygiene",
+        "lessonId": "di_02",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Digital Intelligence",
+        "badgeLabel": "Core Security",
+        "headline": "Unique Passphrases Stop Breach Dominoes",
+        "coreInsight": "Most account takeovers reuse old leaked passwords across services rather than breaking individual logins from scratch.",
+        "visualCueTitle": "Defense Layer",
+        "visualCueMetric": "Unique Pass + 2FA",
+        "interactiveRevealPrompt": "Tap for quick check",
+        "practicalTakeaway": "Start with your primary email and financial logins: assign unique passphrases and enable app-based 2FA."
+      },
+      {
+        "id": "disc_attention_loop",
+        "lessonId": "di_03",
+        "categoryId": "digital_intelligence",
+        "categoryTitle": "Digital Intelligence",
+        "badgeLabel": "Attention Economy",
+        "headline": "Angry Replies Still Train the Algorithm",
+        "coreInsight": "Ranking models optimize for dwell seconds and comment heat—not whether an interaction left you informed or frustrated.",
+        "visualCueTitle": "Feed Control",
+        "visualCueMetric": "Autoplay Off • Search First",
+        "interactiveRevealPrompt": "Tap to reset feed control",
+        "practicalTakeaway": "Disable autoplay and start media sessions from deliberate search instead of passive feed scrolling."
+      },
+      {
+        "id": "disc_decision_tree",
+        "lessonId": "td_01",
+        "categoryId": "thinking_decision_making",
+        "categoryTitle": "Thinking & Decisions",
+        "badgeLabel": "Decision Structure",
+        "headline": "Mapping Two Branches Cuts Vague Anxiety",
+        "coreInsight": "Indecision feels heavy when odds, fears, and fallbacks swirl together; writing Option A and Option B on paper clarifies trade-offs fast.",
+        "visualCueTitle": "2-Branch Map",
+        "visualCueMetric": "Options • Odds • Fallback",
+        "interactiveRevealPrompt": "Tap for the habit",
+        "practicalTakeaway": "Write down the worst realistic downside of each path alongside one affordable mitigation step."
       },
       {
         "id": "disc_steelman",
@@ -827,6 +1621,58 @@
         "practicalTakeaway": "Before locking in a big choice, name the strongest reason an opposite choice could succeed."
       },
       {
+        "id": "disc_asymmetric_odds",
+        "lessonId": "td_03",
+        "categoryId": "thinking_decision_making",
+        "categoryTitle": "Thinking & Decisions",
+        "badgeLabel": "Probabilistic Lens",
+        "headline": "Smart Bets Weigh Both Odds and Downside Cap",
+        "coreInsight": "A 35% shot with tiny capped cost beats clinging to 95%-safe illusions that risk irreversible ruin in the remaining 5%.",
+        "visualCueTitle": "Asymmetry Check",
+        "visualCueMetric": "Small Cost • High Upside",
+        "interactiveRevealPrompt": "Tap for decision framing",
+        "practicalTakeaway": "Judge past decisions by the information and risk caps you held then—not outcome luck alone."
+      },
+      {
+        "id": "disc_two_minute_rule",
+        "lessonId": "lp_01",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Personal Growth",
+        "badgeLabel": "Habit Science",
+        "headline": "Why Starting Beats Intensity Every Time",
+        "coreInsight": "Resistance spikes when a goal feels oversized. Shrinking the entry step to 2 minutes bypasses mental friction.",
+        "visualCueTitle": "Habit Entry Threshold",
+        "visualCueMetric": "2-Min Entry",
+        "interactiveRevealPrompt": "Tap to reveal the principle",
+        "practicalTakeaway": "Standardize showing up before optimizing duration: a habit must exist before it can scale."
+      },
+      {
+        "id": "disc_deep_recovery",
+        "lessonId": "lp_02",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Personal Growth",
+        "badgeLabel": "Energy Stewardship",
+        "headline": "Every Notification Carries Hidden Switching Cost",
+        "coreInsight": "Peeking at a quick chat ping mid-task fractures attention residue for minutes after you return to deep work.",
+        "visualCueTitle": "Focus Rhythm",
+        "visualCueMetric": "1 Deep Block + Break",
+        "interactiveRevealPrompt": "Tap for energy rule",
+        "practicalTakeaway": "Guard one 15–45 minute notification-free focus block daily, followed by a brief screen-free reset."
+      },
+      {
+        "id": "disc_paraphrase_bridge",
+        "lessonId": "lp_03",
+        "categoryId": "life_personal_development",
+        "categoryTitle": "Personal Growth",
+        "badgeLabel": "Clear Dialogue",
+        "headline": "Ten Seconds of Paraphrasing Dissolves Defensiveness",
+        "coreInsight": "People rarely absorb your solution until they feel sure you accurately heard their underlying constraint.",
+        "visualCueTitle": "Non-Defensive Frame",
+        "visualCueMetric": "Fact • Impact • Request",
+        "interactiveRevealPrompt": "Tap for the pattern",
+        "practicalTakeaway": "Replace blanket labels ('you always...') with specific observation, real impact, and one clear next request."
+      },
+      {
         "id": "disc_opportunity_cost",
         "lessonId": "me_01",
         "categoryId": "money_entrepreneurship",
@@ -838,6 +1684,32 @@
         "visualCueMetric": "Price + Next-Best",
         "interactiveRevealPrompt": "Tap for the trigger question",
         "practicalTakeaway": "Ask before an impulse buy: 'What meaningful priority am I delaying if I buy this today?'"
+      },
+      {
+        "id": "disc_problem_validation",
+        "lessonId": "me_02",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Money & Craft",
+        "badgeLabel": "Problem Fit",
+        "headline": "Evidence of Friction Beats Polite Praise",
+        "coreInsight": "Friends compliment cool ideas out of kindness; real validation shows up in time, money, or clumsy workarounds people already use.",
+        "visualCueTitle": "Reality Check",
+        "visualCueMetric": "Real Pain → Solution",
+        "interactiveRevealPrompt": "Tap for the check",
+        "practicalTakeaway": "Ask 'Walk me through the last time that frustrated you' before building any full solution."
+      },
+      {
+        "id": "disc_unit_margin",
+        "lessonId": "me_03",
+        "categoryId": "money_entrepreneurship",
+        "categoryTitle": "Money & Craft",
+        "badgeLabel": "Unit Economics",
+        "headline": "Small Discounts Multiply Break-Even Volume",
+        "coreInsight": "When unit margins are slim after marketplace fees and materials, cutting price by 20% can force twice the workload just to stay even.",
+        "visualCueTitle": "Break-Even Math",
+        "visualCueMetric": "Fixed ÷ Unit Margin",
+        "interactiveRevealPrompt": "Tap for the margin rule",
+        "practicalTakeaway": "Include platform fees, packaging, and your labor hours before agreeing to bulk discounts."
       },
       {
         "id": "disc_confounders",
@@ -853,6 +1725,32 @@
         "practicalTakeaway": "Whenever you see a dramatic percentage ('up 300%'), look up the starting count to judge real scale."
       },
       {
+        "id": "disc_ai_verification",
+        "lessonId": "st_02",
+        "categoryId": "science_technology",
+        "categoryTitle": "Science & Tech",
+        "badgeLabel": "Tech Judgment",
+        "headline": "Fluent AI Prose Is Not Primary Evidence",
+        "coreInsight": "Language models predict plausible text patterns rather than checking verified records—making direct verification essential on facts and numbers.",
+        "visualCueTitle": "Human-in-the-Loop",
+        "visualCueMetric": "AI Draft + Primary Check",
+        "interactiveRevealPrompt": "Tap for safe usage rule",
+        "practicalTakeaway": "Use automated tools to outline or brainstorm, then verify key claims and statistics against primary sources."
+      },
+      {
+        "id": "disc_system_bottleneck",
+        "lessonId": "st_03",
+        "categoryId": "science_technology",
+        "categoryTitle": "Science & Tech",
+        "badgeLabel": "Systems Thinking",
+        "headline": "Speeding Up Upstream Only Builds Queue Backlog",
+        "coreInsight": "Every multi-step system is capped by its tightest bottleneck—and natural delays mean aggressive over-steering creates swings.",
+        "visualCueTitle": "System Leverage",
+        "visualCueMetric": "Flow • Delay • Bottleneck",
+        "interactiveRevealPrompt": "Tap to spot leverage",
+        "practicalTakeaway": "Ask 'where does finished work sit waiting longest?' before rushing earlier steps."
+      },
+      {
         "id": "disc_commons",
         "lessonId": "wc_01",
         "categoryId": "world_civics_environment",
@@ -864,6 +1762,32 @@
         "visualCueMetric": "Norms + Clarity",
         "interactiveRevealPrompt": "Tap to reveal daily application",
         "practicalTakeaway": "In teams or households, clear shared agreements outperform repeated reminders."
+      },
+      {
+        "id": "disc_second_order_policy",
+        "lessonId": "wc_02",
+        "categoryId": "world_civics_environment",
+        "categoryTitle": "World & Civics",
+        "badgeLabel": "Policy Literacy",
+        "headline": "Rules Run on Actual Incentives, Not Paper Intent",
+        "coreInsight": "When narrow targets or bans overlook practical alternatives, people adapt in second-order ways that can reverse the goal.",
+        "visualCueTitle": "Policy Lens",
+        "visualCueMetric": "Incentive • 2nd-Order • Pilot",
+        "interactiveRevealPrompt": "Tap to inspect any rule",
+        "practicalTakeaway": "Before rolling out any rule, ask: 'After people adjust, what unintended behavior becomes rewarding?'"
+      },
+      {
+        "id": "disc_circular_lifecycle",
+        "lessonId": "wc_03",
+        "categoryId": "world_civics_environment",
+        "categoryTitle": "World & Civics",
+        "badgeLabel": "Circular Economy",
+        "headline": "Care and Repair Beat New 'Eco-Labeled' Buys",
+        "coreInsight": "Cheap disposable goods push hidden lifecycle costs onto landfills; extending the life of what you already own cuts waste and saves cash.",
+        "visualCueTitle": "Impact Ladder",
+        "visualCueMetric": "Reduce • Maintain • Repair",
+        "interactiveRevealPrompt": "Tap for everyday swap",
+        "practicalTakeaway": "Before replacing an everyday item, check whether simple maintenance, repair, or borrowing solves it."
       }
     ]
   }

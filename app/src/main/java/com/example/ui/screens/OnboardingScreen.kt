@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,7 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,8 +75,12 @@ fun OnboardingScreen(
     val prefs = state.preferences
     val extra = LocalCuyaColors.current
 
-    var step by remember { mutableIntStateOf(0) }
-    var nameInput by remember { mutableStateOf(prefs.learnerName) }
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    var nameInput by rememberSaveable { mutableStateOf(prefs.learnerName) }
+
+    BackHandler(enabled = step > 0) {
+        step -= 1
+    }
 
     fun finishAll() {
         onSetLearnerName(nameInput)

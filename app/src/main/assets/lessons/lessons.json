@@ -8,6 +8,9 @@
       "id": {
         "title": "Verifikasi Informasi Cepat dengan Metode SIFT",
         "summaryIntro": "Memeriksa kebenaran klaim digital dalam hitungan menit tanpa terjebak tampilan situs yang meyakinkan.",
+        "learningObjective": "Mampu memverifikasi kredibilitas sumber dan melacak konteks asli suatu klaim dalam 30–120 detik menggunakan empat langkah SIFT.",
+        "whyItMatters": "Pesan berantai, grafik viral, dan situs tiruan dapat mengarahkan keputusan kesehatan, keuangan, maupun sosial Anda jika dinilai hanya dari tampilannya.",
+        "commonMisconception": "Mengira situs dengan desain profesional, bahasa formal, atau banyak catatan kaki otomatis dapat dipercaya tanpa cek dari luar halaman.",
         "conceptSections": [
           {
             "heading": "Mengapa Membaca Mendalam Saja Tidak Cukup",
@@ -48,6 +51,9 @@
       "en": {
         "title": "Rapid Information Verification with the SIFT Method",
         "summaryIntro": "Evaluate digital claims in under two minutes without being fooled by polished formatting or emotional framing.",
+        "learningObjective": "Verify publisher credibility and trace original claim context in 30–120 seconds using the four SIFT moves.",
+        "whyItMatters": "Viral charts, forwarded warnings, and polished mimic sites routinely shape health, money, and civic choices when judged by appearance alone.",
+        "commonMisconception": "Assuming a formal tone, clean web design, or long bibliography on the page itself proves trustworthiness without checking independent external sources.",
         "conceptSections": [
           {
             "heading": "Why Vertical Reading Falls Short",
@@ -290,6 +296,9 @@
       "id": {
         "title": "Kebersihan Keamanan Akun & Privasi Data Pribadi",
         "summaryIntro": "Membangun pertahanan akun harian yang realistis terhadap peretasan kata sandi ulang dan pelacakan berlebihan.",
+        "learningObjective": "Menerapkan frasa sandi unik per layanan, 2FA berbasis autentikator, serta audit izin aplikasi berprinsip hak akses minimum.",
+        "whyItMatters": "Satu akun email utama yang bocor akibat sandi kembar dapat membuka akses ke layanan perbankan, dokumen kerja, dan identitas digital Anda.",
+        "commonMisconception": "Mengira sandi rumit penuh simbol yang dipakai ulang di banyak situs sudah aman, atau SMS OTP tidak bisa dibobol.",
         "conceptSections": [
           {
             "heading": "Bahaya Kata Sandi yang Dipakai Ulang",
@@ -329,6 +338,9 @@
       "en": {
         "title": "Account Security Hygiene & Personal Data Privacy",
         "summaryIntro": "Build practical daily defenses against password reuse attacks and unnecessary personal data exposure.",
+        "learningObjective": "Adopt unique passphrases per service, non-SMS 2FA on critical accounts, and least-privilege app permission reviews.",
+        "whyItMatters": "A single leaked password reused across services exposes your primary inbox, financial portals, and personal records to automated credential stuffing.",
+        "commonMisconception": "Believing complex punctuation-heavy passwords reused across sites are secure, or assuming SMS codes protect against SIM-swap interception.",
         "conceptSections": [
           {
             "heading": "Why Password Reuse Is the Real Weak Link",
@@ -544,6 +556,9 @@
       "id": {
         "title": "Berpikir Prinsip Pertama vs Penalaran Analogi",
         "summaryIntro": "Membedakan kapan meniru pola yang sudah ada sudah cukup dan kapan masalah menuntut pembongkaran hingga fakta dasar.",
+        "learningObjective": "Membedakan kendala nyata dari kebiasaan lama yang diasumsikan wajib, serta tahu kapan memilih analogi versus prinsip pertama.",
+        "whyItMatters": "Meniru pola lama secara otomatis membuat Anda boros waktu dan biaya ketika kondisi lapangan sebenarnya sudah berubah.",
+        "commonMisconception": "Mengira berpikir prinsip pertama berarti harus membangun segalanya dari nol dan menolak semua standar yang sudah terbukti.",
         "conceptSections": [
           {
             "heading": "Kekuatan dan Batas Penalaran Analogi",
@@ -577,6 +592,9 @@
       "en": {
         "title": "First-Principles Thinking vs. Reasoning by Analogy",
         "summaryIntro": "Know when copying proven patterns saves time and when a problem demands stripping assumptions down to fundamental constraints.",
+        "learningObjective": "Separate non-negotiable constraints from inherited habits, and judge when analogy suffices versus when first principles pay off.",
+        "whyItMatters": "Copying legacy templates blindly wastes months and resources whenever real cost, time, or technical constraints have shifted.",
+        "commonMisconception": "Thinking first-principles reasoning requires reinventing every routine wheel instead of selectively questioning key bottlenecks.",
         "conceptSections": [
           {
             "heading": "Where Analogy Shines—and Where It Breaks",
@@ -786,6 +804,9 @@
       "id": {
         "title": "Mengenali Bias Konfirmasi & Efek Jangkar",
         "summaryIntro": "Memahami dua jebakan kognitif paling sering dalam menilai informasi baru dan membuat estimasi keputusan.",
+        "learningObjective": "Mendeteksi bias konfirmasi dan efek jangkar sebelum memutuskan harga, kontrak, atau penilaian terhadap orang dan ide baru.",
+        "whyItMatters": "Angka pertama yang tidak relevan dan kecenderungan mencari pembenaran diam-diam membuat keputusan finansial maupun kerja meleset jauh.",
+        "commonMisconception": "Mengira orang yang cerdas atau berpendidikan tinggi kebal terhadap bias kognitif hanya dengan menyadari keberadaannya.",
         "conceptSections": [
           {
             "heading": "Bias Konfirmasi: Mencari Pembenaran, Bukan Kebenaran",
@@ -825,6 +846,9 @@
       "en": {
         "title": "Recognizing Confirmation Bias & The Anchoring Effect",
         "summaryIntro": "Spot two common cognitive traps that distort how we weigh evidence and estimate value or risk.",
+        "learningObjective": "Identify confirmation bias and arbitrary numeric anchors before locking in budgets, negotiations, or project judgments.",
+        "whyItMatters": "Unchecked anchors and selective evidence silently distort spending choices, project timelines, and team disagreements.",
+        "commonMisconception": "Assuming analytical intelligence or simply knowing the name of a bias automatically prevents falling into it under real pressure.",
         "conceptSections": [
           {
             "heading": "Confirmation Bias: Seeking Validation Over Accuracy",
@@ -1040,6 +1064,9 @@
       "id": {
         "title": "Arsitektur Kebiasaan: Pemicu, Rutinitas, dan Lingkungan",
         "summaryIntro": "Merancang kebiasaan positif yang bertahan lama dengan mengubah lingkungan dan gesekan, bukan mengandalkan motivasi semata.",
+        "learningObjective": "Merancang lingkaran pemicu–rutinitas–imbalan serta target minimum 2–5 menit agar kebiasaan tetap berjalan pada hari sibuk.",
+        "whyItMatters": "Rutinitas yang bertumpu pada ledakan motivasi mudah runtuh ketika beban kerja, stres, atau kelelahan datang.",
+        "commonMisconception": "Mengira gagal menjaga kebiasaan berarti kurang disiplin diri, padahal hambatan sebenarnya sering berupa desain lingkungan dan target awal yang terlalu berat.",
         "conceptSections": [
           {
             "heading": "Anatomi Lingkaran Kebiasaan",
@@ -1079,6 +1106,9 @@
       "en": {
         "title": "Habit Architecture: Cues, Friction, and Environment Design",
         "summaryIntro": "Build durable daily habits by reshaping context cues and friction rather than relying on willpower spikes.",
+        "learningObjective": "Structure cue–routine–reward loops with intentional friction and a 2–5 minute fallback floor for exhausting days.",
+        "whyItMatters": "Habits anchored only to high-motivation days collapse as soon as work pressure, stress, or fatigue hits.",
+        "commonMisconception": "Blaming missed habits on weak character when the true culprit is unengineered environment cues and an oversized daily threshold.",
         "conceptSections": [
           {
             "heading": "The Cue–Routine–Reward Loop",
@@ -1294,6 +1324,9 @@
       "id": {
         "title": "Manajemen Energi Mental & Pemulihan Perhatian",
         "summaryIntro": "Memahami batas kapasitas fokus terarah dan cara memulihkan ketajaman berpikir tanpa menunggu kelelahan kronis.",
+        "learningObjective": "Membedakan istirahat pasif di depan layar dari jeda pemulihan perhatian terarah, serta mengenali sinyal awal burnout.",
+        "whyItMatters": "Memaksakan kerja analitis saat perhatian terkuras menghasilkan lebih banyak kesalahan, penundaan, dan kelelahan berkepanjangan.",
+        "commonMisconception": "Mengira menggulir media sosial atau membalas pesan ringan di sela kerja berat sudah memulihkan kapasitas fokus otak.",
         "conceptSections": [
           {
             "heading": "Perhatian Terarah adalah Sumber Daya Terbatas",
@@ -1333,6 +1366,9 @@
       "en": {
         "title": "Mental Energy Management & Attention Restoration",
         "summaryIntro": "Respect the limits of directed focus and use real cognitive recovery before exhaustion erodes judgment.",
+        "learningObjective": "Distinguish passive screen distraction from genuine attention restoration and recognize early chronic burnout signals.",
+        "whyItMatters": "Forcing analytical decisions on depleted attention spikes error rates, rework, and long-term exhaustion.",
+        "commonMisconception": "Treating rapid social-feed scrolling between heavy tasks as genuine mental rest when it keeps attentional circuits taxed.",
         "conceptSections": [
           {
             "heading": "Directed Attention Depletes Over Time",
@@ -1548,6 +1584,9 @@
       "id": {
         "title": "Arus Kas Pribadi, Dana Darurat & Biaya Peluang",
         "summaryIntro": "Memahami selisih kas nyata, fungsi penyangga darurat, dan biaya tersembunyi di balik setiap pilihan pengeluaran.",
+        "learningObjective": "Menghitung selisih arus kas bersih, mengevaluasi biaya peluang 12 bulan dari biaya rutin, dan memposisikan dana darurat likuid.",
+        "whyItMatters": "Kenaikan penghasilan tidak otomatis menciptakan ketahanan finansial apabila cicilan dan gaya hidup mengikis ruang napas kas bulanan.",
+        "commonMisconception": "Mengira gaji besar atau promo cicilan 0% otomatis aman secara finansial tanpa memperhitungkan penguncian arus kas dan biaya peluangnya.",
         "conceptSections": [
           {
             "heading": "Mengapa Arus Kas Lebih Penting daripada Sekadar Besar Penghasilan",
@@ -1587,6 +1626,9 @@
       "en": {
         "title": "Personal Cash Flow, Emergency Buffers & Opportunity Cost",
         "summaryIntro": "Evaluate cash-flow resilience, liquid emergency buffers, and the hidden trade-offs behind recurring spending.",
+        "learningObjective": "Track net monthly cash margin, calculate 12-month opportunity costs of fixed commitments, and keep emergency reserves liquid.",
+        "whyItMatters": "Higher paychecks still leave households fragile when lifestyle creep and locked-in installments absorb every surplus dollar.",
+        "commonMisconception": "Assuming high gross income or '0% interest' payment plans carry zero real cost while ignoring lost cash flexibility.",
         "conceptSections": [
           {
             "heading": "Net Cash Flow Beats Headline Income",
@@ -1802,6 +1844,9 @@
       "id": {
         "title": "Validasi Masalah Nyata Sebelum Membangun Solusi",
         "summaryIntro": "Menghindari pemborosan waktu dan biaya dengan menguji apakah masalah benar-benar menyakitkan bagi pengguna sebelum membangun produk penuh.",
+        "learningObjective": "Menggali bukti perilaku masa lalu lewat wawancara netral dan merancang eksperimen validasi berbiaya minimal sebelum membangun solusi besar.",
+        "whyItMatters": "Sebagian besar usaha atau proyek rintisan gagal karena membangun sesuatu yang tampak keren, tetapi tidak menyelesaikan masalah mendesak.",
+        "commonMisconception": "Mengira pujian sopan seperti 'ide bagus, nanti saya pakai' atau kuesioner singkat sudah membuktikan permintaan pasar yang nyata.",
         "conceptSections": [
           {
             "heading": "Kesalahan Terbesar Pemula: Jatuh Cinta pada Solusi",
@@ -1835,6 +1880,9 @@
       "en": {
         "title": "Validating Real Problems Before Building Solutions",
         "summaryIntro": "Avoid wasted months and budget by testing whether a problem hurts enough for real users before building at full scale.",
+        "learningObjective": "Uncover past workaround behavior in neutral interviews and design minimal-risk experiments before committing heavy time or budget.",
+        "whyItMatters": "Most early projects stall not from weak execution, but from polishing features for a problem people do not actively prioritize.",
+        "commonMisconception": "Treating polite hypothetical praise ('I would totally buy that') as reliable evidence of real adoption or willingness to pay.",
         "conceptSections": [
           {
             "heading": "The Builder's Trap: Falling in Love with Features",
@@ -2044,6 +2092,9 @@
       "id": {
         "title": "Korelasi, Kausalitas & Kekuatan Kelompok Pembanding",
         "summaryIntro": "Membaca klaim ilmiah atau statistik secara jernih agar tidak menyamakan kejadian bersamaan dengan hubungan sebab-akibat.",
+        "learningObjective": "Mengidentifikasi kemungkinan variabel pengganggu, kausalitas terbalik, dan ketiadaan kelompok kontrol dalam klaim statistik harian.",
+        "whyItMatters": "Judul sensasional berlabel 'survei membuktikan' sering dipakai untuk mendorong pembelian produk atau kesimpulan kebijakan yang keliru.",
+        "commonMisconception": "Menganggap dua grafik yang bergerak naik bersamaan atau angka persentase spesifik otomatis membuktikan satu hal menyebabkan hal lain.",
         "conceptSections": [
           {
             "heading": "Mengapa Dua Hal yang Naik Bersama Belum Tentu Saling Menyebabkan",
@@ -2083,6 +2134,9 @@
       "en": {
         "title": "Correlation, Causation & Controlled Evidence",
         "summaryIntro": "Read scientific and statistical headlines critically without mistaking co-occurring trends for proven cause and effect.",
+        "learningObjective": "Spot confounding variables, reverse causation, and missing control comparisons behind everyday data headlines.",
+        "whyItMatters": "Sensational percentages and uncontrolled surveys routinely masquerade as causal proof in wellness, marketing, and public debate.",
+        "commonMisconception": "Assuming two aligned trend lines or precise percentages automatically establish a direct cause-and-effect relationship.",
         "conceptSections": [
           {
             "heading": "Why Co-Occurring Trends Do Not Prove Causation",
@@ -2298,6 +2352,9 @@
       "id": {
         "title": "Cara Kerja Model Bahasa AI & Batas Halusinasi",
         "summaryIntro": "Memahami mengapa AI generatif mampu menulis dengan sangat meyakinkan namun tetap bisa mengarang fakta secara percaya diri.",
+        "learningObjective": "Memahami prediksi token probabilistik pada LLM dan menerapkan protokol verifikasi sumber primer terhadap rujukan, angka, atau kutipan AI.",
+        "whyItMatters": "Mengutip angka, pasal, atau rujukan fiktif buatan AI dalam pekerjaan, kesehatan, atau studi dapat merusak kredibilitas dan keselamatan keputusan.",
+        "commonMisconception": "Mengira kalimat AI yang fasih, terstruktur rapi, dan menyertakan nama penulis serta tahun pasti berasal dari basis data fakta yang akurat.",
         "conceptSections": [
           {
             "heading": "Prediksi Token Statistik, Bukan Basis Data Kebenaran",
@@ -2337,6 +2394,9 @@
       "en": {
         "title": "How Language Models Work & Why Hallucinations Happen",
         "summaryIntro": "Understand why generative AI sounds fluent and authoritative even when inventing citations, statistics, or facts.",
+        "learningObjective": "Understand probabilistic token prediction in LLMs and consistently verify AI-generated statistics, clauses, and citations against primary sources.",
+        "whyItMatters": "Relying blindly on plausible-sounding yet fabricated details in legal, medical, or workplace settings damages accuracy and trust.",
+        "commonMisconception": "Equating confident tone and clean academic formatting in an AI response with verified factual retrieval.",
         "conceptSections": [
           {
             "heading": "Probabilistic Token Prediction, Not a Fact Database",
@@ -2552,6 +2612,9 @@
       "id": {
         "title": "Tragedi Kepemilikan Bersama & Tata Kelola Komunitas",
         "summaryIntro": "Memahami mengapa sumber daya bersama mudah rusak jika dibiarkan tanpa aturan—serta bagaimana komunitas bisa mengelolanya secara berkelanjutan.",
+        "learningObjective": "Menjelaskan dinamika Tragedi Kepemilikan Bersama serta prinsip tata kelola komunitas Elinor Ostrom seperti batas jelas dan sanksi bertahap.",
+        "whyItMatters": "Dari ruang baca, air tanah, hingga kanal komunitas digital, kualitas lingkungan bersama bergantung pada norma dan tanggung jawab kolektif.",
+        "commonMisconception": "Mengira sumber daya bersama pasti hancur kecuali diprivatisasi penuh atau dijaga oleh pengawasan pusat yang kaku dan menghukum keras.",
         "conceptSections": [
           {
             "heading": "Dilema Sumber Daya Bersama (Commons)",
@@ -2591,6 +2654,9 @@
       "en": {
         "title": "The Tragedy of the Commons & Community Governance",
         "summaryIntro": "See why shared resources degrade without clear stewardship—and how communities successfully govern commons sustainably.",
+        "learningObjective": "Explain the Tragedy of the Commons and apply Elinor Ostrom's design principles such as participatory rules and graduated sanctions.",
+        "whyItMatters": "From shared workspaces and neighborhood water tables to online groups, collective goods decay or thrive based on practical shared norms.",
+        "commonMisconception": "Believing shared resources inevitably collapse unless either fully privatized or policed by distant zero-tolerance enforcement.",
         "conceptSections": [
           {
             "heading": "The Shared-Resource Dilemma",
@@ -2806,6 +2872,9 @@
       "id": {
         "title": "Literasi Kebijakan Publik: Insentif & Dampak Tak Terduga",
         "summaryIntro": "Menilai kebijakan publik atau aturan organisasi bukan hanya dari niat baiknya, melainkan dari insentif dan efek lanjutan yang ditimbulkan.",
+        "learningObjective": "Menganalisis perubahan insentif, efek tingkat kedua saat orang beradaptasi, serta perlunya uji coba kecil dengan metrik penyeimbang.",
+        "whyItMatters": "Banyak aturan kantor, sekolah, atau publik yang bermaksud baik justru gagal atau menimbulkan celah akal-akalan karena mengabaikan respons insentif.",
+        "commonMisconception": "Mengira niat moral yang baik atau larangan yang terdengar tegas sudah cukup menjamin hasil kebijakan sesuai rencana awal.",
         "conceptSections": [
           {
             "heading": "Niat Baik vs Struktur Insentif",
@@ -2845,6 +2914,9 @@
       "en": {
         "title": "Public Policy Literacy: Incentives & Unintended Effects",
         "summaryIntro": "Evaluate public rules and workplace policies by the real incentives they create—not just their stated intentions.",
+        "learningObjective": "Map incentive shifts, anticipate second-order behavioral adaptations, and design balanced pilot metrics before scaling a rule.",
+        "whyItMatters": "Well-meaning rules at work, school, or in civic life often backfire when people adapt around narrow targets or lack practical alternatives.",
+        "commonMisconception": "Assuming noble stated intentions or strict bans automatically translate into the desired real-world behavior.",
         "conceptSections": [
           {
             "heading": "Good Intentions vs. Actual Incentives",
@@ -3045,6 +3117,1564 @@
             "cognitiveBiases": [
               "Status Quo Bias",
               "Effort Aversion"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "di_03",
+    "categoryId": "digital_intelligence",
+    "orderIndex": 3,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Algoritma Rekomendasi & Ekonomi Perhatian",
+        "summaryIntro": "Memahami bagaimana umpan media sosial memprioritaskan keterlibatan emosional dan cara mengambil alih kendali perhatian Anda.",
+        "learningObjective": "Menjelaskan cara sistem peringkat konten mengoptimalkan waktu tonton serta menata ulang sinyal algoritma agar linimasa melayani tujuan belajar Anda.",
+        "whyItMatters": "Ketika perhatian harian dikendalikan oleh rekomendasi otomatis, jam istirahat, minat beli, hingga sudut pandang sosial mudah bergeser tanpa Anda sadari.",
+        "commonMisconception": "Mengira linimasa media sosial menampilkan cerminan netral dari topik paling penting di dunia, padahal isinya disusun untuk memaksimalkan interaksi dan durasi layar.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Konten Emosional Selalu Naik ke Atas",
+            "body": "Platform digital gratis bersaing memperebutkan perhatian manusia melalui metrik waktu tonton, klik, dan komentar. Karena konten yang memicu amarah, rasa takut, atau rasa ingin tahu ekstrem menghasilkan interaksi lebih cepat, sistem peringkat otomatis cenderung mengangkat materi tersebut lebih sering daripada analisis tenang.",
+            "practicalExample": "Jika Anda berhenti menonton atau berkomentar pada dua video perdebatan panas, minggu berikutnya linimasa Anda akan otomatis dipenuhi topik serupa meski Anda sebenarnya ingin belajar hal lain."
+          },
+          {
+            "heading": "Lingkaran Umpan Balik & Ruang Gema (Filter Bubble)",
+            "body": "Setiap detik jeda, suka, atau ulangan tontonan menjadi sinyal umpan balik. Lama-kelamaan, variasi perspektif menyempit karena sistem terus menyajikan apa yang sudah sering Anda klik, menciptakan ilusi bahwa semua orang melihat realitas yang sama.",
+            "practicalExample": "Bandingkan hasil pencarian topik kebijakan publik di jendela penyamaran (incognito) atau ikuti secara sadar 3 sumber berkualitas dengan sudut pandang berbeda."
+          },
+          {
+            "heading": "Mengatur Ulang Kendali Perhatian Secara Sadar",
+            "body": "Anda tidak harus memutus teknologi sepenuhnya untuk bebas dari tarik-ulur algoritma. Mematikan putar-otomatis, memakai daftar kronologis/RSS, membersihkan riwayat tontonan, dan mencari langsung topik yang ingin dipelajari mengembalikan inisiatif ke tangan Anda."
+          }
+        ],
+        "keyTakeaways": [
+          "Linimasa gratis mengoptimalkan perhatian dan interaksi, bukan ketenangan atau akurasi.",
+          "Diam sejenak atau membalas komentar marah tetap dihitung sebagai sinyal minat oleh algoritma.",
+          "Pencarian sengaja dan daftar berlangganan pilihan memutus siklus guliran pasif."
+        ],
+        "references": [
+          {
+            "title": "Media and Information Literacy Curriculum — Algorithms & Attention",
+            "source": "UNESCO",
+            "license": "CC BY-SA 3.0 IGO",
+            "url": "https://www.unesco.org/en/media-information-literacy"
+          },
+          {
+            "title": "Introduction to Sociology 3e — Media and Technology",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-1-technology-today"
+          }
+        ],
+        "reflectionPrompt": "Topik atau emosi apa yang paling sering disodorkan linimasa Anda minggu ini, dan sinyal perilaku apa yang tanpa sengaja melatihnya?"
+      },
+      "en": {
+        "title": "Recommendation Algorithms & The Attention Economy",
+        "summaryIntro": "Understand how feed ranking engines optimize for engagement and how to reclaim deliberate control of your attention.",
+        "learningObjective": "Explain how behavioral feedback loops shape personalized feeds and adjust habits so digital tools serve chosen goals.",
+        "whyItMatters": "When automated feeds quietly steer daily attention, free time, spending habits, and public perception drift toward outrage over clarity.",
+        "commonMisconception": "Assuming social feeds offer a neutral window into what matters most, rather than an engagement-ranked slice tuned to keep you watching.",
+        "conceptSections": [
+          {
+            "heading": "Why High-Arousal Content Floats to the Top",
+            "body": "Ad-supported platforms compete for finite human attention using watch-time, clicks, and reply signals. Because content triggering outrage, fear, or instant curiosity keeps sessions longer, ranking models naturally surface intense framing more aggressively than nuanced explanation.",
+            "practicalExample": "Stopping to hate-read or argue in the comments of two heated clips trains the feed to serve a full week of similar arguments."
+          },
+          {
+            "heading": "Feedback Loops and Narrowed Perspectives",
+            "body": "Every dwell second, replay, or share acts as a training signal. Over time, recommendation loops narrow exposure around prior clicks, making niche reactions feel like universal consensus.",
+            "practicalExample": "Intentionally follow two or three primary-source newsletters or curated topics via search instead of letting autoplay pick your next ten minutes."
+          },
+          {
+            "heading": "Practical Attention Hygiene",
+            "body": "Reclaiming attention rarely requires quitting tools completely. Turning off autoplay, hiding view counts, switching to intentional search, and trimming non-essential notifications keep you driving the session."
+          }
+        ],
+        "keyTakeaways": [
+          "Free feeds optimize for sustained engagement, not balance or calm judgment.",
+          "Hate-watching and angry replies still signal high interest to recommendation engines.",
+          "Intentional search and disabling autoplay restore deliberate control over your reading."
+        ],
+        "references": [
+          {
+            "title": "Media and Information Literacy Curriculum — Algorithms & Attention",
+            "source": "UNESCO",
+            "license": "CC BY-SA 3.0 IGO",
+            "url": "https://www.unesco.org/en/media-information-literacy"
+          },
+          {
+            "title": "Introduction to Sociology 3e — Media and Technology",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introduction-sociology-3e/pages/8-1-technology-today"
+          }
+        ],
+        "reflectionPrompt": "Which recurring theme or emotion dominated your feeds this week, and what everyday clicks or pauses kept feeding it?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "di_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Tujuan utama mesin peringkat (ranking) pada platform media berbasis iklan adalah...",
+          "options": [
+            "Menampilkan ringkasan fakta paling netral menurut urutan waktu",
+            "Memaksimalkan waktu layar, klik, dan keterlibatan interaksi pengguna",
+            "Memastikan pengguna menutup aplikasi dalam lima menit",
+            "Memeriksa keakuratan ilmiah setiap unggahan sebelum tampil"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Model bisnis berbasis perhatian mengoptimalkan durasi tonton dan interaksi karena keduanya meningkatkan tayangan iklan."
+        },
+        {
+          "id": "di_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Apa yang terjadi secara algoritmik ketika Anda berhenti lama atau berdebat di kolom komentar konten yang membuat kesal?",
+          "options": [
+            "Algoritma menganggap Anda tidak suka lalu langsung menghapus topik itu",
+            "Sistem membacanya sebagai keterlibatan tinggi dan menyajikan konten serupa lebih banyak",
+            "Akun pembuat konten otomatis diblokir",
+            "Tidak berpengaruh apa-apa karena hanya tombol 'Suka' yang dihitung"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Durasi diam dan balasan komentar merupakan sinyal keterlibatan kuat bagi sistem rekomendasi."
+        },
+        {
+          "id": "di_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Langkah mana yang paling efektif mengembalikan kendali perhatian saat memakai platform video atau berita?",
+          "options": [
+            "Membiarkan fitur putar-otomatis (autoplay) aktif sepanjang malam",
+            "Mematikan putar-otomatis dan memulai sesi dari pencarian topik yang memang dipilih",
+            "Hanya membaca kolom komentar teratas tanpa mengecek sumber",
+            "Mengikuti akun yang paling sering memicu emosi marah"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Memutus autoplay dan masuk dengan tujuan pencarian yang jelas menggantikan guliran pasif dengan niat sadar."
+        }
+      ],
+      "en": [
+        {
+          "id": "di_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "What primary goal do engagement-driven feed algorithms optimize for?",
+          "options": [
+            "Chronological neutrality across all publishers",
+            "Maximizing watch time, clicks, and ongoing user engagement",
+            "Encouraging users to close the app within five minutes",
+            "Peer-reviewing every post for factual accuracy"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Ad-funded feeds prioritize session duration and interaction signals that keep users scrolling."
+        },
+        {
+          "id": "di_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "How do recommendation systems interpret pausing to argue on an infuriating post?",
+          "options": [
+            "As a negative review that permanently hides the topic",
+            "As strong engagement, prompting more similar posts in future sessions",
+            "As an automatic factual correction request",
+            "As neutral signal since only Likes matter"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Dwell time and replies both register as active engagement, reinforcing similar recommendations."
+        },
+        {
+          "id": "di_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Which habit best restores intentional control over digital media sessions?",
+          "options": [
+            "Leaving autoplay running continuously between tasks",
+            "Disabling autoplay and opening platforms with a chosen search query or reading list",
+            "Reading only viral comment threads instead of primary articles",
+            "Subscribing exclusively to high-outrage alerts"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Disabling autoplay and starting from deliberate search keeps attention aligned with your actual priorities."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "di_03_id_dec",
+        "title": "Terjebak Rantai Video Debat Saat Istirahat Makan Siang",
+        "contextPrompt": "Anda hanya berniat membuka ponsel 10 menit saat makan siang untuk mencari satu tutorial singkat. Tiba-tiba umpan beranda menyajikan video kontroversi hangat yang membuat Anda kesal dan ingin menulis komentar panjang.",
+        "reflectionQuestion": "Langkah mana yang paling melindungi waktu istirahat dan kejernihan perhatian Anda?",
+        "options": [
+          {
+            "id": "di_03_opt_scroll_away",
+            "label": "Tutup video itu tanpa berkomentar, matikan autoplay, lalu langsung ketik topik tutorial yang dicari",
+            "rationaleAnalysis": "Anda mengenali pancingan perhatian emosional dan memutus sinyal umpan balik sebelum menyita sisa istirahat.",
+            "likelyConsequences": "Istirahat tetap tenang, tugas tutorial selesai cepat, dan linimasa tidak makin dibanjiri debat serupa.",
+            "alternativePerspective": "Jika topik publik itu memang penting bagi Anda, sisihkan waktu baca khusus dari sumber analisis mendalam di akhir pekan, bukan di celah 10 menit.",
+            "cognitiveBiases": [
+              "Outrage Bias",
+              "Attentional Capture"
+            ]
+          },
+          {
+            "id": "di_03_opt_reply_long",
+            "label": "Tulis argumen koreksi panjang di kolom komentar agar penonton lain tidak tersesat",
+            "rationaleAnalysis": "Niat Anda meluruskan kekeliruan di ruang publik terasa konstruktif.",
+            "likelyConsequences": "Menghabiskan 25 menit waktu istirahat dan justru menaikkan jangkauan video tersebut lewat tambahan komentar.",
+            "alternativePerspective": "Berbagi koreksi bermutu jauh lebih berdampak ke lingkaran kenalan yang nyata daripada bertarung di kolom komentar algoritmik.",
+            "cognitiveBiases": [
+              "Action Bias",
+              "Illusion of Control"
+            ]
+          },
+          {
+            "id": "di_03_opt_watch_both_sides",
+            "label": "Tonton 4 video balasan berturut-turut agar merasa 'seimbang'",
+            "rationaleAnalysis": "Anda ingin bersikap adil dengan menyimak beberapa tanggapan.",
+            "likelyConsequences": "Istirahat habis tanpa pemulihan energi dan algoritma menyimpulkan minat kuat pada drama tersebut.",
+            "alternativePerspective": "Melihat dua sisi memang sehat, namun jauh lebih hemat energi lewat satu artikel ringkasan terkurasi daripada lima video reaktif.",
+            "cognitiveBiases": [
+              "Sunk Cost of Attention",
+              "Availability Cascade"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "di_03_en_dec",
+        "title": "Pulled Into a Heated Feed Debate During Lunch",
+        "contextPrompt": "You open an app during a 10-minute lunch break to look up one short practical guide. Right at the top sits an infuriating controversy clip tempting you to watch and jump into the comments.",
+        "reflectionQuestion": "Which move protects both your mental break and long-term feed quality?",
+        "options": [
+          {
+            "id": "di_03_opt_scroll_away",
+            "label": "Skip commenting, disable autoplay, and go straight to searching the guide you came for",
+            "rationaleAnalysis": "You spot engagement bait quickly and refuse to feed negative dwell signals into your feed.",
+            "likelyConsequences": "Finishes your task calmly, protects break recovery, and prevents weeks of rage-bait recommendations.",
+            "alternativePerspective": "If the civic issue genuinely matters to you, read a balanced primary source later rather than reacting in a 10-minute break.",
+            "cognitiveBiases": [
+              "Outrage Bias",
+              "Attentional Capture"
+            ]
+          },
+          {
+            "id": "di_03_opt_reply_long",
+            "label": "Write a detailed correction in the comments so other viewers aren't misled",
+            "rationaleAnalysis": "Correcting misinformation publicly feels constructive.",
+            "likelyConsequences": "Burns 25 minutes of your break while ironically boosting the clip's engagement rank.",
+            "alternativePerspective": "Sharing verified context calmly with friends who care works far better than arguing under algorithmic bait.",
+            "cognitiveBiases": [
+              "Action Bias",
+              "Illusion of Control"
+            ]
+          },
+          {
+            "id": "di_03_opt_watch_both_sides",
+            "label": "Watch four reaction clips from both sides so your view stays 'balanced'",
+            "rationaleAnalysis": "You value fairness and want both perspectives.",
+            "likelyConsequences": "Exhausts your break with heated commentary while training the feed to serve more drama.",
+            "alternativePerspective": "Balanced context is far healthier when read in one concise summary than four reactive response clips.",
+            "cognitiveBiases": [
+              "Sunk Cost of Attention",
+              "Availability Cascade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "td_03",
+    "categoryId": "thinking_decision_making",
+    "orderIndex": 3,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Berpikir Probabilistik & Nilai Harapan (Expected Value)",
+        "summaryIntro": "Mengambil keputusan di tengah ketidakpastian dengan menimbang peluang, dampak hasil, dan membedakan kualitas proses dari keberuntungan.",
+        "learningObjective": "Menerapkan estimasi rentang probabilitas, perhitungan nilai harapan sederhana, dan aturan dasar risiko asimetris dalam keputusan nyata.",
+        "whyItMatters": "Keputusan karier, usaha, atau kesehatan jarang memiliki kepastian 100%; menimbang peluang dan konsekuensi mencegah judi nekat maupun kelumpuhan ragu.",
+        "commonMisconception": "Menganggap keputusan yang berujung buruk pasti berarti proses berpikirnya salah (resulting bias), atau mengira probabilitas hanya berguna di kasino.",
+        "conceptSections": [
+          {
+            "heading": "Mengganti Kepastian Palsu dengan Rentang Peluang",
+            "body": "Otak menyukai jawaban 'pasti berhasil' atau 'pasti gagal', padahal dunia nyata penuh ketidakpastian. Berpikir probabilistik berarti memperkirakan peluang secara kasar—misalnya peluang berhasil 30%, hasil sedang 50%, gagal 20%—lalu melihat apakah rencana tetap aman bila skenario 20% terjadi.",
+            "practicalExample": "Jika peluang proyek sampingan berhasil menghasilkan untung diperkirakan 30% dengan biaya uji coba Rp100 ribu, eksperimen itu layak dicoba meski peluang gagalnya 70%, selama risiko terburuknya terukur."
+          },
+          {
+            "heading": "Intuisi Nilai Harapan (Expected Value) & Risiko Asimetris",
+            "body": "Nilai harapan menimbang dua hal sekaligus: seberapa besar peluangnya dan seberapa besar dampak untung atau ruginya. Peluang kecil dengan risiko kehancuran permanen (misalnya mengemudi tanpa sabuk pengaman atau mempertaruhkan seluruh tabungan darurat) memiliki asimetri negatif yang tidak layak diambil.",
+            "practicalExample": "Sebaliknya, mengirim 5 lamaran kerja atau bertanya langsung ke mentor punya biaya kecil dan potensi dampak positif besar (asimetri positif)."
+          },
+          {
+            "heading": "Memisahkan Kualitas Keputusan dari Keberuntungan Hasil",
+            "body": "Keputusan terbaik dengan peluang menang 80% tetap bisa kalah 20% kali tanpa menjadikannya keputusan buruk. Mengevaluasi keputusan berdasarkan informasi dan logika yang tersedia saat itu mencegah kita belajar pelajaran yang keliru."
+          }
+        ],
+        "keyTakeaways": [
+          "Keputusan cerdas diukur dari proses penimbangan peluang dan dampak, bukan sekadar hasil akhirnya.",
+          "Cari peluang dengan biaya gagal kecil namun dampak belajar atau hasil tinggi (asimetri positif).",
+          "Hindari risiko dengan potensi kerugian yang tidak dapat dipulihkan meski peluang kejadiannya kecil."
+        ],
+        "references": [
+          {
+            "title": "Introductory Statistics 2e — Probability Topics & Expected Value",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation"
+          }
+        ],
+        "reflectionPrompt": "Keputusan berisiko rendah tapi berdampak besar apa yang sedang Anda tunda karena terlalu menuntut jaminan pasti berhasil?"
+      },
+      "en": {
+        "title": "Probabilistic Thinking & Expected Value",
+        "summaryIntro": "Navigate real-world uncertainty by weighing odds alongside payoff size—and separating sound decisions from outcome luck.",
+        "learningObjective": "Apply rough probability ranges, expected-value trade-offs, and asymmetric risk awareness to everyday uncertain choices.",
+        "whyItMatters": "Career, project, and financial decisions rarely offer guarantees; weighing odds alongside downside prevents both reckless bets and hesitation paralysis.",
+        "commonMisconception": "Judging decision quality purely by how things turned out afterward (resulting bias) instead of the odds and risks visible when choosing.",
+        "conceptSections": [
+          {
+            "heading": "Replacing False Certainty with Odds Ranges",
+            "body": "Human intuition craves guarantees ('will definitely work' vs. 'will fail'), yet real life runs on probabilities. Thinking in scenarios—say 30% strong upside, 50% modest learning, 20% flat outcome—clarifies whether a step stays safe if the 20% case happens.",
+            "practicalExample": "Testing a small skill workshop with a 30% chance of landing a client and only $10 in upfront cost can be smart even though 70% odds say it won't immediately pay off."
+          },
+          {
+            "heading": "Expected Value & Asymmetric Upside vs. Ruin",
+            "body": "Expected value multiplies likelihood by consequence size. Rare risks capable of irreversible ruin—such as skipping basic safety gear or risking your entire emergency fund—carry unacceptable negative asymmetry even if failure feels unlikely.",
+            "practicalExample": "Conversely, reaching out to three experienced peers or publishing a small open portfolio piece carries tiny downside and substantial asymmetric upside."
+          },
+          {
+            "heading": "Avoid 'Resulting': Process Quality vs. Luck",
+            "body": "A well-reasoned choice with an 80% success chance still misses 20% of the time. Reviewing whether your reasoning and downside protection were sound keeps you from abandoning good habits after one unlucky roll."
+          }
+        ],
+        "keyTakeaways": [
+          "Sound decisions evaluate probability and consequence together rather than demanding certainty.",
+          "Favor asymmetric bets with capped, affordable downside and meaningful upside or learning.",
+          "Separate decision quality at the time of choice from outcome variance."
+        ],
+        "references": [
+          {
+            "title": "Introductory Statistics 2e — Probability Topics & Expected Value",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation"
+          }
+        ],
+        "reflectionPrompt": "What low-downside, high-upside action have you delayed simply because you wanted a 100% guarantee first?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "td_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Mengapa peluang kecil tetap tidak layak diambil jika risiko kegagalannya bersifat merusak permanen (ruin)?",
+          "options": [
+            "Karena nilai harapan bukan hanya soal seberapa sering terjadi, tetapi juga besarnya dampak bila terjadi",
+            "Karena probabilitas di bawah 10% tidak bisa dihitung secara matematis",
+            "Karena setiap keputusan harus memiliki peluang menang 100%",
+            "Karena risiko kecil selalu menghasilkan keuntungan besar"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Dalam berpikir probabilistik, potensi dampak yang tak bisa dipulihkan tetap mendominasi perhitungan meski peluangnya kecil."
+        },
+        {
+          "id": "td_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Apa yang dimaksud dengan 'resulting bias' dalam evaluasi keputusan?",
+          "options": [
+            "Menghitung rata-rata nilai harapan sebelum memilih",
+            "Menilai kualitas sebuah keputusan semata-mata dari hasil akhirnya tanpa melihat informasi dan peluang saat itu",
+            "Mengurangi risiko dengan membagi anggaran menjadi bagian kecil",
+            "Mengumpulkan data historis sebelum memperkirakan peluang"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Keputusan berpeluang 80% benar tetap bisa gagal 20% kali karena variansi; menilai hanya dari hasil membuat pembelajaran bias."
+        },
+        {
+          "id": "td_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Contoh tindakan dengan asimetri risiko positif paling jelas dalam karier adalah...",
+          "options": [
+            "Meminjam uang berbunga tinggi untuk satu proyek tanpa cadangan darurat",
+            "Menghabiskan 30 menit mengirim portofolio ke lima kontak relevan sambil tetap menjaga pekerjaan utama",
+            "Berhenti bekerja sebelum memiliki tabungan atau tawaran lain",
+            "Mengabaikan tanda bahaya kontrak demi cepat tanda tangan"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Biaya waktu 30 menit sangat kecil dan risikonya terbatas, sementara potensi peluang atau umpan baliknya jauh lebih besar."
+        }
+      ],
+      "en": [
+        {
+          "id": "td_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "Why should you reject a bet with a 95% win chance if the 5% failure causes irreversible ruin?",
+          "options": [
+            "Expected value weighs both probability and consequence severity, and ruin stops recovery",
+            "Probabilities below 10% cannot be modeled",
+            "Good decisions require a 100% guarantee",
+            "Small probabilities always flip to 50%"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Severe irreversible downside outweighs attractive odds when failure wipes out future options."
+        },
+        {
+          "id": "td_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "What is 'resulting' (outcome bias) when reviewing past decisions?",
+          "options": [
+            "Calculating expected value before acting",
+            "Judging decision quality purely by its final outcome rather than the odds available at choice time",
+            "Sizing bets to preserve an emergency reserve",
+            "Checking base rates prior to estimating"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "An 80%-likely sound call still loses 20% of the time; outcome luck should not invalidate sound process."
+        },
+        {
+          "id": "td_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Which everyday action reflects positive asymmetric upside?",
+          "options": [
+            "Borrowing high-interest debt to bet everything on an untested pitch",
+            "Spending 30 minutes sharing a crisp sample of work with five relevant contacts while keeping your baseline income",
+            "Quitting a stable job with zero buffer or validation",
+            "Skipping contract checks to close faster"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Downside is capped at 30 minutes of effort while potential learning or referrals carry large upside."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "td_03_id_dec",
+        "title": "Undangan Proyek Sampingan Pertama vs. Rasa Takut Ditolak",
+        "contextPrompt": "Ada peluang mengajukan proposal proyek kecil akhir pekan senilai cukup baik. Anda memperkirakan peluang diterima sekitar 35%, butuh 2 jam menulis proposal rapi, dan sama sekali tidak mengganggu pekerjaan utama atau tabungan Anda.",
+        "reflectionQuestion": "Bagaimana Anda menilai peluang ini dengan kerangka nilai harapan?",
+        "options": [
+          {
+            "id": "td_03_opt_asymmetric_try",
+            "label": "Ajukan proposal 2 jam dengan batas lingkup jelas—biaya rugi sangat kecil dan hasil atau latihannya tinggi",
+            "rationaleAnalysis": "Anda melihat asimetri positif: 2 jam upaya terukur membuka peluang 35% hasil besar sekaligus memperkaya portofolio jika belum tembus.",
+            "likelyConsequences": "Jika ditolak Anda tetap mendapat draf proposal siap pakai untuk peluang berikutnya; jika diterima nilainya jauh melampaui 2 jam.",
+            "alternativePerspective": "Pastikan estimasi jam pengerjaan proyek jika diterima memang muat di akhir pekan agar tidak mengganggu pemulihan energi kerja utama.",
+            "cognitiveBiases": [
+              "Loss Aversion",
+              "Zero-Risk Bias"
+            ]
+          },
+          {
+            "id": "td_03_opt_skip_low_odds",
+            "label": "Lewati saja karena peluang ditolak 65% terasa terlalu tinggi dan membuang waktu",
+            "rationaleAnalysis": "Anda hanya fokus pada probabilitas gagal (65%) tanpa membandingkan ukuran biaya (2 jam) dan potensi manfaatnya.",
+            "likelyConsequences": "Terhindar dari rasa kecewa ditolak, tetapi menutup peluang belajar dan pendapatan tambahan berisiko rendah.",
+            "alternativePerspective": "Banyak peluang bermutu memiliki tingkat penerimaan di bawah 50%; tanpa mencoba beberapa kali, hasil positif tidak pernah punya kesempatan muncul.",
+            "cognitiveBiases": [
+              "Ambiguity Effect",
+              "Rejection Sensitivity"
+            ]
+          },
+          {
+            "id": "td_03_opt_overinvest_week",
+            "label": "Kerjakan prototipe penuh selama 20 jam terlebih dahulu agar peluangnya naik ke 80%",
+            "rationaleAnalysis": "Anda berusaha membeli kepastian dengan memperbesar investasi waktu di awal secara drastis.",
+            "likelyConsequences": "Menghancurkan asimetri awal—jika klien memilih opsi lain, 20 jam energi minggu ini hilang berat.",
+            "alternativePerspective": "Kirim proposal terstruktur 2 jam ditambah sketsa konsep ringkas sudah cukup menunjukkan kompetensi tanpa membakar waktu.",
+            "cognitiveBiases": [
+              "Perfectionism Bias",
+              "Sunk Cost Trap"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "td_03_en_dec",
+        "title": "A 35%-Odds Side Proposal vs. Fear of Rejection",
+        "contextPrompt": "You spot an invitation to pitch a weekend project. You estimate roughly 35% odds of winning it; preparing a crisp proposal takes 2 hours and puts zero strain on your main job or savings.",
+        "reflectionQuestion": "How does expected-value thinking frame this choice?",
+        "options": [
+          {
+            "id": "td_03_opt_asymmetric_try",
+            "label": "Submit a focused 2-hour proposal with clear scope—capped downside and meaningful upside",
+            "rationaleAnalysis": "You recognize positive asymmetry: two hours of structured work buys a 35% shot at real reward plus reusable portfolio polish.",
+            "likelyConsequences": "Even a rejection leaves you a stronger template for future pitches, while acceptance far outweighs two hours.",
+            "alternativePerspective": "Verify beforehand that actual delivery hours fit your weekend capacity without eroding Monday energy.",
+            "cognitiveBiases": [
+              "Loss Aversion",
+              "Zero-Risk Bias"
+            ]
+          },
+          {
+            "id": "td_03_opt_skip_low_odds",
+            "label": "Skip pitching because 65% rejection odds feel discouraging",
+            "rationaleAnalysis": "You fixate on rejection probability without weighing how cheap the 2-hour ticket is.",
+            "likelyConsequences": "Avoids short-term rejection sting while giving up low-risk compounding opportunities.",
+            "alternativePerspective": "Meaningful opportunities often carry under-50% acceptance rates; consistent asymmetric shots let math work in your favor.",
+            "cognitiveBiases": [
+              "Ambiguity Effect",
+              "Rejection Sensitivity"
+            ]
+          },
+          {
+            "id": "td_03_opt_overinvest_week",
+            "label": "Spend 20 hours building the full deliverable upfront to push odds near 80%",
+            "rationaleAnalysis": "You try to force certainty by front-loading massive unpaid effort.",
+            "likelyConsequences": "Destroys the favorable downside cap—a client change of plan wastes 20 hours of recovery time.",
+            "alternativePerspective": "A sharp 2-hour proposal plus one concise mockup signals capability without burning disproportionate time.",
+            "cognitiveBiases": [
+              "Perfectionism Bias",
+              "Sunk Cost Trap"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lp_03",
+    "categoryId": "life_personal_development",
+    "orderIndex": 3,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Komunikasi Non-Defensif & Mendengar Aktif",
+        "summaryIntro": "Menyampaikan masukan atau batas pribadi secara jernih dan menenangkan ketegangan tanpa memicu sikap defensif.",
+        "learningObjective": "Memisahkan pengamatan faktual dari penilaian pribadi, menggunakan kalimat 'Saya' (I-statements), serta memparafrasakan maksud lawan bicara sebelum menanggapi.",
+        "whyItMatters": "Sebagian besar konflik kerja maupun keluarga memanas bukan karena niat buruk, melainkan karena lawan bicara merasa diserang sehingga fokusnya berubah dari mencari solusi menjadi membela diri.",
+        "commonMisconception": "Mengira bersikap tegas berarti berbicara keras tanpa kompromi, atau mengira 'mendengar aktif' hanya berarti mengangguk diam menunggu giliran membantah.",
+        "conceptSections": [
+          {
+            "heading": "Mengapa Kalimat Menuduh Memicu Pertahanan Otomatis",
+            "body": "Label umum seperti 'kamu selalu terlambat' atau 'kamu tidak peduli' langsung mengaktifkan respons defensif otak karena terasa seperti serangan terhadap karakter pribadi. Sebaliknya, memisahkan pengamatan spesifik ('dokumen baru masuk pukul 11.00 saat rapat sudah dimulai') menjaga diskusi tetap fokus pada fakta dan dampaknya.",
+            "practicalExample": "Ganti 'Kamu tidak pernah mendengarkan rencanaku' menjadi 'Ketika usulanku dilewati tanpa catatan tadi, aku kesulitan menyelaraskan jadwal kerja tim kita'."
+          },
+          {
+            "heading": "Anatomi Kalimat 'Saya' (Pengamatan – Dampak – Permintaan)",
+            "body": "Pesan yang tenang dan tegas mencakup tiga unsur ringan: fakta yang dapat diamati bersama, dampak nyata pada pekerjaan atau perasaan Anda, serta permintaan konkret ke depan yang dapat dinegosiasikan."
+          },
+          {
+            "heading": "Parafrasa Aktif Sebelum Memberi Argumen",
+            "body": "Mendengar aktif berarti memeriksa pemahaman sebelum menyanggah: rangkum inti kekhawatiran lawan bicara dengan kalimat Anda sendiri ('Jadi kekhawatiran utamamu adalah tenggatnya terlalu mepet untuk pengujian, benar?'). Langkah 10 detik ini sering menurunkan tensi jauh lebih cepat daripada pembelaan panjang."
+          }
+        ],
+        "keyTakeaways": [
+          "Fokus pada perilaku spesifik dan dampaknya alih-alih melabeli karakter lawan bicara.",
+          "Gunakan struktur Pengamatan + Dampak + Permintaan Jelas saat menyampaikan koreksi atau batasan.",
+          "Uji pemahaman Anda lewat parafrasa singkat sebelum menyampaikan argumen balasan."
+        ],
+        "references": [
+          {
+            "title": "Organizational Behavior — Communication & Conflict Resolution",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-communication"
+          },
+          {
+            "title": "Psychology 2e — Social Psychology & Interpersonal Dynamics",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/12-introduction"
+          }
+        ],
+        "reflectionPrompt": "Percakapan menantang apa minggu ini yang bisa menjadi lebih jernih jika Anda memulai dengan parafrasa atau pengamatan spesifik alih-alih penilaian?"
+      },
+      "en": {
+        "title": "Non-Defensive Communication & Active Listening",
+        "summaryIntro": "Express clear boundaries and feedback without triggering defensiveness—and de-escalate friction by listening accurately first.",
+        "learningObjective": "Separate observable facts from character judgments, frame 'I-statements' with clear requests, and paraphrase accurately before rebutting.",
+        "whyItMatters": "Everyday conflicts at work and home escalate less from malice than from people shifting out of problem-solving into self-defense the moment they feel labeled.",
+        "commonMisconception": "Equating assertiveness with blunt confrontation, or mistaking active listening for silent waiting until it is your turn to argue back.",
+        "conceptSections": [
+          {
+            "heading": "Why Labels Trigger Instant Self-Defense",
+            "body": "Blanket labels like 'you always ignore deadlines' feel like a character attack and immediately put the listener on guard. Grounding feedback in neutral, observable events ('the draft arrived at 11:00 after the review started') keeps focus on fixable actions.",
+            "practicalExample": "Swap 'You never listen to my plan' for 'When my schedule point was skipped earlier, I felt stuck aligning our next steps'."
+          },
+          {
+            "heading": "The Observation–Impact–Request Frame",
+            "body": "Calm assertiveness combines three clear elements: what specifically happened, how it affected the work or boundary, and one constructive, concrete request moving forward."
+          },
+          {
+            "heading": "Paraphrase Before Persisting",
+            "body": "Active listening verifies shared reality before debating: summarize the other person's core concern in your own words ('So your main worry is that QA won't have enough time—did I catch that right?'). Taking ten seconds to validate understanding dissolves half the heat."
+          }
+        ],
+        "keyTakeaways": [
+          "Describe specific observable behavior and impact instead of labeling personality.",
+          "Frame feedback around Observation + Impact + Clear Next Request.",
+          "Paraphrase the other side accurately before presenting your own counter-view."
+        ],
+        "references": [
+          {
+            "title": "Organizational Behavior — Communication & Conflict Resolution",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/organizational-behavior/pages/11-1-the-process-of-communication"
+          },
+          {
+            "title": "Psychology 2e — Social Psychology & Interpersonal Dynamics",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/psychology-2e/pages/12-introduction"
+          }
+        ],
+        "reflectionPrompt": "Think of a tense conversation coming up—how could starting with a specific observation or genuine paraphrase change its tone?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "lp_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Manakah pembukaan kalimat umpan balik yang paling kecil memicu sikap defensif?",
+          "options": [
+            "'Kamu memang selalu ceroboh setiap mengirim laporan.'",
+            "'Laporan yang dikirim pukul 11.00 membuat tim perlu menunda tinjauan; bisakah besok dikirim pukul 09.00?'",
+            "'Semua orang juga tahu cara kerjamu berantakan.'",
+            "'Mengapa kamu tidak pernah memikirkan orang lain?'"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Kalimat tersebut menyebut fakta waktu spesifik, dampak nyata, dan permintaan konkret tanpa menyerang karakter pribadi."
+        },
+        {
+          "id": "lp_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Apa tujuan utama memparafrasakan ucapan lawan bicara dalam teknik mendengar aktif?",
+          "options": [
+            "Mengulur waktu sambil memikirkan sindiran yang tajam",
+            "Memastikan Anda benar-benar memahami kekhawatiran inti mereka sebelum menanggapi",
+            "Mengulangi setiap kata persis seperti rekaman tanpa makna",
+            "Menunjukkan bahwa Anda setuju sepenuhnya dengan semua pendapatnya"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Parafrasa menguji akurasi pemahaman dan membuat lawan bicara merasa didengar—tanpa berarti Anda harus langsung sepakat."
+        },
+        {
+          "id": "lp_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Tiga komponen praktis pesan tegas non-defensif terdiri dari...",
+          "options": [
+            "Tuduhan, Ultimatum, dan Diam Sepihak",
+            "Pengamatan Spesifik, Dampak Nyata, dan Permintaan Konkret",
+            "Sindiran Halus, Perbandingan Sosial, dan Emosi",
+            "Alasan Panjang, Permintaan Maaf Berlebihan, dan Penghindaran"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Struktur Pengamatan–Dampak–Permintaan menjaga kejelasan batas sekaligus tetap hormat."
+        }
+      ],
+      "en": [
+        {
+          "id": "lp_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "Which feedback opener is least likely to trigger immediate defensiveness?",
+          "options": [
+            "'You are always careless with deadlines.'",
+            "'Because the draft arrived at 11:00, our review shifted; could we target 9:00 tomorrow?'",
+            "'Everyone notices how disorganized you are.'",
+            "'Why do you never care about team schedules?'"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Stating an observable fact, operational impact, and specific request avoids character attacks."
+        },
+        {
+          "id": "lp_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "What is the main purpose of paraphrasing during active listening?",
+          "options": [
+            "Stalling while rehearsing a sharp comeback",
+            "Confirming you grasped the speaker's core concern before responding",
+            "Repeating every word like a parrot",
+            "Surrendering your own position completely"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Accurate paraphrasing demonstrates understanding and lowers friction even when disagreements remain."
+        },
+        {
+          "id": "lp_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Which three elements anchor clear, non-defensive feedback?",
+          "options": [
+            "Accusation, Sarcasm, and Silent Treatment",
+            "Observable Fact, Tangible Impact, and Concrete Request",
+            "Blanket Labels, Comparisons, and Ultimatums",
+            "Over-apologizing, Hints, and Avoidance"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Observation + Impact + Clear Request keeps dialogue grounded and actionable."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "lp_03_id_dec",
+        "title": "Rekan Kerja Menolak Masukan dengan Nada Kesal",
+        "contextPrompt": "Saat Anda menanyakan progres tugas bersama yang melewati jadwal, rekan Anda membalas dengan nada tinggi bahwa Anda tidak mengerti betapa berat beban kerjanya minggu ini.",
+        "reflectionQuestion": "Respons mana yang paling efektif meredakan ketegangan sekaligus menjaga ketuntasan jadwal?",
+        "options": [
+          {
+            "id": "lp_03_opt_paraphrase_align",
+            "label": "Parafrasakan bebannya dulu dengan tenang, lalu tanyakan bagian mana yang bisa disepakati ulang waktunya",
+            "rationaleAnalysis": "Anda tidak terpancing membalas nada tinggi, mengakui tekanan nyatanya lewat parafrasa, lalu mengembalikan fokus ke jadwal konkret.",
+            "likelyConsequences": "Pertahanan emosional rekan mereda sehingga diskusi cepat beralih ke pemecahan hambatan nyata.",
+            "alternativePerspective": "Jika keterlambatan ini sering berulang di luar beban minggu ini, jadwalkan sesi evaluasi terpisah setelah tenggat selesai.",
+            "cognitiveBiases": [
+              "Fundamental Attribution Error",
+              "Emotional Contagion"
+            ]
+          },
+          {
+            "id": "lp_03_opt_push_authority",
+            "label": "Balas dengan nada tegas mengingatkan bahwa semua orang juga sibuk dan ini kewajibannya",
+            "rationaleAnalysis": "Anda menekankan keadilan aturan karena beban kerja Anda sendiri juga padat.",
+            "likelyConsequences": "Membuat rekan makin defensif sehingga pembicaraan berubah menjadi adu argumen siapa yang lebih capek.",
+            "alternativePerspective": "Menegakkan akuntabilitas tetap bisa dilakukan tanpa membalas emosi dengan emosi.",
+            "cognitiveBiases": [
+              "Reactive Devaluation",
+              "Egocentric Bias"
+            ]
+          },
+          {
+            "id": "lp_03_opt_take_over_silent",
+            "label": "Diam saja dan diam-diam kerjakan sendiri semua bagiannya malam ini agar cepat beres",
+            "rationaleAnalysis": "Anda memilih menghindari konflik demi kepastian selesainya tugas.",
+            "likelyConsequences": "Tugas selesai hari ini, tetapi menciptakan pola tidak sehat dan kelelahan berulang di minggu depan.",
+            "alternativePerspective": "Menetapkan batas yang sehat jauh lebih ramah jangka panjang daripada memendam kekesalan.",
+            "cognitiveBiases": [
+              "Conflict Avoidance",
+              "Martyr Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "lp_03_en_dec",
+        "title": "A Teammate Snaps When You Ask About a Late Task",
+        "contextPrompt": "When you check in on a shared task that slipped past its deadline, your teammate snaps back that you have no idea how overloaded they are this week.",
+        "reflectionQuestion": "Which response best de-escalates tension while still protecting the shared deadline?",
+        "options": [
+          {
+            "id": "lp_03_opt_paraphrase_align",
+            "label": "Calmly paraphrase their workload pressure first, then agree on a concrete revised handoff time",
+            "rationaleAnalysis": "You resist matching the defensive tone, validate understanding without conceding the goal, and pivot back to actionable steps.",
+            "likelyConsequences": "Reduces hostility quickly and exposes what support or scope trim is needed today.",
+            "alternativePerspective": "If delays become chronic beyond one hectic week, schedule a calm process retrospective once the deadline passes.",
+            "cognitiveBiases": [
+              "Fundamental Attribution Error",
+              "Emotional Contagion"
+            ]
+          },
+          {
+            "id": "lp_03_opt_push_authority",
+            "label": "Push back firmly reminding them everyone is busy and deadlines are non-negotiable",
+            "rationaleAnalysis": "You defend fairness because your own workload is heavy too.",
+            "likelyConsequences": "Locks both sides into debating whose week is harder while the deliverable stays stalled.",
+            "alternativePerspective": "Accountability lands much better after a ten-second acknowledgment of constraints.",
+            "cognitiveBiases": [
+              "Reactive Devaluation",
+              "Egocentric Bias"
+            ]
+          },
+          {
+            "id": "lp_03_opt_take_over_silent",
+            "label": "Say nothing, back off, and finish their entire portion yourself tonight",
+            "rationaleAnalysis": "You avoid confrontation to guarantee delivery.",
+            "likelyConsequences": "Solves tonight at the cost of hidden resentment and broken workload boundaries.",
+            "alternativePerspective": "Clear, respectful boundary-setting prevents silent burnout.",
+            "cognitiveBiases": [
+              "Conflict Avoidance",
+              "Martyr Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "me_03",
+    "categoryId": "money_entrepreneurship",
+    "orderIndex": 3,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Margin Unit, Titik Impas & Harga Berbasis Nilai",
+        "summaryIntro": "Memahami selisih omzet dan laba bersih, menghitung titik impas usaha kecil, serta menetapkan harga sehat tanpa perang diskon.",
+        "learningObjective": "Membedakan omzet kotor dari margin kontribusi, menghitung titik impas (break-even) sederhana, serta menghindari jebakan jual rugi tersembunyi.",
+        "whyItMatters": "Banyak usaha mikro atau pekerja lepas tampak ramai pesanan, tetapi kehabisan kas karena biaya tetap, waktu kerja pribadi, dan potongan diskon tidak pernah masuk hitungan unit.",
+        "commonMisconception": "Mengira ramai pembeli dan omzet tinggi pasti berarti untung sehat, atau mengira memotong harga paling murah selalu cara terbaik menarik pelanggan.",
+        "conceptSections": [
+          {
+            "heading": "Omzet Bukan Laba: Mengenal Margin Kontribusi Unit",
+            "body": "Omzet adalah total uang masuk, sedangkan margin kontribusi adalah sisa dari harga jual dikurangi biaya variabel per unit (bahan baku, kemasan, biaya transaksi, komisi platform). Jika margin kontribusi per unit negatif atau terlalu tipis, menjual lebih banyak justru mempercepat kerugian.",
+            "practicalExample": "Jika biaya bahan + kemasan + ongkos platform satu porsi adalah Rp18.000 dan harga jual Rp22.000, maka tiap porsi hanya menyumbang Rp4.000 untuk menutup listrik, sewa, dan gaji Anda sendiri."
+          },
+          {
+            "heading": "Titik Impas (Break-Even Point)",
+            "body": "Titik impas adalah jumlah unit minimum yang harus terjual setiap bulan agar total margin kontribusi menutup biaya tetap (sewa, internet, penyusutan alat, dan nilai waktu kerja dasar). Mengetahui angka ini memberi batas kenyataan sebelum memberi diskon.",
+            "practicalExample": "Bila biaya tetap bulanan Rp2.000.000 dan margin per unit Rp10.000, Anda butuh menjual minimal 200 unit sebulan sekadar untuk balik modal (0 laba)."
+          },
+          {
+            "heading": "Menghindari Perang Harga dengan Nilai Nyata",
+            "body": "Memenangkan pelanggan lewat harga termurah sering menarik pembeli paling tidak loyal dan memangkas ruang perbaikan mutu. Sebaliknya, harga berbasis nilai fokus pada masalah spesifik yang tuntas, keandalan pengiriman, dan kejelasan kualitas bagi pembeli yang tepat."
+          }
+        ],
+        "keyTakeaways": [
+          "Selalu hitung seluruh biaya variabel, komisi platform, dan nilai waktu kerja pada setiap unit.",
+          "Titik impas = Biaya Tetap dibagi Margin Kontribusi per Unit.",
+          "Diskon besar pada margin tipis dapat menuntut lonjakan volume penjualan yang tidak realistis."
+        ],
+        "references": [
+          {
+            "title": "Principles of Accounting, Volume 2 — Cost-Volume-Profit Analysis",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+          },
+          {
+            "title": "Entrepreneurship — Entrepreneurial Finance and Accounting",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies"
+          }
+        ],
+        "reflectionPrompt": "Jika Anda menjual produk atau jasa keahlian hari ini, komponen biaya atau waktu kerja apa yang paling sering lupa dimasukkan ke dalam harga?"
+      },
+      "en": {
+        "title": "Unit Margins, Break-Even & Value Pricing",
+        "summaryIntro": "Separate headline sales from true unit profit, compute realistic break-even thresholds, and price sustainably without discount traps.",
+        "learningObjective": "Calculate per-unit contribution margin, determine monthly break-even volume, and account for hidden platform fees and personal labor time.",
+        "whyItMatters": "Many solo creators and small shops look busy with orders yet quietly run out of cash because hidden variable fees, discounts, and personal hours go uncounted.",
+        "commonMisconception": "Assuming high sales volume automatically means healthy profit, or believing undercutting competitors on price is the safest growth lever.",
+        "conceptSections": [
+          {
+            "heading": "Revenue Is Not Profit: Contribution Margin Per Unit",
+            "body": "Gross revenue measures money coming in; contribution margin is selling price minus every variable cost per unit (materials, packaging, payment/marketplace fees, delivery subsidies). If unit margin is razor-thin, higher volume only creates heavier exhaustion for tiny cash.",
+            "practicalExample": "If ingredients, packaging, and platform fees cost $9 on an $11 item, each sale contributes only $2 toward fixed bills and your own hourly wage."
+          },
+          {
+            "heading": "The Break-Even Reality Check",
+            "body": "Break-even volume equals Monthly Fixed Costs divided by Contribution Margin per Unit. Knowing that exact number reveals immediately how risky a 20% discount promotion really is.",
+            "practicalExample": "With $1,000 in monthly fixed overhead and $10 unit contribution margin, you must sell 100 units just to hit zero profit—dropping margin to $5 doubles the required sales to 200."
+          },
+          {
+            "heading": "Competing on Clarity and Reliability Over Discounting",
+            "body": "Competing purely on the lowest price attracts the most price-sensitive buyers and starves quality improvements. Value-based pricing anchors on reliability, clear outcomes, and saving the customer genuine friction."
+          }
+        ],
+        "keyTakeaways": [
+          "Include marketplace fees, packaging, and your labor time in unit cost math.",
+          "Break-even units = Fixed Costs / Unit Contribution Margin.",
+          "A modest price cut on a slim margin often requires massively more sales just to earn the same net profit."
+        ],
+        "references": [
+          {
+            "title": "Principles of Accounting, Volume 2 — Cost-Volume-Profit Analysis",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-accounting-volume-2/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+          },
+          {
+            "title": "Entrepreneurship — Entrepreneurial Finance and Accounting",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies"
+          }
+        ],
+        "reflectionPrompt": "For any craft, product, or freelance skill you offer, which hidden cost or hour of prep work is most often left out of your price?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "me_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang tersisa jika harga jual per unit dikurangi seluruh biaya variabel (bahan, kemasan, komisi platform)?",
+          "options": [
+            "Omzet kotor",
+            "Margin kontribusi per unit",
+            "Biaya tetap tahunan",
+            "Modal pinjaman awal"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Margin kontribusi per unit menunjukkan berapa rupiah setiap penjualan yang tersisa untuk menutup biaya tetap dan laba."
+        },
+        {
+          "id": "me_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Jika biaya tetap bulanan Rp3.000.000 dan margin kontribusi per unit Rp15.000, berapa unit minimum agar mencapai titik impas?",
+          "options": [
+            "100 unit",
+            "200 unit",
+            "300 unit",
+            "450 unit"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Titik impas = Rp3.000.000 / Rp15.000 = 200 unit per bulan."
+        },
+        {
+          "id": "me_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Mengapa perang diskon harga bisa sangat berbahaya bagi usaha bermargin tipis?",
+          "options": [
+            "Karena diskon otomatis menaikkan mutu bahan baku",
+            "Karena memotong margin membuat usaha butuh lonjakan volume penjualan jauh lebih besar hanya untuk impas",
+            "Karena pelanggan selalu menolak barang diskon",
+            "Karena biaya tetap ikut turun setiap kali harga dipotong"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Biaya tetap tidak turun saat harga dipotong, sehingga penurunan margin per unit melipatgandakan target jumlah penjualan."
+        }
+      ],
+      "en": [
+        {
+          "id": "me_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "What remains when you subtract per-unit variable costs (materials, packaging, fees) from selling price?",
+          "options": [
+            "Gross revenue",
+            "Unit contribution margin",
+            "Annual fixed overhead",
+            "Starting seed capital"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Unit contribution margin shows how much each sale contributes toward fixed costs and net profit."
+        },
+        {
+          "id": "me_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "If monthly fixed costs are $2,000 and unit contribution margin is $10, what is the monthly break-even volume?",
+          "options": [
+            "100 units",
+            "200 units",
+            "250 units",
+            "400 units"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "$2,000 / $10 per unit = 200 units needed to cover fixed overhead."
+        },
+        {
+          "id": "me_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why is aggressive price discounting risky for low-margin businesses?",
+          "options": [
+            "Discounts shrink fixed rent automatically",
+            "Shrinking unit margin multiplies how many units must sell just to break even",
+            "Customers always distrust lower prices",
+            "Variable costs drop proportionally with discounts"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Overhead stays fixed while unit contribution drops, forcing a dramatic volume jump to earn the same net income."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "me_03_id_dec",
+        "title": "Tawaran Pesanan Besar dengan Syarat Potongan Harga 25%",
+        "contextPrompt": "Seorang pembeli menawar memesan 100 paket kerajinan/jasa Anda sekaligus asalkan diberi diskon 25%. Setelah dicek cepat, biaya bahan dan komisi saja sudah memakan 70% dari harga normal, sehingga harga diskon nyaris tidak menyisakan laba dan memakan penuh waktu akhir pekan Anda.",
+        "reflectionQuestion": "Bagaimana Anda merespons tawaran volume besar yang menggerus margin ini?",
+        "options": [
+          {
+            "id": "me_03_opt_counter_tier",
+            "label": "Tolak diskon 25% yang merugi; tawarkan diskon wajar 8–10% atau paket lebih ringkas agar margin unit tetap sehat",
+            "rationaleAnalysis": "Anda berpegang pada hitungan margin kontribusi dan tidak terjebak ilusi 'yang penting ramai pesanan'.",
+            "likelyConsequences": "Jika pembeli menerima paket hemat biaya, Anda tetap untung; jika batal, waktu Anda tetap bebas untuk pesanan bermargin sehat.",
+            "alternativePerspective": "Kadang pesanan awal sedikit miring masuk akal sebagai kontrak berulang tertulis—asal angka margin kontribusinya tetap positif jelas.",
+            "cognitiveBiases": [
+              "Revenue Illusion",
+              "Sunk Cost Fallacy"
+            ]
+          },
+          {
+            "id": "me_03_opt_accept_volume",
+            "label": "Terima saja diskon 25% demi mengejar nama besar dan angka penjualan 100 paket",
+            "rationaleAnalysis": "Anda berharap efek nama baik dan perputaran cepat otomatis menutupi tipisnya untung nanti.",
+            "likelyConsequences": "Bekerja ekstra keras sepanjang akhir pekan namun arus kas bersih hampir nol atau bahkan nombok biaya tak terduga.",
+            "alternativePerspective": "Pelanggan yang menuntut diskon ekstrem jarang bersedia membayar harga normal pada pesanan kedua.",
+            "cognitiveBiases": [
+              "Volume Bias",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "me_03_opt_flat_reject",
+            "label": "Tolak singkat tanpa menawarkan penyesuaian paket atau opsi lain",
+            "rationaleAnalysis": "Anda melindungi harga standar dengan tegas.",
+            "likelyConsequences": "Margin aman, namun kehilangan kesempatan negosiasi kreatif (misal mengurangi kemasan mahal agar masuk anggaran pembeli).",
+            "alternativePerspective": "Menyesuaikan lingkup atau fitur kemasan sering bisa memenuhi anggaran klien tanpa memangkas laba Anda.",
+            "cognitiveBiases": [
+              "Zero-Sum Thinking",
+              "Status Quo Bias"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "me_03_en_dec",
+        "title": "A 100-Unit Bulk Order Requesting a 25% Discount",
+        "contextPrompt": "A buyer offers to order 100 units at once if you cut your price by 25%. Checking your numbers, variable costs alone consume 70% of normal price—so a 25% cut leaves near-zero contribution margin for a full weekend of labor.",
+        "reflectionQuestion": "How do you respond to high-volume demand that wipes out unit margin?",
+        "options": [
+          {
+            "id": "me_03_opt_counter_tier",
+            "label": "Decline the 25% cut; counter with a sustainable 8–10% volume tier or a leaner-cost bundle",
+            "rationaleAnalysis": "You anchor on real contribution-margin math rather than chasing busy revenue.",
+            "likelyConsequences": "Protects hourly return and cash flow; if accepted with trimmed scope, both sides win cleanly.",
+            "alternativePerspective": "A slight discount can occasionally justify itself for locked-in repeat volume, provided unit margin stays clearly positive.",
+            "cognitiveBiases": [
+              "Revenue Illusion",
+              "Sunk Cost Fallacy"
+            ]
+          },
+          {
+            "id": "me_03_opt_accept_volume",
+            "label": "Accept the 25% cut just to book a 100-unit headline sale and build momentum",
+            "rationaleAnalysis": "You hope high headline volume somehow pays off later.",
+            "likelyConsequences": "Exhausting weekend labor with near-zero net cash—and zero buffer for scrap or shipping surprises.",
+            "alternativePerspective": "Buyers anchored on steep discounts rarely accept full pricing on future reorders.",
+            "cognitiveBiases": [
+              "Volume Bias",
+              "Optimism Bias"
+            ]
+          },
+          {
+            "id": "me_03_opt_flat_reject",
+            "label": "Say a blunt no without proposing an adjusted specification",
+            "rationaleAnalysis": "You protect list price rigidly.",
+            "likelyConsequences": "Preserves margin while missing easy value-engineering tweaks (like simpler packaging) that keep profit intact.",
+            "alternativePerspective": "Adjusting deliverables rather than slashing margin keeps negotiations constructive.",
+            "cognitiveBiases": [
+              "Zero-Sum Thinking",
+              "Status Quo Bias"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "st_03",
+    "categoryId": "science_technology",
+    "orderIndex": 3,
+    "estimatedMinutes": 5,
+    "localizations": {
+      "id": {
+        "title": "Berpikir Sistem, Umpan Balik & Titik Ungkit",
+        "summaryIntro": "Melihat keterkaitan sebab-akibat melingkar, jeda waktu, dan titik hambatan agar perbaikan tidak memindahkan masalah ke tempat lain.",
+        "learningObjective": "Membedakan putaran umpan balik penguat (reinforcing) dari penyeimbang (balancing) serta menemukan titik ungkit (bottleneck) alih-alih sekadar menambal gejala.",
+        "whyItMatters": "Dalam kesehatan, proyek tim, maupun teknologi, memperbaiki satu bagian secara terpisah sering memicu kemacetan baru di hilir jika alur sistemnya tidak dipetakan.",
+        "commonMisconception": "Menganggap hubungan sebab-akibat selalu lurus satu arah (A menyebabkan B) dan perbaikan tercepat adalah mempercepat bagian yang sudah paling sibuk.",
+        "conceptSections": [
+          {
+            "heading": "Putaran Umpan Balik Penguat vs Penyeimbang",
+            "body": "Sistem bekerja melalui lingkaran umpan balik. Putaran penguat (reinforcing loop) melipatgandakan perubahan—seperti kebiasaan membaca kecil yang memudahkan pemahaman topik berikutnya. Putaran penyeimbang (balancing loop) menstabilkan sistem mendekati target—seperti termostat ruangan atau rasa lelah yang memaksa tubuh melambat.",
+            "practicalExample": "Memaksa lembur 3 hari berturut-turut memicu umpan balik penyeimbang berupa turunnya konsentrasi sehingga hari ke-4 lebih banyak waktu habis memperbaiki kesalahan."
+          },
+          {
+            "heading": "Jeda Waktu (Time Delay) & Salah Diagnosis",
+            "body": "Banyak tindakan berdampak baru terasa beberapa hari atau minggu kemudian. Jika seseorang tidak sabar menghadapi jeda waktu—misalnya terus menaikkan dosis aturan atau menambah rapat setiap hari—sistem justru berayun ekstrem.",
+            "practicalExample": "Saat menyetel suhu keran air mandi yang lambat memanas, memutar penuh terlalu cepat membuat air mendadak terlalu panas."
+          },
+          {
+            "heading": "Mencari Hambatan Utama (Bottleneck) & Titik Ungkit",
+            "body": "Mempercepat tahap awal sebuah alur kerja sementara tahap tinjauan akhir macet hanya menumpuk antrean pekerjaan setengah jadi. Perbaikan paling efisien menyasar titik hambatan nyata (bottleneck) dan aturan informasi yang mengarahkan alur."
+          }
+        ],
+        "keyTakeaways": [
+          "Masalah berulang sering berasal dari struktur umpan balik sistem, bukan sekadar kelalaian satu orang.",
+          "Perhitungkan jeda waktu sebelum bereaksi berlebihan saat perubahan belum langsung terlihat.",
+          "Fokus pada titik hambatan (bottleneck) utama alih-alih menumpuk antrean di tahap awal."
+        ],
+        "references": [
+          {
+            "title": "Biology 2e — Homeostasis and Feedback Mechanisms",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/biology-2e/pages/33-3-homeostasis"
+          },
+          {
+            "title": "Leverage Points: Places to Intervene in a System",
+            "source": "Donella Meadows — The Donella Meadows Project (Academy for Systems Change)",
+            "license": "Open Educational Essay",
+            "url": "https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/"
+          }
+        ],
+        "reflectionPrompt": "Antrean atau masalah berulang apa di rutinitas atau tim Anda yang sebenarnya berasal dari satu titik hambatan (bottleneck) di hilir?"
+      },
+      "en": {
+        "title": "Systems Thinking, Feedback Loops & Bottlenecks",
+        "summaryIntro": "Spot circular cause-and-effect loops, time delays, and true leverage points so fixes solve root constraints rather than shifting trouble.",
+        "learningObjective": "Distinguish reinforcing from balancing feedback loops, respect system lag, and target real bottlenecks instead of piling up upstream output.",
+        "whyItMatters": "In health, software teams, and daily operations, speeding up one stage in isolation routinely creates worse backlogs downstream.",
+        "commonMisconception": "Treating cause and effect as a simple one-way arrow and assuming working harder on already-fast steps improves overall throughput.",
+        "conceptSections": [
+          {
+            "heading": "Reinforcing vs. Balancing Feedback Loops",
+            "body": "Complex routines run on circular feedback. Reinforcing loops compound change—better sleep sharpens focus, which eases tomorrow's stress. Balancing loops pull systems back toward limits—like a thermostat or fatigue slowing reckless overwork.",
+            "practicalExample": "Pulling three straight late nights triggers a strong balancing loop of errors and exhaustion that slows day four more than early rest would have."
+          },
+          {
+            "heading": "Time Delays and Over-Correction",
+            "body": "When actions take days or weeks to show effect, impatience causes wild over-correction—cranking the dial repeatedly before the first adjustment even arrives.",
+            "practicalExample": "Cranking a slow shower dial all the way hot because water didn't warm in two seconds leads straight to scalding seconds later."
+          },
+          {
+            "heading": "Fixing the True Bottleneck Instead of Local Speed",
+            "body": "Generating twice as many drafts when only one reviewer can inspect them merely builds an anxious backlog. Real throughput rises only when you ease or reorganize the system's true bottleneck."
+          }
+        ],
+        "keyTakeaways": [
+          "Recurring friction often comes from feedback structure rather than individual laziness.",
+          "Wait for system delay before making aggressive secondary corrections.",
+          "Relieve the primary bottleneck rather than speeding up non-bottleneck steps."
+        ],
+        "references": [
+          {
+            "title": "Biology 2e — Homeostasis and Feedback Mechanisms",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/biology-2e/pages/33-3-homeostasis"
+          },
+          {
+            "title": "Leverage Points: Places to Intervene in a System",
+            "source": "Donella Meadows — The Donella Meadows Project (Academy for Systems Change)",
+            "license": "Open Educational Essay",
+            "url": "https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/"
+          }
+        ],
+        "reflectionPrompt": "Where in your workflow or routine is piling up unfinished work because an unseen downstream bottleneck is overloaded?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "st_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Manakah contoh putaran umpan balik penyeimbang (balancing feedback loop)?",
+          "options": [
+            "Penghasilan bunga majemuk yang terus membesar makin cepat setiap tahun",
+            "Termostat AC yang mematikan pendingin otomatis saat suhu ruangan mencapai target",
+            "Rumor viral yang makin banyak dibagikan setiap jam",
+            "Keterampilan membaca yang membuat kosakata makin cepat bertambah"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Umpan balik penyeimbang menstabilkan kondisi mendekati titik target dan mencegah pergerakan tak terbatas."
+        },
+        {
+          "id": "st_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Jika proses penulisan materi sudah sangat cepat tetapi proses pemeriksaan akhir hanya ditangani satu orang dan menumpuk, apa yang terjadi jika Anda menambah dua penulis baru tanpa memperbaiki tahap pemeriksaan?",
+          "options": [
+            "Semua materi langsung terbit tiga kali lebih cepat",
+            "Antrean penumpukan di tahap pemeriksaan makin parah sementara hasil akhir tetap lambat",
+            "Tahap pemeriksaan otomatis hilang",
+            "Kualitas tulisan naik tanpa peninjauan"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Mempercepat tahap sebelum titik hambatan (bottleneck) hanya memperbesar tumpukan kerja setengah jadi."
+        },
+        {
+          "id": "st_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Mengapa memahami jeda waktu (time delay) penting dalam mengelola sistem atau kebiasaan?",
+          "options": [
+            "Agar kita tidak bereaksi berlebihan mengubah aturan sebelum dampak langkah pertama sempat muncul",
+            "Agar kita menunda memulai tindakan selama mungkin",
+            "Karena jeda waktu membuat hasil selalu identik dengan kemarin",
+            "Karena perubahan sistem tidak pernah membutuhkan kesabaran"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Mengubah kendali terlalu agresif di tengah jeda waktu menghasilkan ayunan ekstrem."
+        }
+      ],
+      "en": [
+        {
+          "id": "st_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "Which example illustrates a balancing feedback loop?",
+          "options": [
+            "Compound savings growing faster each year",
+            "A thermostat shutting off cooling automatically once room temperature reaches target",
+            "A viral post gaining exponentially more shares every hour",
+            "Reading practice accelerating future vocabulary acquisition"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Balancing loops counteract drift and keep a system near a set threshold."
+        },
+        {
+          "id": "st_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "If drafting is already fast while a single overwhelmed reviewer bottlenecks final approval, what happens if you hire two more writers without fixing review?",
+          "options": [
+            "Total published output immediately triples",
+            "Backlog before review grows worse while finished output stays stuck",
+            "Reviews become unnecessary",
+            "System latency drops to zero"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Adding upstream speed before an unchanged bottleneck only expands work-in-progress queues."
+        },
+        {
+          "id": "st_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why does respecting time delay matter when adjusting a system or routine?",
+          "options": [
+            "It prevents frantic over-correction before earlier changes take effect",
+            "It encourages postponing action indefinitely",
+            "It removes all feedback from a system",
+            "It guarantees immediate overnight results"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Over-steering during natural lag causes swinging overshoot and wasted effort."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "st_03_id_dec",
+        "title": "Antrean Tinjauan Proyek Tim Terus Menumpuk",
+        "contextPrompt": "Tim Anda rajin menyelesaikan draf fitur/tugas baru setiap hari, tetapi semuanya menumpuk di satu anggota senior yang bertugas memeriksa mutu sebelum rilis. Akibatnya rilis makin lambat dan tugas lama sering kedaluwarsa.",
+        "reflectionQuestion": "Intervensi sistem mana yang menjadi titik ungkit paling efektif?",
+        "options": [
+          {
+            "id": "st_03_opt_fix_bottleneck",
+            "label": "Batasi jumlah draf paralel (WIP limit) dan buat daftar cek pra-tinjauan agar tinjauan berjalan cepat dan terbagi",
+            "rationaleAnalysis": "Anda membidik langsung titik hambatan (bottleneck) dan memutus penumpukan antrean setengah jadi.",
+            "likelyConsequences": "Alur penyelesaian nyata menjadi jauh lebih cepat dan lebih sedikit revisi bolak-balik.",
+            "alternativePerspective": "Melatih dua anggota lain meninjau kriteria dasar terlebih dahulu sebelum tinjauan final juga melipatgandakan kapasitas sistem.",
+            "cognitiveBiases": [
+              "Local Optimization Bias",
+              "Linear Thinking"
+            ]
+          },
+          {
+            "id": "st_03_opt_push_drafts",
+            "label": "Dorong tim membuat draf lebih cepat lagi dan adakan rapat harian menanyakan kenapa tinjauan lambat",
+            "rationaleAnalysis": "Anda mendorong kecepatan bagian yang sebenarnya bukan penyebab kemacetan.",
+            "likelyConsequences": "Antrean tinjauan makin menggunung dan anggota senior makin kewalahan karena rapat tambahan memotong waktu meninjau.",
+            "alternativePerspective": "Meminta status terus-menerus di tengah beban tinggi justru memperburuk waktu kerja fokus.",
+            "cognitiveBiases": [
+              "Activity Bias",
+              "Fundamental Attribution Error"
+            ]
+          },
+          {
+            "id": "st_03_opt_skip_review",
+            "label": "Hapus tahap tinjauan sepenuhnya agar semua draf langsung dirilis hari itu juga",
+            "rationaleAnalysis": "Menghapus hambatan secara fisik terlihat sebagai cara tercepat melancarkan aliran.",
+            "likelyConsequences": "Rilis cepat sesaat, lalu menciptakan putaran umpan balik kerusakan: keluhan kesalahan menumpuk dan menyita seluruh minggu berikutnya.",
+            "alternativePerspective": "Tinjauan singkat terfokus pada risiko inti jauh lebih aman daripada menghapus kendali mutu.",
+            "cognitiveBiases": [
+              "Short-Termism",
+              "First-Order Thinking"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "st_03_en_dec",
+        "title": "A Growing Queue Stuck Before Final Team Review",
+        "contextPrompt": "Your team finishes initial drafts rapidly every day, yet everything piles up waiting on one senior reviewer before release. Delivery slows down and older drafts keep going stale.",
+        "reflectionQuestion": "Which systems-level fix targets the true leverage point?",
+        "options": [
+          {
+            "id": "st_03_opt_fix_bottleneck",
+            "label": "Cap parallel drafts (WIP limit) and add a clear pre-review checklist so reviews share cleanly and move faster",
+            "rationaleAnalysis": "You relieve the real downstream bottleneck and stop piling up unfinished work.",
+            "likelyConsequences": "Completed throughput rises swiftly with fewer back-and-forth rework loops.",
+            "alternativePerspective": "Pairing or rotating peer pre-checks builds shared capacity without lowering standards.",
+            "cognitiveBiases": [
+              "Local Optimization Bias",
+              "Linear Thinking"
+            ]
+          },
+          {
+            "id": "st_03_opt_push_drafts",
+            "label": "Push drafting speed even higher and add daily check-ins asking why review is slow",
+            "rationaleAnalysis": "You push harder on an upstream step that is not the constraint.",
+            "likelyConsequences": "Queue pileups worsen while extra status meetings rob the reviewer of actual review hours.",
+            "alternativePerspective": "Adding meetings to a bottlenecked role reduces capacity further.",
+            "cognitiveBiases": [
+              "Activity Bias",
+              "Fundamental Attribution Error"
+            ]
+          },
+          {
+            "id": "st_03_opt_skip_review",
+            "label": "Eliminate quality review altogether so every draft ships immediately",
+            "rationaleAnalysis": "Deleting the check feels like instant acceleration.",
+            "likelyConsequences": "Triggers a painful reinforcing loop of errors and rework that floods the next sprint.",
+            "alternativePerspective": "Right-sizing checks beats abandoning verification altogether.",
+            "cognitiveBiases": [
+              "Short-Termism",
+              "First-Order Thinking"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wc_03",
+    "categoryId": "world_civics_environment",
+    "orderIndex": 3,
+    "estimatedMinutes": 4,
+    "localizations": {
+      "id": {
+        "title": "Ekonomi Sirkular, Eksternalitas & Konsumsi Sadar",
+        "summaryIntro": "Melihat biaya tersembunyi di balik harga barang murah serta kebiasaan pakai ulang dan perbaikan yang berdampak nyata.",
+        "learningObjective": "Menjelaskan konsep eksternalitas dalam ekonomi serta membedakan praktik sirkular berdampak nyata (kurangi, rawat, perbaiki) dari sekadar slogan hijau.",
+        "whyItMatters": "Banyak barang murah tampak hemat di kasir, tetapi cepat rusak menjadi limbah dan memindahkan biaya lingkungan maupun penggantian berulang ke masa depan.",
+        "commonMisconception": "Mengira ekonomi sirkular hanya soal membuang kemasan ke tempat sampah daur ulang atau membeli produk baru berlabel 'eco', padahal pengurangan dan perpanjangan masa pakai jauh lebih berdampak.",
+        "conceptSections": [
+          {
+            "heading": "Eksternalitas: Biaya yang Tidak Tercetak di Label Harga",
+            "body": "Dalam ekonomi, eksternalitas negatif terjadi ketika biaya suatu produksi atau pembuangan—seperti polusi air, emisi, atau gunungan sampah sekali pakai—ditanggung oleh masyarakat luas alih-alih masuk penuh ke harga jual. Menyadari hal ini membantu kita melihat perbedaan harga awal dan biaya siklus hidup sebenarnya.",
+            "practicalExample": "Peralatan atau pakaian sangat murah yang cepat rusak setelah tiga kali pakai sering lebih mahal per bulan pemakaian daripada barang sederhana yang tahan bertahun-tahun."
+          },
+          {
+            "heading": "Hierarki Dampak: Kurangi & Perpanjang Masa Pakai Dulu",
+            "body": "Daur ulang tetap berguna, tetapi memproses ulang bahan tetap membutuhkan energi dan hanya berlaku bagi sebagian kecil plastik atau elektronik. Dampak terbesar justru datang dari langkah paling awal: menghindari pembelian tak perlu, memakai barang yang sudah dimiliki lebih lama, berbagi alat yang jarang dipakai, dan memperbaiki bagian rusak.",
+            "practicalExample": "Memperbaiki ritsleting tas atau mengganti baterai perangkat tahan lama menghemat bahan baku baru jauh lebih besar daripada mendaur ulang kemasan."
+          },
+          {
+            "heading": "Kebiasaan Sirkular yang Realistis dan Hemat Biaya",
+            "body": "Konsumsi sadar tidak menuntut gaya hidup mahal dengan produk organik bermerek khusus. Justru merawat barang yang sudah ada, membeli bekas berkualitas, atau meminjam alat pertukangan dari komunitas sekaligus menghemat anggaran pribadi dan menekan limbah."
+          }
+        ],
+        "keyTakeaways": [
+          "Harga di kasir tidak selalu mencerminkan biaya pemakaian jangka panjang atau dampak limbahnya.",
+          "Mengurangi, merawat, dan memperbaiki barang lama memberi dampak jauh lebih tinggi daripada mengandalkan daur ulang semata.",
+          "Pilihan ramah lingkungan paling realistis sering sekaligus menghemat biaya rumah tangga."
+        ],
+        "references": [
+          {
+            "title": "Principles of Economics 3e — Positive and Negative Externalities",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/12-1-the-economics-of-pollution"
+          },
+          {
+            "title": "Circular Economy & Sustainable Consumption Overview",
+            "source": "United Nations Environment Programme (UNEP)",
+            "license": "UNEP Public Information",
+            "url": "https://www.unep.org/explore-topics/resource-efficiency/what-we-do/sustainable-consumption-and-production-policies"
+          }
+        ],
+        "reflectionPrompt": "Barang apa di rumah atau keseharian Anda yang jika dirawat, diperbaiki, atau dipinjam saja bisa langsung mengurangi limbah sekaligus menghemat pengeluaran?"
+      },
+      "en": {
+        "title": "Circular Thinking, Hidden Costs & Conscious Consumption",
+        "summaryIntro": "Look past sticker prices to full lifecycle impact—and prioritize repair, durability, and reuse over surface eco-labels.",
+        "learningObjective": "Explain economic externalities and prioritize high-leverage circular habits (reduce, maintain, repair) over symbolic recycling or greenwashing.",
+        "whyItMatters": "Ultra-cheap disposable goods look inexpensive at checkout yet cost more per use and push real waste burdens onto communities.",
+        "commonMisconception": "Assuming circularity mostly means tossing single-use items into a recycling bin or buying newly branded 'eco' products instead of extending the life of what already exists.",
+        "conceptSections": [
+          {
+            "heading": "Externalities: Costs Missing From the Price Tag",
+            "body": "In economics, negative externalities arise when production or disposal harms—such as polluted waterways or overflowing landfills—fall on the broader public instead of appearing in the sticker price. Thinking in lifecycle cost reveals when 'cheap' items cost more over time.",
+            "practicalExample": "A fragile tool or garment replaced four times a year often costs more per use than a sturdy, repairable item kept for five years."
+          },
+          {
+            "heading": "The Impact Hierarchy: Reduce and Repair Before Recycling",
+            "body": "While recycling recovers some materials, reprocessing still uses energy and works poorly for mixed plastics or complex electronics. The highest-leverage moves sit higher up the ladder: skip unnecessary purchases, share seldom-used equipment, maintain what you own, and repair broken parts.",
+            "practicalExample": "Replacing a worn backpack zipper or a replaceable appliance seal prevents far more raw material extraction than sorting single-use wrappers."
+          },
+          {
+            "heading": "Practical Circularity Saves Money Too",
+            "body": "Sustainable consumption does not mean buying expensive boutique 'green' replacements. Borrowing a neighbor's drill for a weekend task, maintaining existing electronics, and buying durable secondhand basics reduce waste and protect personal cash flow together."
+          }
+        ],
+        "keyTakeaways": [
+          "Sticker price rarely reflects lifecycle cost per use or disposal externalities.",
+          "Reducing, maintaining, and repairing beat recycling or buying new 'eco-labeled' goods.",
+          "Practical circular habits simultaneously cut household waste and recurring spending."
+        ],
+        "references": [
+          {
+            "title": "Principles of Economics 3e — Positive and Negative Externalities",
+            "source": "OpenStax",
+            "license": "CC BY 4.0",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/12-1-the-economics-of-pollution"
+          },
+          {
+            "title": "Circular Economy & Sustainable Consumption Overview",
+            "source": "United Nations Environment Programme (UNEP)",
+            "license": "UNEP Public Information",
+            "url": "https://www.unep.org/explore-topics/resource-efficiency/what-we-do/sustainable-consumption-and-production-policies"
+          }
+        ],
+        "reflectionPrompt": "What item you already own—or rarely need—could save both cash and waste through simple repair, care, or community borrowing?"
+      }
+    },
+    "quizQuestions": {
+      "id": [
+        {
+          "id": "wc_03_id_q1",
+          "orderIndex": 1,
+          "questionText": "Apa yang dimaksud dengan eksternalitas negatif dalam ekonomi?",
+          "options": [
+            "Diskon besar saat akhir pekan",
+            "Biaya atau dampak sampingan produksi/konsumsi yang ditanggung pihak luar atau masyarakat luas",
+            "Keuntungan bersih perusahaan setelah pajak",
+            "Laba tambahan dari barang tahan lama"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Eksternalitas negatif terjadi ketika dampak lingkungan atau sosial tidak sepenuhnya tercermin di harga barang."
+        },
+        {
+          "id": "wc_03_id_q2",
+          "orderIndex": 2,
+          "questionText": "Manakah langkah konsumsi sirkular yang memiliki dampak penghematan sumber daya paling tinggi?",
+          "options": [
+            "Membeli tas belanja bertuliskan 'ramah lingkungan' setiap minggu lalu menumpuknya",
+            "Memperbaiki barang yang ada dan menghindari pembelian barang baru yang tidak diperlukan",
+            "Mengganti barang berfungsi baik dengan versi plastik 'biodegradable' setiap bulan",
+            "Mengumpulkan lebih banyak wadah sekali pakai"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Mengurangi konsumsi baru dan memperpanjang usia pakai barang yang sudah diproduksi menghemat energi dan bahan baku paling besar."
+        },
+        {
+          "id": "wc_03_id_q3",
+          "orderIndex": 3,
+          "questionText": "Bagaimana biaya per pemakaian membantu menilai nilai barang secara lebih jujur?",
+          "options": [
+            "Dengan membagi harga beli dengan perkiraan lama masa pakai nyata dan kemampuan diperbaiki",
+            "Dengan hanya melihat warna kemasan di toko",
+            "Dengan selalu memilih barang dengan harga termurah tanpa mengecek ketahanan",
+            "Dengan mengabaikan garansi atau suku cadang"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Barang tahan lama dan mudah dirawat sering jauh lebih murah per tahun pakai daripada barang sekali pakai yang murah di awal."
+        }
+      ],
+      "en": [
+        {
+          "id": "wc_03_en_q1",
+          "orderIndex": 1,
+          "questionText": "What is a negative externality in economics?",
+          "options": [
+            "A seasonal retail discount",
+            "An indirect production or disposal cost borne by third parties or the broader community",
+            "A company's post-tax profit margin",
+            "Savings earned from repairing an old appliance"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Negative externalities occur when environmental or social costs sit outside the transaction price."
+        },
+        {
+          "id": "wc_03_en_q2",
+          "orderIndex": 2,
+          "questionText": "Which circular habit delivers the highest real resource savings?",
+          "options": [
+            "Buying a brand-new 'eco-friendly' tote every month",
+            "Skipping unneeded purchases, maintaining existing tools, and repairing broken parts",
+            "Replacing working metal items with disposable 'green-labeled' alternatives",
+            "Collecting extra single-use containers for recycling"
+          ],
+          "correctOptionIndex": 1,
+          "explanationText": "Avoiding new extraction and extending product lifespan ranks far above recycling or symbolic eco-purchases."
+        },
+        {
+          "id": "wc_03_en_q3",
+          "orderIndex": 3,
+          "questionText": "Why does cost-per-use give a clearer picture than sticker price alone?",
+          "options": [
+            "It accounts for real lifespan, repairability, and avoided replacement spending",
+            "It ignores durability in favor of checkout discounts",
+            "It only applies to luxury brands",
+            "It assumes every disposable item gets recycled completely"
+          ],
+          "correctOptionIndex": 0,
+          "explanationText": "Repairable, durable goods frequently cost less over multi-year ownership than cheap replacements."
+        }
+      ]
+    },
+    "decisionScenario": {
+      "id": {
+        "id": "wc_03_id_dec",
+        "title": "Alat Kerja Harian Rusak Ringan vs. Promo Barang Baru 'Eco'",
+        "contextPrompt": "Tas ransel kerja Anda yang berusia 3 tahun masih kokoh, hanya satu kepala ritsletingnya macet. Di toko online muncul promo tas baru berlabel 'Green Edition' dari bahan daur ulang yang murah jika dibeli hari ini.",
+        "reflectionQuestion": "Pilihan mana yang paling selaras dengan dampak sirkular nyata dan anggaran Anda?",
+        "options": [
+          {
+            "id": "wc_03_opt_repair_keep",
+            "label": "Bawa ke penjahit/servis untuk ganti kepala ritsleting dengan biaya kecil dan pakai lagi bertahun-tahun",
+            "rationaleAnalysis": "Anda menerapkan prinsip ekonomi sirkular sesungguhnya: memperpanjang usia pakai barang yang sudah ada dengan biaya jauh lebih hemat.",
+            "likelyConsequences": "Menghemat ratusan ribu rupiah, menekan limbah tekstil penuh, dan mendukung jasa perbaikan lokal.",
+            "alternativePerspective": "Jika kain utama sudah robek parah di banyak titik penahan beban, baru pertimbangkan tas pengganti tahan lama yang bisa diperbaiki.",
+            "cognitiveBiases": [
+              "Novelty Bias",
+              "Green Halo Effect"
+            ]
+          },
+          {
+            "id": "wc_03_opt_buy_eco",
+            "label": "Beli tas 'Green Edition' mumpung diskon karena bahannya bertuliskan daur ulang",
+            "rationaleAnalysis": "Label hijau membuat pembelian barang baru terasa ramah lingkungan dan hemat.",
+            "likelyConsequences": "Tetap memicu biaya energi produksi dan pengiriman baru sementara tas lama terbuang meski 95% bagiannya masih baik.",
+            "alternativePerspective": "Produk berbahan daur ulang baik dipilih ketika memang butuh pengganti nyata—bukan alasan mengganti barang yang masih mudah diperbaiki.",
+            "cognitiveBiases": [
+              "Greenwashing Bias",
+              "Urgency Effect"
+            ]
+          },
+          {
+            "id": "wc_03_opt_buy_ultra_cheap",
+            "label": "Beli tas paling murah di pasar dengan rencana pakai 6 bulan lalu ganti lagi",
+            "rationaleAnalysis": "Anda mengejar pengeluaran kas awal sekecil mungkin.",
+            "likelyConsequences": "Biaya per tahun justru lebih tinggi akibat pembelian berulang dan limbah menumpuk.",
+            "alternativePerspective": "Jika dana darurat sedang sangat ketat, memperbaiki ritsleting hampir selalu lebih murah daripada membeli tas baru paling murah sekalipun.",
+            "cognitiveBiases": [
+              "Present Bias",
+              "False Economy"
+            ]
+          }
+        ]
+      },
+      "en": {
+        "id": "wc_03_en_dec",
+        "title": "A Broken Zipper vs. A Discounted 'Green Edition' Bag",
+        "contextPrompt": "Your sturdy 3-year-old work backpack has one jammed zipper slider, though the fabric and straps are intact. An online sale pitches a discounted 'Green Edition' recycled bag ending tonight.",
+        "reflectionQuestion": "Which choice wins on both genuine circular impact and personal cash flow?",
+        "options": [
+          {
+            "id": "wc_03_opt_repair_keep",
+            "label": "Have a local repair shop swap the zipper slider for a few dollars and keep using your backpack",
+            "rationaleAnalysis": "You prioritize extending product lifespan over new consumption, saving money and cutting real waste.",
+            "likelyConsequences": "Zero new manufacturing footprint, strong cash savings, and support for local repair craft.",
+            "alternativePerspective": "If load-bearing seams are tearing apart everywhere, replacing once with a repairable bag makes sense.",
+            "cognitiveBiases": [
+              "Novelty Bias",
+              "Green Halo Effect"
+            ]
+          },
+          {
+            "id": "wc_03_opt_buy_eco",
+            "label": "Buy the 'Green Edition' sale bag because recycled branding makes it eco-friendly",
+            "rationaleAnalysis": "The eco label softens guilt over replacing a fixable item.",
+            "likelyConsequences": "Still adds manufacturing, dye, and shipping impact while tossing a bag that was 95% functional.",
+            "alternativePerspective": "Recycled materials are great when replacement is genuinely needed—not to retire repairable gear.",
+            "cognitiveBiases": [
+              "Greenwashing Bias",
+              "Urgency Effect"
+            ]
+          },
+          {
+            "id": "wc_03_opt_buy_ultra_cheap",
+            "label": "Grab the cheapest disposable replacement and plan to toss it in six months",
+            "rationaleAnalysis": "You optimize purely for lowest immediate checkout cost.",
+            "likelyConsequences": "Higher annualized cost across repeat replacements plus steady landfill waste.",
+            "alternativePerspective": "When cash is tight, a minor repair nearly always beats even the cheapest full replacement.",
+            "cognitiveBiases": [
+              "Present Bias",
+              "False Economy"
             ]
           }
         ]

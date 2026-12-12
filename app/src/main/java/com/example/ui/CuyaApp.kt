@@ -64,26 +64,17 @@ import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.SettingsScreen
 
-enum class CuyaTab(val routeKey: String) {
-    HOME("home"),
-    LEARN("learn"),
-    CHALLENGE("challenge"),
-    PROGRESS("progress"),
-    PROFILE("profile"),
-}
-
-private sealed interface RouteState {
-    data class Tab(val tab: CuyaTab) : RouteState
-    data object Bookmarks : RouteState
-    data object Settings : RouteState
-    data class Lesson(val lessonId: String, val initialStage: LessonStage) : RouteState
-}
-
 @Composable
 fun CuyaApp(
     viewModel: CuyaViewModel,
     state: CuyaUiState,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val connectivity by viewModel.connectivityState.collectAsStateWithLifecycle()
+    val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
+    val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
+    var navState by rememberSaveable(stateSaver = CuyaNavState.Saver) { mutableStateOf(CuyaNavState()) }
+
     if (!state.isLoaded) {
         Box(
             modifier = Modifier
@@ -105,15 +96,6 @@ fun CuyaApp(
         return
     }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val connectivity by viewModel.connectivityState.collectAsStateWithLifecycle()
-    val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
-    val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
-    var route by remember { mutableStateOf<RouteState>(RouteState.Tab(CuyaTab.HOME)) }
-    var returnTab by rememberSaveable { mutableStateOf(CuyaTab.HOME) }
-    var learnCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
-    var challengeFocus by rememberSaveable { mutableStateOf(ChallengeFocus.ALL) }
-
     LaunchedEffect(state.notice) {
         val message = state.notice ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
@@ -121,48 +103,31 @@ fun CuyaApp(
     }
 
     fun navigateTab(tab: CuyaTab) {
-        returnTab = tab
-        route = RouteState.Tab(tab)
+        navState = navState.navigateTab(tab)
     }
 
     fun openLesson(lessonId: String, initialStage: LessonStage = LessonStage.LEARN) {
-        val current = route
-        if (current is RouteState.Tab) {
-            returnTab = current.tab
-        }
-        route = RouteState.Lesson(lessonId = lessonId, initialStage = initialStage)
+        navState = navState.openLesson(lessonId = lessonId, initialStage = initialStage)
     }
 
     fun openLearn(categoryId: String? = null) {
-        learnCategoryId = categoryId
-        returnTab = CuyaTab.LEARN
-        route = RouteState.Tab(CuyaTab.LEARN)
+        navState = navState.openLearn(categoryId = categoryId)
     }
 
     fun openChallenge(focus: ChallengeFocus = ChallengeFocus.ALL) {
-        challengeFocus = focus
-        returnTab = CuyaTab.CHALLENGE
-        route = RouteState.Tab(CuyaTab.CHALLENGE)
+        navState = navState.openChallenge(focus = focus)
     }
 
     fun openBookmarks() {
-        val current = route
-        if (current is RouteState.Tab) {
-            returnTab = current.tab
-        }
-        route = RouteState.Bookmarks
+        navState = navState.openBookmarks()
     }
 
     fun openSettings() {
-        val current = route
-        if (current is RouteState.Tab) {
-            returnTab = current.tab
-        }
-        route = RouteState.Settings
+        navState = navState.openSettings()
     }
 
     fun goBackToTab() {
-        route = RouteState.Tab(returnTab)
+        navState = navState.goBackToTab()
     }
 
     val strings = state.strings
@@ -186,7 +151,7 @@ fun CuyaApp(
         )
     }
 
-    val activeRoute = route
+    val activeRoute = navState.route
     val showChrome = activeRoute is RouteState.Tab
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -319,8 +284,8 @@ fun CuyaApp(
                             catalog = viewModel.catalog,
                             openKnowledgeRepository = viewModel.openKnowledge,
                             connectivity = connectivity,
-                            selectedCategoryId = learnCategoryId,
-                            onSelectCategory = { learnCategoryId = it },
+                            selectedCategoryId = navState.learnCategoryId,
+                            onSelectCategory = { navState = navState.selectLearnCategory(it) },
                             onOpenLesson = ::openLesson,
                             onToggleBookmark = { lessonId ->
                                 val added = viewModel.toggleBookmark(lessonId)
@@ -339,8 +304,8 @@ fun CuyaApp(
                         CuyaTab.CHALLENGE -> ChallengeScreen(
                             state = state,
                             catalog = viewModel.catalog,
-                            focus = challengeFocus,
-                            onChangeFocus = { challengeFocus = it },
+                            focus = navState.challengeFocus,
+                            onChangeFocus = { navState = navState.selectChallengeFocus(it) },
                             onOpenLesson = ::openLesson,
                             onToggleGrowthAction = viewModel::toggleGrowthAction,
                         )

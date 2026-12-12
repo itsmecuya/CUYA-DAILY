@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1055,7 +1057,7 @@ fun MicroExperimentActionCard(
     onToggleComplete: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var noteDraft by remember(experiment.id, savedNote) { mutableStateOf(savedNote) }
+    var noteDraft by rememberSaveable(experiment.id, savedNote) { mutableStateOf(savedNote) }
     val extra = LocalCuyaColors.current
 
     Surface(
@@ -1112,6 +1114,15 @@ fun MicroExperimentActionCard(
                 }
             }
 
+            if (experiment.reflectionPrompt.isNotBlank()) {
+                Text(
+                    text = experiment.reflectionPrompt,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
             OutlinedTextField(
                 value = noteDraft,
                 onValueChange = { noteDraft = it },
@@ -1123,7 +1134,7 @@ fun MicroExperimentActionCard(
 
             Button(
                 onClick = { onToggleComplete(noteDraft) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = if (isCompleted) {
                     ButtonDefaults.buttonColors(
@@ -1156,9 +1167,9 @@ fun ThinkExerciseCard(
     onToggleComplete: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selectedOption by remember(exercise.id) { mutableStateOf<Int?>(null) }
-    var feynmanNote by remember(exercise.id, savedNote) { mutableStateOf(savedNote) }
-    var showInsight by remember(exercise.id) { mutableStateOf(false) }
+    var selectedOption by rememberSaveable(exercise.id) { mutableStateOf<Int?>(null) }
+    var feynmanNote by rememberSaveable(exercise.id, savedNote) { mutableStateOf(savedNote) }
+    var showInsight by rememberSaveable(exercise.id) { mutableStateOf(false) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -1210,6 +1221,7 @@ fun ThinkExerciseCard(
                             border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clickable {
                                     selectedOption = idx
                                     showInsight = true
@@ -1238,7 +1250,7 @@ fun ThinkExerciseCard(
             OutlinedButton(
                 onClick = { showInsight = !showInsight },
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
@@ -1260,7 +1272,7 @@ fun ThinkExerciseCard(
 
             Button(
                 onClick = { onToggleComplete(feynmanNote) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = if (isCompleted) {
                     ButtonDefaults.buttonColors(

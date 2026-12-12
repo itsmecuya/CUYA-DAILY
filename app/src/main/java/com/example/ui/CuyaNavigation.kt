@@ -1,0 +1,144 @@
+package com.example.ui
+
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import com.example.model.ChallengeFocus
+import com.example.model.LessonStage
+
+enum class CuyaTab(val routeKey: String) {
+    HOME("home"),
+    LEARN("learn"),
+    CHALLENGE("challenge"),
+    PROGRESS("progress"),
+    PROFILE("profile"),
+}
+
+sealed interface RouteState {
+    data class Tab(val tab: CuyaTab) : RouteState
+    data object Bookmarks : RouteState
+    data object Settings : RouteState
+    data class Lesson(val lessonId: String, val initialStage: LessonStage) : RouteState
+}
+
+data class CuyaNavState(
+    val route: RouteState = RouteState.Tab(CuyaTab.HOME),
+    val returnTab: CuyaTab = CuyaTab.HOME,
+    val learnCategoryId: String? = null,
+    val challengeFocus: ChallengeFocus = ChallengeFocus.ALL,
+) {
+    fun navigateTab(tab: CuyaTab): CuyaNavState = copy(
+        route = RouteState.Tab(tab),
+        returnTab = tab,
+    )
+
+    fun openLesson(
+        lessonId: String,
+        initialStage: LessonStage = LessonStage.LEARN,
+    ): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.Lesson(lessonId = lessonId, initialStage = initialStage),
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openLearn(categoryId: String? = null): CuyaNavState = copy(
+        route = RouteState.Tab(CuyaTab.LEARN),
+        returnTab = CuyaTab.LEARN,
+        learnCategoryId = categoryId,
+    )
+
+    fun selectLearnCategory(categoryId: String?): CuyaNavState = copy(
+        learnCategoryId = categoryId,
+    )
+
+    fun openChallenge(focus: ChallengeFocus = ChallengeFocus.ALL): CuyaNavState = copy(
+        route = RouteState.Tab(CuyaTab.CHALLENGE),
+        returnTab = CuyaTab.CHALLENGE,
+        challengeFocus = focus,
+    )
+
+    fun selectChallengeFocus(focus: ChallengeFocus): CuyaNavState = copy(
+        challengeFocus = focus,
+    )
+
+    fun openBookmarks(): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.Bookmarks,
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun openSettings(): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.Settings,
+            returnTab = nextReturnTab,
+        )
+    }
+
+    fun goBackToTab(): CuyaNavState = copy(
+        route = RouteState.Tab(returnTab),
+    )
+
+    companion object {
+        private const val ROUTE_TAB = "tab"
+        private const val ROUTE_BOOKMARKS = "bookmarks"
+        private const val ROUTE_SETTINGS = "settings"
+        private const val ROUTE_LESSON = "lesson"
+
+        val Saver: Saver<CuyaNavState, Any> = listSaver(
+            save = { state ->
+                val encodedRoute = when (val r = state.route) {
+                    is RouteState.Tab -> listOf(ROUTE_TAB, r.tab.name, "")
+                    RouteState.Bookmarks -> listOf(ROUTE_BOOKMARKS, "", "")
+                    RouteState.Settings -> listOf(ROUTE_SETTINGS, "", "")
+                    is RouteState.Lesson -> listOf(ROUTE_LESSON, r.lessonId, r.initialStage.name)
+                }
+                listOf(
+                    encodedRoute[0],
+                    encodedRoute[1],
+                    encodedRoute[2],
+                    state.returnTab.name,
+                    state.learnCategoryId.orEmpty(),
+                    state.challengeFocus.name,
+                )
+            },
+            restore = { saved ->
+                if (saved.size < 6) return@listSaver CuyaNavState()
+                val kind = saved[0]
+                val arg1 = saved[1]
+                val arg2 = saved[2]
+                val returnTab = CuyaTab.entries.find { it.name == saved[3] } ?: CuyaTab.HOME
+                val learnCategoryId = saved[4].ifEmpty { null }
+                val challengeFocus = ChallengeFocus.entries.find { it.name == saved[5] } ?: ChallengeFocus.ALL
+
+                val restoredRoute: RouteState = when (kind) {
+                    ROUTE_TAB -> {
+                        val tab = CuyaTab.entries.find { it.name == arg1 } ?: CuyaTab.HOME
+                        RouteState.Tab(tab)
+                    }
+                    ROUTE_BOOKMARKS -> RouteState.Bookmarks
+                    ROUTE_SETTINGS -> RouteState.Settings
+                    ROUTE_LESSON -> {
+                        val stage = LessonStage.entries.find { it.name == arg2 } ?: LessonStage.LEARN
+                        if (arg1.isNotBlank()) {
+                            RouteState.Lesson(lessonId = arg1, initialStage = stage)
+                        } else {
+                            RouteState.Tab(returnTab)
+                        }
+                    }
+                    else -> RouteState.Tab(CuyaTab.HOME)
+                }
+
+                CuyaNavState(
+                    route = restoredRoute,
+                    returnTab = returnTab,
+                    learnCategoryId = learnCategoryId,
+                    challengeFocus = challengeFocus,
+                )
+            },
+        )
+    }
+}

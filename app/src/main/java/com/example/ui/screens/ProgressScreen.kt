@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,7 +107,7 @@ fun ProgressScreen(
     val prefs = state.preferences
     val extra = LocalCuyaColors.current
 
-    var confirmClear by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     val mergedTimestamps = remember(state.activityTimestamps, prefs.growthActionLogs) {
         mergeActivityTimestamps(state.activityTimestamps, prefs.growthActionLogs)

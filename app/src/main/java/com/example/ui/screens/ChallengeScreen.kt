@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,7 @@ fun ChallengeScreen(
     val prefs = state.preferences
     val extra = LocalCuyaColors.current
 
-    var decisionFilter by remember { mutableStateOf(DecisionFilter.ALL) }
+    var decisionFilter by rememberSaveable { mutableStateOf(DecisionFilter.ALL) }
 
     val completedLogsByAction = remember(prefs.growthActionLogs) {
         prefs.growthActionLogs.associate { it.actionId to it.note }

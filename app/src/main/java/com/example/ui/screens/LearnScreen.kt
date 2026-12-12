@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +73,9 @@ fun LearnScreen(
     val exp = state.exp
     val prefs = state.preferences
 
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val discoveries = remember(prefs.language) { catalog.visualDiscoveries(prefs.language) }
-    var deckIndex by remember(discoveries.size) {
+    var deckIndex by rememberSaveable(discoveries.size) {
         mutableIntStateOf(if (discoveries.isNotEmpty()) max(0, localDayKey(System.currentTimeMillis())) % discoveries.size else 0)
     }
 

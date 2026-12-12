@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Refresh
@@ -49,12 +52,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +74,7 @@ import com.example.data.CuyaCatalogRepository
 import com.example.domain.computeNextLoopTopics
 import com.example.i18n.fmt1
 import com.example.i18n.fmt2
+import com.example.i18n.fmt3
 import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
 import com.example.model.GrowthPillar
@@ -79,6 +86,7 @@ import com.example.ui.components.CelebrationDialog
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MicroExperimentActionCard
 import com.example.ui.components.PillarArtwork
+import com.example.ui.components.ThinkExerciseCard
 import com.example.ui.components.TopicComparisonCard
 import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
@@ -111,19 +119,17 @@ fun LessonDetailScreen(
     val extra = LocalCuyaColors.current
     val readerScale = prefs.readerFontScale
 
-    var stage by remember(lessonId, initialStage) { mutableStateOf(initialStage) }
-    val selectedQuizAnswers = remember(lessonId) { mutableStateMapOf<String, Int>() }
-    var quizSubmitted by remember(lessonId) { mutableStateOf(false) }
-    var reflectionDraft by remember(lessonId) { mutableStateOf(detail?.reflectionNote.orEmpty()) }
-    var reasoningTags by remember(lessonId) { mutableStateOf(detail?.decisionDrivers.orEmpty()) }
-    var reasoningNote by remember(lessonId) { mutableStateOf(detail?.decisionReasoningNote.orEmpty()) }
-    var celebration by remember { mutableStateOf<Pair<String, String>?>(null) }
-
-    LaunchedEffect(lessonId) {
-        reflectionDraft = detail?.reflectionNote.orEmpty()
-        reasoningTags = detail?.decisionDrivers.orEmpty()
-        reasoningNote = detail?.decisionReasoningNote.orEmpty()
+    var stage by rememberSaveable(lessonId, initialStage) { mutableStateOf(initialStage) }
+    val selectedQuizAnswers = rememberSaveable(lessonId, saver = QuizAnswersSaver) {
+        mutableStateMapOf()
     }
+    var quizSubmitted by rememberSaveable(lessonId) { mutableStateOf(false) }
+    var reflectionDraft by rememberSaveable(lessonId) { mutableStateOf(detail?.reflectionNote.orEmpty()) }
+    var reasoningTags by rememberSaveable(lessonId, stateSaver = StringListSaver) {
+        mutableStateOf(detail?.decisionDrivers.orEmpty())
+    }
+    var reasoningNote by rememberSaveable(lessonId) { mutableStateOf(detail?.decisionReasoningNote.orEmpty()) }
+    var celebration by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     if (detail == null) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -147,6 +153,10 @@ fun LessonDetailScreen(
     val microExp = remember(detail.id, prefs.language) { catalog.microExperimentForLesson(detail.id, prefs.language) }
     val experimentLog = remember(microExp, prefs.growthActionLogs) {
         microExp?.let { expSpec -> prefs.growthActionLogs.find { it.actionId == expSpec.id } }
+    }
+    val thinkExercise = remember(detail.id, prefs.language) { catalog.thinkExerciseForLesson(detail.id, prefs.language) }
+    val thinkLog = remember(thinkExercise, prefs.growthActionLogs) {
+        thinkExercise?.let { spec -> prefs.growthActionLogs.find { it.actionId == spec.id } }
     }
 
     val stages = listOf(
@@ -268,9 +278,52 @@ fun LessonDetailScreen(
                     }
                 }
 
+                // Learning Objective & Why It Matters
+                if (detail.learningObjective.isNotBlank() || detail.whyItMatters.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = extra.surfaceTinted,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (detail.learningObjective.isNotBlank()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        text = exp.lessonLearningObjectiveLabel.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = detail.learningObjective,
+                                        fontSize = (14f * readerScale).sp,
+                                        lineHeight = (20f * readerScale).sp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                            if (detail.whyItMatters.isNotBlank()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        text = exp.lessonWhyItMattersLabel.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                    )
+                                    Text(
+                                        text = detail.whyItMatters,
+                                        fontSize = (14f * readerScale).sp,
+                                        lineHeight = (20f * readerScale).sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Concept sections
                 detail.conceptSections.forEachIndexed { idx, section ->
-                    var showExample by remember(detail.id, idx) { mutableStateOf(idx == 0) }
+                    var showExample by rememberSaveable(detail.id, idx) { mutableStateOf(idx == 0) }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -297,7 +350,7 @@ fun LessonDetailScreen(
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
                                     color = extra.surfaceTinted,
-                                    modifier = Modifier.fillMaxWidth().clickable { showExample = !showExample },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { showExample = !showExample },
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -322,12 +375,51 @@ fun LessonDetailScreen(
                     }
                 }
 
+                // Common Misconception Watchout
+                if (detail.commonMisconception.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.42f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(18.dp).padding(top = 2.dp),
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    text = exp.lessonMisconceptionLabel.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                                Text(
+                                    text = detail.commonMisconception,
+                                    fontSize = (14f * readerScale).sp,
+                                    lineHeight = (20f * readerScale).sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+
                 if (comparison != null) {
                     TopicComparisonCard(comparison, detail.categoryId, exp)
                 }
 
                 if (microExp != null) {
-                    Text(exp.exploreTryExperimentTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(exp.exploreTryExperimentTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(exp.lessonDoExperimentNextHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     MicroExperimentActionCard(
                         experiment = microExp,
                         isCompleted = experimentLog != null,
@@ -444,7 +536,7 @@ fun LessonDetailScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     color = bg,
                                     border = BorderStroke(1.dp, borderColor),
-                                    modifier = Modifier.fillMaxWidth().clickable(enabled = !quizSubmitted) { selectedQuizAnswers[q.id] = optIdx },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !quizSubmitted) { selectedQuizAnswers[q.id] = optIdx },
                                 ) {
                                     Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                         Text(opt, style = MaterialTheme.typography.bodySmall, fontWeight = if (isSelected || (quizSubmitted && isCorrect)) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
@@ -485,51 +577,68 @@ fun LessonDetailScreen(
                     }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (quizSubmitted) {
-                        OutlinedButton(
-                            onClick = {
-                                selectedQuizAnswers.clear()
-                                quizSubmitted = false
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(strings.lessonQuizRetry)
-                        }
-                    } else {
-                        Button(
-                            enabled = answeredCount == questions.size && questions.isNotEmpty(),
-                            onClick = {
-                                quizSubmitted = true
-                                onSubmitQuiz(detail.id, score, questions.size)
-                                if (score == questions.size && questions.isNotEmpty()) {
-                                    celebration = exp.celebrationQuizTitle to exp.celebrationQuizSubtitle
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(strings.lessonQuizSubmit)
-                        }
-                    }
-                    Button(
-                        onClick = { stage = LessonStage.DECISION_LAB },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
+                if (quizSubmitted) {
+                    OutlinedButton(
+                        onClick = {
+                            selectedQuizAnswers.clear()
+                            quizSubmitted = false
+                        },
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
-                        Text(strings.lessonStageDecisionLab)
+                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Text(strings.lessonQuizRetry)
                     }
+                } else {
+                    Button(
+                        enabled = answeredCount == questions.size && questions.isNotEmpty(),
+                        onClick = {
+                            quizSubmitted = true
+                            onSubmitQuiz(detail.id, score, questions.size)
+                            if (score == questions.size && questions.isNotEmpty()) {
+                                celebration = exp.celebrationQuizTitle to exp.celebrationQuizSubtitle
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(strings.lessonQuizSubmit)
+                    }
+                }
+
+                if (thinkExercise != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Text(exp.lessonThinkLabBridgeTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                        Text(exp.lessonThinkLabBridgeSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    ThinkExerciseCard(
+                        exercise = thinkExercise,
+                        isCompleted = thinkLog != null,
+                        savedNote = thinkLog?.note.orEmpty(),
+                        strings = strings,
+                        exp = exp,
+                        onToggleComplete = { note -> onToggleGrowthAction(thinkExercise.id, GrowthPillar.THINK, detail.id, note) },
+                    )
+                }
+
+                Button(
+                    onClick = { stage = LessonStage.DECISION_LAB },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(strings.lessonStageDecisionLab)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
                 }
             }
 
@@ -635,6 +744,11 @@ fun LessonDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(
+                                    text = exp.lessonDecisionOutcomeTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                                 Surface(shape = RoundedCornerShape(12.dp), color = extra.surfaceTinted, modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(strings.lessonDecisionRationaleTitle.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -674,7 +788,7 @@ fun LessonDetailScreen(
                     Button(
                         onClick = { stage = LessonStage.REFLECT },
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
                         Text(exp.decisionLabOpenReflectionAction)
                         Spacer(Modifier.width(6.dp))
@@ -684,6 +798,10 @@ fun LessonDetailScreen(
             }
 
             LessonStage.REFLECT -> {
+                val quizStatus = detail.bestQuizScore?.let { "$it/${detail.quizQuestions.size}" } ?: "—"
+                val decisionStatus = if (detail.selectedDecisionOptionId != null) "✓" else "—"
+                val doStatus = if (experimentLog != null) "✓" else "—"
+
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -694,6 +812,14 @@ fun LessonDetailScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(17.dp))
                             Text(strings.lessonReflectTitle.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        }
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f), modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = fmt3(exp.lessonReflectSummaryReady, quizStatus, decisionStatus, doStatus),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
                         }
                         Surface(shape = RoundedCornerShape(14.dp), color = extra.surfaceTinted, modifier = Modifier.fillMaxWidth()) {
                             Text(
@@ -865,3 +991,21 @@ fun LessonDetailScreen(
         onDismiss = { celebration = null },
     )
 }
+
+internal val QuizAnswersSaver: Saver<SnapshotStateMap<String, Int>, Any> = listSaver(
+    save = { map -> map.entries.flatMap { listOf(it.key, it.value.toString()) } },
+    restore = { saved ->
+        mutableStateMapOf<String, Int>().apply {
+            saved.chunked(2).forEach { pair ->
+                if (pair.size == 2) {
+                    pair[1].toIntOrNull()?.let { put(pair[0], it) }
+                }
+            }
+        }
+    },
+)
+
+internal val StringListSaver: Saver<List<String>, Any> = listSaver(
+    save = { it.toList() },
+    restore = { it.toList() },
+)
