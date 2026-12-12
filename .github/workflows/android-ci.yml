@@ -1,0 +1,86 @@
+name: CUYA DAILY Android CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      assemble_apk:
+        description: "Assemble Debug APK in addition to unit tests and lint"
+        required: false
+        type: boolean
+        default: true
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "android/**"
+      - "!android/**/*.md"
+      - "!android/docs/**"
+      - "!android/.gitignore"
+      - ".github/workflows/android-ci.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - "!android/**/*.md"
+      - "!android/docs/**"
+      - "!android/.gitignore"
+      - ".github/workflows/android-ci.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+
+jobs:
+  verify-android-stage1:
+    name: Build, Lint & JVM Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ensure gradlew is executable
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle (Wrapper 9.3.1 + Cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Dependencies, Unit Tests & Lint
+        run: |
+          GRADLE_CI_JVM="-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
+          ./gradlew "$GRADLE_CI_JVM" :app:dependencies --configuration debugRuntimeClasspath > /dev/null
+          if [ "${{ github.event_name != 'workflow_dispatch' || inputs.assemble_apk == true }}" = "true" ]; then
+            ./gradlew "$GRADLE_CI_JVM" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          else
+            ./gradlew "$GRADLE_CI_JVM" :app:testDebugUnitTest :app:lintDebug
+          fi
+
+      - name: Upload Failure Reports (5-day retention)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuya-daily-stage1-failure-reports
+          retention-days: 5
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+
+      - name: Upload Debug APK & Room Schemas (Manual / Main Only, 5-day retention)
+        if: success() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && (github.event_name != 'workflow_dispatch' || inputs.assemble_apk == true)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuya-daily-stage1-build
+          retention-days: 5
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/schemas/
+          if-no-files-found: ignore
