@@ -100,7 +100,7 @@ Every lesson in `cuya_core_v1` MUST satisfy these standards:
 The headless AI Studio container starts **without a `.git` repository** initialized (`git status` returns `fatal: not a git repository`). Before pushing to GitHub or creating an `android-preview` branch, initialize Git from `/app/applet` and sync carefully with your remote repo.
 
 ### Standard Workflow (Android Studio / GitHub ↔ AI Studio)
-1. **Before editing in a new session:** Pull/inspect `PROJECT_CONTINUATION_STATE.md` and `android/docs/DEVELOPMENT_CHECKPOINT.md`. Never overwrite upstream work from another IDE without rebasing/merging.
+1. **Before editing in a new session:** Pull/inspect `project-docs/checkpoints/PROJECT_CONTINUATION_STATE.md` and `docs/DEVELOPMENT_CHECKPOINT.md`. Never overwrite upstream work from another IDE without rebasing/merging.
 2. **Commit Conventions (Conventional Commits):**
    - `feat(android): ...`, `fix(ui): ...`, `test(lesson): ...`, `docs(guide): ...`, `chore(ci): ...`
    - Keep Stage 1 changes strictly decoupled from Stage 2/3 experiments (use dedicated feature branches when Stage 2 begins).

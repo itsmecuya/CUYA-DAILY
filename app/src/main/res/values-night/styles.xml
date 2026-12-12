@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CuyaDaily" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cuya_window_bg</item>
+    </style>
+    <color name="cuya_window_bg">#0B131E</color>
+</resources>

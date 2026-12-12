@@ -1,8 +1,30 @@
-node_modules/
+# Gradle build & cache outputs
+.gradle/
 build/
-dist/
-coverage/
-.DS_Store
-*.log
+app/build/
+captures/
+.cxx/
+
+# Local machine configuration & signing secrets
+local.properties
+*.jks
+*.keystore
 .env*
 !.env.example
+
+# Android Studio / IntelliJ workspace files
+.idea/
+*.iml
+.navigation/
+.kotlin/
+
+# Build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log

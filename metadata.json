@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "CUYA DAILY",
+  "description": "Offline-first bilingual daily micro-learning Android app with lessons, quizzes, decision labs, and reflections.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
