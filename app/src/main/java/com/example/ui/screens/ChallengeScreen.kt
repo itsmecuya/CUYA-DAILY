@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -354,7 +354,7 @@ fun ChallengeScreen(
                                     done = quizDone,
                                     label = if (quizDone) strings.challengeQuizDone else strings.challengeQuizPending,
                                     doneIcon = Icons.Rounded.CheckCircle,
-                                    pendingIcon = Icons.Outlined.HelpOutline,
+                                    pendingIcon = Icons.AutoMirrored.Outlined.HelpOutline,
                                 )
                                 StatusPill(
                                     done = decDone,

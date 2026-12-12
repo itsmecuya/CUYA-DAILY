@@ -14,17 +14,25 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.ui.Alignment
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.WifiOff
+import androidx.compose.material3.Surface
+import com.example.connectivity.ConnectivityStatus
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -46,6 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.AppLanguage
 import com.example.model.ChallengeFocus
 import com.example.model.LessonStage
@@ -101,6 +110,9 @@ fun CuyaApp(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val connectivity by viewModel.connectivityState.collectAsStateWithLifecycle()
+    val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
+    val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
     var route by remember { mutableStateOf<RouteState>(RouteState.Tab(CuyaTab.HOME)) }
     var returnTab by rememberSaveable { mutableStateOf(CuyaTab.HOME) }
     var learnCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -171,8 +183,8 @@ fun CuyaApp(
             NavItem(
                 CuyaTab.PROGRESS,
                 strings.navProgress,
-                Icons.Filled.TrendingUp,
-                Icons.Outlined.TrendingUp,
+                Icons.AutoMirrored.Filled.TrendingUp,
+                Icons.AutoMirrored.Outlined.TrendingUp,
             ),
             NavItem(CuyaTab.PROFILE, strings.navProfile, Icons.Filled.Person, Icons.Outlined.Person),
         )
@@ -279,11 +291,46 @@ fun CuyaApp(
                         .fillMaxHeight(),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxHeight()
                             .widthIn(max = 880.dp),
                     ) {
+                        val isId = state.preferences.language == AppLanguage.ID
+                        AnimatedVisibility(
+                            visible = connectivity.status == ConnectivityStatus.OFFLINE ||
+                                connectivity.status == ConnectivityStatus.LIMITED,
+                        ) {
+                            val limited = connectivity.status == ConnectivityStatus.LIMITED
+                            Surface(
+                                color = if (limited) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.WifiOff,
+                                        contentDescription = null,
+                                        tint = if (limited) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = when {
+                                            limited && isId -> "Koneksi terbatas — semua fitur lokal tetap aktif"
+                                            limited -> "Limited connection — all local features stay active"
+                                            isId -> "Offline otomatis — semua data & materi lokal tetap tersedia"
+                                            else -> "Automatic offline mode — all local content & data stay ready"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (limited) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
                         Crossfade(
                             targetState = activeRoute,
                             label = "cuya_route",
@@ -308,6 +355,8 @@ fun CuyaApp(
                         CuyaTab.LEARN -> LearnScreen(
                             state = state,
                             catalog = viewModel.catalog,
+                            openKnowledgeRepository = viewModel.openKnowledge,
+                            connectivity = connectivity,
                             selectedCategoryId = learnCategoryId,
                             onSelectCategory = { learnCategoryId = it },
                             onOpenLesson = ::openLesson,
@@ -365,6 +414,10 @@ fun CuyaApp(
 
                     RouteState.Settings -> SettingsScreen(
                         state = state,
+                        connectivity = connectivity,
+                        lastDiagnostic = lastDiagnostic,
+                        isDiagnosticRunning = isDiagnosticRunning,
+                        onRunDiagnostic = viewModel::runConnectivityDiagnostic,
                         onBack = ::goBackToTab,
                         onSetThemeMode = viewModel::setThemeMode,
                         onSetLanguage = viewModel::setLanguage,
@@ -373,6 +426,7 @@ fun CuyaApp(
                         onSetDailyGoal = viewModel::setDailyGoalMinutes,
                         onSetOnlineExplorer = viewModel::setOnlineExplorerEnabled,
                         onSetAiCompanion = viewModel::setAiCompanionEnabled,
+                        onRestoreBackup = viewModel::restoreBackup,
                         onResetPreferences = viewModel::resetPrivacyAndPreferences,
                         onClearAllData = viewModel::clearAllPrivateData,
                         onShowNotice = viewModel::showNotice,
@@ -398,6 +452,7 @@ fun CuyaApp(
                             onMarkCompleted = viewModel::markLessonCompleted,
                             onShowNotice = viewModel::showNotice,
                         )
+                        }
                         }
                     }
                 }

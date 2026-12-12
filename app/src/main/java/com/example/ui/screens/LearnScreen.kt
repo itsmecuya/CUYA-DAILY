@@ -47,16 +47,21 @@ import com.example.i18n.fmt2
 import com.example.model.LessonStage
 import com.example.ui.CuyaUiState
 import com.example.ui.components.CuyaCategoryCard
+import com.example.connectivity.ConnectivityState
+import com.example.knowledge.OpenKnowledgeRepository
 import com.example.ui.components.CuyaLessonCard
 import com.example.ui.components.CuyaSectionHeader
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.InteractiveVisualDiscoveryCard
+import com.example.ui.components.OpenKnowledgeExplorerCard
 import kotlin.math.max
 
 @Composable
 fun LearnScreen(
     state: CuyaUiState,
     catalog: CuyaCatalogRepository,
+    openKnowledgeRepository: OpenKnowledgeRepository,
+    connectivity: ConnectivityState,
     selectedCategoryId: String?,
     onSelectCategory: (String?) -> Unit,
     onOpenLesson: (String, LessonStage) -> Unit,
@@ -269,6 +274,13 @@ fun LearnScreen(
                 }
             }
         }
+
+        // Open Knowledge Ecosystem (HTTPS + Offline Cache)
+        OpenKnowledgeExplorerCard(
+            repository = openKnowledgeRepository,
+            connectivity = connectivity,
+            language = prefs.language,
+        )
 
         Spacer(Modifier.height(12.dp))
     }

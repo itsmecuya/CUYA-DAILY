@@ -54,18 +54,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.connectivity.ConnectivityState
+import com.example.connectivity.ServiceDiagnosticResult
 import com.example.i18n.fmt1
+import com.example.integrations.CuyaBackupEnvelope
 import com.example.model.AppLanguage
 import com.example.model.PrefLimits
 import com.example.model.ThemeMode
 import com.example.ui.CuyaUiState
 import com.example.ui.components.ConfirmDialog
+import com.example.ui.components.ConnectedServicesCard
 import com.example.ui.theme.LocalCuyaColors
 import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
     state: CuyaUiState,
+    connectivity: ConnectivityState,
+    lastDiagnostic: ServiceDiagnosticResult?,
+    isDiagnosticRunning: Boolean,
+    onRunDiagnostic: () -> Unit,
     onBack: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (AppLanguage) -> Unit,
@@ -74,6 +82,7 @@ fun SettingsScreen(
     onSetDailyGoal: (Int) -> Unit,
     onSetOnlineExplorer: (Boolean) -> Unit,
     onSetAiCompanion: (Boolean) -> Unit,
+    onRestoreBackup: (CuyaBackupEnvelope) -> Unit,
     onResetPreferences: () -> Unit,
     onClearAllData: () -> Unit,
     onShowNotice: (String) -> Unit,
@@ -239,6 +248,17 @@ fun SettingsScreen(
                 )
             }
         }
+
+        // Hybrid Connectivity & Google Ecosystem Services (Zero-Cost)
+        ConnectedServicesCard(
+            state = state,
+            connectivity = connectivity,
+            lastDiagnostic = lastDiagnostic,
+            isDiagnosticRunning = isDiagnosticRunning,
+            onRunDiagnostic = onRunDiagnostic,
+            onRestoreBackup = onRestoreBackup,
+            onShowNotice = onShowNotice,
+        )
 
         // Privacy & Future Stage Controls
         SettingsCard {

@@ -3,10 +3,16 @@ package com.example.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.connectivity.ConnectivityState
+import com.example.connectivity.NetworkMonitor
+import com.example.connectivity.ServiceDiagnosticResult
+import com.example.connectivity.runServiceDiagnostic
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
 import com.example.i18n.AppStrings
 import com.example.i18n.ExperienceStrings
+import com.example.integrations.CuyaBackupEnvelope
+import com.example.knowledge.OpenKnowledgeRepository
 import com.example.i18n.experienceStringsForLanguage
 import com.example.i18n.stringsForLanguage
 import com.example.model.AppLanguage
@@ -25,9 +31,11 @@ import com.example.model.ThemeMode
 import com.example.model.UserPreferences
 import com.example.model.UserProgressRecord
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -52,7 +60,31 @@ data class CuyaUiState(
 
 class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     val catalog = CuyaCatalogRepository(application)
+    val openKnowledge = OpenKnowledgeRepository(application)
     private val store = CuyaPreferencesStore(application)
+    private val networkMonitor = NetworkMonitor(application)
+
+    val connectivityState: StateFlow<ConnectivityState> = networkMonitor.stateFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = networkMonitor.currentState(),
+        )
+
+    private val _lastDiagnostic = MutableStateFlow<ServiceDiagnosticResult?>(null)
+    val lastDiagnostic: StateFlow<ServiceDiagnosticResult?> = _lastDiagnostic.asStateFlow()
+
+    private val _isDiagnosticRunning = MutableStateFlow(false)
+    val isDiagnosticRunning: StateFlow<Boolean> = _isDiagnosticRunning.asStateFlow()
+
+    fun runConnectivityDiagnostic() {
+        if (_isDiagnosticRunning.value) return
+        _isDiagnosticRunning.value = true
+        viewModelScope.launch {
+            _lastDiagnostic.value = runServiceDiagnostic()
+            _isDiagnosticRunning.value = false
+        }
+    }
 
     private val _uiState = MutableStateFlow(CuyaUiState())
     val uiState: StateFlow<CuyaUiState> = _uiState.asStateFlow()
@@ -399,6 +431,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             store.saveActivity(StoredActivityData())
             store.savePreferences(_uiState.value.preferences.copy(growthActionLogs = emptyList()))
+        }
+    }
+
+    fun restoreBackup(envelope: CuyaBackupEnvelope) {
+        viewModelScope.launch {
+            store.savePreferences(envelope.preferences.copy(onboardingCompleted = true))
+            store.saveActivity(envelope.activity)
         }
     }
 }

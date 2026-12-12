@@ -1,0 +1,555 @@
+package com.example.ui.components
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.CloudQueue
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.WifiOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.connectivity.ConnectivityState
+import com.example.connectivity.ConnectivityStatus
+import com.example.connectivity.ServiceDiagnosticResult
+import com.example.integrations.CuyaBackupEnvelope
+import com.example.integrations.buildProgressCsvReport
+import com.example.integrations.decodeAndValidateBackup
+import com.example.integrations.encodeCuyaBackup
+import com.example.integrations.launchCalendarSchedule
+import com.example.integrations.launchGmailDraft
+import com.example.integrations.launchMapsDiscovery
+import com.example.model.AppLanguage
+import com.example.ui.CuyaUiState
+import com.example.ui.theme.LocalCuyaColors
+
+@Composable
+fun ConnectedServicesCard(
+    state: CuyaUiState,
+    connectivity: ConnectivityState,
+    lastDiagnostic: ServiceDiagnosticResult?,
+    isDiagnosticRunning: Boolean,
+    onRunDiagnostic: () -> Unit,
+    onRestoreBackup: (CuyaBackupEnvelope) -> Unit,
+    onShowNotice: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val extra = LocalCuyaColors.current
+    val isId = state.preferences.language == AppLanguage.ID
+
+    var pendingRestore by remember { mutableStateOf<CuyaBackupEnvelope?>(null) }
+
+    val saveBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val ok = runCatching {
+            val payload = encodeCuyaBackup(state.preferences, state.activity)
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(payload) }
+                ?: error("Unable to open destination")
+        }.isSuccess
+        onShowNotice(
+            when {
+                ok && isId -> "Cadangan JSON berhasil disimpan"
+                ok -> "JSON backup saved successfully"
+                isId -> "Gagal menyimpan cadangan"
+                else -> "Failed to save backup"
+            },
+        )
+    }
+
+    val openBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val result = runCatching {
+            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                .orEmpty()
+            decodeAndValidateBackup(raw).getOrThrow()
+        }
+        result.onSuccess { envelope ->
+            pendingRestore = envelope
+        }.onFailure { err ->
+            onShowNotice(
+                if (isId) "Cadangan tidak valid: ${err.message.orEmpty()}"
+                else "Invalid backup: ${err.message.orEmpty()}",
+            )
+        }
+    }
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val ok = runCatching {
+            val csv = buildProgressCsvReport(state.lessons, state.preferences.language)
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(csv) }
+                ?: error("Unable to open CSV destination")
+        }.isSuccess
+        onShowNotice(
+            when {
+                ok && isId -> "Laporan CSV (siap untuk Google Sheets) tersimpan"
+                ok -> "CSV report saved (ready for Google Sheets)"
+                isId -> "Gagal mengekspor laporan CSV"
+                else -> "Failed to export CSV report"
+            },
+        )
+    }
+
+    val statusLabel = when (connectivity.status) {
+        ConnectivityStatus.CONNECTED -> if (isId) "Terhubung" else "Connected"
+        ConnectivityStatus.LIMITED -> if (isId) "Terbatas" else "Limited"
+        ConnectivityStatus.CHECKING -> if (isId) "Memeriksa" else "Checking"
+        ConnectivityStatus.OFFLINE -> if (isId) "Offline" else "Offline"
+    }
+    val statusColor = when (connectivity.status) {
+        ConnectivityStatus.CONNECTED -> extra.success
+        ConnectivityStatus.LIMITED -> Color(0xFFD97706)
+        ConnectivityStatus.CHECKING -> MaterialTheme.colorScheme.primary
+        ConnectivityStatus.OFFLINE -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (isId) "Layanan Terhubung & Hybrid Mode" else "Connected Services & Hybrid Mode",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = if (isId) {
+                            "Offline selalu lengkap. Integrasi Google opsional & Rp0 tanpa izin luas."
+                        } else {
+                            "Offline stays complete. Google integrations are optional & Rp0 with zero broad scopes."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = statusColor.copy(alpha = 0.14f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (connectivity.isOnline) Icons.Outlined.Wifi else Icons.Outlined.WifiOff,
+                            contentDescription = statusLabel,
+                            tint = statusColor,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = statusColor,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+
+            // Compact non-sensitive diagnostic readout + real on-demand HTTPS probe
+            val d = connectivity.diagnostics
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = extra.surfaceTinted,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = buildString {
+                            append("Transport: ${d.transport.name} • Internet: ${d.hasInternetCapability} • Validated: ${d.isValidated} • CaptivePortal: ${d.isCaptivePortal} • Metered: ${d.isMetered} • SDK ${d.sdkInt}")
+                            if (!d.lastError.isNullOrBlank()) append(" • Err: ${d.lastError}")
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (lastDiagnostic != null) {
+                        Text(
+                            text = "API: ${lastDiagnostic.category.name} • ${lastDiagnostic.detail} • ${lastDiagnostic.durationMs}ms",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.sp,
+                            color = if (lastDiagnostic.isReachable) extra.success else MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onRunDiagnostic,
+                        enabled = !isDiagnosticRunning,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("run_diagnostic_button"),
+                    ) {
+                        Text(
+                            text = when {
+                                isDiagnosticRunning && isId -> "Memeriksa Koneksi HTTPS..."
+                                isDiagnosticRunning -> "Running HTTPS Diagnostic..."
+                                isId -> "Jalankan Diagnosis"
+                                else -> "Run Diagnostic"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+
+            // 1. Local / Google Drive Backup & Restore via SAF (Zero-Cost, Zero-OAuth)
+            ServiceActionRow(
+                icon = Icons.Outlined.Backup,
+                title = if (isId) "Cadangan & Pulihkan (Lokal / Drive)" else "Backup & Restore (Local / Drive)",
+                badge = if (isId) "SAF • Rp0" else "SAF • Rp0",
+                subtitle = if (isId) {
+                    "Simpan atau pulihkan file JSON berversi lewat penyimpanan perangkat atau aplikasi Google Drive."
+                } else {
+                    "Save or restore a versioned JSON backup via device storage or the Google Drive app."
+                },
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { saveBackupLauncher.launch("cuya-daily-backup.json") },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("backup_save_saf_button"),
+                    ) {
+                        Icon(Icons.Outlined.Backup, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (isId) "Simpan" else "Backup", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { openBackupLauncher.launch(arrayOf("application/json", "*/*")) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("backup_restore_saf_button"),
+                    ) {
+                        Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (isId) "Pulihkan" else "Restore", maxLines = 1)
+                    }
+                }
+            }
+
+            // 2. Google Calendar (Intent, Zero-Cost)
+            ServiceActionRow(
+                icon = Icons.Outlined.CalendarMonth,
+                title = "Google Calendar",
+                badge = if (isId) "Intent • Rp0" else "Intent • Rp0",
+                subtitle = if (isId) {
+                    "Jadwalkan sesi belajar ${state.preferences.dailyGoalMinutes} menit di aplikasi Kalender tanpa izin baca kalender."
+                } else {
+                    "Schedule a ${state.preferences.dailyGoalMinutes}-min growth session without calendar read permissions."
+                },
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val ok = launchCalendarSchedule(
+                            context = context,
+                            title = if (isId) "CUYA DAILY • Sesi Belajar" else "CUYA DAILY • Growth Session",
+                            description = if (isId) {
+                                "Discover. Think. Do. Grow. — Luangkan ${state.preferences.dailyGoalMinutes} menit hari ini."
+                            } else {
+                                "Discover. Think. Do. Grow. — Take ${state.preferences.dailyGoalMinutes} minutes today."
+                            },
+                            durationMinutes = state.preferences.dailyGoalMinutes,
+                        )
+                        if (!ok) {
+                            onShowNotice(if (isId) "Tidak ada aplikasi Kalender tersedia" else "No Calendar app available")
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("calendar_schedule_button"),
+                ) {
+                    Text(if (isId) "Jadwalkan di Kalender" else "Schedule in Calendar")
+                }
+            }
+
+            // 3. Google Sheets (CSV Export via SAF, Zero-Cost)
+            ServiceActionRow(
+                icon = Icons.Outlined.TableChart,
+                title = "Google Sheets (CSV)",
+                badge = if (isId) "CSV • Rp0" else "CSV • Rp0",
+                subtitle = if (isId) {
+                    "Ekspor progres pelajaran, kuis, dan Decision Lab ke format CSV yang siap dibuka di Google Sheets."
+                } else {
+                    "Export lesson, quiz, and Decision Lab progress as CSV ready for Google Sheets."
+                },
+            ) {
+                OutlinedButton(
+                    onClick = { exportCsvLauncher.launch("cuya-daily-progress.csv") },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sheets_export_csv_button"),
+                ) {
+                    Text(if (isId) "Ekspor Laporan CSV" else "Export CSV Report")
+                }
+            }
+
+            // 4. Gmail (Email Composer Intent, Zero-Cost)
+            ServiceActionRow(
+                icon = Icons.Outlined.Email,
+                title = "Gmail",
+                badge = if (isId) "Draft • Rp0" else "Draft • Rp0",
+                subtitle = if (isId) {
+                    "Buka draf email ringkasan progres mingguan. Tidak pernah membaca kotak masuk atau mengirim otomatis."
+                } else {
+                    "Open a draft email with your progress summary. Never reads inbox or auto-sends."
+                },
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val subject = if (isId) "Ringkasan Belajar CUYA DAILY" else "CUYA DAILY Growth Summary"
+                        val body = if (isId) {
+                            "Progres CUYA DAILY:\n- Topik selesai: ${state.completedLessonCount}/${state.lessons.size}\n- Tersimpan: ${state.bookmarkCount}\n- Refleksi: ${state.savedReflections.size}\n\nDiscover. Think. Do. Grow."
+                        } else {
+                            "CUYA DAILY Progress:\n- Completed lessons: ${state.completedLessonCount}/${state.lessons.size}\n- Bookmarks: ${state.bookmarkCount}\n- Reflections: ${state.savedReflections.size}\n\nDiscover. Think. Do. Grow."
+                        }
+                        val ok = launchGmailDraft(context, subject, body)
+                        if (!ok) {
+                            onShowNotice(if (isId) "Tidak ada aplikasi email tersedia" else "No email app available")
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("gmail_draft_button"),
+                ) {
+                    Text(if (isId) "Buat Draf Ringkasan" else "Compose Summary Draft")
+                }
+            }
+
+            // 5. Google Maps (geo: URI Discovery, Zero-Cost)
+            ServiceActionRow(
+                icon = Icons.Outlined.Map,
+                title = "Google Maps",
+                badge = if (isId) "URI • Rp0" else "URI • Rp0",
+                subtitle = if (isId) {
+                    "Temukan tempat belajar nyata (perpustakaan atau museum sains) tanpa SDK berbayar atau izin lokasi."
+                } else {
+                    "Discover real-world learning spots (library or science museum) without paid SDKs or location permission."
+                },
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            val ok = launchMapsDiscovery(
+                                context,
+                                if (isId) "perpustakaan umum" else "public library",
+                            )
+                            if (!ok) onShowNotice(if (isId) "Google Maps tidak tersedia" else "Maps app unavailable")
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("maps_library_button"),
+                    ) {
+                        Text(if (isId) "Perpustakaan" else "Library", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val ok = launchMapsDiscovery(
+                                context,
+                                if (isId) "museum sains" else "science museum",
+                            )
+                            if (!ok) onShowNotice(if (isId) "Google Maps tidak tersedia" else "Maps app unavailable")
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("maps_museum_button"),
+                    ) {
+                        Text(if (isId) "Museum" else "Museum", maxLines = 1)
+                    }
+                }
+            }
+
+            // 6. Direct Google OAuth Cloud Sync — Honestly marked Deferred
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = extra.surfaceTinted,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Outlined.CloudOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isId) "Sinkronisasi Langsung Akun Google (OAuth)" else "Direct Google Account Sync (OAuth)",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (isId) {
+                                "Ditunda • Memerlukan konfigurasi OAuth Cloud. Gunakan Cadangan SAF di atas untuk sinkronisasi gratis lewat Drive."
+                            } else {
+                                "Deferred • Requires Cloud OAuth client setup. Use SAF Backup above for free Drive sync today."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val restoreTarget = pendingRestore
+    ConfirmDialog(
+        open = restoreTarget != null,
+        title = if (isId) "Pulihkan Cadangan Lokal?" else "Restore Local Backup?",
+        body = if (isId) {
+            "File valid (skema v${restoreTarget?.schemaVersion ?: 1}) dengan ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmark dan ${restoreTarget?.activity?.progress?.size ?: 0} catatan progres. Data lokal saat ini akan diganti."
+        } else {
+            "Valid backup (schema v${restoreTarget?.schemaVersion ?: 1}) with ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmarks and ${restoreTarget?.activity?.progress?.size ?: 0} progress entries. Current local data will be replaced."
+        },
+        confirmLabel = if (isId) "Pulihkan" else "Restore",
+        cancelLabel = if (isId) "Batal" else "Cancel",
+        destructive = false,
+        onCancel = { pendingRestore = null },
+        onConfirm = {
+            if (restoreTarget != null) {
+                onRestoreBackup(restoreTarget)
+                onShowNotice(if (isId) "Cadangan berhasil dipulihkan" else "Backup restored successfully")
+            }
+            pendingRestore = null
+        },
+    )
+}
+
+@Composable
+private fun ServiceActionRow(
+    icon: ImageVector,
+    title: String,
+    badge: String,
+    subtitle: String,
+    action: @Composable () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = LocalCuyaColors.current.surfaceTinted,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            action()
+        }
+    }
+}
