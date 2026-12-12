@@ -10,6 +10,7 @@ import com.cuya.daily.core.database.entity.DecisionScenarioEntity
 import com.cuya.daily.core.database.entity.LessonEntity
 import com.cuya.daily.core.database.entity.LessonLocalizationEntity
 import com.cuya.daily.core.database.entity.QuizQuestionEntity
+import com.cuya.daily.core.model.ConceptSection
 import kotlinx.coroutines.flow.Flow
 
 data class CategorySummaryRow(
@@ -35,6 +36,15 @@ data class LessonSummaryRow(
     val bestQuizScore: Int?,
     val totalQuizQuestions: Int,
     val isDecisionLabCompleted: Boolean
+)
+
+data class DailyInsightRow(
+    val lessonId: String,
+    val categoryId: String,
+    val categoryTitle: String,
+    val lessonTitle: String,
+    val keyTakeaways: List<String>,
+    val conceptSections: List<ConceptSection>
 )
 
 @Dao
@@ -203,6 +213,25 @@ interface CatalogDao {
         lessonId: String,
         languageCode: String
     ): Flow<DecisionScenarioEntity?>
+
+    @Query(
+        """
+        SELECT
+            l.id AS lessonId,
+            l.category_id AS categoryId,
+            cl.title AS categoryTitle,
+            ll.title AS lessonTitle,
+            ll.key_takeaways AS keyTakeaways,
+            ll.concept_sections AS conceptSections
+        FROM lessons l
+        INNER JOIN lesson_localizations ll
+            ON ll.lesson_id = l.id AND ll.language_code = :languageCode
+        INNER JOIN category_localizations cl
+            ON cl.category_id = l.category_id AND cl.language_code = :languageCode
+        ORDER BY l.order_index ASC
+        """
+    )
+    fun observeDailyInsights(languageCode: String): Flow<List<DailyInsightRow>>
 
     @Transaction
     suspend fun replaceCoreContentBundle(

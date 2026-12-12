@@ -3,6 +3,7 @@ package com.cuya.daily.testutil
 import com.cuya.daily.core.database.entity.UserProgressEntity
 import com.cuya.daily.core.model.AppLanguage
 import com.cuya.daily.core.model.CategorySummary
+import com.cuya.daily.core.model.DailyInsightModel
 import com.cuya.daily.core.model.DecisionScenarioModel
 import com.cuya.daily.core.model.LearningActivityType
 import com.cuya.daily.core.model.LearningHistoryItem
@@ -187,6 +188,38 @@ class FakeOfflineLearningRepository(
 
     override fun observeBookmarkCount(): Flow<Int> =
         bookmarkedLessonIds.map { it.size }
+
+    override fun observeActivityTimestamps(): Flow<List<Long>> =
+        historyItems.map { items -> items.map { it.createdAtEpochMs }.sortedDescending() }
+
+    override fun observeDailyInsights(language: AppLanguage): Flow<List<DailyInsightModel>> =
+        progressByLesson.map {
+            if (emptyCatalog) return@map emptyList()
+            bundle.lessons
+                .sortedBy { it.orderIndex }
+                .mapNotNull { lesson ->
+                    val loc = bundle.lessonLocalizations.firstOrNull {
+                        it.lessonId == lesson.id && it.languageCode == language.code
+                    } ?: return@mapNotNull null
+                    val catLoc = bundle.categoryLocalizations.firstOrNull {
+                        it.categoryId == lesson.categoryId && it.languageCode == language.code
+                    } ?: return@mapNotNull null
+                    val insight = loc.keyTakeaways.firstOrNull { it.isNotBlank() }
+                        ?: loc.conceptSections.firstOrNull()?.body
+                        ?: return@mapNotNull null
+                    val tip = loc.conceptSections.firstNotNullOfOrNull {
+                        it.practicalExample?.takeIf(String::isNotBlank)
+                    }
+                    DailyInsightModel(
+                        lessonId = lesson.id,
+                        categoryId = lesson.categoryId,
+                        categoryTitle = catLoc.title,
+                        lessonTitle = loc.title,
+                        insightText = insight,
+                        practicalTip = tip
+                    )
+                }
+        }
 
     override suspend fun toggleBookmark(lessonId: String): Boolean {
         writeError?.let { throw it }

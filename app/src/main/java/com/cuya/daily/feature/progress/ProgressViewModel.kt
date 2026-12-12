@@ -1,10 +1,19 @@
 package com.cuya.daily.feature.progress
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cuya.daily.core.domain.LearningMetricsCalculator
+import com.cuya.daily.core.model.AchievementMilestone
 import com.cuya.daily.core.model.AppLanguage
 import com.cuya.daily.core.model.CategorySummary
+import com.cuya.daily.core.model.GrowthPillar
+import com.cuya.daily.core.model.HeatmapDayCell
+import com.cuya.daily.core.model.LearnerRank
 import com.cuya.daily.core.model.LearningHistoryItem
+import com.cuya.daily.core.model.LearningStreakSummary
+import com.cuya.daily.core.model.LessonSummary
+import com.cuya.daily.core.preferences.UserPreferences
 import com.cuya.daily.core.preferences.UserPreferencesSource
 import com.cuya.daily.core.repository.OfflineLearningRepository
 import kotlinx.coroutines.CancellationException
@@ -21,6 +30,16 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+@Immutable
+data class GrowthTimelineEntry(
+    val id: String,
+    val lessonId: String,
+    val lessonTitle: String,
+    val pillar: GrowthPillar,
+    val note: String,
+    val timestampEpochMs: Long
+)
 
 private data class ProgressDialogState(
     val isConfirmingWipe: Boolean = false,
@@ -43,7 +62,16 @@ sealed interface ProgressUiState {
         val isConfirmingWipe: Boolean,
         val isWiping: Boolean,
         val actionError: String?,
-        val wipeCompletedAtMs: Long? = null
+        val wipeCompletedAtMs: Long? = null,
+        val streakSummary: LearningStreakSummary = LearningStreakSummary(),
+        val achievements: List<AchievementMilestone> = emptyList(),
+        val learnerRank: LearnerRank = LearnerRank(level = 1, completedCount = 0, nextTargetCount = 1),
+        val quizCompletedCount: Int = 0,
+        val decisionLabCompletedCount: Int = 0,
+        val heatmapDays: List<HeatmapDayCell> = emptyList(),
+        val experimentsCompletedCount: Int = 0,
+        val thinkExercisesCompletedCount: Int = 0,
+        val growthTimelineEntries: List<GrowthTimelineEntry> = emptyList()
     ) : ProgressUiState
 }
 
@@ -58,24 +86,76 @@ class ProgressViewModel(
     private val reloadTrigger = MutableStateFlow(0)
 
     val uiState: StateFlow<ProgressUiState> = combine(
-        preferencesSource.preferencesFlow.map { it.language }.distinctUntilChanged(),
+        preferencesSource.preferencesFlow
+            .map { it.language to it.growthActionLogs }
+            .distinctUntilChanged(),
         reloadTrigger
-    ) { language, _ -> language }
-        .flatMapLatest { language ->
+    ) { (language, growthLogs), _ -> language to growthLogs }
+        .flatMapLatest { (language, growthLogs) ->
+            val growthRecords = UserPreferences(growthActionLogs = growthLogs).parsedGrowthActions
             combine(
                 repository.observeCategorySummaries(language),
                 repository.observeRecentHistory(language = language, limit = 50),
                 repository.observeCompletedLessonCount(),
                 repository.observeBookmarkCount(),
+                repository.observeActivityTimestamps(),
+                repository.searchLessonsOffline(query = "", language = language),
                 dialogState
-            ) { categories, history, completedCount, bookmarkCount, dialog ->
+            ) { flows ->
+                @Suppress("UNCHECKED_CAST")
+                val categories = flows[0] as List<CategorySummary>
+                @Suppress("UNCHECKED_CAST")
+                val history = flows[1] as List<LearningHistoryItem>
+                val completedCount = flows[2] as Int
+                val bookmarkCount = flows[3] as Int
+                @Suppress("UNCHECKED_CAST")
+                val timestamps = flows[4] as List<Long>
+                @Suppress("UNCHECKED_CAST")
+                val lessons = flows[5] as List<LessonSummary>
+                val dialog = flows[6] as ProgressDialogState
+
+                val nowMs = clock()
                 val totalLessons = categories.sumOf { it.totalLessons }
+                    .coerceAtLeast(lessons.size)
                 val masteryPercent = if (totalLessons > 0) {
                     ((completedCount * 100f) / totalLessons).toInt().coerceIn(0, 100)
                 } else {
                     0
                 }
-                val state: ProgressUiState = ProgressUiState.Success(
+                val mergedTimestamps = LearningMetricsCalculator.mergeActivityTimestamps(
+                    historyTimestamps = timestamps,
+                    growthRecords = growthRecords
+                )
+                val streak = LearningMetricsCalculator.computeStreakSummary(
+                    activityTimestampsEpochMs = mergedTimestamps,
+                    language = language,
+                    nowEpochMs = nowMs
+                )
+                val heatmap = LearningMetricsCalculator.computeHeatmapDays(
+                    activityTimestampsEpochMs = mergedTimestamps,
+                    daysCount = 28,
+                    nowEpochMs = nowMs
+                )
+                val achievements = LearningMetricsCalculator.computeAchievements(
+                    lessons = lessons,
+                    streakSummary = streak
+                )
+                val rank = LearningMetricsCalculator.computeRank(completedCount, totalLessons)
+                val lessonTitleById = lessons.associate { it.id to it.title }
+                val growthTimeline = growthRecords
+                    .sortedByDescending { it.timestampEpochMs }
+                    .map { record ->
+                        GrowthTimelineEntry(
+                            id = record.actionId,
+                            lessonId = record.lessonId,
+                            lessonTitle = lessonTitleById[record.lessonId] ?: record.lessonId,
+                            pillar = record.pillar,
+                            note = record.note,
+                            timestampEpochMs = record.timestampEpochMs
+                        )
+                    }
+
+                ProgressUiState.Success(
                     language = language,
                     categories = categories,
                     recentHistory = history,
@@ -86,9 +166,17 @@ class ProgressViewModel(
                     isConfirmingWipe = dialog.isConfirmingWipe,
                     isWiping = dialog.isWiping,
                     actionError = dialog.actionError,
-                    wipeCompletedAtMs = dialog.wipeCompletedAtMs
-                )
-                state
+                    wipeCompletedAtMs = dialog.wipeCompletedAtMs,
+                    streakSummary = streak,
+                    achievements = achievements,
+                    learnerRank = rank,
+                    quizCompletedCount = lessons.count { it.bestQuizScore != null },
+                    decisionLabCompletedCount = lessons.count { it.isDecisionLabCompleted },
+                    heatmapDays = heatmap,
+                    experimentsCompletedCount = growthRecords.count { it.pillar == GrowthPillar.DO },
+                    thinkExercisesCompletedCount = growthRecords.count { it.pillar == GrowthPillar.THINK },
+                    growthTimelineEntries = growthTimeline
+                ) as ProgressUiState
             }
                 .onStart { emit(ProgressUiState.Loading) }
                 .catch { throwable ->
@@ -119,6 +207,7 @@ class ProgressViewModel(
             dialogState.update { it.copy(isWiping = true, actionError = null) }
             try {
                 repository.clearAllPrivateData()
+                preferencesSource.clearGrowthActions()
                 dialogState.update {
                     it.copy(
                         isConfirmingWipe = false,

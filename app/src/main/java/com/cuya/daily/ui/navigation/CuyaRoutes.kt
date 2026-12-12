@@ -2,16 +2,18 @@ package com.cuya.daily.ui.navigation
 
 import android.net.Uri
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.cuya.daily.core.ui.strings.AppStrings
 import com.cuya.daily.feature.lesson.LessonStage
@@ -56,8 +58,8 @@ enum class BottomNavTab(
     ),
     LEARN(
         route = CuyaRoutes.LEARN,
-        selectedIcon = Icons.Filled.MenuBook,
-        unselectedIcon = Icons.Outlined.MenuBook
+        selectedIcon = Icons.Filled.Explore,
+        unselectedIcon = Icons.Outlined.Explore
     ),
     CHALLENGE(
         route = CuyaRoutes.CHALLENGE,
@@ -66,8 +68,8 @@ enum class BottomNavTab(
     ),
     PROGRESS(
         route = CuyaRoutes.PROGRESS,
-        selectedIcon = Icons.Filled.TrendingUp,
-        unselectedIcon = Icons.Outlined.TrendingUp
+        selectedIcon = Icons.AutoMirrored.Filled.TrendingUp,
+        unselectedIcon = Icons.AutoMirrored.Outlined.TrendingUp
     ),
     PROFILE(
         route = CuyaRoutes.PROFILE,

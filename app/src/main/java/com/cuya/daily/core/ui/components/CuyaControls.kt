@@ -76,8 +76,8 @@ fun CuyaSearchField(
     onQueryChange: (String) -> Unit,
     placeholder: String,
     clearContentDescription: String,
-    onSearchAction: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSearchAction: () -> Unit = {}
 ) {
     OutlinedTextField(
         value = query,
@@ -184,9 +184,9 @@ fun CuyaChoiceOptionCard(
     text: String,
     selected: Boolean,
     onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
     feedbackState: OptionFeedbackState = if (selected) OptionFeedbackState.SELECTED else OptionFeedbackState.NEUTRAL,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier
+    enabled: Boolean = true
 ) {
     val containerColor = when (feedbackState) {
         OptionFeedbackState.NEUTRAL -> MaterialTheme.colorScheme.surface
@@ -274,8 +274,8 @@ fun CuyaChoiceOptionCard(
 fun CuyaPrimaryActionButton(
     text: String,
     onClick: () -> Unit,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     Button(
         onClick = onClick,
@@ -295,8 +295,8 @@ fun CuyaPrimaryActionButton(
 fun CuyaTonalActionButton(
     text: String,
     onClick: () -> Unit,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     FilledTonalButton(
         onClick = onClick,

@@ -1,7 +1,9 @@
 package com.cuya.daily.core.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
+@Immutable
 @Serializable
 data class ConceptSection(
     val heading: String,
@@ -9,6 +11,7 @@ data class ConceptSection(
     val practicalExample: String? = null
 )
 
+@Immutable
 @Serializable
 data class LearningReference(
     val title: String,
@@ -17,6 +20,7 @@ data class LearningReference(
     val url: String? = null
 )
 
+@Immutable
 @Serializable
 data class DecisionOption(
     val id: String,
@@ -27,6 +31,7 @@ data class DecisionOption(
     val cognitiveBiases: List<String>
 )
 
+@Immutable
 data class CategorySummary(
     val id: String,
     val sortOrder: Int,
@@ -38,6 +43,7 @@ data class CategorySummary(
     val completedLessons: Int
 )
 
+@Immutable
 data class LessonSummary(
     val id: String,
     val categoryId: String,
@@ -52,6 +58,7 @@ data class LessonSummary(
     val isDecisionLabCompleted: Boolean = false
 )
 
+@Immutable
 data class QuizQuestionModel(
     val id: String,
     val orderIndex: Int,
@@ -61,6 +68,7 @@ data class QuizQuestionModel(
     val explanationText: String
 )
 
+@Immutable
 data class DecisionScenarioModel(
     val id: String,
     val title: String,
@@ -69,6 +77,7 @@ data class DecisionScenarioModel(
     val options: List<DecisionOption>
 )
 
+@Immutable
 data class LessonDetailModel(
     val id: String,
     val categoryId: String,
@@ -89,6 +98,7 @@ data class LessonDetailModel(
     val reflectionNote: String?
 )
 
+@Immutable
 data class LearningHistoryItem(
     val id: Long,
     val lessonId: String,

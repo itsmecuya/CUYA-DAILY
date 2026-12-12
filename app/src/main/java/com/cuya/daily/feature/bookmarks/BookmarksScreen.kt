@@ -37,7 +37,9 @@ import com.cuya.daily.core.ui.components.CuyaErrorState
 import com.cuya.daily.core.ui.components.CuyaFilterChip
 import com.cuya.daily.core.ui.components.CuyaLessonCard
 import com.cuya.daily.core.ui.components.CuyaLoadingState
+import com.cuya.daily.core.ui.components.EmptyVisualKind
 import com.cuya.daily.core.ui.strings.LocalAppStrings
+import com.cuya.daily.core.ui.strings.LocalExperienceStrings
 import com.cuya.daily.core.ui.theme.CuyaSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +53,7 @@ fun BookmarksScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val strings = LocalAppStrings.current
+    val exp = LocalExperienceStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     val undoTitle = when (val state = uiState) {
@@ -73,6 +76,36 @@ fun BookmarksScreen(
             }
         }
     }
+
+    BookmarksScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBack = onBack,
+        onClearCategoryFilter = viewModel::clearCategoryFilter,
+        onSelectCategoryFilter = viewModel::selectCategoryFilter,
+        onRetry = viewModel::retry,
+        onOpenLesson = onOpenLesson,
+        onRemoveBookmark = viewModel::removeBookmark,
+        onExploreLessons = onExploreLessons,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BookmarksScreenContent(
+    uiState: BookmarksUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onClearCategoryFilter: () -> Unit,
+    onSelectCategoryFilter: (String) -> Unit,
+    onRetry: () -> Unit,
+    onOpenLesson: (String) -> Unit,
+    onRemoveBookmark: (com.cuya.daily.core.model.LessonSummary) -> Unit,
+    onExploreLessons: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalAppStrings.current
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -102,18 +135,22 @@ fun BookmarksScreen(
     ) { innerPadding ->
         val categories: List<CategorySummary>
         val selectedCategoryId: String?
+        val showCategoryFilterChips: Boolean
         when (val state = uiState) {
             is BookmarksUiState.Success -> {
                 categories = state.categories
                 selectedCategoryId = state.selectedCategoryId
+                showCategoryFilterChips = categories.isNotEmpty()
             }
             is BookmarksUiState.Empty -> {
                 categories = state.categories
                 selectedCategoryId = state.selectedCategoryId
+                showCategoryFilterChips = state.hasCategoryFilter && categories.isNotEmpty()
             }
             else -> {
                 categories = emptyList()
                 selectedCategoryId = null
+                showCategoryFilterChips = false
             }
         }
 
@@ -122,7 +159,7 @@ fun BookmarksScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (categories.isNotEmpty()) {
+            if (showCategoryFilterChips) {
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(
@@ -135,7 +172,7 @@ fun BookmarksScreen(
                         CuyaFilterChip(
                             selected = selectedCategoryId == null,
                             label = strings.learnAllCategories,
-                            onClick = viewModel::clearCategoryFilter
+                            onClick = onClearCategoryFilter
                         )
                     }
                     items(
@@ -145,7 +182,7 @@ fun BookmarksScreen(
                         CuyaFilterChip(
                             selected = selectedCategoryId == category.id,
                             label = category.title,
-                            onClick = { viewModel.selectCategoryFilter(category.id) }
+                            onClick = { onSelectCategoryFilter(category.id) }
                         )
                     }
                 }
@@ -172,7 +209,7 @@ fun BookmarksScreen(
                     ) {
                         CuyaErrorState(
                             message = state.message,
-                            onRetry = viewModel::retry
+                            onRetry = onRetry
                         )
                     }
                 }
@@ -195,14 +232,18 @@ fun BookmarksScreen(
                             } else {
                                 strings.emptyBookmarksSubtitle
                             },
-                            icon = Icons.Outlined.BookmarkBorder,
+                            visualKind = if (state.hasCategoryFilter) {
+                                EmptyVisualKind.SEARCH
+                            } else {
+                                EmptyVisualKind.BOOKMARKS
+                            },
                             actionLabel = if (state.hasCategoryFilter) {
                                 strings.bookmarksClearFilterAction
                             } else {
                                 strings.bookmarksExploreAction
                             },
                             onAction = if (state.hasCategoryFilter) {
-                                viewModel::clearCategoryFilter
+                                onClearCategoryFilter
                             } else {
                                 onExploreLessons
                             }
@@ -216,6 +257,13 @@ fun BookmarksScreen(
                         contentPadding = PaddingValues(CuyaSpacing.Default),
                         verticalArrangement = Arrangement.spacedBy(CuyaSpacing.Medium)
                     ) {
+                        item(key = "bookmarks_subtitle") {
+                            Text(
+                                text = exp.bookmarksSubtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         items(
                             items = state.bookmarks,
                             key = { it.id }
@@ -223,7 +271,7 @@ fun BookmarksScreen(
                             CuyaLessonCard(
                                 lesson = lesson,
                                 onOpenLesson = { onOpenLesson(lesson.id) },
-                                onToggleBookmark = { viewModel.removeBookmark(lesson) }
+                                onToggleBookmark = { onRemoveBookmark(lesson) }
                             )
                         }
                     }

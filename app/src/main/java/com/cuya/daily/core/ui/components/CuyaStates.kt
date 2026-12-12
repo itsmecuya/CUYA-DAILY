@@ -34,8 +34,8 @@ import com.cuya.daily.core.ui.theme.CuyaSpacing
 
 @Composable
 fun CuyaLoadingState(
-    message: String = LocalAppStrings.current.loadingMessage,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    message: String = LocalAppStrings.current.loadingMessage
 ) {
     Column(
         modifier = modifier
@@ -63,10 +63,11 @@ fun CuyaLoadingState(
 fun CuyaEmptyState(
     title: String,
     subtitle: String,
+    modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Outlined.Inbox,
+    visualKind: EmptyVisualKind? = null,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onAction: (() -> Unit)? = null
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -77,12 +78,16 @@ fun CuyaEmptyState(
             modifier = Modifier.padding(CuyaSpacing.ExtraLarge),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
+            if (visualKind != null) {
+                EmptyStateIllustration(kind = visualKind)
+            } else {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             Spacer(modifier = Modifier.height(CuyaSpacing.Medium))
             Text(
                 text = title,
@@ -104,7 +109,10 @@ fun CuyaEmptyState(
                     onClick = onAction,
                     modifier = Modifier.heightIn(min = CuyaSpacing.MinTouchTarget)
                 ) {
-                    Text(text = actionLabel)
+                    Text(
+                        text = actionLabel,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
@@ -113,11 +121,11 @@ fun CuyaEmptyState(
 
 @Composable
 fun CuyaErrorState(
+    modifier: Modifier = Modifier,
     title: String = LocalAppStrings.current.errorLoadTitle,
     message: String = LocalAppStrings.current.errorLoadFallback,
     retryLabel: String = LocalAppStrings.current.retryLabel,
-    onRetry: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onRetry: (() -> Unit)? = null
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -155,7 +163,10 @@ fun CuyaErrorState(
                     onClick = onRetry,
                     modifier = Modifier.heightIn(min = CuyaSpacing.MinTouchTarget)
                 ) {
-                    Text(text = retryLabel)
+                    Text(
+                        text = retryLabel,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
@@ -167,9 +178,9 @@ fun CuyaErrorState(
  */
 @Composable
 fun CuyaOfflineBanner(
+    modifier: Modifier = Modifier,
     title: String = LocalAppStrings.current.offlineBadgeTitle,
-    subtitle: String = LocalAppStrings.current.offlineBadgeSubtitle,
-    modifier: Modifier = Modifier
+    subtitle: String = LocalAppStrings.current.offlineBadgeSubtitle
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),

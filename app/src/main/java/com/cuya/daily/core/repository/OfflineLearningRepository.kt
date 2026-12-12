@@ -2,11 +2,13 @@ package com.cuya.daily.core.repository
 
 import com.cuya.daily.core.database.dao.CatalogDao
 import com.cuya.daily.core.database.dao.CategorySummaryRow
+import com.cuya.daily.core.database.dao.DailyInsightRow
 import com.cuya.daily.core.database.dao.LearningActivityDao
 import com.cuya.daily.core.database.dao.LearningHistoryRow
 import com.cuya.daily.core.database.dao.LessonSummaryRow
 import com.cuya.daily.core.model.AppLanguage
 import com.cuya.daily.core.model.CategorySummary
+import com.cuya.daily.core.model.DailyInsightModel
 import com.cuya.daily.core.model.DecisionScenarioModel
 import com.cuya.daily.core.model.LearningHistoryItem
 import com.cuya.daily.core.model.LessonDetailModel
@@ -16,6 +18,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -33,6 +36,8 @@ interface OfflineLearningRepository {
     fun observeRecentHistory(language: AppLanguage, limit: Int = 50): Flow<List<LearningHistoryItem>>
     fun observeCompletedLessonCount(): Flow<Int>
     fun observeBookmarkCount(): Flow<Int>
+    fun observeActivityTimestamps(): Flow<List<Long>> = flowOf(emptyList())
+    fun observeDailyInsights(language: AppLanguage): Flow<List<DailyInsightModel>> = flowOf(emptyList())
 
     suspend fun toggleBookmark(lessonId: String): Boolean
     suspend fun markLessonCompleted(lessonId: String, summaryLabel: String)
@@ -174,6 +179,14 @@ class RoomOfflineLearningRepository(
     override fun observeBookmarkCount(): Flow<Int> =
         activityDao.observeBookmarkCount().flowOn(ioDispatcher)
 
+    override fun observeActivityTimestamps(): Flow<List<Long>> =
+        activityDao.observeActivityTimestamps().flowOn(ioDispatcher)
+
+    override fun observeDailyInsights(language: AppLanguage): Flow<List<DailyInsightModel>> =
+        catalogDao.observeDailyInsights(language.code)
+            .map { rows -> rows.mapNotNull(DailyInsightRow::toDailyInsightOrNull) }
+            .flowOn(ioDispatcher)
+
     override suspend fun toggleBookmark(lessonId: String): Boolean = withContext(ioDispatcher) {
         activityDao.toggleBookmark(lessonId, clock())
     }
@@ -276,3 +289,18 @@ private fun LearningHistoryRow.toDomain(): LearningHistoryItem = LearningHistory
     scoreValue = scoreValue,
     createdAtEpochMs = createdAtEpochMs
 )
+
+private fun DailyInsightRow.toDailyInsightOrNull(): DailyInsightModel? {
+    val firstTakeaway = keyTakeaways.firstOrNull { it.isNotBlank() }
+        ?: conceptSections.firstOrNull()?.body
+        ?: return null
+    val tip = conceptSections.firstNotNullOfOrNull { it.practicalExample?.takeIf(String::isNotBlank) }
+    return DailyInsightModel(
+        lessonId = lessonId,
+        categoryId = categoryId,
+        categoryTitle = categoryTitle,
+        lessonTitle = lessonTitle,
+        insightText = firstTakeaway,
+        practicalTip = tip
+    )
+}

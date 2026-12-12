@@ -100,6 +100,9 @@ interface LearningActivityDao {
         limit: Int = 50
     ): Flow<List<LearningHistoryRow>>
 
+    @Query("SELECT created_at_epoch_ms FROM learning_history ORDER BY created_at_epoch_ms DESC")
+    fun observeActivityTimestamps(): Flow<List<Long>>
+
     @Query("SELECT COUNT(*) FROM user_progress WHERE is_completed = 1")
     fun observeCompletedLessonCount(): Flow<Int>
 

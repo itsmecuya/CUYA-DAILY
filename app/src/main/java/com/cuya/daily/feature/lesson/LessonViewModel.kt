@@ -2,9 +2,15 @@ package com.cuya.daily.feature.lesson
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cuya.daily.core.domain.GrowthExperienceCatalog
 import com.cuya.daily.core.model.AppLanguage
 import com.cuya.daily.core.model.DecisionOption
+import com.cuya.daily.core.model.GrowthActionRecord
+import com.cuya.daily.core.model.GrowthPillar
 import com.cuya.daily.core.model.LessonDetailModel
+import com.cuya.daily.core.model.MicroExperimentSpec
+import com.cuya.daily.core.model.ThinkExerciseSpec
+import com.cuya.daily.core.model.TopicComparisonSpec
 import com.cuya.daily.core.preferences.UserPreferences
 import com.cuya.daily.core.preferences.UserPreferencesSource
 import com.cuya.daily.core.repository.OfflineLearningRepository
@@ -51,7 +57,14 @@ sealed interface LessonUiState {
         val language: AppLanguage,
         val readerFontScale: Float,
         val selectedDecisionOption: DecisionOption?,
-        val allQuizQuestionsAnswered: Boolean
+        val allQuizQuestionsAnswered: Boolean,
+        val comparisonSpec: TopicComparisonSpec? = null,
+        val microExperiment: MicroExperimentSpec? = null,
+        val experimentCompleted: Boolean = false,
+        val experimentNote: String = "",
+        val thinkExercise: ThinkExerciseSpec? = null,
+        val thinkCompleted: Boolean = false,
+        val thinkNote: String = ""
     ) : LessonUiState {
         val answeredQuizCount: Int
             get() = detail.quizQuestions.count { q ->
@@ -133,13 +146,29 @@ class LessonViewModel(
         val allAnswered = detail.quizQuestions.isNotEmpty() &&
             detail.quizQuestions.all { q -> effectiveInteraction.selectedQuizAnswers.containsKey(q.id) }
 
+        val recordsById = prefs.parsedGrowthActions.associateBy { it.actionId }
+        val comparison = GrowthExperienceCatalog.comparisonForLesson(detail.id, prefs.language)
+        val experiment = GrowthExperienceCatalog.microExperiments(prefs.language)
+            .firstOrNull { it.lessonId == detail.id }
+        val experimentRecord = experiment?.let { recordsById[it.id] }
+        val think = GrowthExperienceCatalog.thinkExercises(prefs.language)
+            .firstOrNull { it.lessonId == detail.id }
+        val thinkRecord = think?.let { recordsById[it.id] }
+
         return LessonUiState.Success(
             detail = detail,
             interaction = effectiveInteraction,
             language = prefs.language,
             readerFontScale = prefs.readerFontScale,
             selectedDecisionOption = selectedDecision,
-            allQuizQuestionsAnswered = allAnswered
+            allQuizQuestionsAnswered = allAnswered,
+            comparisonSpec = comparison,
+            microExperiment = experiment,
+            experimentCompleted = experimentRecord != null,
+            experimentNote = experimentRecord?.note.orEmpty(),
+            thinkExercise = think,
+            thinkCompleted = thinkRecord != null,
+            thinkNote = thinkRecord?.note.orEmpty()
         )
     }
 
@@ -211,6 +240,48 @@ class LessonViewModel(
                 selectedOptionId = option.id,
                 summaryLabel = "${current.detail.title}: ${option.label}"
             )
+        }
+    }
+
+    fun toggleTopicExperiment(note: String = "") {
+        val current = uiState.value as? LessonUiState.Success ?: return
+        val experiment = current.microExperiment ?: return
+        if (current.interaction.isSavingAction) return
+        runWriteAction {
+            if (current.experimentCompleted && note.isBlank()) {
+                preferencesSource.removeGrowthAction(experiment.id)
+            } else {
+                preferencesSource.recordGrowthAction(
+                    GrowthActionRecord(
+                        actionId = experiment.id,
+                        pillar = GrowthPillar.DO,
+                        lessonId = current.detail.id,
+                        timestampEpochMs = clock(),
+                        note = note
+                    )
+                )
+            }
+        }
+    }
+
+    fun toggleTopicThinkExercise(note: String = "") {
+        val current = uiState.value as? LessonUiState.Success ?: return
+        val think = current.thinkExercise ?: return
+        if (current.interaction.isSavingAction) return
+        runWriteAction {
+            if (current.thinkCompleted && note.isBlank()) {
+                preferencesSource.removeGrowthAction(think.id)
+            } else {
+                preferencesSource.recordGrowthAction(
+                    GrowthActionRecord(
+                        actionId = think.id,
+                        pillar = GrowthPillar.THINK,
+                        lessonId = current.detail.id,
+                        timestampEpochMs = clock(),
+                        note = note
+                    )
+                )
+            }
         }
     }
 

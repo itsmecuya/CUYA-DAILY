@@ -84,6 +84,18 @@ class AppShellViewModel(
         }
     }
 
+    fun setLearnerName(name: String) {
+        viewModelScope.launch {
+            preferencesSource.setLearnerName(name)
+        }
+    }
+
+    fun setDailyGoalMinutes(minutes: Int) {
+        viewModelScope.launch {
+            preferencesSource.setDailyGoalMinutes(minutes)
+        }
+    }
+
     private fun ensureSeeded() {
         viewModelScope.launch {
             seedState.value = SeedUiState.Loading

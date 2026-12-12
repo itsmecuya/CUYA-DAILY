@@ -49,9 +49,50 @@ class FakeUserPreferencesSource(
         state.update { it.copy(aiCompanionEnabled = enabled) }
     }
 
+    override suspend fun setLearnerName(name: String) {
+        shouldThrowOnWrite?.let { throw it }
+        state.update { it.copy(learnerName = name.trim().take(28)) }
+    }
+
+    override suspend fun setDailyGoalMinutes(minutes: Int) {
+        shouldThrowOnWrite?.let { throw it }
+        val safe = if (minutes in UserPreferences.SUPPORTED_DAILY_GOALS) {
+            minutes
+        } else {
+            UserPreferences.DEFAULT_DAILY_GOAL_MINUTES
+        }
+        state.update { it.copy(dailyGoalMinutes = safe) }
+    }
+
+    override suspend fun recordGrowthAction(record: com.cuya.daily.core.model.GrowthActionRecord) {
+        shouldThrowOnWrite?.let { throw it }
+        state.update { current ->
+            val filtered = current.growthActionLogs.filterNot { it.startsWith("${record.actionId}|") }.toSet()
+            current.copy(growthActionLogs = filtered + record.serialize())
+        }
+    }
+
+    override suspend fun removeGrowthAction(actionId: String) {
+        shouldThrowOnWrite?.let { throw it }
+        state.update { current ->
+            current.copy(
+                growthActionLogs = current.growthActionLogs.filterNot { it.startsWith("$actionId|") }.toSet()
+            )
+        }
+    }
+
+    override suspend fun clearGrowthActions() {
+        shouldThrowOnWrite?.let { throw it }
+        state.update { it.copy(growthActionLogs = emptySet()) }
+    }
+
     override suspend fun resetPrivacyAndPreferences() {
         shouldThrowOnWrite?.let { throw it }
         val wasOnboarded = state.value.onboardingCompleted
-        state.value = UserPreferences(onboardingCompleted = wasOnboarded)
+        val preserved = state.value.growthActionLogs
+        state.value = UserPreferences(
+            onboardingCompleted = wasOnboarded,
+            growthActionLogs = preserved
+        )
     }
 }

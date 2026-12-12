@@ -1,7 +1,9 @@
 package com.cuya.daily.core.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
@@ -19,6 +22,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Security
@@ -34,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
@@ -43,13 +48,16 @@ import androidx.compose.ui.unit.dp
 import com.cuya.daily.core.model.CategorySummary
 import com.cuya.daily.core.model.LessonSummary
 import com.cuya.daily.core.ui.strings.LocalAppStrings
+import com.cuya.daily.core.ui.strings.LocalExperienceStrings
 import com.cuya.daily.core.ui.theme.CuyaSpacing
+import com.cuya.daily.core.ui.theme.LocalIsDarkTheme
+import com.cuya.daily.core.ui.theme.categoryVisualPalette
 
 @Composable
 fun CuyaSectionHeader(
     title: String,
-    subtitle: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtitle: String? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -85,6 +93,8 @@ fun CuyaCategoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = LocalIsDarkTheme.current
+    val palette = categoryVisualPalette(category.id, isDark)
     val progress = if (category.totalLessons > 0) {
         (category.completedLessons.toFloat() / category.totalLessons.toFloat()).coerceIn(0f, 1f)
     } else {
@@ -98,23 +108,14 @@ fun CuyaCategoryCard(
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.24f))
     ) {
         Column(modifier = Modifier.padding(CuyaSpacing.Default)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Icon(
-                        imageVector = categoryVectorIcon(category.iconKey),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier
-                            .padding(CuyaSpacing.Small)
-                            .size(22.dp)
-                    )
-                }
+                CategoryVisualEmblem(
+                    categoryId = category.id,
+                    size = 46.dp
+                )
                 Spacer(modifier = Modifier.width(CuyaSpacing.Medium))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -124,11 +125,18 @@ fun CuyaCategoryCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(
-                        text = "${category.completedLessons}/${category.totalLessons}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = palette.container
+                    ) {
+                        Text(
+                            text = "${category.completedLessons}/${category.totalLessons}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(CuyaSpacing.Small))
@@ -146,8 +154,8 @@ fun CuyaCategoryCard(
                     .fillMaxWidth()
                     .height(6.dp),
                 strokeCap = StrokeCap.Round,
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                color = palette.accent,
+                trackColor = palette.container.copy(alpha = 0.45f)
             )
         }
     }
@@ -161,6 +169,11 @@ fun CuyaLessonCard(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
+    val exp = LocalExperienceStrings.current
+    val isDark = LocalIsDarkTheme.current
+    val palette = categoryVisualPalette(lesson.categoryId, isDark)
+    val inProgress = !lesson.isCompleted && (lesson.bestQuizScore != null || lesson.isDecisionLabCompleted)
+
     val bookmarkCd = if (lesson.isBookmarked) {
         strings.removeBookmarkCd.replace("%s", lesson.title)
     } else {
@@ -174,77 +187,131 @@ fun CuyaLessonCard(
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(modifier = Modifier.padding(CuyaSpacing.Default)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = lesson.categoryTitle,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = lesson.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                IconButton(
-                    onClick = onToggleBookmark,
-                    modifier = Modifier.sizeIn(
-                        minWidth = CuyaSpacing.MinTouchTarget,
-                        minHeight = CuyaSpacing.MinTouchTarget
-                    )
-                ) {
-                    Icon(
-                        imageVector = if (lesson.isBookmarked) {
-                            Icons.Filled.Bookmark
-                        } else {
-                            Icons.Outlined.BookmarkBorder
-                        },
-                        contentDescription = bookmarkCd,
-                        tint = if (lesson.isBookmarked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                }
+        border = BorderStroke(
+            width = if (lesson.isCompleted) 1.25.dp else 1.dp,
+            color = if (lesson.isCompleted) {
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
             }
-            Spacer(modifier = Modifier.height(CuyaSpacing.ExtraSmall))
-            Text(
-                text = lesson.summaryIntro,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
+        )
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(palette.accent.copy(alpha = if (lesson.isCompleted) 0.9f else 0.65f))
             )
-            Spacer(modifier = Modifier.height(CuyaSpacing.Medium))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(CuyaSpacing.Small),
-                verticalArrangement = Arrangement.spacedBy(CuyaSpacing.ExtraSmall)
-            ) {
-                MetaBadge(
-                    icon = Icons.Outlined.Schedule,
-                    text = strings.formatMinutes(lesson.estimatedMinutes)
-                )
-                if (lesson.totalQuizQuestions > 0) {
-                    val quizText = lesson.bestQuizScore?.let { best ->
-                        strings.formatQuizScore(best, lesson.totalQuizQuestions)
-                    } ?: strings.formatQuizCount(lesson.totalQuizQuestions)
-                    MetaBadge(icon = null, text = quizText)
+            Column(modifier = Modifier.padding(CuyaSpacing.Default)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.accent)
+                            )
+                            Text(
+                                text = lesson.categoryTitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = lesson.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleBookmark,
+                        modifier = Modifier.sizeIn(
+                            minWidth = CuyaSpacing.MinTouchTarget,
+                            minHeight = CuyaSpacing.MinTouchTarget
+                        )
+                    ) {
+                        Icon(
+                            imageVector = if (lesson.isBookmarked) {
+                                Icons.Filled.Bookmark
+                            } else {
+                                Icons.Outlined.BookmarkBorder
+                            },
+                            contentDescription = bookmarkCd,
+                            tint = if (lesson.isBookmarked) {
+                                palette.accent
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
                 }
-                if (lesson.isCompleted) {
+                Spacer(modifier = Modifier.height(CuyaSpacing.ExtraSmall))
+                Text(
+                    text = lesson.summaryIntro,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(CuyaSpacing.Medium))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(CuyaSpacing.Small),
+                    verticalArrangement = Arrangement.spacedBy(CuyaSpacing.ExtraSmall)
+                ) {
                     MetaBadge(
-                        icon = Icons.Outlined.CheckCircle,
-                        text = strings.completedLabel,
-                        isSuccess = true
+                        icon = Icons.Outlined.Schedule,
+                        text = strings.formatMinutes(lesson.estimatedMinutes)
                     )
+                    if (lesson.totalQuizQuestions > 0) {
+                        val quizText = lesson.bestQuizScore?.let { best ->
+                            strings.formatQuizScore(best, lesson.totalQuizQuestions)
+                        } ?: strings.formatQuizCount(lesson.totalQuizQuestions)
+                        MetaBadge(
+                            icon = Icons.Outlined.Quiz,
+                            text = quizText,
+                            isSuccess = lesson.bestQuizScore == lesson.totalQuizQuestions
+                        )
+                    }
+                    MetaBadge(
+                        icon = null,
+                        text = exp.exploreFormatMapBadge
+                    )
+                    MetaBadge(
+                        icon = null,
+                        text = exp.exploreFormatExperimentBadge
+                    )
+                    if (lesson.isDecisionLabCompleted) {
+                        MetaBadge(
+                            icon = Icons.Outlined.Psychology,
+                            text = strings.decisionLabBadge,
+                            isSuccess = true
+                        )
+                    }
+                    if (inProgress) {
+                        MetaBadge(
+                            icon = null,
+                            text = exp.learnInProgressBadge,
+                            isAccent = true
+                        )
+                    }
+                    if (lesson.isCompleted) {
+                        MetaBadge(
+                            icon = Icons.Outlined.CheckCircle,
+                            text = strings.completedLabel,
+                            isSuccess = true
+                        )
+                    }
                 }
             }
         }
@@ -255,15 +322,23 @@ fun CuyaLessonCard(
 private fun MetaBadge(
     icon: ImageVector?,
     text: String,
-    isSuccess: Boolean = false
+    isSuccess: Boolean = false,
+    isAccent: Boolean = false
 ) {
+    val bg = when {
+        isSuccess -> MaterialTheme.colorScheme.secondaryContainer
+        isAccent -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val fg = when {
+        isSuccess -> MaterialTheme.colorScheme.onSecondaryContainer
+        isAccent -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = if (isSuccess) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        }
+        color = bg
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -274,11 +349,7 @@ private fun MetaBadge(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = if (isSuccess) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    tint = fg
                 )
                 Spacer(modifier = Modifier.width(4.dp))
             }
@@ -287,11 +358,7 @@ private fun MetaBadge(
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = if (isSuccess) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                color = fg
             )
         }
     }
