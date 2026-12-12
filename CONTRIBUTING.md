@@ -8,9 +8,9 @@ Thank you for helping improve **CUYA DAILY**.
 2. **Offline-First & Automatic Hybrid**: Every core feature must remain usable offline. Never add manual Offline/Online mode switches.
 3. **Privacy-First**: Follow least-privilege permissions. Do not log sensitive user notes, tokens, or personal identifiers. Do not commit API keys or client secrets.
 4. **Honest Capabilities**: Never add fake connected states, mock cloud sync claims, or placeholder buttons.
-5. **Bilingual Parity & Verified Catalog Integrity**: Keep all user-facing strings and catalog assets (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog`, `KnowledgeConnectionEngine`) synchronized in both **Bahasa Indonesia** and **English** with verified HTTPS references.
-6. **Adaptive, Zero-Warning & Accessible UI**: Respect Light/Dark/System themes, `contentDescription` semantics, `>= 48dp` touch targets, `BackHandler` on non-tab screens, compact/medium/expanded layouts, and zero Kotlin deprecation warnings.
-7. **Modular Dependency Direction**: Respect `ModuleDependencyPolicy` (`com.example.core.architecture`); never create circular layer dependencies or allow lower layers (`core`, `domain`, `intelligence`, `updates`) to depend on `ui`.
+5. **Bilingual Parity & Verified Catalog Integrity**: Keep all user-facing strings, catalog assets (`lessons.json`, `growth_catalog.json`, `PracticalScenariosCatalog`, `KnowledgeConnectionEngine`), and all 38 Wave 1 Expansion Labs (`com.example.expansion`) synchronized in both **Bahasa Indonesia** and **English** with verified HTTPS references.
+6. **Adaptive, Zero-Warning & Accessible UI**: Respect Light/Dark/System themes, **Calm Mode** (`accessibleCalmMode`) and **High Contrast Boost** (`highContrastBoost`), `contentDescription` semantics, `>= 48dp` touch targets, `BackHandler` on non-tab screens, compact/medium/expanded layouts, and zero Kotlin deprecation warnings.
+7. **Modular Dependency Direction & Zero-Exec Content**: Respect `ModuleDependencyPolicy` (`com.example.core.architecture`); never create circular layer dependencies or allow lower layers (`core`, `domain`, `intelligence`, `updates`, `expansion`) to depend on `ui`. Remote update manifests/packs must remain declarative JSON verified via public ECDSA P-256 keys (never embed private signing keys or executable payloads).
 
 ## Development Setup
 

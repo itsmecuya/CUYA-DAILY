@@ -118,6 +118,7 @@ fun ProgressScreen(
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
     onOpenDecisionSimulator: (String?, String?) -> Unit = { _, _ -> },
     onOpenActionHistory: (String?, String?) -> Unit = { _, _ -> },
+    onOpenExpansionLab: (com.example.expansion.ExpansionLabId) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -346,6 +347,50 @@ fun ProgressScreen(
             onOpenActionHistory = { onOpenActionHistory(null, null) },
             onOpenSimulator = { onOpenDecisionSimulator(null, null) },
         )
+
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            val isId = prefs.language == AppLanguage.ID
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = if (isId) "Lab Kecerdasan & Kalibrasi Jangka Panjang" else "Long-Term Intelligence & Calibration Studios",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.PERSONAL_LIFE_DASHBOARD) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Dasbor Hidup" else "Life Cockpit", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.SKILL_FORGE) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text("Skill Forge", maxLines = 1)
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.LONG_TERM_PERSONAL_INTELLIGENCE) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Tren Pribadi" else "Longitudinal", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.DECISION_CALIBRATION_JOURNAL) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Brier Kalibrasi" else "Calibration", maxLines = 1)
+                    }
+                }
+            }
+        }
 
         if (state.practicalInsights.isNotEmpty()) {
             PracticalGrowthInsightsCard(

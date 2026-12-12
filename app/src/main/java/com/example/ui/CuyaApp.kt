@@ -66,7 +66,10 @@ import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.ReviewSessionScreen
+import com.example.expansion.ExpansionLabId
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.expansion.ExpansionHubScreen
+import com.example.ui.screens.expansion.ExpansionLabScreen
 
 @Composable
 fun CuyaApp(
@@ -77,6 +80,11 @@ fun CuyaApp(
     val connectivity by viewModel.connectivityState.collectAsStateWithLifecycle()
     val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
     val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
+    val remoteUpdateReport by viewModel.remoteUpdateReport.collectAsStateWithLifecycle()
+    val isUpdateSyncing by viewModel.isUpdateSyncing.collectAsStateWithLifecycle()
+    val installedPackRecords by viewModel.installedPackRecords.collectAsStateWithLifecycle()
+    val activeRemoteConfigs by viewModel.activeRemoteConfigs.collectAsStateWithLifecycle()
+    val mentorResponse by viewModel.mentorResponse.collectAsStateWithLifecycle()
     var navState by rememberSaveable(stateSaver = CuyaNavState.Saver) { mutableStateOf(CuyaNavState()) }
 
     if (!state.isLoaded) {
@@ -144,6 +152,18 @@ fun CuyaApp(
 
     fun openSettings() {
         navState = navState.openSettings()
+    }
+
+    fun openExpansionHub() {
+        navState = navState.openExpansionHub()
+    }
+
+    fun openExpansionLab(labId: ExpansionLabId, focusId: String? = null) {
+        navState = navState.openExpansionLab(labId = labId, focusId = focusId)
+    }
+
+    fun goBack() {
+        navState = navState.goBack()
     }
 
     fun goBackToTab() {
@@ -300,6 +320,8 @@ fun CuyaApp(
                             onOpenReview = ::openReview,
                             onOpenKnowledgeMap = ::openKnowledgeMap,
                             onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onOpenExpansionHub = ::openExpansionHub,
+                            onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                         )
 
                         CuyaTab.LEARN -> LearnScreen(
@@ -336,6 +358,7 @@ fun CuyaApp(
                             onOpenDecisionSimulator = ::openDecisionSimulator,
                             onOpenActionHistory = ::openActionHistory,
                             onTransitionExperiment = viewModel::transitionPracticalExperiment,
+                            onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                         )
 
                         CuyaTab.PROGRESS -> ProgressScreen(
@@ -349,6 +372,7 @@ fun CuyaApp(
                             onOpenKnowledgeMap = ::openKnowledgeMap,
                             onOpenDecisionSimulator = ::openDecisionSimulator,
                             onOpenActionHistory = ::openActionHistory,
+                            onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                         )
 
                         CuyaTab.PROFILE -> ProfileScreen(
@@ -360,6 +384,8 @@ fun CuyaApp(
                             onOpenProgress = { navigateTab(CuyaTab.PROGRESS) },
                             onOpenSettings = ::openSettings,
                             onShowNotice = viewModel::showNotice,
+                            onOpenExpansionHub = ::openExpansionHub,
+                            onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                         )
                     }
 
@@ -389,6 +415,8 @@ fun CuyaApp(
                         onResetPreferences = viewModel::resetPrivacyAndPreferences,
                         onClearAllData = viewModel::clearAllPrivateData,
                         onShowNotice = viewModel::showNotice,
+                        onOpenExpansionHub = ::openExpansionHub,
+                        onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                     )
 
                     is RouteState.Lesson -> {
@@ -478,6 +506,80 @@ fun CuyaApp(
                             onOpenDecisionSimulator = ::openDecisionSimulator,
                             onOpenLesson = ::openLesson,
                             onTransitionExperiment = viewModel::transitionPracticalExperiment,
+                        )
+                    }
+
+                    RouteState.ExpansionHub -> {
+                        ExpansionHubScreen(
+                            state = state,
+                            registry = viewModel.expansionRegistry,
+                            remoteConfigs = activeRemoteConfigs,
+                            connectivity = connectivity,
+                            onBack = ::goBackToTab,
+                            onOpenLab = { labId -> openExpansionLab(labId) },
+                        )
+                    }
+
+                    is RouteState.ExpansionLab -> {
+                        ExpansionLabScreen(
+                            labId = current.labId,
+                            state = state,
+                            viewModelCatalog = viewModel.catalog,
+                            openKnowledgeRepository = viewModel.openKnowledge,
+                            connectivity = connectivity,
+                            registry = viewModel.expansionRegistry,
+                            perfMonitor = viewModel.perfMonitor,
+                            oauthBoundarySpec = viewModel.oauthBoundarySpec,
+                            mentorResponse = mentorResponse,
+                            remoteUpdateReport = remoteUpdateReport,
+                            isUpdateSyncing = isUpdateSyncing,
+                            installedPacks = installedPackRecords,
+                            activeConfigs = activeRemoteConfigs,
+                            onBack = ::goBack,
+                            onOpenLab = { labId -> openExpansionLab(labId) },
+                            onOpenLesson = ::openLesson,
+                            onOpenKnowledgeMap = ::openKnowledgeMap,
+                            onOpenSettings = ::openSettings,
+                            onAskMentor = viewModel::askPersonalMentor,
+                            onStepSimulation = viewModel::startOrStepSimulation,
+                            onResetSimulation = viewModel::resetSimulation,
+                            onSaveSimulationReflection = viewModel::saveSimulationReflection,
+                            onSetSkillSelfRating = viewModel::setSkillSelfRating,
+                            onCreateProject = { goal, dom, ms, tasks ->
+                                viewModel.createProject(goal, dom, ms, tasks)
+                            },
+                            onUpdateProjectTaskStatus = viewModel::updateProjectTaskStatus,
+                            onDeleteProject = viewModel::deleteProject,
+                            onSaveVaultNote = { title, body, dom, tags, caseId ->
+                                viewModel.saveVaultNote(
+                                    title = title,
+                                    body = body,
+                                    domainId = dom,
+                                    tags = tags,
+                                    linkedCaseId = caseId,
+                                )
+                            },
+                            onDeleteVaultNote = viewModel::deleteVaultNote,
+                            onAddCalibrationEntry = viewModel::addCalibrationEntry,
+                            onResolveCalibrationEntry = viewModel::resolveCalibrationEntry,
+                            onCreateGroupSession = viewModel::createGroupSession,
+                            onAddGroupNote = viewModel::addGroupParticipantNote,
+                            onSaveCreatorDraft = viewModel::saveCreatorDraft,
+                            onDeleteCreatorDraft = viewModel::deleteCreatorDraft,
+                            onRecordBenchmark = viewModel::recordIntelligenceBenchmarkSnapshot,
+                            onConfirmProposalToProject = viewModel::convertProposalToProject,
+                            onSetCalmMode = viewModel::setAccessibleCalmMode,
+                            onSetHighContrast = viewModel::setHighContrastBoost,
+                            onSetGuidedFocus = viewModel::setReadingGuidedFocus,
+                            onSetFontScale = viewModel::setReaderFontScale,
+                            onSetConsentScope = viewModel::setConsentScope,
+                            onToggleModuleEnabled = viewModel::toggleModuleEnabled,
+                            onSetEndpointUrl = viewModel::setUpdateEndpointUrl,
+                            onSetAllowMetered = viewModel::setAllowMeteredUpdates,
+                            onSetFrequencyMode = viewModel::setUpdateFrequencyMode,
+                            onSyncUpdates = { viewModel.syncAdaptiveUpdates(userTriggeredManually = true) },
+                            onRollbackPack = viewModel::rollbackAdaptivePack,
+                            onShowNotice = viewModel::showNotice,
                         )
                     }
                         }

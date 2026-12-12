@@ -1,13 +1,43 @@
-# CUYA DAILY — Continuation Checkpoint (v1.1.0-foundations)
+# CUYA DAILY — Continuation Checkpoint (`v1.2.1`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.1.0-foundations`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.2.1`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
-- **Status Expansion Foundations 1–10 (`v1.1.0-foundations`)**: **PASS (`133/133` JVM unit tests PASS across `18` suites | Debug Compile `compile_applet` PASS | `0` Kotlin warnings | `assembleRelease` & live device QA: NOT RUN)**
+- **Status Expansion Foundations 1–10 (`v1.1.0-foundations`)**: **PASS (`133/133` JVM unit tests PASS across `18` suites)**
+- **Status Expansion Wave 1 (`v1.2.0-wave1`)**: **PASS (`146/146` JVM unit tests PASS across `19` suites)**
+- **Status Independent Audit & Hardening (`v1.2.1`)**: **PASS (`153/153` JVM unit tests PASS across `19` suites | Debug Compile `compile_applet` PASS | `0` Kotlin warnings | `assembleRelease`, live device & CDN QA: NOT RUN)**
 
-## Ringkasan Pembaruan Terbaru — Expansion Foundations 1–10 (`v1.1.0-foundations`)
+## Ringkasan Pembaruan Terbaru — Independent Audit & Hardening (`v1.2.1`)
+- **Remote Update & Network Hardening (`DomainContracts.kt`, `AdaptiveUpdateEngine.kt`, `OpenKnowledgeRepository.kt`, `GoogleEcosystemHelpers.kt`, `CuyaViewModel.kt`)**:
+  - Mengubah inisialisasi produksi `AdaptiveUpdateCoordinator` ke mode fail-closed (`ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`) dengan validasi eksplisit `TrustedKeyRing` tidak boleh kosong.
+  - Menambahkan `isValidSafeHttpsUrl()` untuk memblokir URL `http://`, `userInfo`, `localhost`/`.local`/`.internal`/single-label host, IPv6 literal, serta rentang IPv4 privat/loopback/link-local/CGNAT pada endpoint update, redirect transport (maks 3 hop + cek ekstensi eksekusi), pencarian Open Knowledge (redirect manual maks 2 hop), dan sanitasi cadangan JSON.
+  - Memverifikasi skema + identitas `(packId, version)` `PublishedAdaptivePackBundle` sebelum instalasi atomik, membersihkan `.part` korup saat commit gagal, menambahkan verifikasi `previousSha256Hex` saat `rollbackPack()`, serta memastikan kegagalan download/checksum dilaporkan sebagai `AdaptiveUpdateStatus.ERROR`.
+  - Sinkronisasi dua arah antara `onlineExplorerEnabled` dengan `ConsentScope.OPEN_KNOWLEDGE_NETWORK`.
+- **Hardening Studio, Aksesibilitas & UI (`Theme.kt`, `LessonDetailScreen.kt`, `Expansion*.kt`)**:
+  - Menghubungkan `accessibleCalmMode` & `highContrastBoost` ke `CuyaExtraColors` (`surfaceTinted`, `outlineSubtle`) serta `readingGuidedFocus` ke tahap `LEARN` di `LessonDetailScreen.kt`.
+  - Menegakkan jeda modul (`disabledModuleIds`) di `ExpansionLabScreen` dengan tombol `Resume Module`, memisahkan diagnostik kalibrasi Lab `#30` pada `SkillForgeLab`, menambah aksi buka hambatan (`BLOCKED -> TODO`) di `#14 ProjectExecutionStudio`, melokalisasi catatan Vault di `#06`/`#16`, memperbaiki state per-entri/pemilih domain di `#38`/`#29`, dan melengkapi serialisasi `LessonRecord` penuh pada `#32 CreatorStudio`.
+- **Verifikasi `v1.2.1`**:
+  - `compile_applet` (Debug compile termasuk Compose `@Preview` & seluruh 38 lab UI): **PASS** (`0` peringatan Kotlin).
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`153/153` di `19` suite, `0` failed, `0` skipped)** — menambah 7 uji adversarial/terarah pada `AdaptiveUpdateEngineTest` (`10`), `ExpansionWave1DomainTest` (`10`), dan `HybridEcosystemTest` (`18`).
+  - **Belum dijalankan (Jujur)**: `./gradlew :app:assembleRelease`, uji perangkat fisik/emulator ADB (tidak tersedia di container), profil RAM 3 GB, serta hosting manifest CDN HTTPS aktif (`UpdateEndpointConfig` tetap non-aktif dan `TrustedKeyRing` kosong secara default). Catatan teknis tambahan: `PublishedAdaptivePackBundle` tervalidasi dan tersimpan di `LocalPackStore`, sementara penggabungan runtime ke katalog `CuyaCatalogRepository` masih ditunda ke rilis lanjutan.
+
+## Ringkasan Pembaruan Sebelumnya — Expansion Wave 1 (`v1.2.0-wave1`)
+- **Phase A — Signed Remote Updates (`AdaptiveUpdateEngine.kt`, `REMOTE_UPDATE_AND_PUBLISHING.md`)**:
+  - `HttpsRemoteManifestTransport`: HTTPS-only, batas redirect `3`, timeout `8s`/`10s`, batas `1 MB` manifest / `5 MB` pack / `25 MB` kuota, dukungan HTTP `Range` untuk resume `.part`, serta retry sementara yang aman terhadap `CancellationException`.
+  - `ManifestSignatureVerifier` (`ECDSA_P256_SHA256` / `SHA256withECDSA`) & `TrustedKeyRing` (hanya kunci publik X.509 DER Base64 dengan dukungan rotasi kunci & `revoked`; nol private key di APK).
+  - `LocalPackStore`: persistensi `lastVerifiedManifestVersion` anti-rollback, staging `.tmp` atomik, pemulihan `previousVersion` (`rollbackPack`), serta penolakan keras payload eksekusi (`.dex`, `.apk`, `.so`, `.jar`, `.sh`, `.js`, `.exe`, `.bat`, `.cmd`, `.ps1`, `.vbs`). Default tetap Rp0 jujur (`UpdateEndpointConfig.isConfigured = false` -> `ENDPOINT_NOT_CONFIGURED`).
+- **Phases B–F — 38 Connected Expansion Studios & Engines (`com.example.expansion.*`, `com.example.ui.screens.expansion.*`)**:
+  - **Katalog & Model Wave 1 (`ExpansionModels.kt`, `ExpansionCatalog.kt`, `ExpansionContentLibrary.kt`, `ModuleArchitecture.kt`)**: Seluruh 38 kapabilitas (#1–#32 fitur produk, #33–#37 Cross-Module Intelligence, #38 Decision Calibration Journal) terdaftar di `ExpansionModuleRegistry`, dwibahasa ID/EN, dan terhubung dari `HomeScreen`, `ChallengeScreen`, `ProgressScreen`, `ProfileScreen`, serta `SettingsScreen` via `RouteState.ExpansionHub` & `RouteState.ExpansionLab` (Bundle-safe `Saver` + `BackHandler`).
+  - **Mesin Domain Baru (`DecisionCalibrationEngine.kt`, `CrossModuleIntelligenceEngine.kt`)**: Brier score presisi, kalibrasi kepercayaan `1%..99%`, bias index, deteksi sampel `<5`, serta orkestrasi Learning->Decision, Evidence->Action, Longitudinal Synthesis (`>=5` bukti), dan Knowledge->Project.
+  - **Tema, Persistensi & Sinkronisasi (`Theme.kt`, `MainActivity.kt`, `CuyaViewModel.kt`, `LearningModels.kt`, `GoogleEcosystemHelpers.kt`, `AdaptiveRuntimeInfrastructure.kt`)**: Dukungan langsung `accessibleCalmMode` & `highContrastBoost`, ekstensi kompatibel mundur `schemaVersion = 1` pada DataStore & SAF JSON backup (`sanitizeBackupEnvelope()`), dan merge `ConflictResolutionEngine.mergeStoredActivity` untuk seluruh data Wave 1.
+- **Phase G — Verifikasi Final `v1.2.0-wave1`**:
+  - `compile_applet` (Debug compile termasuk Compose `@Preview` & seluruh 38 lab UI): **PASS** (`0` peringatan Kotlin).
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`146/146` di `19` suite)** — 18 suite sebelumnya tetap hijau penuh, dengan ekspansi pada `AdaptiveUpdateEngineTest` (`6`), `CuyaNavigationPersistenceTest` (`10`), `HybridEcosystemTest` (`17`), dan suite baru `ExpansionWave1DomainTest` (`8`).
+  - **Belum dijalankan (Jujur)**: `./gradlew :app:assembleRelease`, uji perangkat fisik/emulator ADB (tidak tersedia di environment build cloud), serta hosting manifest CDN HTTPS aktif (`UpdateEndpointConfig` tetap non-aktif secara default di Rp0).
+
+## Ringkasan Pembaruan Sebelumnya — Expansion Foundations 1–10 (`v1.1.0-foundations`)
 - **Arsitektur & Modul (`EXPANSION_FOUNDATIONS_ARCHITECTURE.md`)**:
   - **F1 (`com.example.core.architecture.ModuleArchitecture`)**: Menegakkan graf dependensi asiklik antar-lapisan dan `ExpansionModuleRegistry`.
   - **F2 (`com.example.intelligence.*`)**: `CuyaIntelligenceProvider`, `IntelligenceRouter`, `IntelligenceContextAssembler`, katalog provider jujur (lokal deterministik siap pakai; Gemini/external ditandai `REQUIRES_SEPARATE_AUTHORIZATION`; `on_device_slm` ditandai `UNSUPPORTED_IN_BUILD`), serta `LocalRuleBasedIntelligenceProvider` (`isGenerativeAi = false`).
@@ -110,15 +140,16 @@
 - **Checklist Pengujian Manual**: Tersedia di `project-docs/FIELD_QA_CHECKLIST.md`.
 
 ## Catatan Terbuka Sebelum Rilis Publik
-1. Lakukan uji perangkat fisik menggunakan `project-docs/FIELD_QA_CHECKLIST.md` untuk alur lengkap `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW -> APPLY AGAIN`, rotasi layar & tablet split-screen (`>= 600dp` / `>= 720dp`), pencarian Open Knowledge online & airplane mode, serta uji restore SAF (`v1` lama + data lengkap + file >5 MB).
+1. Lakukan uji perangkat fisik menggunakan `project-docs/FIELD_QA_CHECKLIST.md` untuk alur lengkap `DISCOVER -> THINK -> DECIDE -> DO -> GROW -> REVIEW -> APPLY AGAIN` serta seluruh **38 Expansion Studios** (9-Domain Simulator, Decision Calibration Journal, Expert Council, Knowledge Vault, Calm/High-Contrast mode), rotasi layar & tablet split-screen (`>= 600dp` / `>= 720dp`), pencarian Open Knowledge online & airplane mode, serta uji restore SAF (`v1` lama + Wave 1 penuh + file >5 MB).
 2. Lakukan verifikasi klik langsung di perangkat nyata pada seluruh tautan referensi (`35` publik + `3` DOI berbayar pada `td_02`, `lp_01`, `lp_02`), dan pertimbangkan pengganti open-access bagi 3 DOI berbayar bila diperlukan.
-3. Bangun APK Release (`./gradlew :app:assembleRelease`) di mesin lokal saat siap melakukan uji perangkat fisik Android 7.0+ (`minSdk 24`).
-4. Ganti penandatanganan rilis dari `debugConfig` ke production release keystore milik proyek sebelum distribusi ke Google Play Store (serta audit opsional R8/ProGuard `isMinifyEnabled`).
-5. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
+3. Siapkan static HTTPS host Rp0 (GitHub Pages/Releases atau Cloudflare Pages) serta pasang public X.509 key pada `TrustedKeyRing` + URL manifest pada `UpdateEndpointConfig` apabila ingin mengaktifkan sinkronisasi paket JSON bertanda tangan ECDSA P-256 tanpa pembaruan APK.
+4. Bangun APK Release (`./gradlew :app:assembleRelease`) di mesin lokal saat siap melakukan uji perangkat fisik Android 7.0+ (`minSdk 24`).
+5. Ganti penandatanganan rilis dari `debugConfig` ke production release keystore milik proyek sebelum distribusi ke Google Play Store (serta audit opsional R8/ProGuard `isMinifyEnabled`).
+6. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
 
 ## Panduan Lanjutan Workspace Berikutnya
-- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, dan `project-docs/EXPANSION_FOUNDATIONS_ARCHITECTURE.md` sebagai rujukan resmi.
-- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini `133/133` di `18` suite) sebelum memulai gelombang fitur baru.
-- **Gelombang Implementasi Berikutnya yang Direkomendasikan**: 1) Siapkan host manifest HTTPS statis gratis (mis. GitHub Pages/Releases) untuk `UpdateEndpointConfig`; 2) Sambungkan layar UI baru untuk `GeneralizedSimulationEngine`, `SkillAssessmentEvaluator`, dan `ProjectActionEngine` melalui `ExpansionModuleRegistry`; 3) Jika menginginkan akun Google OAuth nyata, tambahkan konfigurasi OAuth client resmi di GCP + `CredentialManager` & Android Keystore `SecureTokenVault` tanpa mengasumsikan akses Gemini API gratis otomatis.
+- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md`, dan `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md` sebagai rujukan resmi.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`146/146` di `19` suite**) sebelum memulai gelombang fitur berikutnya.
+- **Gelombang Implementasi Berikutnya yang Direkomendasikan (Opsional Pasca-Wave 1)**: 1) Deploy host manifest statis Rp0 (GitHub Pages/Releases atau Cloudflare Pages) bertanda tangan ECDSA P-256 (`private key` disimpan aman di CI/owner, bukan di APK); 2) Apabila menginginkan akun Google OAuth nyata atau sinkronisasi antar-perangkat, tambahkan konfigurasi OAuth client resmi di GCP + `CredentialManager` & Android Keystore `SecureTokenVault` secara eksplisit tanpa mengasumsikan akses Gemini API gratis otomatis.
 - **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, kompatibilitas `schemaVersion = 1`, serta `LICENSE` (`LICENSE SELECTION PENDING`).
 

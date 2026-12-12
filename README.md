@@ -36,8 +36,13 @@
   - **Google Maps**: `geo:0,0?q=...` URI discovery for libraries and science museums (no Maps SDK or location permission).
   - *Note*: Direct Google OAuth API sync is **not active** and clearly labeled in the UI.
 - **Adaptive & Off-Main-Thread Performance**: Catalog preloading (`Dispatchers.IO`) and reactive graph/retention computations (`Dispatchers.Default`); bottom `NavigationBar` on compact phones (`< 600dp`), side `NavigationRail` with centered `880dp` max-width container and two-pane responsive Knowledge Map & Decision Simulator on tablets/large screens; `>=48dp` interactive targets.
-- **Expansion Foundations (`v1.1.0-foundations`)**: Shared acyclic architecture boundaries (`ModuleDependencyPolicy`, `ExpansionModuleRegistry`), versioned contracts (`DomainContracts`, `EvidenceRecord`), provider-agnostic intelligence core (`IntelligenceRouter` with local deterministic fallback), privacy/consent & OAuth boundary specs (`ConsentLedger`, `GoogleOAuthBoundarySpec`, `SecureTokenVault`), resumable/rollback adaptive pack engine (`AdaptiveUpdateCoordinator` — endpoint honestly unconfigured at Rp0), generalized simulation (`GeneralizedSimulationEngine`), anti-inflation skill framework (`SkillAssessmentEvaluator`), acyclic project/action engine (`ProjectActionEngine`), and conflict/budget runtime reliability (`AdaptiveRuntimeInfrastructure`). See `project-docs/EXPANSION_FOUNDATIONS_ARCHITECTURE.md`.
-- **Themes & Typography**: Light, Dark, and System themes; bundled Outfit, Plus Jakarta Sans, and Lora fonts; optimized image assets for 3 GB RAM devices.
+- **Expansion Wave 1 — 38 Connected Growth & Intelligence Studios (`v1.2.0-wave1`)**: Built directly on the `v1.1.0-foundations` acyclic core (`ModuleDependencyPolicy`, `ExpansionModuleRegistry`, `IntelligenceRouter`, `ConsentLedger`, `AdaptiveUpdateCoordinator`, `GeneralizedSimulationEngine`, `SkillAssessmentEvaluator`, `ProjectActionEngine`, `ConflictResolutionEngine`). Accessible via **Home**, **Challenge**, **Progress**, **Profile**, and **Settings**:
+  - **9-Domain Life Simulator**: Interactive sliders & deterministic variable deltas across Financial, Business, Career, Negotiation, Conflict Resolution, Crisis Education, Scientific Experiment, Systems Thinking, and Strategic Foresight.
+  - **Decision Calibration Journal (#38)**: Log time-bounded predictions (`1%..99%`), resolve real outcomes, and inspect exact Brier scores, confidence calibration buckets, bias index, and honest sample-size checks (`<5` samples flagged clearly).
+  - **Expert Council (non-impersonating mental models), Debate Arena, Decision Matrix, Financial/BNPL Lab & Research Hub**.
+  - **Anti-Inflation Skill Forge & Cycle-Safe Project Execution Engine**, **Personal Knowledge Vault**, **Life Playbook Builder**, **Creative & Creator Pack Studios**, **Longitudinal Personal Intelligence (`>=5` evidence guard)**, and **Trust & AI Governance**.
+  - **ECDSA P-256 Signed Zero-APK Update Engine (`AdaptiveUpdateCoordinator`)**: Real bounded HTTPS transport (`8s`/`10s` timeouts, `.part` HTTP Range resume, SSRF/private-IP/redirect host checks), fail-closed canonical manifest signature verification (`ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE` with `TrustedKeyRing` key rotation/revocation and zero private keys in APK), `lastVerifiedManifestVersion` rollback protection, `previousSha256Hex` + `previousVersion` recovery, executable payload blocking (`.dex`/`.apk`/`.so`/`.jar`/`.js`), and Rp0 GitHub/Cloudflare static-hosting readiness (defaulting honestly to `ENDPOINT_NOT_CONFIGURED`; production remote CDN updates are not yet active without an owner-hosted endpoint and trusted public key). See `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md` and `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`.
+- **Themes, Accessibility & Typography**: Light, Dark, and System themes, plus **Calm Mode** (`accessibleCalmMode`), **High Contrast Boost** (`highContrastBoost`), **Guided Reading Focus** (`readingGuidedFocus`), dynamic reader typography scale, bundled Outfit, Plus Jakarta Sans, and Lora fonts, and 3 GB RAM asset discipline.
 
 ## Build & Test
 
@@ -46,9 +51,9 @@
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ```
 
-### Current Verification Status (`v1.1.0-foundations`)
+### Current Verification Status (`v1.2.1`)
 - Debug compile & Compose Previews (`compile_applet`): **PASS** (0 Kotlin compiler warnings)
-- JVM unit tests (`133/133` across `18` suites): **PASS**
+- JVM unit tests (`153/153` across `19` suites): **PASS**
 - Release APK build (`assembleRelease`): **NOT RUN** in current verification cycle (see `project-docs/CONTINUATION_CHECKPOINT.md`)
 - Physical device / live HTTP / multi-viewport visual render QA: **NOT RUN** (no emulator/ADB in cloud build environment)
 
@@ -56,6 +61,6 @@
 
 Only two normal install-time permissions are declared (no runtime popups):
 - `android.permission.ACCESS_NETWORK_STATE` — automatic offline/online connectivity detection.
-- `android.permission.INTERNET` — explicit HTTPS queries to public open knowledge APIs (Wikipedia, Open Library, OpenAlex) with local offline caching and zero personal data sent.
+- `android.permission.INTERNET` — explicit HTTPS queries to public open knowledge APIs (Wikipedia, Open Library, OpenAlex) and optional user-configured signed static manifest updates, with zero personal data transmitted.
 
 There are no location, storage, camera, microphone, contacts, or calendar-read permissions.

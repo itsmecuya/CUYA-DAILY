@@ -69,6 +69,9 @@ import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
 import com.example.ui.theme.categoryVisualPalette
 
+import com.example.expansion.ExpansionLabId
+import com.example.model.AppLanguage
+
 @Composable
 fun ProfileScreen(
     state: CuyaUiState,
@@ -79,6 +82,8 @@ fun ProfileScreen(
     onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
     onShowNotice: (String) -> Unit,
+    onOpenExpansionHub: () -> Unit = {},
+    onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -287,7 +292,29 @@ fun ProfileScreen(
 
         // Quick Actions
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val isId = prefs.language == AppLanguage.ID
             CuyaSectionHeader(title = strings.profileQuickActionsTitle)
+            QuickLinkCard(
+                Icons.Outlined.Lightbulb,
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.primary,
+                if (isId) "Studio & Lab Ekspansi CUYA (38 Lab)" else "CUYA Expansion Studios (38 Labs)",
+                onOpenExpansionHub,
+            )
+            QuickLinkCard(
+                Icons.Outlined.Science,
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.secondary,
+                if (isId) "Vault Pengetahuan Pribadi" else "Personal Knowledge Vault",
+                { onOpenExpansionLab(ExpansionLabId.PERSONAL_KNOWLEDGE_VAULT) },
+            )
+            QuickLinkCard(
+                Icons.Outlined.Shield,
+                MaterialTheme.colorScheme.tertiaryContainer,
+                MaterialTheme.colorScheme.tertiary,
+                if (isId) "Aksesibilitas & Mode Tenang" else "Accessibility & Calm Mode",
+                { onOpenExpansionLab(ExpansionLabId.ACCESSIBILITY_INCLUSIVE_LEARNING) },
+            )
             QuickLinkCard(Icons.Outlined.BookmarkBorder, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, strings.profileOpenBookmarks, onOpenBookmarks)
             QuickLinkCard(Icons.AutoMirrored.Outlined.TrendingUp, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, strings.profileOpenProgress, onOpenProgress)
             QuickLinkCard(Icons.Outlined.Settings, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary, strings.profileOpenSettings, onOpenSettings)

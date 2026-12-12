@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import com.example.expansion.ExpansionLabId
 import com.example.model.ChallengeFocus
 import com.example.model.LessonStage
 
@@ -31,6 +32,11 @@ sealed interface RouteState {
         val domainId: String? = null,
         val topicId: String? = null,
     ) : RouteState
+    data object ExpansionHub : RouteState
+    data class ExpansionLab(
+        val labId: ExpansionLabId,
+        val focusId: String? = null,
+    ) : RouteState
 }
 
 data class CuyaNavState(
@@ -38,10 +44,12 @@ data class CuyaNavState(
     val returnTab: CuyaTab = CuyaTab.HOME,
     val learnCategoryId: String? = null,
     val challengeFocus: ChallengeFocus = ChallengeFocus.ALL,
+    val returnToHub: Boolean = false,
 ) {
     fun navigateTab(tab: CuyaTab): CuyaNavState = copy(
         route = RouteState.Tab(tab),
         returnTab = tab,
+        returnToHub = false,
     )
 
     fun openLesson(
@@ -52,6 +60,7 @@ data class CuyaNavState(
         return copy(
             route = RouteState.Lesson(lessonId = lessonId, initialStage = initialStage),
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
     }
 
@@ -60,6 +69,7 @@ data class CuyaNavState(
         return copy(
             route = RouteState.Review(lessonId = lessonId),
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
     }
 
@@ -74,6 +84,7 @@ data class CuyaNavState(
                 domainFilter = domainFilter?.takeIf { it.isNotBlank() },
             ),
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
     }
 
@@ -88,6 +99,7 @@ data class CuyaNavState(
                 focusLessonId = focusLessonId?.takeIf { it.isNotBlank() },
             ),
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
     }
 
@@ -102,6 +114,32 @@ data class CuyaNavState(
                 topicId = topicId?.takeIf { it.isNotBlank() },
             ),
             returnTab = nextReturnTab,
+            returnToHub = false,
+        )
+    }
+
+    fun openExpansionHub(): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.ExpansionHub,
+            returnTab = nextReturnTab,
+            returnToHub = false,
+        )
+    }
+
+    fun openExpansionLab(
+        labId: ExpansionLabId,
+        focusId: String? = null,
+        fromHub: Boolean = (route is RouteState.ExpansionHub),
+    ): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.ExpansionLab(
+                labId = labId,
+                focusId = focusId?.takeIf { it.isNotBlank() },
+            ),
+            returnTab = nextReturnTab,
+            returnToHub = fromHub,
         )
     }
 
@@ -109,6 +147,7 @@ data class CuyaNavState(
         route = RouteState.Tab(CuyaTab.LEARN),
         returnTab = CuyaTab.LEARN,
         learnCategoryId = categoryId,
+        returnToHub = false,
     )
 
     fun selectLearnCategory(categoryId: String?): CuyaNavState = copy(
@@ -119,6 +158,7 @@ data class CuyaNavState(
         route = RouteState.Tab(CuyaTab.CHALLENGE),
         returnTab = CuyaTab.CHALLENGE,
         challengeFocus = focus,
+        returnToHub = false,
     )
 
     fun selectChallengeFocus(focus: ChallengeFocus): CuyaNavState = copy(
@@ -130,6 +170,7 @@ data class CuyaNavState(
         return copy(
             route = RouteState.Bookmarks,
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
     }
 
@@ -138,11 +179,19 @@ data class CuyaNavState(
         return copy(
             route = RouteState.Settings,
             returnTab = nextReturnTab,
+            returnToHub = false,
         )
+    }
+
+    fun goBack(): CuyaNavState = if (route is RouteState.ExpansionLab && returnToHub) {
+        copy(route = RouteState.ExpansionHub, returnToHub = false)
+    } else {
+        copy(route = RouteState.Tab(returnTab), returnToHub = false)
     }
 
     fun goBackToTab(): CuyaNavState = copy(
         route = RouteState.Tab(returnTab),
+        returnToHub = false,
     )
 
     companion object {
@@ -154,6 +203,8 @@ data class CuyaNavState(
         private const val ROUTE_KNOWLEDGE_MAP = "knowledge_map"
         private const val ROUTE_DECISION_SIM = "decision_sim"
         private const val ROUTE_ACTION_HISTORY = "action_history"
+        private const val ROUTE_EXPANSION_HUB = "expansion_hub"
+        private const val ROUTE_EXPANSION_LAB = "expansion_lab"
 
         val Saver: Saver<CuyaNavState, Any> = listSaver(
             save = { state ->
@@ -178,6 +229,12 @@ data class CuyaNavState(
                         r.domainId.orEmpty(),
                         r.topicId.orEmpty(),
                     )
+                    RouteState.ExpansionHub -> listOf(ROUTE_EXPANSION_HUB, "", "")
+                    is RouteState.ExpansionLab -> listOf(
+                        ROUTE_EXPANSION_LAB,
+                        r.labId.name,
+                        r.focusId.orEmpty(),
+                    )
                 }
                 listOf(
                     encodedRoute[0],
@@ -186,6 +243,7 @@ data class CuyaNavState(
                     state.returnTab.name,
                     state.learnCategoryId.orEmpty(),
                     state.challengeFocus.name,
+                    if (state.returnToHub) "1" else "0",
                 )
             },
             restore = { saved ->
@@ -196,6 +254,7 @@ data class CuyaNavState(
                 val returnTab = CuyaTab.entries.find { it.name == saved[3] } ?: CuyaTab.HOME
                 val learnCategoryId = saved[4].ifEmpty { null }
                 val challengeFocus = ChallengeFocus.entries.find { it.name == saved[5] } ?: ChallengeFocus.ALL
+                val returnToHub = saved.getOrNull(6) == "1"
 
                 val restoredRoute: RouteState = when (kind) {
                     ROUTE_TAB -> {
@@ -237,6 +296,15 @@ data class CuyaNavState(
                             topicId = arg2.ifBlank { null },
                         )
                     }
+                    ROUTE_EXPANSION_HUB -> RouteState.ExpansionHub
+                    ROUTE_EXPANSION_LAB -> {
+                        val lab = ExpansionLabId.entries.find { it.name == arg1 }
+                        if (lab != null) {
+                            RouteState.ExpansionLab(labId = lab, focusId = arg2.ifBlank { null })
+                        } else {
+                            RouteState.ExpansionHub
+                        }
+                    }
                     else -> RouteState.Tab(CuyaTab.HOME)
                 }
 
@@ -245,6 +313,7 @@ data class CuyaNavState(
                     returnTab = returnTab,
                     learnCategoryId = learnCategoryId,
                     challengeFocus = challengeFocus,
+                    returnToHub = returnToHub,
                 )
             },
         )

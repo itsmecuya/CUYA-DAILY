@@ -9,11 +9,36 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.util.Base64
 
 class AdaptiveUpdateEngineTest {
 
     @get:Rule
     val tempFolder = TemporaryFolder()
+
+    private fun generateTestEcKeyPair(): java.security.KeyPair {
+        val kpg = KeyPairGenerator.getInstance("EC")
+        kpg.initialize(ECGenParameterSpec("secp256r1"))
+        return kpg.generateKeyPair()
+    }
+
+    private fun signManifest(manifest: AdaptiveManifest, keyId: String, privateKey: java.security.PrivateKey): AdaptiveManifest {
+        val signer = Signature.getInstance("SHA256withECDSA").apply {
+            initSign(privateKey)
+            update(canonicalManifestSigningPayload(manifest))
+        }
+        val sigBase64 = Base64.getEncoder().encodeToString(signer.sign())
+        return manifest.copy(
+            signature = ManifestSignatureEnvelope(
+                keyId = keyId,
+                algorithm = SignatureAlgorithm.ECDSA_P256_SHA256,
+                signatureBase64 = sigBase64,
+            ),
+        )
+    }
 
     @Test
     fun updateBoundary_distinguishesDataConfigAndApkRequiredChanges() {
@@ -50,6 +75,82 @@ class AdaptiveUpdateEngineTest {
     }
 
     @Test
+    fun signatureVerifier_verifiesValidSignatureRejectsTamperingAndSupportsKeyRotation() {
+        val keyPair1 = generateTestEcKeyPair()
+        val keyPair2 = generateTestEcKeyPair()
+        val pub1Base64 = Base64.getEncoder().encodeToString(keyPair1.public.encoded)
+        val pub2Base64 = Base64.getEncoder().encodeToString(keyPair2.public.encoded)
+
+        val ring = TrustedKeyRing(
+            listOf(
+                TrustedPublisherKey(keyId = "cuya_pub_2026_01", publicKeyBase64 = pub1Base64, revoked = false),
+                TrustedPublisherKey(keyId = "cuya_pub_2026_02", publicKeyBase64 = pub2Base64, revoked = false),
+                TrustedPublisherKey(keyId = "cuya_pub_old", publicKeyBase64 = pub1Base64, revoked = true),
+            ),
+        )
+
+        val manifest = AdaptiveManifest(
+            manifestVersion = 3,
+            generatedAtIso = "2026-12-12T00:00:00Z",
+        )
+        val signed1 = signManifest(manifest, "cuya_pub_2026_01", keyPair1.private)
+        val verifyOk = ManifestSignatureVerifier.verify(signed1, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE)
+        assertTrue(verifyOk.isSuccess)
+        assertEquals("cuya_pub_2026_01", verifyOk.getOrNull())
+
+        // Tampered manifest fails verification
+        val tampered = signed1.copy(manifestVersion = 99)
+        assertTrue(ManifestSignatureVerifier.verify(tampered, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure)
+
+        // Revoked key fails verification
+        val signedByRevoked = signManifest(manifest, "cuya_pub_old", keyPair1.private)
+        assertTrue(ManifestSignatureVerifier.verify(signedByRevoked, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure)
+
+        // Rotated key #2 succeeds cleanly
+        val signed2 = signManifest(manifest, "cuya_pub_2026_02", keyPair2.private)
+        assertEquals("cuya_pub_2026_02", ManifestSignatureVerifier.verify(signed2, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).getOrThrow())
+
+        // Unsigned manifest fails when signature required
+        assertTrue(ManifestSignatureVerifier.verify(manifest, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure)
+    }
+
+    @Test
+    fun httpsTransport_rejectsNonHttpsAndExecutableUrlsBeforeNetworkCall() = runBlocking {
+        val transport = HttpsRemoteManifestTransport()
+        assertTrue(transport.fetchManifest("http://insecure.example.org/manifest.json").isFailure)
+        assertTrue(transport.downloadChunk("https://cdn.example.org/app.apk", 0L, 1024L).isFailure)
+        assertTrue(transport.downloadChunk("https://cdn.example.org/lib.so", 0L, 1024L).isFailure)
+    }
+
+    @Test
+    fun packBundleValidator_acceptsValidStaticJsonAndRejectsInsecureUrls() {
+        val validJson = """
+            {
+              "schemaVersion": 1,
+              "packId": "civic_pack_01",
+              "version": 1,
+              "caseStudies": [
+                {
+                  "id": "cs_1",
+                  "domainId": "world_civics_environment",
+                  "titleId": "Studi Kasus 1",
+                  "titleEn": "Case Study 1",
+                  "summaryId": "Ringkasan",
+                  "summaryEn": "Summary",
+                  "sourceName": "OECD",
+                  "sourceUrl": "https://www.oecd.org",
+                  "license": "Public Reference"
+                }
+              ]
+            }
+        """.trimIndent()
+        assertTrue(parseAndValidatePackBundle(validJson).isSuccess)
+
+        val badJson = validJson.replace("https://www.oecd.org", "http://www.oecd.org")
+        assertTrue(parseAndValidatePackBundle(badJson).isFailure)
+    }
+
+    @Test
     fun coordinator_reportsUnconfiguredOfflineMeteredAndSupportsResumeAndRollback() = runBlocking {
         val store = LocalPackStore(tempFolder.newFolder("adaptive_store"))
         val unconfiguredCoord = AdaptiveUpdateCoordinator(store = store)
@@ -60,20 +161,21 @@ class AdaptiveUpdateEngineTest {
         )
         assertEquals(AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED, unconfigured.status)
 
-        val payloadV1 = """{"pack":"di_05","version":1}""".toByteArray()
+        val payloadV1 = """{"schemaVersion":1,"packId":"di_05_pack","version":1,"caseStudies":[]}""".toByteArray()
         val shaV1 = sha256Hex(payloadV1)
-        val payloadV2 = """{"pack":"di_05","version":2,"extra":"updated"}""".toByteArray()
+        val payloadV2 = """{"schemaVersion":1,"packId":"di_05_pack","version":2,"caseStudies":[]}""".toByteArray()
         val shaV2 = sha256Hex(payloadV2)
 
         val splitIndex = payloadV1.size / 2
         var callCount = 0
+        var manifestVersionToReturn = 2
         val chunkedTransport = object : RemoteManifestTransport {
             override suspend fun fetchManifest(url: String): Result<String> = Result.success(
                 """
                 {
                   "app": "CUYA DAILY",
                   "schemaVersion": 1,
-                  "manifestVersion": 2,
+                  "manifestVersion": $manifestVersionToReturn,
                   "packs": [
                     {
                       "packId": "di_05_pack",
@@ -141,7 +243,15 @@ class AdaptiveUpdateEngineTest {
         assertEquals(listOf("di_05_pack"), applied.appliedPackIds)
         assertEquals(listOf("enable_practice_hints"), applied.activeConfigKeys)
         assertEquals(payloadV1.decodeToString(), store.readActivePackPayload("di_05_pack"))
+        assertEquals(1, store.readActivePackBundles().size)
 
+        // Manifest rollback protection: older manifestVersion=1 rejected after v2 verified
+        manifestVersionToReturn = 1
+        val rollbackBlocked = coord.checkAndSync(endpoint, isOnline = true, isMetered = false)
+        assertEquals(AdaptiveUpdateStatus.ERROR, rollbackBlocked.status)
+        assertTrue(rollbackBlocked.message.contains("Rollback protection"))
+
+        manifestVersionToReturn = 2
         // Duplicate check skips already-installed pack
         val duplicate = coord.checkAndSync(endpoint, isOnline = true, isMetered = false)
         assertEquals(AdaptiveUpdateStatus.UP_TO_DATE, duplicate.status)
@@ -167,4 +277,183 @@ class AdaptiveUpdateEngineTest {
         assertEquals(payloadV1.decodeToString(), store.readActivePackPayload("di_05_pack"))
         assertFalse(store.installedRecords().isEmpty())
     }
+
+    @Test
+    fun signatureVerifier_andCoordinator_failClosedWithEmptyKeyRingOrMissingSignatureUnderStrictPolicy() = runBlocking {
+        val kp = generateTestEcKeyPair()
+        val manifest = AdaptiveManifest(
+            manifestVersion = 5,
+            generatedAtIso = "2026-12-12T01:00:00Z",
+            compatibleConfigs = listOf(
+                com.example.core.contracts.FeatureConfigEntry(
+                    key = "should_never_apply",
+                    valueType = com.example.core.contracts.CompatibleConfigValueType.BOOLEAN,
+                    rawValue = "true",
+                ),
+            ),
+        )
+        val signedManifest = signManifest(manifest, "cuya_pub_untrusted", kp.private)
+        val emptyRing = TrustedKeyRing(emptyList())
+
+        assertTrue(
+            ManifestSignatureVerifier.verify(manifest, emptyRing, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure,
+        )
+        assertTrue(
+            ManifestSignatureVerifier.verify(signedManifest, emptyRing, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure,
+        )
+
+        val rawUnsigned = String(canonicalManifestSigningPayload(manifest), Charsets.UTF_8)
+        val store = LocalPackStore(tempFolder.newFolder("strict_store"))
+        val transport = object : RemoteManifestTransport {
+            override suspend fun fetchManifest(url: String): Result<String> = Result.success(rawUnsigned)
+            override suspend fun downloadChunk(url: String, existingOffsetBytes: Long, maxBytes: Long): Result<ByteArray> =
+                Result.failure(AssertionError("Should not download chunks when signature fails"))
+        }
+        val coordinator = AdaptiveUpdateCoordinator(
+            store = store,
+            transport = transport,
+            keyRing = emptyRing,
+            signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
+        )
+        val result = coordinator.checkAndSync(
+            endpointConfig = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/manifest.json"),
+            isOnline = true,
+            isMetered = false,
+        )
+        assertEquals(AdaptiveUpdateStatus.ERROR, result.status)
+        assertTrue(result.message.contains("signature", ignoreCase = true))
+        assertEquals(0, store.lastVerifiedManifestVersion())
+        assertTrue(store.activeCompatibleConfigs().isEmpty())
+    }
+
+    @Test
+    fun localPackStore_rejectsCorruptJsonMismatchedBundleIdAndCorruptRollbackBackup() {
+        val storeDir = tempFolder.newFolder("store_validation")
+        val store = LocalPackStore(storeDir)
+        val corruptJsonBytes = """{"not valid json""".toByteArray()
+        val corruptDesc = AdaptivePackDescriptor(
+            packId = "di_01_pack",
+            category = RemotePackCategory.LEARNING_LESSONS,
+            version = 1,
+            title = "Corrupt",
+            sourceName = "Test",
+            license = "CC BY 4.0",
+            attribution = "Test",
+            contentUrl = "https://cdn.example.org/di_01_v1.json",
+            sha256Hex = sha256Hex(corruptJsonBytes),
+            sizeBytes = corruptJsonBytes.size.toLong(),
+        )
+        assertTrue(store.installValidatedPack(corruptDesc, corruptJsonBytes).isFailure)
+        assertTrue(store.installedRecords().isEmpty())
+
+        val mismatchedBytes = """{"schemaVersion":1,"packId":"other_pack","version":99}""".toByteArray()
+        val mismatchedDesc = corruptDesc.copy(
+            sha256Hex = sha256Hex(mismatchedBytes),
+            sizeBytes = mismatchedBytes.size.toLong(),
+        )
+        store.appendPartialChunk(mismatchedDesc.packId, mismatchedDesc.version, mismatchedBytes).getOrThrow()
+        assertTrue(store.commitPartialPack(mismatchedDesc).isFailure)
+        assertEquals(0L, store.partialBytesFor(mismatchedDesc.packId, mismatchedDesc.version))
+
+        // Install v1 and v2 cleanly, then tamper v1 on disk before rolling back
+        val v1Bytes = """{"schemaVersion":1,"packId":"di_01_pack","version":1,"caseStudies":[]}""".toByteArray()
+        val v1Desc = corruptDesc.copy(sha256Hex = sha256Hex(v1Bytes), sizeBytes = v1Bytes.size.toLong())
+        store.installValidatedPack(v1Desc, v1Bytes).getOrThrow()
+
+        val v2Bytes = """{"schemaVersion":1,"packId":"di_01_pack","version":2,"caseStudies":[]}""".toByteArray()
+        val v2Desc = v1Desc.copy(version = 2, sha256Hex = sha256Hex(v2Bytes), sizeBytes = v2Bytes.size.toLong())
+        store.installValidatedPack(v2Desc, v2Bytes).getOrThrow()
+
+        val v1File = java.io.File(storeDir, "packs/di_01_pack_v1.json")
+        v1File.writeText("""{"schemaVersion":1,"packId":"di_01_pack","version":1,"caseStudies":[{"id":"tampered"}]}""")
+        assertTrue(store.rollbackPack("di_01_pack").isFailure)
+        assertEquals(2, store.installedRecords()["di_01_pack"]?.activeVersion)
+    }
+
+    @Test
+    fun coordinator_commitsExactPreStagedPartialWithoutHttp416AndReportsErrorOnFailedDownload() = runBlocking {
+        val store = LocalPackStore(tempFolder.newFolder("prestaged_store"))
+        val packPayload = """{"schemaVersion":1,"packId":"td_02_pack","version":1,"caseStudies":[]}""".toByteArray()
+        val packSha = sha256Hex(packPayload)
+        store.appendPartialChunk("td_02_pack", 1, packPayload).getOrThrow()
+
+        var downloadCalls = 0
+        val manifestJson = """
+            {
+              "app": "CUYA DAILY",
+              "schemaVersion": 1,
+              "manifestVersion": 2,
+              "packs": [
+                {
+                  "packId": "td_02_pack",
+                  "category": "LEARNING_LESSONS",
+                  "version": 1,
+                  "minAppVersionCode": 1,
+                  "title": "Pre-staged Pack",
+                  "sourceName": "CUYA",
+                  "license": "CC BY 4.0",
+                  "attribution": "CUYA",
+                  "contentUrl": "https://cdn.example.org/td_02_v1.json",
+                  "sha256Hex": "$packSha",
+                  "sizeBytes": ${packPayload.size}
+                }
+              ]
+            }
+        """.trimIndent()
+        val noDownloadTransport = object : RemoteManifestTransport {
+            override suspend fun fetchManifest(url: String): Result<String> = Result.success(manifestJson)
+            override suspend fun downloadChunk(url: String, existingOffsetBytes: Long, maxBytes: Long): Result<ByteArray> {
+                downloadCalls++
+                return Result.failure(IllegalStateException("Network error"))
+            }
+        }
+        val coord = AdaptiveUpdateCoordinator(store = store, transport = noDownloadTransport)
+        val committed = coord.checkAndSync(
+            endpointConfig = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/m.json"),
+            isOnline = true,
+            isMetered = false,
+        )
+        assertEquals(AdaptiveUpdateStatus.APPLIED, committed.status)
+        assertEquals(0, downloadCalls)
+        assertEquals(listOf("td_02_pack"), committed.appliedPackIds)
+
+        // Now verify failed pack download yields ERROR instead of UP_TO_DATE
+        val failStore = LocalPackStore(tempFolder.newFolder("fail_pack_store"))
+        val failingCoord = AdaptiveUpdateCoordinator(store = failStore, transport = noDownloadTransport)
+        val failedReport = failingCoord.checkAndSync(
+            endpointConfig = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/m.json"),
+            isOnline = true,
+            isMetered = false,
+        )
+        assertEquals(AdaptiveUpdateStatus.ERROR, failedReport.status)
+        assertTrue(failedReport.message.contains("verification failed", ignoreCase = true))
+    }
+
+    @Test
+    fun safeHttpsValidator_blocksLocalhostPrivateIpsUserInfoAndSingleLabelHosts() {
+        val blocked = listOf(
+            "http://cdn.example.org/manifest.json",
+            "https://localhost/manifest.json",
+            "https://api.localhost/manifest.json",
+            "https://router.local/manifest.json",
+            "https://metadata.internal/manifest.json",
+            "https://127.0.0.1/manifest.json",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://10.0.0.1/manifest.json",
+            "https://192.168.1.1/manifest.json",
+            "https://172.16.0.5/manifest.json",
+            "https://100.64.0.1/manifest.json",
+            "https://[::1]/manifest.json",
+            "https://user:pass@cdn.example.org/manifest.json",
+            "https://metadata/manifest.json",
+            "https://cdn.example.org/man\nifest.json",
+        )
+        blocked.forEach { url ->
+            assertFalse("Expected URL to be blocked: $url", com.example.core.contracts.isValidSafeHttpsUrl(url))
+        }
+        assertFalse(UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://127.0.0.1/m.json").isValidConfiguredEndpoint())
+        assertTrue(com.example.core.contracts.isValidSafeHttpsUrl("https://cdn.example.org/cuya/manifest.json"))
+        assertTrue(UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/cuya/manifest.json").isValidConfiguredEndpoint())
+    }
 }
+

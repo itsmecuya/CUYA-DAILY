@@ -131,6 +131,59 @@ object ConflictResolutionEngine {
             .distinctBy { Triple(it.id, it.entityId, it.eventType) }
             .sortedByDescending { it.timestampEpochMs }
             .take(250)
+        val mergedSkillRatings = (local.skillSelfRatings.keys + remote.skillSelfRatings.keys).associateWith { key ->
+            max(local.skillSelfRatings[key] ?: 0, remote.skillSelfRatings[key] ?: 0)
+        }
+        val mergedProjects = (local.storedProjects.keys + remote.storedProjects.keys).associateWith { key ->
+            val l = local.storedProjects[key]
+            val r = remote.storedProjects[key]
+            when {
+                l == null -> r!!
+                r == null -> l
+                l.updatedAtEpochMs >= r.updatedAtEpochMs -> l
+                else -> r
+            }
+        }
+        val mergedGenSims = (local.storedSimulations.keys + remote.storedSimulations.keys).associateWith { key ->
+            val l = local.storedSimulations[key]
+            val r = remote.storedSimulations[key]
+            when {
+                l == null -> r!!
+                r == null -> l
+                l.updatedAtEpochMs >= r.updatedAtEpochMs -> l
+                else -> r
+            }
+        }
+        val mergedVaultNotes = (local.vaultNotes + remote.vaultNotes)
+            .groupBy { it.id }
+            .values
+            .map { candidates -> candidates.maxBy { it.updatedAtEpochMs } }
+            .sortedByDescending { it.updatedAtEpochMs }
+            .take(300)
+        val mergedCalibrations = (local.calibrationEntries + remote.calibrationEntries)
+            .groupBy { it.id }
+            .values
+            .map { candidates -> candidates.maxBy { it.resolvedAtEpochMs ?: it.createdAtEpochMs } }
+            .sortedByDescending { it.createdAtEpochMs }
+            .take(300)
+        val mergedGroupSessions = (local.groupSessions + remote.groupSessions)
+            .distinctBy { it.id }
+            .sortedByDescending { it.createdAtEpochMs }
+            .take(100)
+        val mergedCreatorDrafts = (local.creatorDrafts + remote.creatorDrafts)
+            .groupBy { it.id }
+            .values
+            .map { candidates -> candidates.maxBy { it.updatedAtEpochMs } }
+            .sortedByDescending { it.updatedAtEpochMs }
+            .take(100)
+        val mergedBenchmarks = (local.benchmarkSnapshots + remote.benchmarkSnapshots)
+            .distinctBy { it.id }
+            .sortedByDescending { it.recordedAtEpochMs }
+            .take(100)
+        val mergedDomainEvents = (local.domainEvents + remote.domainEvents)
+            .distinctBy { it.eventId }
+            .sortedByDescending { it.timestampEpochMs }
+            .take(250)
 
         return StoredActivityData(
             progress = mergedProgress,
@@ -141,6 +194,15 @@ object ConflictResolutionEngine {
             decisionSimulations = mergedSimulations,
             actionExperiments = mergedExperiments,
             actionHistory = mergedActionHistory,
+            skillSelfRatings = mergedSkillRatings,
+            storedProjects = mergedProjects,
+            storedSimulations = mergedGenSims,
+            vaultNotes = mergedVaultNotes,
+            calibrationEntries = mergedCalibrations,
+            groupSessions = mergedGroupSessions,
+            creatorDrafts = mergedCreatorDrafts,
+            benchmarkSnapshots = mergedBenchmarks,
+            domainEvents = mergedDomainEvents,
         )
     }
 }

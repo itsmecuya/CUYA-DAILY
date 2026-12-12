@@ -1,6 +1,7 @@
 package com.example.knowledge
 
 import android.content.Context
+import com.example.core.contracts.isValidSafeHttpsUrl
 import com.example.model.AppLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -77,7 +78,7 @@ internal fun sanitizeOpenKnowledgeUrl(rawUrl: String?, fallbackUrl: String): Str
             "https://openalex.org/" + candidate.substring("http://openalex.org/".length)
         else -> return fallbackUrl
     }
-    return if (normalized.length > "https://".length) normalized else fallbackUrl
+    return if (isValidSafeHttpsUrl(normalized)) normalized else fallbackUrl
 }
 
 internal fun stripHtmlAndNormalize(raw: String): String =
@@ -356,26 +357,46 @@ class OpenKnowledgeRepository internal constructor(private val cacheDir: File) {
     }
 
     private fun httpGetHttpsStatus(urlString: String): Result<HttpFetchResponse> = runCatching {
-        require(urlString.startsWith("https://")) { "Only HTTPS requests are permitted." }
-        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 8_000
-            readTimeout = 8_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.0 (offline-first educational app)")
-            setRequestProperty("Accept", "application/json")
-        }
-        try {
-            val code = conn.responseCode
-            val body = if (code in 200..299) {
-                readBoundedUtf8(conn.inputStream, MAX_OPEN_KNOWLEDGE_RESPONSE_BYTES)
-            } else {
-                ""
+        var currentUrl = urlString.trim()
+        var hops = 0
+        while (true) {
+            require(isValidSafeHttpsUrl(currentUrl)) {
+                "Only public HTTPS requests are permitted."
             }
-            HttpFetchResponse(statusCode = code, body = body)
-        } finally {
-            conn.disconnect()
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8_000
+                readTimeout = 8_000
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.0 (offline-first educational app)")
+                setRequestProperty("Accept", "application/json")
+            }
+            try {
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val location = conn.getHeaderField("Location")?.trim().orEmpty()
+                    require(location.isNotEmpty()) { "Redirect missing Location header." }
+                    val resolved = URL(URL(currentUrl), location).toString()
+                    require(isValidSafeHttpsUrl(resolved)) {
+                        "Unsafe redirect target rejected: $resolved"
+                    }
+                    hops++
+                    require(hops <= 2) { "Too many HTTPS redirects." }
+                    currentUrl = resolved
+                    continue
+                }
+                val body = if (code in 200..299) {
+                    readBoundedUtf8(conn.inputStream, MAX_OPEN_KNOWLEDGE_RESPONSE_BYTES)
+                } else {
+                    ""
+                }
+                return@runCatching HttpFetchResponse(statusCode = code, body = body)
+            } finally {
+                conn.disconnect()
+            }
         }
+        @Suppress("UNREACHABLE_CODE")
+        HttpFetchResponse(statusCode = 0, body = "")
     }
 
     suspend fun search(

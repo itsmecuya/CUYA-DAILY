@@ -1,10 +1,11 @@
-# CUYA DAILY — Physical Device Field QA Checklist (v1.0.5)
+# CUYA DAILY — Physical Device Field QA Checklist (`v1.2.1`)
 
 **Artifact under test**
 - File: `app/build/outputs/apk/release/app-release.apk` *(pending local `./gradlew :app:assembleRelease` run)*
 - Package ID: `com.aistudio.cuyadaily.qxrptk`
-- Version: `1.0.0` (`versionCode = 1`; milestone `1.0.5`)
+- Version: `1.0.0` (`versionCode = 1`; milestone `1.2.1`)
 - Min Android: **API 24 (Android 7.0+)** | Target: **API 36**
+- Automated JVM Unit Baseline: **`153/153` PASS across `19` suites** | `compile_applet`: **PASS** (`0` warnings)
 - Status di cloud build environment: **NOT RUN** *(tidak ada perangkat fisik/emulator ADB)*
 
 Tandai setiap baris dengan `PASS` / `FAIL` / `SKIP` saat diuji di HP/tablet Anda.
@@ -50,3 +51,14 @@ Tandai setiap baris dengan `PASS` / `FAIL` / `SKIP` saat diuji di HP/tablet Anda
 - [ ] Portrait dan Landscape.
 - [ ] Tablet / split-screen (`NavigationRail` muncul pada lebar `>= 600dp`).
 - [ ] Seluruh tombol utama mudah disentuh dan terbaca jelas.
+
+## 6. Expansion Wave 1 — 38 Studios, Calibration & Accessibility (`v1.2.1`)
+- [ ] **Akses Expansion Hub (`ExpansionHubScreen`)**: Buka dari Home (*Expansion Studios*), Challenge, Progress, Profile, dan Settings; verifikasi pencarian & filter kategori seluruh 38 lab serta tombol kembali (`BackHandler`).
+- [ ] **9-Domain Life Simulator (`LIFE_SIMULATOR`, `#02`)**: Uji pengubahan slider variabel pada beberapa domain, jalankan simulasi, dan verifikasi disclaimer non-advisory serta tidak ada klaim hasil terjamin.
+- [ ] **Decision Calibration Journal (`DECISION_CALIBRATION_JOURNAL`, `#38`)**: Tambah prediksi berbatas keyakinan (`1%..99%`), selesaikan status (*Terjadi* / *Tidak Terjadi* / *Ambigu*), dan verifikasi Brier score serta catatan sampel `<3` / `<5` (*Data belum cukup*).
+- [ ] **Expert Council (`#01`) & Debate Arena (`#06`)**: Pastikan *Expert Council* mencantumkan 5 lensa analitis sintetis (*bukan tokoh nyata*), dan simpan latihan argumen/counter-argument terlokalisasi di *Debate Arena*.
+- [ ] **Skill Forge (`#07`/`#30`) & Project Execution Studio (`#14`)**: Uji bahwa membuka materi saja tidak menaikkan kompetensi di atas `EXPOSURE`, dan uji pembuatan proyek/tugas tanpa siklus serta aksi *Unblock & Resume* di *Project Engine*.
+- [ ] **Personal Knowledge Vault (`#15`), Creative Studio (`#10`) & Creator Studio (`#32`)**: Simpan catatan vault & tautkan ke topik, uji ekspor draf `PublishedAdaptivePackBundle` JSON + SHA-256, tutup paksa aplikasi, lalu pastikan tetap tersimpan di DataStore & ikut di ekspor/impor SAF JSON.
+- [ ] **Accessibility Calm, High Contrast & Guided Focus (`ACCESSIBILITY_INCLUSIVE_LEARNING`, `#18`)**: Aktifkan `Calm Mode`, `High Contrast Boost`, dan `Guided Reading Focus`; pastikan warna tema berubah langsung di Light & Dark theme serta banner fokus baca aktif di `LessonDetailScreen`.
+- [ ] **Trust, Consent & Signed Updates (`DATA_OWNERSHIP_ARCHIVE` `#31`, `TRUST_AI_GOVERNANCE` `#19`)**: Ubah scope `ConsentLedger`, verifikasi sinkronisasi toggle *Open Knowledge*, cek status fail-closed `UpdateEndpointConfig` (`ENDPOINT_NOT_CONFIGURED` secara default pada Rp0), dan pastikan tidak ada state sinkronisasi cloud/OAuth palsu.
+

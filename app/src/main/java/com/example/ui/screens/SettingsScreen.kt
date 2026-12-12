@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -67,6 +68,8 @@ import com.example.ui.components.ConnectedServicesCard
 import com.example.ui.theme.LocalCuyaColors
 import kotlin.math.roundToInt
 
+import com.example.expansion.ExpansionLabId
+
 @Composable
 fun SettingsScreen(
     state: CuyaUiState,
@@ -86,6 +89,8 @@ fun SettingsScreen(
     onResetPreferences: () -> Unit,
     onClearAllData: () -> Unit,
     onShowNotice: (String) -> Unit,
+    onOpenExpansionHub: () -> Unit = {},
+    onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
 ) {
     BackHandler { onBack() }
 
@@ -259,6 +264,59 @@ fun SettingsScreen(
             onRestoreBackup = onRestoreBackup,
             onShowNotice = onShowNotice,
         )
+
+        // Wave 1 Governance, Signed Content Updates & Accessibility Controls
+        SettingsCard {
+            Text(
+                text = if (isId) "Studio Ekspansi, Pembaruan & Tata Kelola" else "Expansion Studios, Updates & Governance",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (isId) {
+                    "Kelola sinkronisasi paket HTTPS bertanda tangan ECDSA, mode tenang/kontras tinggi, buku besar persetujuan, & modul opsional."
+                } else {
+                    "Manage ECDSA-signed HTTPS content updates, calm/high-contrast reading modes, consent ledger, and modular runtime toggles."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onOpenExpansionLab(ExpansionLabId.DATA_OWNERSHIP_ARCHIVE) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Update & Arsip" else "Updates & Archive", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = { onOpenExpansionLab(ExpansionLabId.ACCESSIBILITY_INCLUSIVE_LEARNING) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Aksesibilitas" else "Accessibility", maxLines = 1)
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onOpenExpansionLab(ExpansionLabId.TRUST_AI_GOVERNANCE) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Izin & Kepercayaan" else "Trust & Consent", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = { onOpenExpansionLab(ExpansionLabId.MODULAR_ECOSYSTEM) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Modul Runtime" else "Modules", maxLines = 1)
+                }
+            }
+            Button(
+                onClick = onOpenExpansionHub,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(if (isId) "Buka Hub 38 Studio Ekspansi" else "Open 38-Studio Expansion Hub")
+            }
+        }
 
         // Privacy & Future Stage Controls
         SettingsCard {

@@ -192,4 +192,41 @@ class CuyaNavigationPersistenceTest {
         val restoredTags = StringListSaver.restore(savedTags!!)!!
         assertTrue(restoredTags == tags)
     }
+
+    @Test
+    fun expansionHubAndLabRoutesRoundTripAndRespectReturnToHub() {
+        val fromProfileToHub = CuyaNavState()
+            .navigateTab(CuyaTab.PROFILE)
+            .openExpansionHub()
+        val restoredHub = roundTripNav(fromProfileToHub)
+        assertEquals(RouteState.ExpansionHub, restoredHub.route)
+        assertEquals(CuyaTab.PROFILE, restoredHub.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.PROFILE), restoredHub.goBack().route)
+
+        val hubToLab = restoredHub.openExpansionLab(
+            labId = com.example.expansion.ExpansionLabId.DECISION_CALIBRATION_JOURNAL,
+            focusId = "cal_1",
+        )
+        val restoredLabFromHub = roundTripNav(hubToLab)
+        assertEquals(
+            RouteState.ExpansionLab(
+                labId = com.example.expansion.ExpansionLabId.DECISION_CALIBRATION_JOURNAL,
+                focusId = "cal_1",
+            ),
+            restoredLabFromHub.route,
+        )
+        assertTrue(restoredLabFromHub.returnToHub)
+        assertEquals(RouteState.ExpansionHub, restoredLabFromHub.goBack().route)
+
+        val directFromHomeToLab = CuyaNavState()
+            .navigateTab(CuyaTab.HOME)
+            .openExpansionLab(com.example.expansion.ExpansionLabId.LIFE_SIMULATOR)
+        val restoredDirect = roundTripNav(directFromHomeToLab)
+        assertEquals(RouteState.Tab(CuyaTab.HOME), restoredDirect.goBack().route)
+
+        val invalidLabPayload = CuyaNavState.Saver.restore(
+            listOf("expansion_lab", "UNKNOWN_LAB_XYZ", "", "HOME", "", "ALL", "0")
+        )
+        assertEquals(RouteState.ExpansionHub, invalidLabPayload?.route)
+    }
 }

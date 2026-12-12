@@ -169,7 +169,8 @@ object ModuleDependencyPolicy {
             CuyaModuleLayer.RUNTIME_INFRA
         packageName.startsWith("com.example.simulation") ||
             packageName.startsWith("com.example.skills") ||
-            packageName.startsWith("com.example.projects") ->
+            packageName.startsWith("com.example.projects") ||
+            packageName.startsWith("com.example.expansion") ->
             CuyaModuleLayer.OPTIONAL_EXPANSION
         packageName.startsWith("com.example.ui") || packageName.startsWith("com.example.i18n") ->
             CuyaModuleLayer.UI_PRESENTATION

@@ -1,4 +1,6 @@
-# CUYA DAILY — Expansion Foundations Architecture (`v1.1.0-foundations`)
+# CUYA DAILY — Expansion Foundations Architecture (`v1.1.0-foundations` → Live in `v1.2.0-wave1`)
+
+> **Wave 1 Integration Note**: All 10 foundations documented below are now wired into active UI workflows, persistence, and verification across 38 modules in `v1.2.0-wave1`. See `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md` and `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`.
 
 ## 1. Architectural Decisions & Dependency Boundaries (Foundation 1)
 To enable continuous feature growth without destabilizing CUYA DAILY's offline-first core or introducing premature multi-module Gradle build overhead, dependencies inside `com.example` follow an acyclic layered policy enforced by `ModuleDependencyPolicy` (`com.example.core.architecture.ModuleArchitecture.kt`):

@@ -25,7 +25,11 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
-            CuyaTheme(darkTheme = darkTheme) {
+            CuyaTheme(
+                darkTheme = darkTheme,
+                calmMode = state.preferences.accessibleCalmMode,
+                highContrastBoost = state.preferences.highContrastBoost,
+            ) {
                 CuyaApp(viewModel = viewModel, state = state)
             }
         }

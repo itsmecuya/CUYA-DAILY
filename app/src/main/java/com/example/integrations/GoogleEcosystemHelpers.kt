@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
+import com.example.core.contracts.isValidSafeHttpsUrl
 import com.example.model.AppLanguage
 import com.example.model.LessonSummary
 import com.example.model.PrefLimits
@@ -78,6 +79,12 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
     } else {
         PrefLimits.DEFAULT_DAILY_GOAL_MINUTES
     }
+    val safeUpdateMode = envelope.preferences.updateFrequencyMode.trim().takeIf {
+        it in setOf("MANUAL_ONLY", "WIFI_UNMETERED_DAILY", "ANY_NETWORK_DAILY")
+    } ?: "WIFI_UNMETERED_DAILY"
+    val safeEndpoint = envelope.preferences.updateEndpointUrl.trim().take(240).let { url ->
+        if (isValidSafeHttpsUrl(url)) url else ""
+    }
     val safePrefs = envelope.preferences.copy(
         readerFontScale = safeFontScale,
         learnerName = envelope.preferences.learnerName.trim().take(28),
@@ -97,6 +104,16 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
                     note = log.note.trim().take(140),
                 )
             },
+        consentGrants = envelope.preferences.consentGrants.filterKeys { it.isNotBlank() },
+        consentUpdatedAtMs = envelope.preferences.consentUpdatedAtMs
+            .filterKeys { it.isNotBlank() }
+            .mapValues { (_, ts) -> ts.coerceAtLeast(0L) },
+        updateEndpointUrl = safeEndpoint,
+        updateFrequencyMode = safeUpdateMode,
+        disabledModuleIds = envelope.preferences.disabledModuleIds
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet(),
     )
 
     val act = envelope.activity
@@ -192,6 +209,119 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
         }
         .distinctBy { Triple(it.id, it.entityId, it.eventType) }
         .take(250)
+    val safeSkillRatings = act.skillSelfRatings
+        .filterKeys { it.isNotBlank() }
+        .mapValues { (_, v) -> v.coerceIn(0, 100) }
+    val safeProjects = act.storedProjects
+        .filter { (k, p) -> k.isNotBlank() && p.projectId.isNotBlank() }
+        .mapValues { (k, p) ->
+            p.copy(
+                projectId = p.projectId.ifBlank { k },
+                goalTitle = p.goalTitle.trim().take(160),
+                reflectionNote = p.reflectionNote.trim().take(400),
+                createdAtEpochMs = p.createdAtEpochMs.coerceAtLeast(0L),
+                updatedAtEpochMs = p.updatedAtEpochMs.coerceAtLeast(0L),
+                tasks = p.tasks.take(30).map { t ->
+                    t.copy(
+                        title = t.title.trim().take(140),
+                        obstacleNote = t.obstacleNote.trim().take(200),
+                        outcomeNote = t.outcomeNote.trim().take(200),
+                        requiresExplicitUserConfirmation = true,
+                    )
+                },
+            )
+        }
+    val safeGenSims = act.storedSimulations
+        .filter { (k, s) -> k.isNotBlank() && s.simulationId.isNotBlank() }
+        .mapValues { (k, s) ->
+            s.copy(
+                simulationId = s.simulationId.ifBlank { k },
+                reflectionNote = s.reflectionNote.trim().take(280),
+                updatedAtEpochMs = s.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeVaultNotes = act.vaultNotes
+        .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+        .distinctBy { it.id }
+        .take(300)
+        .map { n ->
+            n.copy(
+                title = n.title.trim().take(120),
+                body = n.body.trim().take(2000),
+                tags = n.tags.map { it.trim().take(32) }.filter { it.isNotEmpty() }.distinct().take(8),
+                createdAtEpochMs = n.createdAtEpochMs.coerceAtLeast(0L),
+                updatedAtEpochMs = n.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeCalibrations = act.calibrationEntries
+        .filter { it.id.isNotBlank() && it.predictionStatement.isNotBlank() }
+        .distinctBy { it.id }
+        .take(300)
+        .map { c ->
+            c.copy(
+                title = c.title.trim().take(120),
+                predictionStatement = c.predictionStatement.trim().take(280),
+                confidencePercent = c.confidencePercent.coerceIn(1, 99),
+                reasoning = c.reasoning.trim().take(400),
+                assumptions = c.assumptions.trim().take(280),
+                expectedOutcome = c.expectedOutcome.trim().take(280),
+                actualOutcomeNote = c.actualOutcomeNote.trim().take(280),
+                createdAtEpochMs = c.createdAtEpochMs.coerceAtLeast(0L),
+                resolvedAtEpochMs = c.resolvedAtEpochMs?.coerceAtLeast(0L),
+            )
+        }
+    val safeGroupSessions = act.groupSessions
+        .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+        .distinctBy { it.id }
+        .take(100)
+        .map { g ->
+            g.copy(
+                title = g.title.trim().take(120),
+                promptQuestion = g.promptQuestion.trim().take(240),
+                participants = g.participants.map { it.trim().take(32) }.filter { it.isNotEmpty() }.distinct().take(12),
+                notesByParticipant = g.notesByParticipant.filterKeys { it.isNotBlank() }.mapValues { it.value.trim().take(400) },
+                createdAtEpochMs = g.createdAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeCreatorDrafts = act.creatorDrafts
+        .filter { it.id.isNotBlank() }
+        .distinctBy { it.id }
+        .take(100)
+        .map { d ->
+            val safeSourceUrl = d.sourceUrl.trim().take(240).let { url ->
+                if (isValidSafeHttpsUrl(url)) url else ""
+            }
+            d.copy(
+                titleId = d.titleId.trim().take(120),
+                titleEn = d.titleEn.trim().take(120),
+                summaryId = d.summaryId.trim().take(400),
+                summaryEn = d.summaryEn.trim().take(400),
+                sourceTitle = d.sourceTitle.trim().take(120),
+                sourceUrl = safeSourceUrl,
+                createdAtEpochMs = d.createdAtEpochMs.coerceAtLeast(0L),
+                updatedAtEpochMs = d.updatedAtEpochMs.coerceAtLeast(0L),
+            )
+        }
+    val safeBenchmarks = act.benchmarkSnapshots
+        .filter { it.id.isNotBlank() }
+        .distinctBy { it.id }
+        .take(100)
+        .map { b ->
+            b.copy(
+                recordedAtEpochMs = b.recordedAtEpochMs.coerceAtLeast(0L),
+                actionFollowThroughPercent = b.actionFollowThroughPercent.coerceIn(0, 100),
+            )
+        }
+    val safeDomainEvents = act.domainEvents
+        .filter { it.eventId.isNotBlank() }
+        .distinctBy { it.eventId }
+        .take(250)
+        .map { e ->
+            e.copy(
+                summary = e.summary.trim().take(160),
+                timestampEpochMs = e.timestampEpochMs.coerceAtLeast(0L),
+            )
+        }
 
     return envelope.copy(
         exportedAtEpochMs = envelope.exportedAtEpochMs.coerceAtLeast(0L),
@@ -205,6 +335,15 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
             decisionSimulations = safeSimulations,
             actionExperiments = safeExperiments,
             actionHistory = safeActionHistory,
+            skillSelfRatings = safeSkillRatings,
+            storedProjects = safeProjects,
+            storedSimulations = safeGenSims,
+            vaultNotes = safeVaultNotes,
+            calibrationEntries = safeCalibrations,
+            groupSessions = safeGroupSessions,
+            creatorDrafts = safeCreatorDrafts,
+            benchmarkSnapshots = safeBenchmarks,
+            domainEvents = safeDomainEvents,
         ),
     )
 }

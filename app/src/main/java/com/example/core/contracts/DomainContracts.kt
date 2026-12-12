@@ -158,3 +158,56 @@ data class FeatureConfigEntry(
     fun isCompatibleWithApp(appVersionCode: Int): Boolean =
         appVersionCode >= minAppVersionCode && (maxAppVersionCode == null || appVersionCode <= maxAppVersionCode)
 }
+
+private val IPV4_LITERAL_REGEX = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$")
+
+/**
+ * Validates that a remote URL uses strict HTTPS against a public hostname (no userinfo,
+ * no localhost/.local/.internal/single-label names, and no loopback, link-local, or private IPs)
+ * without performing synchronous DNS lookups.
+ */
+fun isValidSafeHttpsUrl(rawUrl: String): Boolean {
+    val clean = rawUrl.trim()
+    if (clean.length <= 8 || clean.length > 2048) return false
+    if (clean.any { it.isWhitespace() || it.isISOControl() }) return false
+    val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return false
+    if (!uri.scheme.equals("https", ignoreCase = true)) return false
+    if (uri.rawUserInfo != null) return false
+    if (uri.port != -1 && uri.port !in 1..65535) return false
+    val rawHost = uri.host?.trim()?.lowercase()?.trimEnd('.') ?: return false
+    if (rawHost.isEmpty()) return false
+    if (rawHost == "localhost" ||
+        rawHost.endsWith(".localhost") ||
+        rawHost.endsWith(".local") ||
+        rawHost.endsWith(".internal")
+    ) {
+        return false
+    }
+    if (rawHost.startsWith("[") || rawHost.contains(':')) {
+        val ipv6 = rawHost.removePrefix("[").removeSuffix("]").substringBefore('%')
+        if (ipv6 == "::1" ||
+            ipv6 == "::" ||
+            ipv6.startsWith("fe80") ||
+            ipv6.startsWith("fc") ||
+            ipv6.startsWith("fd") ||
+            ipv6.startsWith("::ffff:")
+        ) {
+            return false
+        }
+        return false // Literal IPv6 endpoints are disallowed for public static CDN endpoints
+    }
+    val v4Match = IPV4_LITERAL_REGEX.matchEntire(rawHost)
+    if (v4Match != null) {
+        val octets = v4Match.groupValues.drop(1).map { it.toIntOrNull() ?: return false }
+        if (octets.any { it !in 0..255 }) return false
+        val (a, b, _, _) = octets
+        if (a == 0 || a == 10 || a == 127) return false
+        if (a == 169 && b == 254) return false
+        if (a == 172 && b in 16..31) return false
+        if (a == 192 && b == 168) return false
+        if (a == 100 && b in 64..127) return false
+        return true
+    }
+    return rawHost.contains('.')
+}
+

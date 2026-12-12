@@ -23,6 +23,7 @@ import com.example.intelligence.IntelligenceRouter
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.updates.AdaptiveUpdateCoordinator
 import com.example.updates.LocalPackStore
+import com.example.updates.ManifestSignaturePolicy
 import java.io.File
 import com.example.domain.PracticalGrowthInsight
 import com.example.domain.PracticalMetricsSummary
@@ -67,6 +68,39 @@ import com.example.model.StoredActivityData
 import com.example.model.ThemeMode
 import com.example.model.TopicReviewState
 import com.example.model.UserPreferences
+import com.example.core.contracts.DomainEventCategory
+import com.example.core.contracts.FeatureConfigEntry
+import com.example.expansion.AdaptiveExperiencePlan
+import com.example.expansion.CrossModuleIntelligenceEngine
+import com.example.expansion.DecisionCalibrationEngine
+import com.example.expansion.DecisionCalibrationSummary
+import com.example.expansion.ExpansionCatalog
+import com.example.expansion.KnowledgeToActionProposal
+import com.example.expansion.LongitudinalIntelligenceReport
+import com.example.expansion.OpportunityRadarMatch
+import com.example.identity.ConsentLedger
+import com.example.identity.ConsentRecord
+import com.example.identity.ConsentScope
+import com.example.intelligence.ReasoningResponse
+import com.example.model.CalibrationOutcomeStatus
+import com.example.model.CreatorPackDraft
+import com.example.model.DecisionCalibrationEntry
+import com.example.model.GroupLearningSession
+import com.example.model.StoredProjectMilestoneRecord
+import com.example.model.StoredProjectRecord
+import com.example.model.StoredProjectTaskRecord
+import com.example.model.VaultNoteRecord
+import com.example.projects.ProjectActionEngine
+import com.example.projects.ProjectTaskStatus
+import com.example.simulation.GeneralizedSimulationEngine
+import com.example.skills.SkillAssessmentResult
+import com.example.skills.SkillDefinition
+import com.example.updates.AdaptiveManifest
+import com.example.updates.InstalledPackRecord
+import com.example.updates.UpdateCycleReport
+import com.example.updates.UpdateEndpointConfig
+import com.example.updates.UpdateFrequencyPolicy
+import com.example.updates.UpdateStorageQuotaPolicy
 import com.example.model.UserProgressRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -114,6 +148,12 @@ data class CuyaUiState(
     val practicalMetrics: PracticalMetricsSummary = computePracticalMetricsSummary(StoredActivityData()),
     val practicalInsights: List<PracticalGrowthInsight> = emptyList(),
     val actionHistoryEvents: List<ActionHistoryEvent> = emptyList(),
+    val consentLedger: ConsentLedger = ConsentLedger(),
+    val skillAssessments: List<Pair<SkillDefinition, SkillAssessmentResult>> = emptyList(),
+    val calibrationSummary: DecisionCalibrationSummary = DecisionCalibrationEngine.summarize(emptyList(), AppLanguage.ID),
+    val longTermIntelligence: LongitudinalIntelligenceReport? = null,
+    val adaptiveExperiencePlan: AdaptiveExperiencePlan? = null,
+    val opportunityRadar: List<OpportunityRadarMatch> = emptyList(),
     val notice: String? = null,
 )
 
@@ -127,42 +167,30 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     val oauthBoundarySpec = GoogleOAuthBoundarySpec(isOAuthClientConfiguredInBuild = false)
     val intelligenceRouter = IntelligenceRouter(providers = emptyList())
     val adaptivePackStore by lazy { LocalPackStore(File(application.filesDir, "adaptive_packs")) }
-    val adaptiveUpdateCoordinator by lazy { AdaptiveUpdateCoordinator(store = adaptivePackStore) }
+    val adaptiveUpdateCoordinator by lazy {
+        AdaptiveUpdateCoordinator(
+            store = adaptivePackStore,
+            signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
+        )
+    }
     val expansionRegistry = ExpansionModuleRegistry(
-        initialModules = listOf(
-            ExpansionModuleDescriptor(
-                moduleId = "generalized_simulation",
-                titleId = "Mesin Simulasi Multi-Domain",
-                titleEn = "Multi-Domain Simulation Engine",
-                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
-                offlineFallbackAvailable = true,
-            ),
-            ExpansionModuleDescriptor(
-                moduleId = "skill_framework",
-                titleId = "Kerangka Kompetensi & Asesmen",
-                titleEn = "Skill & Assessment Framework",
-                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
-                offlineFallbackAvailable = true,
-            ),
-            ExpansionModuleDescriptor(
-                moduleId = "project_action_engine",
-                titleId = "Mesin Proyek & Aksi Nyata",
-                titleEn = "Project & Action Engine",
-                ownerLayer = CuyaModuleLayer.OPTIONAL_EXPANSION,
-                offlineFallbackAvailable = true,
-            ),
-            ExpansionModuleDescriptor(
-                moduleId = "adaptive_remote_updates",
-                titleId = "Pembaruan Konten Adaptif",
-                titleEn = "Adaptive Content Updates",
-                ownerLayer = CuyaModuleLayer.CONTENT_KNOWLEDGE,
-                requiresNetwork = true,
-                requiresExplicitConsent = true,
-                offlineFallbackAvailable = true,
-                dependencies = setOf(CuyaModuleLayer.CORE_CONTRACTS, CuyaModuleLayer.DOMAIN),
-            ),
-        ),
+        initialModules = ExpansionCatalog.allModuleDescriptors(),
     )
+
+    private val _remoteUpdateReport = MutableStateFlow<UpdateCycleReport?>(null)
+    val remoteUpdateReport: StateFlow<UpdateCycleReport?> = _remoteUpdateReport.asStateFlow()
+
+    private val _isUpdateSyncing = MutableStateFlow(false)
+    val isUpdateSyncing: StateFlow<Boolean> = _isUpdateSyncing.asStateFlow()
+
+    private val _installedPackRecords = MutableStateFlow<Map<String, InstalledPackRecord>>(emptyMap())
+    val installedPackRecords: StateFlow<Map<String, InstalledPackRecord>> = _installedPackRecords.asStateFlow()
+
+    private val _activeRemoteConfigs = MutableStateFlow<List<FeatureConfigEntry>>(emptyList())
+    val activeRemoteConfigs: StateFlow<List<FeatureConfigEntry>> = _activeRemoteConfigs.asStateFlow()
+
+    private val _mentorResponse = MutableStateFlow<ReasoningResponse?>(null)
+    val mentorResponse: StateFlow<ReasoningResponse?> = _mentorResponse.asStateFlow()
 
     val connectivityState: StateFlow<ConnectivityState> = networkMonitor.stateFlow
         .stateIn(
@@ -194,6 +222,8 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             val preloadStartMs = System.currentTimeMillis()
             withContext(Dispatchers.IO) {
                 catalog.preloadAll()
+                _installedPackRecords.value = adaptivePackStore.installedRecords()
+                _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
             }
             perfMonitor.record("catalog_preload", System.currentTimeMillis() - preloadStartMs, budgetMs = 500L)
             combine(store.preferencesFlow, store.activityFlow) { prefs, act ->
@@ -333,6 +363,30 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         )
         val actionHistoryEvents = act.actionHistory.sortedByDescending { it.timestampEpochMs }
 
+        val consentLedger = buildConsentLedger(prefs)
+        val skillAssessments = CrossModuleIntelligenceEngine.evaluateAllSkills(act, lessons)
+        val calibrationSummary = DecisionCalibrationEngine.summarize(act.calibrationEntries, lang)
+        val longTermIntelligence = CrossModuleIntelligenceEngine.buildLongTermPersonalIntelligence(
+            prefs = prefs,
+            activity = act,
+            retention = retentionAnalytics,
+            skillResults = skillAssessments,
+            calibrationSummary = calibrationSummary,
+        )
+        val overdueProjects = act.storedProjects.values.count {
+            CrossModuleIntelligenceEngine.computeProjectSnapshot(it).overdueTasks > 0
+        }
+        val adaptivePlan = CrossModuleIntelligenceEngine.evaluateAdaptiveExperience(
+            prefs = prefs,
+            retention = retentionAnalytics,
+            overdueProjectsCount = overdueProjects,
+        )
+        val opportunityRadar = CrossModuleIntelligenceEngine.computeOpportunityRadar(
+            prefs = prefs,
+            skillResults = skillAssessments,
+            activity = act,
+        )
+
         return CuyaUiState(
             isLoaded = true,
             preferences = prefs,
@@ -355,8 +409,29 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             practicalMetrics = practicalMetrics,
             practicalInsights = practicalInsights,
             actionHistoryEvents = actionHistoryEvents,
+            consentLedger = consentLedger,
+            skillAssessments = skillAssessments,
+            calibrationSummary = calibrationSummary,
+            longTermIntelligence = longTermIntelligence,
+            adaptiveExperiencePlan = adaptivePlan,
+            opportunityRadar = opportunityRadar,
             notice = notice,
         )
+    }
+
+    private fun buildConsentLedger(prefs: UserPreferences): ConsentLedger {
+        val mapped = LinkedHashMap<ConsentScope, ConsentRecord>()
+        ConsentScope.entries.forEach { scope ->
+            val granted = prefs.consentGrants[scope.name] ?: (scope == ConsentScope.LOCAL_LEARNING_STORAGE)
+            val ts = prefs.consentUpdatedAtMs[scope.name] ?: 0L
+            mapped[scope] = ConsentRecord(
+                scope = scope,
+                granted = granted,
+                purposeSummary = scope.name,
+                updatedAtEpochMs = ts,
+            )
+        }
+        return ConsentLedger(records = mapped)
     }
 
     fun getReviewSessionSpec(lessonId: String): AdaptiveReviewSessionSpec? {
@@ -465,7 +540,16 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setOnboardingCompleted(completed: Boolean) = updatePrefs { it.copy(onboardingCompleted = completed) }
 
-    fun setOnlineExplorerEnabled(enabled: Boolean) = updatePrefs { it.copy(onlineExplorerEnabled = enabled) }
+    fun setOnlineExplorerEnabled(enabled: Boolean) {
+        val now = System.currentTimeMillis()
+        updatePrefs { prev ->
+            prev.copy(
+                onlineExplorerEnabled = enabled,
+                consentGrants = prev.consentGrants + (ConsentScope.OPEN_KNOWLEDGE_NETWORK.name to enabled),
+                consentUpdatedAtMs = prev.consentUpdatedAtMs + (ConsentScope.OPEN_KNOWLEDGE_NETWORK.name to now),
+            )
+        }
+    }
 
     fun setAiCompanionEnabled(enabled: Boolean) = updatePrefs { it.copy(aiCompanionEnabled = enabled) }
 
@@ -817,6 +901,477 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 preferences = sanitized.preferences.copy(onboardingCompleted = true),
                 activity = sanitized.activity,
             )
+        }
+    }
+
+    // --- Wave 1 Expansion & Governance Actions ---
+
+    fun setConsentScope(scope: ConsentScope, granted: Boolean) {
+        val now = System.currentTimeMillis()
+        updatePrefs { prev ->
+            prev.copy(
+                onlineExplorerEnabled = if (scope == ConsentScope.OPEN_KNOWLEDGE_NETWORK) granted else prev.onlineExplorerEnabled,
+                consentGrants = prev.consentGrants + (scope.name to granted),
+                consentUpdatedAtMs = prev.consentUpdatedAtMs + (scope.name to now),
+            )
+        }
+    }
+
+    fun setAccessibleCalmMode(enabled: Boolean) = updatePrefs { it.copy(accessibleCalmMode = enabled) }
+    fun setHighContrastBoost(enabled: Boolean) = updatePrefs { it.copy(highContrastBoost = enabled) }
+    fun setReadingGuidedFocus(enabled: Boolean) = updatePrefs { it.copy(readingGuidedFocus = enabled) }
+
+    fun toggleModuleEnabled(moduleId: String) = updatePrefs { prev ->
+        val next = if (moduleId in prev.disabledModuleIds) {
+            prev.disabledModuleIds - moduleId
+        } else {
+            prev.disabledModuleIds + moduleId
+        }
+        prev.copy(disabledModuleIds = next)
+    }
+
+    fun setUpdateEndpointUrl(url: String) {
+        val clean = url.trim().take(240)
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
+        if (clean.isEmpty()) {
+            updatePrefs { it.copy(updateEndpointUrl = "") }
+            return
+        }
+        if (!com.example.core.contracts.isValidSafeHttpsUrl(clean)) {
+            showNotice(
+                if (isId) {
+                    "URL endpoint harus berupa alamat HTTPS publik yang valid."
+                } else {
+                    "Endpoint URL must be a valid public HTTPS address."
+                },
+            )
+            return
+        }
+        updatePrefs { it.copy(updateEndpointUrl = clean) }
+    }
+
+    fun setAllowMeteredUpdates(allow: Boolean) = updatePrefs { it.copy(allowMeteredUpdates = allow) }
+
+    fun setUpdateFrequencyMode(mode: String) {
+        val valid = mode.takeIf { it in setOf("MANUAL_ONLY", "WIFI_UNMETERED_DAILY", "ANY_NETWORK_DAILY") }
+            ?: "WIFI_UNMETERED_DAILY"
+        updatePrefs { it.copy(updateFrequencyMode = valid) }
+    }
+
+    fun syncAdaptiveUpdates(userTriggeredManually: Boolean = true) {
+        if (_isUpdateSyncing.value) return
+        val prefs = _uiState.value.preferences
+        val ledger = _uiState.value.consentLedger
+        val isId = prefs.language == AppLanguage.ID
+        if (!ledger.hasActiveConsent(ConsentScope.REMOTE_CONTENT_UPDATES)) {
+            showNotice(
+                if (isId) "Aktifkan persetujuan Pembaruan Konten Terverifikasi terlebih dahulu." else "Grant Remote Content Updates consent first.",
+            )
+            return
+        }
+        _isUpdateSyncing.value = true
+        viewModelScope.launch {
+            val conn = connectivityState.value
+            val endpointUrl = prefs.updateEndpointUrl.trim()
+            val config = UpdateEndpointConfig(
+                isConfigured = com.example.core.contracts.isValidSafeHttpsUrl(endpointUrl),
+                manifestUrl = endpointUrl.ifBlank { null },
+            )
+            val freq = UpdateFrequencyPolicy.entries.find { it.name == prefs.updateFrequencyMode }
+                ?: UpdateFrequencyPolicy.WIFI_UNMETERED_DAILY
+            val report = withContext(Dispatchers.IO) {
+                adaptiveUpdateCoordinator.checkAndSync(
+                    endpointConfig = config,
+                    isOnline = conn.isOnline,
+                    isMetered = conn.isMetered,
+                    userTriggeredManually = userTriggeredManually,
+                    policyOverride = UpdateStorageQuotaPolicy(
+                        frequencyPolicy = freq,
+                        allowOnMeteredNetwork = prefs.allowMeteredUpdates,
+                    ),
+                )
+            }
+            _remoteUpdateReport.value = report
+            _installedPackRecords.value = withContext(Dispatchers.IO) { adaptivePackStore.installedRecords() }
+            _activeRemoteConfigs.value = withContext(Dispatchers.IO) { adaptivePackStore.activeCompatibleConfigs() }
+            _isUpdateSyncing.value = false
+            showNotice(report.message)
+        }
+    }
+
+    fun rollbackAdaptivePack(packId: String) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) { adaptivePackStore.rollbackPack(packId) }
+            _installedPackRecords.value = withContext(Dispatchers.IO) { adaptivePackStore.installedRecords() }
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                res.fold(
+                    onSuccess = { rec ->
+                        if (isId) "Rollback $packId ke v${rec.activeVersion} berhasil." else "Rolled back $packId to v${rec.activeVersion}."
+                    },
+                    onFailure = { err -> err.message ?: "Rollback unavailable." },
+                ),
+            )
+        }
+    }
+
+    fun askPersonalMentor(query: String) {
+        val state = _uiState.value
+        val req = CrossModuleIntelligenceEngine.buildReasoningRequestForMentor(
+            query = query,
+            prefs = state.preferences,
+            activity = state.activity,
+            retention = state.retentionAnalytics,
+            lessonRecords = catalog.lessons,
+        )
+        viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            val result = intelligenceRouter.dispatch(req, connectivityState.value.isOnline)
+            perfMonitor.record("personal_mentor_dispatch", System.currentTimeMillis() - start, budgetMs = 200L)
+            result.onSuccess { _mentorResponse.value = it }
+        }
+    }
+
+    fun startOrStepSimulation(simId: String, optionId: String?) {
+        val lang = _uiState.value.preferences.language
+        val definition = ExpansionCatalog.localizedSimulations(lang).find { it.simulationId == simId } ?: return
+        val now = System.currentTimeMillis()
+        updateActivity { prev ->
+            val existingRec = prev.storedSimulations[simId]
+            val currentRun = if (existingRec != null && !existingRec.isCompleted && optionId != null) {
+                CrossModuleIntelligenceEngine.toSimulationRunState(existingRec)
+            } else {
+                GeneralizedSimulationEngine.start(definition).getOrNull() ?: return@updateActivity prev
+            }
+            val nextRun = if (optionId != null) {
+                GeneralizedSimulationEngine.applyDecision(definition, currentRun, optionId, now).getOrNull() ?: currentRun
+            } else {
+                currentRun
+            }
+            val stored = CrossModuleIntelligenceEngine.toStoredSimulationRecord(definition, nextRun, now)
+            val events = if (stored.isCompleted) {
+                listOf(
+                    CrossModuleIntelligenceEngine.buildStoredEvent(
+                        category = DomainEventCategory.SIMULATION,
+                        eventType = "SIMULATION_COMPLETED",
+                        sourceModule = "generalized_simulation",
+                        summary = definition.title,
+                        relatedIds = listOf(simId),
+                        nowEpochMs = now,
+                    ),
+                ) + prev.domainEvents
+            } else {
+                prev.domainEvents
+            }
+            prev.copy(
+                storedSimulations = prev.storedSimulations + (simId to stored),
+                domainEvents = events.take(250),
+            )
+        }
+    }
+
+    fun resetSimulation(simId: String) {
+        val lang = _uiState.value.preferences.language
+        val definition = ExpansionCatalog.localizedSimulations(lang).find { it.simulationId == simId } ?: return
+        val initial = GeneralizedSimulationEngine.start(definition).getOrNull() ?: return
+        val stored = CrossModuleIntelligenceEngine.toStoredSimulationRecord(definition, initial)
+        updateActivity { prev ->
+            prev.copy(storedSimulations = prev.storedSimulations + (simId to stored))
+        }
+    }
+
+    fun saveSimulationReflection(simId: String, note: String) {
+        val clean = note.trim().take(280)
+        if (clean.isEmpty()) return
+        updateActivity { prev ->
+            val rec = prev.storedSimulations[simId] ?: return@updateActivity prev
+            prev.copy(
+                storedSimulations = prev.storedSimulations + (simId to rec.copy(reflectionNote = clean, updatedAtEpochMs = System.currentTimeMillis())),
+            )
+        }
+    }
+
+    fun setSkillSelfRating(skillId: String, percent: Int) {
+        updateActivity { prev ->
+            prev.copy(skillSelfRatings = prev.skillSelfRatings + (skillId to percent.coerceIn(0, 100)))
+        }
+    }
+
+    fun createProject(
+        goalTitle: String,
+        domainId: String,
+        milestoneTitle: String,
+        taskTitles: List<String>,
+        linkedTopicIds: List<String> = emptyList(),
+    ): Boolean {
+        val cleanGoal = goalTitle.trim().take(160)
+        val cleanTasks = taskTitles.map { it.trim().take(140) }.filter { it.isNotEmpty() }.take(8)
+        if (cleanGoal.isEmpty() || cleanTasks.isEmpty()) return false
+        val now = System.currentTimeMillis()
+        val projectId = "proj_$now"
+        val milestoneId = "ms_1"
+        val tasks = cleanTasks.mapIndexed { idx, title ->
+            StoredProjectTaskRecord(
+                taskId = "t_${idx + 1}",
+                milestoneId = milestoneId,
+                title = title,
+                dependsOnTaskIds = if (idx == 0) emptyList() else listOf("t_$idx"),
+                requiresExplicitUserConfirmation = true,
+            )
+        }
+        val record = StoredProjectRecord(
+            projectId = projectId,
+            goalTitle = cleanGoal,
+            domainId = domainId,
+            linkedTopicIds = linkedTopicIds,
+            milestones = listOf(StoredProjectMilestoneRecord(milestoneId, milestoneTitle.ifBlank { cleanGoal })),
+            tasks = tasks,
+            createdAtEpochMs = now,
+            updatedAtEpochMs = now,
+        )
+        val validation = CrossModuleIntelligenceEngine.toProjectPlan(record).validate()
+        if (!validation.isValid) return false
+        updateActivity { prev ->
+            prev.copy(
+                storedProjects = prev.storedProjects + (projectId to record),
+                domainEvents = (
+                    listOf(
+                        CrossModuleIntelligenceEngine.buildStoredEvent(
+                            category = DomainEventCategory.PROJECT_ACTION,
+                            eventType = "PROJECT_CREATED",
+                            sourceModule = "project_action_engine",
+                            summary = cleanGoal,
+                            relatedIds = listOf(projectId),
+                            nowEpochMs = now,
+                        ),
+                    ) + prev.domainEvents
+                    ).take(250),
+            )
+        }
+        return true
+    }
+
+    fun updateProjectTaskStatus(projectId: String, taskId: String, newStatus: ProjectTaskStatus, note: String = "") {
+        val now = System.currentTimeMillis()
+        updateActivity { prev ->
+            val proj = prev.storedProjects[projectId] ?: return@updateActivity prev
+            val plan = CrossModuleIntelligenceEngine.toProjectPlan(proj)
+            val targetTask = plan.tasks.find { it.taskId == taskId } ?: return@updateActivity prev
+            if (newStatus == ProjectTaskStatus.IN_PROGRESS && !ProjectActionEngine.canStartTask(targetTask, plan.tasks)) {
+                return@updateActivity prev
+            }
+            val nextTasks = proj.tasks.map { t ->
+                if (t.taskId != taskId) t
+                else t.copy(
+                    statusKey = newStatus.name,
+                    outcomeNote = if (newStatus == ProjectTaskStatus.DONE && note.isNotBlank()) note.trim().take(200) else t.outcomeNote,
+                    obstacleNote = when (newStatus) {
+                        ProjectTaskStatus.BLOCKED -> note.trim().take(200).ifBlank { t.obstacleNote }
+                        ProjectTaskStatus.TODO, ProjectTaskStatus.IN_PROGRESS, ProjectTaskStatus.DONE -> ""
+                        else -> t.obstacleNote
+                    },
+                )
+            }
+            val nextProj = proj.copy(tasks = nextTasks, updatedAtEpochMs = now)
+            val events = if (newStatus == ProjectTaskStatus.DONE) {
+                (
+                    listOf(
+                        CrossModuleIntelligenceEngine.buildStoredEvent(
+                            category = DomainEventCategory.PROJECT_ACTION,
+                            eventType = "TASK_DONE",
+                            sourceModule = "project_action_engine",
+                            summary = "${proj.goalTitle}: ${targetTask.title}",
+                            relatedIds = listOf(projectId, taskId),
+                            nowEpochMs = now,
+                        ),
+                    ) + prev.domainEvents
+                    ).take(250)
+            } else {
+                prev.domainEvents
+            }
+            prev.copy(storedProjects = prev.storedProjects + (projectId to nextProj), domainEvents = events)
+        }
+    }
+
+    fun deleteProject(projectId: String) {
+        updateActivity { prev -> prev.copy(storedProjects = prev.storedProjects - projectId) }
+    }
+
+    fun convertProposalToProject(proposal: KnowledgeToActionProposal) {
+        createProject(
+            goalTitle = proposal.targetGoalTitle,
+            domainId = proposal.domainId,
+            milestoneTitle = proposal.sourceLabel,
+            taskTitles = proposal.suggestedSteps,
+        )
+    }
+
+    fun saveVaultNote(
+        title: String,
+        body: String,
+        domainId: String,
+        tags: List<String>,
+        linkedTopicIds: List<String> = emptyList(),
+        linkedCaseId: String? = null,
+    ): Boolean {
+        val cleanTitle = title.trim().take(120)
+        val cleanBody = body.trim().take(2000)
+        if (cleanTitle.isEmpty() || cleanBody.isEmpty()) return false
+        val now = System.currentTimeMillis()
+        val note = VaultNoteRecord(
+            id = "vault_$now",
+            title = cleanTitle,
+            body = cleanBody,
+            domainId = domainId,
+            tags = tags.map { it.trim().take(32) }.filter { it.isNotEmpty() }.distinct().take(8),
+            linkedTopicIds = linkedTopicIds,
+            linkedCaseId = linkedCaseId,
+            createdAtEpochMs = now,
+            updatedAtEpochMs = now,
+        )
+        updateActivity { prev ->
+            prev.copy(vaultNotes = (listOf(note) + prev.vaultNotes).take(300))
+        }
+        return true
+    }
+
+    fun deleteVaultNote(noteId: String) {
+        updateActivity { prev -> prev.copy(vaultNotes = prev.vaultNotes.filterNot { it.id == noteId }) }
+    }
+
+    fun addCalibrationEntry(
+        title: String,
+        domainId: String,
+        predictionStatement: String,
+        confidencePercent: Int,
+        reasoning: String,
+        assumptions: String,
+        expectedOutcome: String,
+    ): Result<Unit> {
+        val check = DecisionCalibrationEngine.validateNewEntry(title, predictionStatement, confidencePercent)
+        if (check.isFailure) return check
+        val now = System.currentTimeMillis()
+        val entry = DecisionCalibrationEntry(
+            id = "cal_$now",
+            domainId = domainId,
+            title = title.trim().take(120),
+            predictionStatement = predictionStatement.trim().take(280),
+            confidencePercent = confidencePercent.coerceIn(1, 99),
+            reasoning = reasoning.trim().take(400),
+            assumptions = assumptions.trim().take(280),
+            expectedOutcome = expectedOutcome.trim().take(280),
+            createdAtEpochMs = now,
+        )
+        updateActivity { prev ->
+            prev.copy(calibrationEntries = (listOf(entry) + prev.calibrationEntries).take(300))
+        }
+        return Result.success(Unit)
+    }
+
+    fun resolveCalibrationEntry(
+        entryId: String,
+        status: CalibrationOutcomeStatus,
+        actualOutcomeNote: String,
+    ) {
+        val now = System.currentTimeMillis()
+        updateActivity { prev ->
+            val next = prev.calibrationEntries.map { entry ->
+                if (entry.id != entryId) entry
+                else entry.copy(
+                    outcomeStatus = status,
+                    actualOutcomeNote = actualOutcomeNote.trim().take(280),
+                    resolvedAtEpochMs = if (status == CalibrationOutcomeStatus.PENDING) null else now,
+                )
+            }
+            prev.copy(calibrationEntries = next)
+        }
+    }
+
+    fun createGroupSession(
+        title: String,
+        domainId: String,
+        promptQuestion: String,
+        participants: List<String>,
+        explicitShareConsentGranted: Boolean,
+    ): Boolean {
+        val cleanTitle = title.trim().take(120)
+        val cleanPrompt = promptQuestion.trim().take(240)
+        val cleanParts = participants.map { it.trim().take(32) }.filter { it.isNotEmpty() }.distinct().take(12)
+        if (cleanTitle.isEmpty() || cleanPrompt.isEmpty() || cleanParts.isEmpty()) return false
+        val now = System.currentTimeMillis()
+        val session = GroupLearningSession(
+            id = "grp_$now",
+            title = cleanTitle,
+            domainId = domainId,
+            promptQuestion = cleanPrompt,
+            participants = cleanParts,
+            explicitShareConsentGranted = explicitShareConsentGranted,
+            createdAtEpochMs = now,
+        )
+        updateActivity { prev ->
+            prev.copy(groupSessions = (listOf(session) + prev.groupSessions).take(100))
+        }
+        return true
+    }
+
+    fun addGroupParticipantNote(sessionId: String, participant: String, note: String) {
+        val clean = note.trim().take(400)
+        if (clean.isEmpty()) return
+        updateActivity { prev ->
+            val next = prev.groupSessions.map { s ->
+                if (s.id != sessionId) s
+                else s.copy(notesByParticipant = s.notesByParticipant + (participant to clean))
+            }
+            prev.copy(groupSessions = next)
+        }
+    }
+
+    fun saveCreatorDraft(
+        domainId: String,
+        titleId: String,
+        titleEn: String,
+        summaryId: String,
+        summaryEn: String,
+        sourceTitle: String,
+        sourceUrl: String,
+    ): Boolean {
+        if (titleId.isBlank() || titleEn.isBlank()) return false
+        val now = System.currentTimeMillis()
+        val safeUrl = sourceUrl.trim().take(240)
+            .takeIf { com.example.core.contracts.isValidSafeHttpsUrl(it) }
+            .orEmpty()
+        val draft = CreatorPackDraft(
+            id = "draft_$now",
+            domainId = domainId,
+            titleId = titleId.trim().take(120),
+            titleEn = titleEn.trim().take(120),
+            summaryId = summaryId.trim().take(400),
+            summaryEn = summaryEn.trim().take(400),
+            sourceTitle = sourceTitle.trim().take(120),
+            sourceUrl = safeUrl,
+            createdAtEpochMs = now,
+            updatedAtEpochMs = now,
+        )
+        updateActivity { prev ->
+            prev.copy(creatorDrafts = (listOf(draft) + prev.creatorDrafts).take(100))
+        }
+        return true
+    }
+
+    fun deleteCreatorDraft(draftId: String) {
+        updateActivity { prev -> prev.copy(creatorDrafts = prev.creatorDrafts.filterNot { it.id == draftId }) }
+    }
+
+    fun recordIntelligenceBenchmarkSnapshot() {
+        val state = _uiState.value
+        val snap = CrossModuleIntelligenceEngine.captureBenchmarkSnapshot(
+            activity = state.activity,
+            retention = state.retentionAnalytics,
+            skillResults = state.skillAssessments,
+            calibrationSummary = state.calibrationSummary,
+        )
+        updateActivity { prev ->
+            prev.copy(benchmarkSnapshots = (listOf(snap) + prev.benchmarkSnapshots).take(100))
         }
     }
 }

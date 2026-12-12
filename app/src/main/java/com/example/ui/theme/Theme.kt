@@ -282,10 +282,66 @@ fun pillarVisualPalette(pillar: GrowthPillar, isDark: Boolean): VisualPalette {
 @Composable
 fun CuyaTheme(
     darkTheme: Boolean,
+    calmMode: Boolean = false,
+    highContrastBoost: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColors else LightColors
-    val extraColors = if (darkTheme) DarkExtraColors else LightExtraColors
+    val baseScheme = if (darkTheme) DarkColors else LightColors
+    val colorScheme = when {
+        highContrastBoost && darkTheme -> baseScheme.copy(
+            background = Color(0xFF040910),
+            surface = Color(0xFF0A1422),
+            onBackground = Color(0xFFFFFFFF),
+            onSurface = Color(0xFFFFFFFF),
+            onSurfaceVariant = Color(0xFFD5E4F4),
+            outline = Color(0xFF6482A3),
+            outlineVariant = Color(0xFF476382),
+            primary = Color(0xFF67D4FF),
+        )
+        highContrastBoost && !darkTheme -> baseScheme.copy(
+            background = Color(0xFFFFFFFF),
+            surface = Color(0xFFFFFFFF),
+            onBackground = Color(0xFF020617),
+            onSurface = Color(0xFF020617),
+            onSurfaceVariant = Color(0xFF1E293B),
+            outline = Color(0xFF475569),
+            outlineVariant = Color(0xFF64748B),
+            primary = Color(0xFF004578),
+        )
+        calmMode && darkTheme -> baseScheme.copy(
+            background = Color(0xFF0F1824),
+            surface = Color(0xFF162231),
+            primary = Color(0xFF7DD3FC),
+            tertiary = Color(0xFFE5C77B),
+        )
+        calmMode && !darkTheme -> baseScheme.copy(
+            background = Color(0xFFF6F9FB),
+            surface = Color(0xFFFCFDFE),
+            primary = Color(0xFF1D628F),
+            tertiary = Color(0xFF9A5B25),
+        )
+        else -> baseScheme
+    }
+    val extraColors = when {
+        highContrastBoost && darkTheme -> DarkExtraColors.copy(
+            surfaceTinted = Color(0xFF0E1D30),
+            outlineSubtle = Color(0xFF567394),
+        )
+        highContrastBoost && !darkTheme -> LightExtraColors.copy(
+            surfaceTinted = Color(0xFFE2EEF8),
+            outlineSubtle = Color(0xFF64748B),
+        )
+        calmMode && darkTheme -> DarkExtraColors.copy(
+            surfaceTinted = Color(0xFF192738),
+            outlineSubtle = Color(0xFF2B3F56),
+        )
+        calmMode && !darkTheme -> LightExtraColors.copy(
+            surfaceTinted = Color(0xFFEFF4F7),
+            outlineSubtle = Color(0xFFD0DCE5),
+        )
+        darkTheme -> DarkExtraColors
+        else -> LightExtraColors
+    }
 
     CompositionLocalProvider(LocalCuyaColors provides extraColors) {
         MaterialTheme(

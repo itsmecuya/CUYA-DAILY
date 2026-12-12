@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -8,9 +9,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,8 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.expansion.ExpansionLabId
+import com.example.model.AppLanguage
 import com.example.data.CuyaCatalogRepository
 import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
@@ -73,6 +91,8 @@ fun HomeScreen(
     onOpenReview: (String) -> Unit = {},
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
     onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
+    onOpenExpansionHub: () -> Unit = {},
+    onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
 ) {
     val lang = state.preferences.language
     val experiments = remember(lang) { catalog.microExperiments(lang) }
@@ -94,6 +114,8 @@ fun HomeScreen(
         onOpenReview = onOpenReview,
         onOpenKnowledgeMap = onOpenKnowledgeMap,
         onOpenDecisionSimulator = onOpenDecisionSimulator,
+        onOpenExpansionHub = onOpenExpansionHub,
+        onOpenExpansionLab = onOpenExpansionLab,
     )
 }
 
@@ -115,6 +137,8 @@ fun HomeScreenContent(
     onOpenReview: (String) -> Unit = {},
     onOpenKnowledgeMap: (String?, String?) -> Unit = { _, _ -> },
     onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
+    onOpenExpansionHub: () -> Unit = {},
+    onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -477,6 +501,75 @@ fun HomeScreenContent(
                     practicalExperimentsCount = CURATED_PRACTICAL_EXPERIMENT_SPECS.size,
                     onOpenDecisionSimulator = onOpenDecisionSimulator,
                 )
+            }
+
+            val isId = prefs.language == AppLanguage.ID
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("open_expansion_hub_card"),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = if (isId) "Studio & Lab Ekspansi CUYA (38 Lab)" else "CUYA Expansion Studios (38 Labs)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = if (isId) {
+                            "Akses Dewan Ahli, Simulator Hidup 9-Domain, Jurnal Kalibrasi Brier, Skill Forge, & Vault Pengetahuan."
+                        } else {
+                            "Explore Expert Council, 9-Domain Life Simulator, Brier Calibration Journal, Skill Forge, & Knowledge Vault."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { onOpenExpansionLab(ExpansionLabId.LIFE_SIMULATOR) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (isId) "Simulator 9-Domain" else "9-Domain Sim", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { onOpenExpansionLab(ExpansionLabId.DECISION_CALIBRATION_JOURNAL) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (isId) "Kalibrasi Brier" else "Calibration", maxLines = 1)
+                        }
+                    }
+                    Button(
+                        onClick = onOpenExpansionHub,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("open_expansion_hub_button"),
+                    ) {
+                        Text(if (isId) "Buka Semua 38 Studio" else "Open All 38 Studios")
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                }
             }
 
             Spacer(Modifier.height(12.dp))

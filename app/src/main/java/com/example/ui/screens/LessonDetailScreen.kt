@@ -65,6 +65,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -322,6 +323,25 @@ fun LessonDetailScreen(
 
         when (stage) {
             LessonStage.LEARN -> {
+                if (prefs.readingGuidedFocus) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth().testTag("guided_reading_focus_banner"),
+                    ) {
+                        Text(
+                            text = if (prefs.language == AppLanguage.ID) {
+                                "Fokus Baca Terpandu aktif: elemen dekoratif diminimalkan agar fokus pada tujuan, langkah konsep, dan contoh nyata."
+                            } else {
+                                "Guided Reading Focus active: decorative artwork minimized to highlight objectives, structured steps, and practical checks."
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                }
                 // Intro card
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -330,7 +350,9 @@ fun LessonDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PillarArtwork(GrowthPillar.DISCOVER, detail.title, Modifier.fillMaxWidth().height(92.dp))
+                        if (!prefs.readingGuidedFocus) {
+                            PillarArtwork(GrowthPillar.DISCOVER, detail.title, Modifier.fillMaxWidth().height(92.dp))
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                             CategoryVisualEmblem(detail.categoryId, size = 44.dp, iconSize = 22.dp)
                             Column(modifier = Modifier.weight(1f)) {

@@ -395,6 +395,15 @@ data class UserPreferences(
     val dailyGoalMinutes: Int = PrefLimits.DEFAULT_DAILY_GOAL_MINUTES,
     val focusCategoryIds: List<String> = emptyList(),
     val growthActionLogs: List<GrowthActionRecord> = emptyList(),
+    val consentGrants: Map<String, Boolean> = emptyMap(),
+    val consentUpdatedAtMs: Map<String, Long> = emptyMap(),
+    val updateEndpointUrl: String = "",
+    val allowMeteredUpdates: Boolean = false,
+    val updateFrequencyMode: String = "WIFI_UNMETERED_DAILY",
+    val accessibleCalmMode: Boolean = false,
+    val highContrastBoost: Boolean = false,
+    val readingGuidedFocus: Boolean = false,
+    val disabledModuleIds: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -532,6 +541,15 @@ data class StoredActivityData(
     val decisionSimulations: Map<String, DecisionSimulationRecord> = emptyMap(),
     val actionExperiments: Map<String, ActionExperimentRecord> = emptyMap(),
     val actionHistory: List<ActionHistoryEvent> = emptyList(),
+    val skillSelfRatings: Map<String, Int> = emptyMap(),
+    val storedProjects: Map<String, StoredProjectRecord> = emptyMap(),
+    val storedSimulations: Map<String, StoredSimulationRecord> = emptyMap(),
+    val vaultNotes: List<VaultNoteRecord> = emptyList(),
+    val calibrationEntries: List<DecisionCalibrationEntry> = emptyList(),
+    val groupSessions: List<GroupLearningSession> = emptyList(),
+    val creatorDrafts: List<CreatorPackDraft> = emptyList(),
+    val benchmarkSnapshots: List<IntelligenceBenchmarkSnapshot> = emptyList(),
+    val domainEvents: List<StoredDomainEventRecord> = emptyList(),
 )
 
 data class TimelineEntry(

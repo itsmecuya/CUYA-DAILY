@@ -356,4 +356,92 @@ class HybridEcosystemTest {
         assertTrue(csv.contains("'\tCMD"))
         assertTrue(csv.contains(",-,3,Pending,"))
     }
+
+    @Test
+    fun backupEnvelope_roundTripsAndSanitizesWave1ExpansionData() {
+        val prefs = UserPreferences(
+            language = AppLanguage.EN,
+            themeMode = ThemeMode.SYSTEM,
+            accessibleCalmMode = true,
+            highContrastBoost = true,
+            readingGuidedFocus = true,
+            consentGrants = mapOf("REMOTE_CONTENT_UPDATES" to true),
+            consentUpdatedAtMs = mapOf("REMOTE_CONTENT_UPDATES" to 1_760_000_000_000L),
+            updateEndpointUrl = "http://insecure.example.org/manifest.json",
+            allowMeteredUpdates = false,
+            updateFrequencyMode = "INVALID_MODE",
+            disabledModuleIds = setOf("exp_creator"),
+        )
+        val activity = StoredActivityData(
+            skillSelfRatings = mapOf("sk_critical" to 150, "" to 50),
+            vaultNotes = listOf(
+                com.example.model.VaultNoteRecord(
+                    id = "vn_1",
+                    title = "Lateral Reading",
+                    body = "Check publisher before reading claims.",
+                    tags = listOf("verify", "verify"),
+                ),
+            ),
+            calibrationEntries = listOf(
+                com.example.model.DecisionCalibrationEntry(
+                    id = "cal_1",
+                    title = "Deliver release on Friday",
+                    predictionStatement = "Unit tests pass cleanly on first run",
+                    confidencePercent = 120,
+                    outcomeStatus = com.example.model.CalibrationOutcomeStatus.OCCURRED,
+                ),
+            ),
+            creatorDrafts = listOf(
+                com.example.model.CreatorPackDraft(
+                    id = "cd_1",
+                    titleId = "Judul",
+                    titleEn = "Title",
+                    summaryId = "Ringkas",
+                    summaryEn = "Summary",
+                    sourceUrl = "http://unsafe-non-https.example.com",
+                ),
+            ),
+        )
+        val encoded = encodeCuyaBackup(prefs, activity, exportedAtEpochMs = 1_760_000_100_000L)
+        val decoded = decodeAndValidateBackup(encoded).getOrThrow()
+
+        assertTrue(decoded.preferences.accessibleCalmMode)
+        assertTrue(decoded.preferences.highContrastBoost)
+        assertTrue(decoded.preferences.readingGuidedFocus)
+        assertEquals("", decoded.preferences.updateEndpointUrl)
+        assertEquals("WIFI_UNMETERED_DAILY", decoded.preferences.updateFrequencyMode)
+        assertEquals(setOf("exp_creator"), decoded.preferences.disabledModuleIds)
+
+        assertEquals(100, decoded.activity.skillSelfRatings["sk_critical"])
+        assertFalse(decoded.activity.skillSelfRatings.containsKey(""))
+        assertEquals(1, decoded.activity.vaultNotes.size)
+        assertEquals(listOf("verify"), decoded.activity.vaultNotes.first().tags)
+        assertEquals(99, decoded.activity.calibrationEntries.first().confidencePercent)
+        assertEquals("", decoded.activity.creatorDrafts.first().sourceUrl)
+    }
+
+    @Test
+    fun backupSanitizer_stripsLoopbackAndPrivateHttpsUrlsFromEndpointAndCreatorDrafts() {
+        val prefs = UserPreferences(
+            updateEndpointUrl = "https://127.0.0.1/manifest.json",
+        )
+        val activity = StoredActivityData(
+            creatorDrafts = listOf(
+                com.example.model.CreatorPackDraft(
+                    id = "cd_ssrf",
+                    titleId = "Uji",
+                    titleEn = "Test",
+                    summaryId = "Ringkasan",
+                    summaryEn = "Summary",
+                    sourceUrl = "https://169.254.169.254/latest/meta-data/",
+                ),
+            ),
+        )
+        val encoded = encodeCuyaBackup(prefs, activity, exportedAtEpochMs = 1_760_000_200_000L)
+        val decoded = decodeAndValidateBackup(encoded).getOrThrow()
+
+        assertEquals("", decoded.preferences.updateEndpointUrl)
+        assertEquals("", decoded.activity.creatorDrafts.first().sourceUrl)
+    }
 }
+

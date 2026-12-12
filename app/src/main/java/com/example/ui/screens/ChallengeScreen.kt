@@ -101,6 +101,7 @@ fun ChallengeScreen(
     ) -> ExperimentTransitionOutcome = { _, _, _, _, _, _, _ ->
         ExperimentTransitionOutcome(null, null, wasDuplicateOrNoOp = true)
     },
+    onOpenExpansionLab: (com.example.expansion.ExpansionLabId) -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -562,6 +563,23 @@ fun ChallengeScreen(
                             Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(exp.practical.actionHistoryOpenAction, maxLines = 1)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.LIFE_SIMULATOR) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (prefs.language == AppLanguage.ID) "Sim 9-Domain" else "9-Domain Sim", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { onOpenExpansionLab(com.example.expansion.ExpansionLabId.DECISION_CALIBRATION_JOURNAL) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (prefs.language == AppLanguage.ID) "Jurnal Kalibrasi" else "Calibration", maxLines = 1)
                         }
                     }
                 }
