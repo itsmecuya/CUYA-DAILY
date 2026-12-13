@@ -2,6 +2,28 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.7.0] — Independent Product Innovation, Experience Intelligence & Interactive Studio Upgrades
+
+### Added — Daily Growth Pulse & Multi-Source Cross-Studio Intelligence (`CrossModuleIntelligenceEngine.kt`, `ExpansionPersonalCreationScreens.kt`)
+- **Daily Growth Pulse (`DailyGrowthPulse`, `computeDailyGrowthPulse`)**: Deterministic readiness score (`15..98%`) combining real active streak/learning days, due retention reviews, pending Decision Calibration predictions, open Project tasks, and Knowledge Vault notes, with one-tap smart routing to the highest-priority studio inside **Studio #11 (`Personal Life Dashboard`)** and **Studio #12 (`Adaptive Experience Engine`)**.
+- **Enriched Knowledge-to-Action Bridge (`#36`)**: Extended `buildProposalsFromActivity()` to synthesize actionable proposals directly from active `decisionSimulations`, pending `calibrationEntries`, completed `storedSimulations`, and recent `vaultNotes` alongside fallback `caseStudies` (preserving `requiresExplicitUserConfirmation = true`), and fixed `remember` key freshness when proposals are confirmed.
+- **Opportunity-to-Project Bridge (`#35`) & Active Project Alignment (`#27`)**: Added one-tap *"Buat Proyek / Create Project"* action in **Studio #35 (`OpportunityRadarLab`)** that persists a structured project directly into `#14` and opens it, plus live active project progress & milestone bridge inside **Studio #27 (`LifeArchitectLab`)**.
+
+### Improved — Converting Static Expansion Studios into Interactive Tools (`Expansion*Screens.kt`)
+- **Studio #08 (`WorldIntelligenceLab`)**: Added interactive regional topic filters (*Global / Asia-SE / Indonesia*), source-verification check toggle, and one-tap **Save Brief to Personal Knowledge Vault (`#15`)**.
+- **Studio #14 (`ProjectExecutionLab`)**: Added one-tap **Starter Project Preset** for new users and an inline obstacle-note input dialog when marking tasks `BLOCKED`.
+- **Studios #23, #24, #25 (`ExpansionSkillsProjectsScreens.kt`)**: Added persisted career track selection, readiness slider, and direct Project Creation bridge (`#23`), interactive domain & context phrase drills (`#24`), and persisted interactive verification triage checklist with reset control (`#25`).
+- **Studios #28, #38 (`ExpansionPersonalCreationScreens.kt`, `ExpansionSimulationDecisionScreens.kt`)**: Added real-time bilingual glossary search & mastered checkmarks (`#28`) plus a calm empty-state card with one-tap sample calibration prefill (`#38`), alongside friendly empty states across `#15`, `#29`, `#32`, and `#37`.
+
+### Fixed — Complete Bilingual Localization (ID/EN), Accessibility & Design Token Polish
+- **Zero Raw Enum Leaks**: Added localized helpers (`EpistemicStatus.localizedLabel`, `SkillProgressionTier.localizedLabel`, `SkillAssessmentResult.localizedRationale`, `SimulationDomainType`, `ProviderKind`, `ProviderAvailabilityStatus`, `SyncReadinessState`, `CalibrationOutcomeStatus`) and updated `ConnectedServicesCard.kt`, `ChallengeScreen.kt`, `LessonDetailScreen.kt`, `DecisionSimulatorScreen.kt`, `ExpansionHubScreen.kt`, `ExpansionLabScreen.kt`, `ExpansionGovernanceScreens.kt`, `ExpansionSimulationDecisionScreens.kt`, and `ExpansionSkillsProjectsScreens.kt`.
+- **UI Consistency, Version Alignment & Accessibility**: Updated `APP_VERSION_DISPLAY = "1.7.0"` (`VisualAssetArchitecture.kt`) and `settingsAppVersionLabel = "v1.7.0 • Rp0"` (`ExperienceStrings.kt`), normalized Material 3 tokens (`VisualDesignSystem.kt`, `ProfileScreen.kt`, `BookmarksScreen.kt`), and hardened `>= 48.dp` touch targets across filter/status pills.
+
+### Added & Updated — Unit Tests & Full Verification (`v1.7.0`)
+- Added `V170InnovationAndContractTest.kt` (`4` tests validating localized skill tiers/rationales, `computeDailyGrowthPulse` bounds/routing, multi-source `#36` proposals, `computeOpportunityRadar`, and SAF `schemaVersion == 1` round-trip).
+- Updated `DeveloperIdentityTest.kt` (`1.7.0` display assertion) and added `coordinator_respectsSelectedPackIdsDuringSelectiveDownload` in `AdaptiveUpdateEngineTest.kt` -> **`192/192` tests across `26` suites (`0` failed, `0` errors, `0` skipped)**.
+- Verified `compile_applet`, `./gradlew :app:lintDebug` (**`0 errors`**, `54 warnings`, `1 hint`), and R8-minified `./gradlew :app:assembleRelease` (`4,886,480` bytes, `:app:lintVitalRelease` clean; sandbox `debugConfig` fallback intact). Physical device QA, TalkBack testing, live Google OAuth/Drive/Gemini/CDN calls, and owner upload keystore remain `NOT RUN / OWNER ACTION REQUIRED`.
+
 ## [1.6.0] — Visual Experience Overhaul, Immersive Discovery & Developer Identity
 
 ### Added — Visual-First Architecture & Domain Diagram System (`VisualAssetArchitecture.kt`, `VisualDesignSystem.kt`, `ExpansionStudioVisuals.kt`)

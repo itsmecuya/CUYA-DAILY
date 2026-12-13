@@ -96,9 +96,11 @@ import com.example.model.ThemeMode
 import com.example.model.TopicReviewState
 import com.example.model.UserPreferences
 import com.example.core.contracts.DomainEventCategory
+import com.example.core.contracts.EpistemicStatus
 import com.example.core.contracts.FeatureConfigEntry
 import com.example.expansion.AdaptiveExperiencePlan
 import com.example.expansion.CrossModuleIntelligenceEngine
+import com.example.expansion.DailyGrowthPulse
 import com.example.expansion.DecisionCalibrationEngine
 import com.example.expansion.DecisionCalibrationSummary
 import com.example.expansion.ExpansionCatalog
@@ -183,6 +185,7 @@ data class CuyaUiState(
     val calibrationSummary: DecisionCalibrationSummary = DecisionCalibrationEngine.summarize(emptyList(), AppLanguage.ID),
     val longTermIntelligence: LongitudinalIntelligenceReport? = null,
     val adaptiveExperiencePlan: AdaptiveExperiencePlan? = null,
+    val dailyGrowthPulse: DailyGrowthPulse? = null,
     val opportunityRadar: List<OpportunityRadarMatch> = emptyList(),
     val catalogRevision: Long = 0L,
     val activeRemoteCaseStudies: List<RemoteCaseStudyEntry> = emptyList(),
@@ -485,6 +488,12 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             skillResults = skillAssessments,
             activity = act,
         )
+        val dailyGrowthPulse = CrossModuleIntelligenceEngine.computeDailyGrowthPulse(
+            prefs = prefs,
+            activity = act,
+            retention = retentionAnalytics,
+            calibrationSummary = calibrationSummary,
+        )
 
         return CuyaUiState(
             isLoaded = true,
@@ -513,6 +522,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             calibrationSummary = calibrationSummary,
             longTermIntelligence = longTermIntelligence,
             adaptiveExperiencePlan = adaptivePlan,
+            dailyGrowthPulse = dailyGrowthPulse,
             opportunityRadar = opportunityRadar,
             catalogRevision = catalog.catalogRevision(),
             activeRemoteCaseStudies = catalog.remoteCaseStudies(),
@@ -1325,22 +1335,26 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveReasoningResponseToVault(response: ReasoningResponse, domainId: String): Boolean {
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
+        val epistemicText = com.example.i18n.epistemicStatusLabel(
+            response.epistemicStatus,
+            _uiState.value.preferences.language,
+        )
         val ok = saveVaultNote(
             title = response.headline,
             body = buildString {
                 appendLine(response.answerText)
                 if (!response.recommendedNextAction.isNullOrBlank()) {
                     appendLine()
-                    appendLine("Next step: ${response.recommendedNextAction}")
+                    appendLine(if (isId) "Langkah berikutnya: ${response.recommendedNextAction}" else "Next step: ${response.recommendedNextAction}")
                 }
                 appendLine()
-                append("Source: ${response.providerId} (${response.epistemicStatus.name})")
+                append(if (isId) "Sumber: ${response.providerId} ($epistemicText)" else "Source: ${response.providerId} ($epistemicText)")
             },
             domainId = domainId,
             tags = listOf("intelligence-core", response.providerId),
         )
         if (ok) {
-            val isId = _uiState.value.preferences.language == AppLanguage.ID
             showNotice(if (isId) "Ringkasan disimpan ke Personal Knowledge Vault" else "Brief archived to Personal Knowledge Vault")
         }
         return ok

@@ -784,5 +784,77 @@ class AdaptiveUpdateEngineTest {
         assertEquals(1, store.clearAllPartialPacks())
         assertEquals(2, store.installedRecords().size)
     }
+
+    @Test
+    fun coordinator_respectsSelectedPackIdsDuringSelectiveDownload() = runBlocking {
+        val kp = generateTestEcKeyPair()
+        val pubB64 = Base64.getEncoder().encodeToString(kp.public.encoded)
+        val ring = TrustedKeyRing(listOf(TrustedPublisherKey(keyId = "k_sel", publicKeyBase64 = pubB64)))
+        val store = LocalPackStore(tempFolder.newFolder("selective_store"))
+
+        val bundleA = PublishedAdaptivePackBundle(packId = "pack_alpha", version = 1)
+        val bytesA = PublisherSigningHelper.encodePackBundleBytes(bundleA)
+        val descA = PublisherSigningHelper.createPackDescriptor(
+            bundle = bundleA,
+            category = RemotePackCategory.CASE_STUDIES,
+            title = "Pack Alpha",
+            sourceName = "CUYA",
+            license = "CC BY 4.0",
+            attribution = "CUYA",
+            contentUrl = "https://cdn.example.org/pack_alpha.json",
+        )
+
+        val bundleB = PublishedAdaptivePackBundle(packId = "pack_beta", version = 1)
+        val bytesB = PublisherSigningHelper.encodePackBundleBytes(bundleB)
+        val descB = PublisherSigningHelper.createPackDescriptor(
+            bundle = bundleB,
+            category = RemotePackCategory.LEARNING_LESSONS,
+            title = "Pack Beta",
+            sourceName = "CUYA",
+            license = "CC BY 4.0",
+            attribution = "CUYA",
+            contentUrl = "https://cdn.example.org/pack_beta.json",
+        )
+
+        val signedManifest = PublisherSigningHelper.signManifest(
+            unsignedManifest = AdaptiveManifest(
+                manifestVersion = 10,
+                generatedAtIso = "2026-12-12T18:00:00Z",
+                packs = listOf(descA, descB),
+            ),
+            keyId = "k_sel",
+            privateKey = kp.private,
+        )
+        val manifestJson = PublisherSigningHelper.encodeManifestJson(signedManifest)
+        val transport = object : RemoteManifestTransport {
+            override suspend fun fetchManifest(url: String): Result<String> = Result.success(manifestJson)
+            override suspend fun downloadChunk(url: String, existingOffsetBytes: Long, maxBytes: Long): Result<ByteArray> =
+                if (url.endsWith("pack_alpha.json")) {
+                    Result.success(bytesA.copyOfRange(existingOffsetBytes.toInt(), bytesA.size))
+                } else {
+                    Result.success(bytesB.copyOfRange(existingOffsetBytes.toInt(), bytesB.size))
+                }
+        }
+        val coord = AdaptiveUpdateCoordinator(
+            store = store,
+            transport = transport,
+            keyRing = ring,
+            signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
+        )
+        val endpoint = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/manifest.json")
+
+        val report = coord.checkAndSync(
+            endpointConfig = endpoint,
+            isOnline = true,
+            isMetered = false,
+            userTriggeredManually = true,
+            selectedPackIds = setOf("pack_beta"),
+        )
+        assertEquals(AdaptiveUpdateStatus.APPLIED, report.status)
+        assertEquals(listOf("pack_beta"), report.appliedPackIds)
+        assertEquals(listOf("pack_alpha"), report.skippedPackIds)
+        assertNull(store.readActivePackPayload("pack_alpha"))
+        assertTrue(store.readActivePackPayload("pack_beta") != null)
+    }
 }
 

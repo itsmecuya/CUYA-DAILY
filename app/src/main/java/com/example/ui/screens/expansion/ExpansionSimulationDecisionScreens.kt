@@ -54,7 +54,7 @@ fun LifeSimulatorLab(
     val stored = state.activity.storedSimulations[def.simulationId]
 
     LabPillRow(
-        items = sims.map { it.simulationId to it.domainType.name.replace('_', ' ').lowercase().replaceFirstChar(Char::titlecase) },
+        items = sims.map { it.simulationId to simDomainLabel(it.domainType, lang) },
         selectedKey = def.simulationId,
         onSelect = { selectedSimId = it },
     )
@@ -462,6 +462,31 @@ fun DecisionCalibrationJournalLab(
         }
     }
 
+    if (state.activity.calibrationEntries.isEmpty()) {
+        StudioEmptyStateCard(
+            title = if (isId) "Belum Ada Catatan Kalibrasi" else "No Calibration Predictions Yet",
+            subtitle = if (isId) {
+                "Catat satu prediksi dengan tingkat keyakinan (1%–99%), lalu evaluasi hasilnya nanti untuk mengukur ketepatan penilaian Anda."
+            } else {
+                "Log one prediction with an explicit confidence level (1%–99%), then resolve it later to calibrate your judgment."
+            },
+            actionLabel = if (isId) "Isi Contoh Prediksi" else "Prefill Sample Prediction",
+            onAction = {
+                selectedDomain = "thinking_decision_making"
+                title = if (isId) "Disiplin Sesi Fokus 14 Hari" else "14-Day Focus Block Discipline"
+                prediction = if (isId) {
+                    "Menyelesaikan minimal 10 dari 14 hari sesi belajar 15 menit tanpa gangguan."
+                } else {
+                    "Complete at least 10 of 14 daily 15-minute distraction-free learning blocks."
+                }
+                confidence = 70
+                assumptions = if (isId) "Notifikasi ponsel dimatikan saat pagi hari" else "Phone notifications muted during morning block"
+                expectedOutcome = if (isId) "Tercatat >= 10 sesi dalam log progres 2 minggu" else ">= 10 logged sessions after 14 days"
+                onShowNotice(if (isId) "Contoh prediksi diisi di formulir di atas" else "Sample prediction prefilled above")
+            },
+        )
+    }
+
     state.activity.calibrationEntries.forEach { entry ->
         var resolutionNote by rememberSaveable(entry.id) { mutableStateOf("") }
         LabCard {
@@ -489,7 +514,7 @@ fun DecisionCalibrationJournalLab(
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-            Text("Status: ${entry.outcomeStatus.name}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text("Status: ${calibrationStatusLabel(entry.outcomeStatus, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             if (entry.outcomeStatus == CalibrationOutcomeStatus.PENDING) {
                 OutlinedTextField(
                     value = resolutionNote,

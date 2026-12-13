@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -32,11 +33,16 @@ import com.example.connectivity.ConnectivityState
 import com.example.core.architecture.ExpansionModuleRegistry
 import com.example.core.contracts.FeatureConfigEntry
 import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.i18n.cloudSyncStatusLabel
+import com.example.i18n.providerAvailabilityLabel
 import com.example.identity.AccountIdentityMode
+import com.example.identity.AccountMigrationStatus
 import com.example.identity.AccountPrivacyCoordinator
 import com.example.identity.AccountSessionState
 import com.example.identity.ConsentScope
 import com.example.identity.GoogleOAuthBoundarySpec
+import com.example.identity.ProviderAuthStatus
+import com.example.identity.SyncReadinessState
 import com.example.intelligence.AiProviderDescriptor
 import com.example.intelligence.AiRouterDiagnosticEntry
 import com.example.intelligence.EXTERNAL_PROVIDER_ID
@@ -164,8 +170,28 @@ fun TrustAndAiGovernanceLab(
 
     LabCard {
         Text(if (isId) "Sesi Identitas Google & Sinkronisasi Cloud" else "Google Identity Session & Cloud Sync", style = MaterialTheme.typography.titleMedium)
+        val modeLabel = when (accountSession.mode) {
+            AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT -> if (isId) "Khusus Lokal (Tanpa Akun)" else "Local Only (No Account)"
+            AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED -> if (isId) "Google Sign-In Opsional" else "Optional Google Sign-In"
+        }
+        val authLabel = when (accountSession.authStatus) {
+            ProviderAuthStatus.DISCONNECTED -> if (isId) "Terputus (Lokal Aktif)" else "Disconnected (Local Active)"
+            ProviderAuthStatus.OAUTH_CLIENT_NOT_CONFIGURED_IN_BUILD -> if (isId) "Menunggu Setup Pemilik" else "Owner Setup Pending"
+            ProviderAuthStatus.SEPARATE_PROVIDER_AUTH_REQUIRED -> if (isId) "Butuh Otorisasi Terpisah" else "Separate Auth Required"
+            ProviderAuthStatus.CONNECTED_USER_AUTHORIZED -> if (isId) "Terhubung" else "Connected"
+            ProviderAuthStatus.REVOKED_OR_EXPIRED -> if (isId) "Dicabut / Kedaluwarsa" else "Revoked / Expired"
+        }
+        val oauthBuildLabel = if (oauthBoundarySpec.isOAuthClientConfiguredInBuild) {
+            if (isId) "Terkonfigurasi" else "Configured"
+        } else {
+            if (isId) "Belum Diprovisikan" else "Not Provisioned"
+        }
         Text(
-            text = "Mode=${accountSession.mode.name} • Auth=${accountSession.authStatus.name} • OAuthBuild=${oauthBoundarySpec.isOAuthClientConfiguredInBuild}",
+            text = if (isId) {
+                "Mode: $modeLabel • Status: $authLabel • Klien OAuth: $oauthBuildLabel"
+            } else {
+                "Mode: $modeLabel • Auth: $authLabel • OAuth Client: $oauthBuildLabel"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -198,23 +224,39 @@ fun TrustAndAiGovernanceLab(
                 Text(if (isId) "Putuskan Akun" else "Disconnect", maxLines = 1)
             }
         }
+        val syncReadyLabel = when (syncDescriptor.readinessState) {
+            SyncReadinessState.OFFLINE_LOCAL_ONLY -> if (isId) "Offline (Lokal Saja)" else "Offline (Local Only)"
+            SyncReadinessState.MISSING_USER_CONSENT -> if (isId) "Butuh Izin" else "Consent Required"
+            SyncReadinessState.SYNC_BACKEND_NOT_CONFIGURED -> if (isId) "Backend Belum Ada" else "Backend Unconfigured"
+            SyncReadinessState.READY_FOR_SYNC -> if (isId) "Siap Sinkronisasi" else "Ready to Sync"
+        }
         OutlinedButton(
             onClick = onTriggerCloudSync,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("governance_cloud_sync_button"),
         ) {
             Text(
-                if (isId) "Sinkronkan Sekarang (${syncDescriptor.readinessState.name})" else "Sync Cloud Now (${syncDescriptor.readinessState.name})",
+                if (isId) "Sinkronkan Sekarang ($syncReadyLabel)" else "Sync Cloud Now ($syncReadyLabel)",
             )
         }
         if (cloudSyncReport != null) {
+            val statusText = cloudSyncStatusLabel(cloudSyncReport.status, lang)
             Text(
-                text = "Sync ${cloudSyncReport.status.name}: ${cloudSyncReport.message} (pending=${cloudSyncReport.pendingMutationsCount})",
+                text = if (isId) {
+                    "Sinkronisasi ($statusText): ${cloudSyncReport.message} (antrean=${cloudSyncReport.pendingMutationsCount})"
+                } else {
+                    "Sync ($statusText): ${cloudSyncReport.message} (pending=${cloudSyncReport.pendingMutationsCount})"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        val migrationConsentNeeded = migrationPlan.status == AccountMigrationStatus.BLOCKED_MISSING_CONSENT
         Text(
-            text = "Migration=${migrationPlan.status.name} • Keystore=${com.example.identity.CUYA_KEYSTORE_ALIAS}",
+            text = if (isId) {
+                "Rencana Migrasi: ${if (migrationConsentNeeded) "Menunggu Izin Eksplisit" else "Siap"} • Penyimpanan Kunci: Keystore Perangkat"
+            } else {
+                "Migration Plan: ${if (migrationConsentNeeded) "Requires Explicit Consent" else "Ready"} • Key Vault: Device Keystore"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -233,9 +275,11 @@ fun TrustAndAiGovernanceLab(
         )
         providerDescriptors.forEach { provider ->
             val models = ModelCapabilityRegistry.modelsForProvider(provider.providerId)
-            val modelText = if (models.isEmpty()) "-" else models.joinToString(", ") { "${it.modelId} (${it.costTier.name})" }
+            val modelText = if (models.isEmpty()) "-" else models.joinToString(", ") {
+                "${it.modelId} (${providerCostTierLabel(it.costTier, lang)})"
+            }
             Text(
-                text = "• ${provider.displayName}: ${provider.availabilityState.name} • ${provider.pricingDisclosure} • Models: $modelText",
+                text = "• ${provider.displayName}: ${providerAvailabilityLabel(provider.availabilityState, lang)} • ${provider.pricingDisclosure} • Model: $modelText",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -309,8 +353,13 @@ fun TrustAndAiGovernanceLab(
         if (aiRouterDiagnostics.isNotEmpty()) {
             Text(if (isId) "Diagnostik Router AI Terbaru" else "Recent AI Router Diagnostics", style = MaterialTheme.typography.labelLarge)
             aiRouterDiagnostics.takeLast(5).reversed().forEach { entry ->
+                val routeNote = if (entry.fallbackTriggered) {
+                    if (isId) "Fallback Lokal (${entry.reasonCode})" else "Local Fallback (${entry.reasonCode})"
+                } else {
+                    if (isId) "Rute Langsung" else "Direct Route"
+                }
                 Text(
-                    text = "• ${entry.requestedProviderId} -> ${entry.resolvedProviderId} | fallback=${entry.fallbackTriggered} (${entry.reasonCode}) | ${entry.latencyMs}ms | ~${entry.estimatedPromptTokens} tok",
+                    text = "• ${entry.requestedProviderId} → ${entry.resolvedProviderId} • $routeNote • ${entry.latencyMs}ms • ~${entry.estimatedPromptTokens} token",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -322,9 +371,10 @@ fun TrustAndAiGovernanceLab(
         Text(if (isId) "Buku Besar Persetujuan (ConsentLedger)" else "Granular Consent Ledger", style = MaterialTheme.typography.titleMedium)
         ConsentScope.entries.forEach { scope ->
             val granted = state.consentLedger.hasActiveConsent(scope)
+            val stateHint = if (granted) (if (isId) "Aktif" else "Active") else (if (isId) "Nonaktif (aman)" else "Off (safe default)")
             ToggleSwitchRow(
-                title = scope.name,
-                subtitle = if (granted) (if (isId) "Disetujui pengguna" else "Granted by user") else (if (isId) "Nonaktif (default aman)" else "Revoked / Inactive"),
+                title = consentScopeTitle(scope, lang),
+                subtitle = "$stateHint • ${consentScopeDescription(scope, lang)}",
                 checked = granted,
                 onCheckedChange = { onSetConsentScope(scope, it) },
                 tag = "consent_${scope.name.lowercase()}",
@@ -343,7 +393,7 @@ fun ModularEcosystemLab(
 ) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
-    val perfSummary = remember { perfMonitor.summary() }
+    val perfSummary = perfMonitor.summary()
     val budget = remember { ResourceBudgetPolicy(lowRamDevice = true) }
 
     LabCard(tinted = true) {
@@ -357,7 +407,11 @@ fun ModularEcosystemLab(
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            "Network=${if (connectivity.isOnline) "Online" else "Offline"} • Metered=${connectivity.isMetered}",
+            text = if (isId) {
+                "Jaringan: ${if (connectivity.isOnline) "Online" else "Offline"} • Terukur: ${if (connectivity.isMetered) "Ya" else "Tidak"}"
+            } else {
+                "Network: ${if (connectivity.isOnline) "Online" else "Offline"} • Metered: ${if (connectivity.isMetered) "Yes" else "No"}"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -367,9 +421,14 @@ fun ModularEcosystemLab(
         Text(if (isId) "Registri Modul Ekspansi (${registry.allModules().size})" else "Expansion Module Registry (${registry.allModules().size})", style = MaterialTheme.typography.titleSmall)
         registry.allModules().forEach { mod ->
             val enabled = mod.moduleId !in state.preferences.disabledModuleIds
+            val offlineText = if (mod.offlineFallbackAvailable) {
+                if (isId) "Tersedia Offline" else "Offline Ready"
+            } else {
+                if (isId) "Butuh Jaringan" else "Network Dependent"
+            }
             ToggleSwitchRow(
                 title = if (isId) mod.titleId else mod.titleEn,
-                subtitle = "${mod.ownerLayer.name} • offline=${mod.offlineFallbackAvailable}",
+                subtitle = "${layerDisplayName(mod.ownerLayer, lang)} • $offlineText",
                 checked = enabled,
                 onCheckedChange = { onToggleModuleEnabled(mod.moduleId) },
                 tag = "mod_toggle_${mod.moduleId}",
@@ -396,7 +455,7 @@ fun RemoteUpdatesControlCard(
     manifestPreview: AdaptiveManifestPreview? = null,
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     onInspectUpdates: () -> Unit = onSyncUpdates,
-    onConfirmManifestDownload: () -> Unit = onSyncUpdates,
+    onConfirmManifestDownload: (Set<String>?) -> Unit = { onSyncUpdates() },
     onDismissManifestPreview: () -> Unit = {},
     onPauseUpdateDownload: () -> Unit = {},
     onCancelUpdateDownload: () -> Unit = {},
@@ -526,12 +585,26 @@ fun RemoteUpdatesControlCard(
             }
         }
         if (manifestPreview != null) {
+            val actionableIds = remember(manifestPreview) {
+                manifestPreview.pendingPacks
+                    .filter { it.isCompatibleWithApp && !it.isDuplicateOrCurrent }
+                    .map { it.descriptor.packId }
+                    .toSet()
+            }
+            var selectedPackIds by rememberSaveable(manifestPreview.manifestVersion, actionableIds) {
+                mutableStateOf(actionableIds)
+            }
+            val selectedRemainingBytes = remember(manifestPreview, selectedPackIds) {
+                manifestPreview.pendingPacks
+                    .filter { it.descriptor.packId in selectedPackIds }
+                    .sumOf { (it.descriptor.sizeBytes - it.partialDownloadedBytes).coerceAtLeast(0L) }
+            }
             LabCard(tinted = true) {
                 Text(
                     text = if (isId) {
-                        "Pratinjau Manifes v${manifestPreview.manifestVersion ?: 0} • Total Unduhan: ${formatCompactBytes(manifestPreview.totalRemainingBytes)}"
+                        "Pratinjau Manifes v${manifestPreview.manifestVersion ?: 0} • Unduhan Terpilih: ${formatCompactBytes(selectedRemainingBytes)}"
                     } else {
-                        "Manifest v${manifestPreview.manifestVersion ?: 0} Preview • Download: ${formatCompactBytes(manifestPreview.totalRemainingBytes)}"
+                        "Manifest v${manifestPreview.manifestVersion ?: 0} Preview • Selected Download: ${formatCompactBytes(selectedRemainingBytes)}"
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
@@ -549,6 +622,7 @@ fun RemoteUpdatesControlCard(
                     )
                 }
                 manifestPreview.pendingPacks.forEach { previewItem ->
+                    val canSelect = previewItem.isCompatibleWithApp && !previewItem.isDuplicateOrCurrent
                     val statusTag = when {
                         !previewItem.isCompatibleWithApp -> if (isId) "Butuh APK lebih baru" else "Requires newer APK"
                         previewItem.isDuplicateOrCurrent -> if (isId) "Sudah terpasang (Dilewati)" else "Already installed (Skipped)"
@@ -563,11 +637,31 @@ fun RemoteUpdatesControlCard(
                             "Ready (${formatCompactBytes(previewItem.descriptor.sizeBytes)})"
                         }
                     }
-                    Text(
-                        text = "• ${previewItem.descriptor.title} (v${previewItem.descriptor.version}) — $statusTag",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (previewItem.isDuplicateOrCurrent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (canSelect) {
+                            Checkbox(
+                                checked = previewItem.descriptor.packId in selectedPackIds,
+                                onCheckedChange = { checked ->
+                                    selectedPackIds = if (checked) {
+                                        selectedPackIds + previewItem.descriptor.packId
+                                    } else {
+                                        selectedPackIds - previewItem.descriptor.packId
+                                    }
+                                },
+                                modifier = Modifier.testTag("preview_pack_checkbox_${previewItem.descriptor.packId}"),
+                            )
+                        }
+                        Text(
+                            text = "${previewItem.descriptor.title} (v${previewItem.descriptor.version}) — $statusTag",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (previewItem.isDuplicateOrCurrent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
@@ -578,17 +672,24 @@ fun RemoteUpdatesControlCard(
                     }
                     if (manifestPreview.hasActionableDownloads) {
                         Button(
-                            onClick = onConfirmManifestDownload,
+                            enabled = selectedPackIds.isNotEmpty(),
+                            onClick = { onConfirmManifestDownload(selectedPackIds) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("confirm_manifest_download_button"),
                         ) {
-                            Text(if (isId) "Konfirmasi Unduh" else "Confirm Download")
+                            Text(
+                                if (isId) "Unduh (${selectedPackIds.size})" else "Download (${selectedPackIds.size})",
+                            )
                         }
                     }
                 }
             }
         }
         Text(
-            "Network=${if (connectivity.isOnline) "Online" else "Offline"} • Metered=${connectivity.isMetered} • Configs=${activeConfigs.size}",
+            text = if (isId) {
+                "Jaringan: ${if (connectivity.isOnline) "Online" else "Offline"} • Terukur: ${if (connectivity.isMetered) "Ya" else "Tidak"} • Config Jarak Jauh: ${activeConfigs.size}"
+            } else {
+                "Network: ${if (connectivity.isOnline) "Online" else "Offline"} • Metered: ${if (connectivity.isMetered) "Yes" else "No"} • Remote Configs: ${activeConfigs.size}"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -641,10 +742,24 @@ fun RemoteUpdatesControlCard(
         }
         if (remoteUpdateReport != null) {
             LabCard(tinted = true) {
-                Text("Status: ${remoteUpdateReport.status.name}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = "${if (isId) "Status" else "Status"}: ${updateStatusLabel(remoteUpdateReport.status, lang)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text(remoteUpdateReport.message, style = MaterialTheme.typography.bodySmall)
                 Text("Cache: ${formatCompactBytes(remoteUpdateReport.bytesUsedAfterCycle)}", style = MaterialTheme.typography.labelSmall)
             }
+        }
+        if (installedPacks.isEmpty()) {
+            StudioEmptyStateCard(
+                title = if (isId) "Belum Ada Paket Konten Tambahan" else "No Extra Content Packs Installed",
+                subtitle = if (isId) {
+                    "Katalog bawaan sudah 100% tersedia offline. Gunakan Pratinjau & Cek di atas saat terhubung internet bila ingin mengunduh paket JSON tambahan."
+                } else {
+                    "Built-in curriculum is 100% offline-ready. Use Preview Updates above while online to inspect optional JSON content packs."
+                },
+            )
         }
         installedPacks.values.forEach { pack ->
             LabCard(tinted = true) {

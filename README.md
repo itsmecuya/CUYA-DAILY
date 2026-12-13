@@ -48,6 +48,10 @@
   - **All 38 Expansion Studios Visualized (`ExpansionStudioVisuals.kt`)**: Live `StudioVisualBlueprintCard` schematics and KPI strips across every studio (`#01`–`#38`) plus `DomainMotifBadge` headers in `ExpansionHubScreen`.
   - **Pre-Download Manifest Preview, Pause/Cancel & Storage Breakdown (`Studio #31`)**: `inspectManifest()` previews pack sizes (`formatCompactBytes`), `.part` resume progress, duplicate installed packs, and metered alerts prior to commit, paired with live **Pause** / **Cancel** download controls, JSON-pack vs APK clarity notice, and `Open Knowledge Cache` vs `Adaptive Packs` cleanup.
   - **Developer Hub & Authentic Support QRIS (`DeveloperProfileScreen.kt`, `DeveloperProfileComponents.kt`)**: Authentic unmodified assets (`dev_cuya_logo.png`, `dev_cuya_qris.jpg` verified byte-for-byte via SHA-256), **SURYA ALFARIZKY (`@ITSME.CUYA`)**, all **9 verified social/support links**, zoomable quiet-zone QRIS preview (`PapSky`` / `NMID : ID1022193763185`), and explicit Rp0 zero-lock guarantee.
+- **Interactive Studio Upgrades, Experience Intelligence & Bilingual Polish (`v1.7.0`)**:
+  - **Daily Growth Pulse Cockpit (`CrossModuleIntelligenceEngine.computeDailyGrowthPulse`, Studios `#11` & `#12`)**: Deterministic daily readiness calculation bounded `15..98%` from active growth streak/days, due retention reviews, pending decision calibrations, open project tasks, and Vault notes — routing directly to the highest-priority studio in 1 tap.
+  - **Interactive Expansion Studio Upgrades (`#08`, `#14`, `#23`, `#24`, `#25`, `#27`, `#28`, `#35`, `#36`, `#38`)**: Added regional topic filters, source verification toggles & 1-tap Vault brief saving (`#08`), starter project preset & inline obstacle note dialog (`#14`), persisted career track / readiness slider & direct *Buat Proyek / Create Project* bridge (`#23`), persisted domain/context phrase drills (`#24`), persisted verification checklist with reset (`#25`), active project roadmap preview (`#27`), offline glossary search (`#28`), 1-tap opportunity-to-project conversion (`#35`), multi-source `#36` Knowledge-to-Action proposals from simulations/calibrations/Vault notes, and calm empty-state CTA + 1-tap sample prefill (`#38`).
+  - **Complete Bilingual (ID/EN) & Accessibility Hardening**: Eliminated leaked raw enum identifiers (`EpistemicStatus`, `SkillProgressionTier`, `SimulationDomainType`, `ProviderKind`, `ProviderAvailabilityStatus`, `SyncReadinessState`, `CalibrationOutcomeStatus`) across all UI surfaces, standardized `>= 48.dp` pill/button touch targets, and normalized `VisualDesignSystem` token usage.
 - **Themes, Accessibility & Release Safety**: Light, Dark, System, **Calm Mode**, **High Contrast Boost**, **Guided Reading Focus**, bundled Outfit / Plus Jakarta Sans / Lora fonts, Auto Backup allowlist rules (`backup_rules.xml` / `data_extraction_rules.xml` excluding OAuth/API Keystore vault), `app/proguard-rules.pro` with R8 code & resource shrinking on `release`, and conditional owner `uploadRelease` signing (`debugConfig` fallback in sandbox).
 
 ## Build & Test
@@ -59,12 +63,12 @@
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ```
 
-### Current Verification Status (`v1.6.0`)
+### Current Verification Status (`v1.7.0`)
 - Debug compile & Compose Previews (`compile_applet`): **PASS**
-- JVM unit tests (`187/187` across `25` suites): **PASS** (`0` failed, `0` errors, `0` skipped)
-- Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`)**
-- Debug & R8-Minified Release APK builds (`./gradlew :app:assembleDebug`, `./gradlew :app:assembleRelease` with `isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`): **PASS** *(sandbox release falls back to `debugConfig` until `CUYA_UPLOAD_*` owner keystore is supplied; **NOT Play Store ready** without owner `uploadRelease` + `.aab`)*
-- Physical device / 3 GB RAM / emulator UI / live Google OAuth / live Google Drive API / live Gemini/External AI / live HTTPS CDN: **NOT RUN / OWNER ACTION REQUIRED** (no physical device, RAM profiler, ADB emulator, or external owner credentials in cloud build environment; see `project-docs/FIELD_QA_CHECKLIST.md` & `project-docs/OWNER_SETUP_GUIDE.md`)
+- JVM unit tests (`192/192` across `26` suites): **PASS** (`0` failed, `0` errors, `0` skipped)
+- Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`, `54 warnings`, `1 hint`)**
+- Debug & R8-Minified Release APK builds (`./gradlew :app:assembleDebug`, `./gradlew :app:assembleRelease` — `4,886,480` bytes with `isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`): **PASS** *(sandbox release falls back to `debugConfig` until `CUYA_UPLOAD_*` owner keystore is supplied; **NOT Play Store ready** without owner `uploadRelease` + `.aab`)*
+- Physical device / 3 GB RAM / emulator UI / TalkBack / live Google OAuth / live Google Drive API / live Gemini/External AI / live HTTPS CDN: **NOT RUN / OWNER ACTION REQUIRED** (no physical device, RAM profiler, ADB emulator, or external owner credentials in cloud build environment; see `project-docs/FIELD_QA_CHECKLIST.md` & `project-docs/OWNER_SETUP_GUIDE.md`)
 
 ## Privacy & Permissions
 

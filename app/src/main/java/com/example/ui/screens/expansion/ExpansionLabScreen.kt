@@ -113,7 +113,7 @@ fun ExpansionLabScreen(
     manifestPreview: AdaptiveManifestPreview? = null,
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     onInspectUpdates: () -> Unit = onSyncUpdates,
-    onConfirmManifestDownload: () -> Unit = onSyncUpdates,
+    onConfirmManifestDownload: (Set<String>?) -> Unit = { onSyncUpdates() },
     onDismissManifestPreview: () -> Unit = {},
     onPauseUpdateDownload: () -> Unit = {},
     onCancelUpdateDownload: () -> Unit = {},
@@ -247,7 +247,11 @@ fun ExpansionLabScreen(
                 onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
                 onShowNotice = onShowNotice,
             )
-            ExpansionLabId.WORLD_INTELLIGENCE -> WorldIntelligenceLab(state)
+            ExpansionLabId.WORLD_INTELLIGENCE -> WorldIntelligenceLab(
+                state = state,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onShowNotice = onShowNotice,
+            )
             ExpansionLabId.MULTI_PERSPECTIVE_REASONING -> MultiPerspectiveReasoningLab(
                 state = state,
                 catalog = viewModelCatalog,
@@ -302,9 +306,30 @@ fun ExpansionLabScreen(
                 onDeleteProject = onDeleteProject,
                 onShowNotice = onShowNotice,
             )
-            ExpansionLabId.CAREER_FUTURE_SKILLS -> CareerAndCulturalAndMediaLabs(lang, "CAREER")
-            ExpansionLabId.LANGUAGE_CULTURAL_INTELLIGENCE -> CareerAndCulturalAndMediaLabs(lang, "CULTURAL")
-            ExpansionLabId.MEDIA_LITERACY_DEEPFAKE_VERIFICATION -> CareerAndCulturalAndMediaLabs(lang, "MEDIA")
+            ExpansionLabId.CAREER_FUTURE_SKILLS -> CareerAndCulturalAndMediaLabs(
+                state = state,
+                labKind = "CAREER",
+                onSetSkillSelfRating = onSetSkillSelfRating,
+                onCreateProject = onCreateProject,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onShowNotice = onShowNotice,
+            )
+            ExpansionLabId.LANGUAGE_CULTURAL_INTELLIGENCE -> CareerAndCulturalAndMediaLabs(
+                state = state,
+                labKind = "CULTURAL",
+                onSetSkillSelfRating = onSetSkillSelfRating,
+                onCreateProject = onCreateProject,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onShowNotice = onShowNotice,
+            )
+            ExpansionLabId.MEDIA_LITERACY_DEEPFAKE_VERIFICATION -> CareerAndCulturalAndMediaLabs(
+                state = state,
+                labKind = "MEDIA",
+                onSetSkillSelfRating = onSetSkillSelfRating,
+                onCreateProject = onCreateProject,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onShowNotice = onShowNotice,
+            )
             ExpansionLabId.CREATIVE_STUDIO -> CreativeStudioLab(
                 state = state,
                 studioResponse = studioResponses[ExpansionLabId.CREATIVE_STUDIO],
@@ -339,6 +364,8 @@ fun ExpansionLabScreen(
                 onCreateProject = onCreateProject,
                 onCreateGroupSession = onCreateGroupSession,
                 onAddGroupNote = onAddGroupNote,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onOpenLab = onOpenLab,
                 onShowNotice = onShowNotice,
             )
             ExpansionLabId.LIFE_ARCHITECT -> OfflineLibraryAndLifeArchitectAndFamilyLabs(
@@ -347,6 +374,8 @@ fun ExpansionLabScreen(
                 onCreateProject = onCreateProject,
                 onCreateGroupSession = onCreateGroupSession,
                 onAddGroupNote = onAddGroupNote,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onOpenLab = onOpenLab,
                 onShowNotice = onShowNotice,
             )
             ExpansionLabId.FAMILY_GROUP_LEARNING -> OfflineLibraryAndLifeArchitectAndFamilyLabs(
@@ -355,6 +384,8 @@ fun ExpansionLabScreen(
                 onCreateProject = onCreateProject,
                 onCreateGroupSession = onCreateGroupSession,
                 onAddGroupNote = onAddGroupNote,
+                onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onOpenLab = onOpenLab,
                 onShowNotice = onShowNotice,
             )
             ExpansionLabId.ACCESSIBILITY_INCLUSIVE_LEARNING -> AccessibilityInclusiveLab(
@@ -431,6 +462,8 @@ fun ExpansionLabScreen(
                 onDeleteCreatorDraft = onDeleteCreatorDraft,
                 onRecordBenchmark = onRecordBenchmark,
                 onConfirmProposalToProject = onConfirmProposalToProject,
+                onCreateProject = onCreateProject,
+                onOpenLab = onOpenLab,
                 onShowNotice = onShowNotice,
             )
         }

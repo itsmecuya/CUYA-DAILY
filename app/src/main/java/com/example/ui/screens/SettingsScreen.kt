@@ -60,6 +60,7 @@ import com.example.connectivity.ConnectivityState
 import com.example.connectivity.ServiceDiagnosticResult
 import com.example.expansion.ExpansionLabId
 import com.example.i18n.fmt1
+import com.example.i18n.providerAvailabilityLabel
 import com.example.identity.AccountSessionState
 import com.example.identity.ConsentScope
 import com.example.integrations.CuyaBackupEnvelope
@@ -77,6 +78,7 @@ import com.example.ui.components.ConnectedServicesCard
 import com.example.ui.components.DeveloperProfileCompactCard
 import com.example.ui.theme.LocalCuyaColors
 import com.example.updates.UpdateCycleReport
+import com.example.visuals.DeveloperIdentitySpec
 import kotlin.math.roundToInt
 
 @Composable
@@ -138,7 +140,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                IconButton(onClick = onBack) {
+                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = strings.backCd)
                 }
             }
@@ -165,6 +167,7 @@ fun SettingsScreen(
                         onShowNotice("${exp.profileLearnerNameSave}: ${nameDraft.trim().ifEmpty { exp.profileDefaultLearnerName }}")
                     },
                     shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -307,11 +310,15 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            val availText = providerAvailabilityLabel(
+                state = activeDesc?.availabilityState ?: com.example.intelligence.ProviderAvailabilityState.READY,
+                language = prefs.language,
+            )
             Text(
                 text = if (isId) {
-                    "Penyedia aktif: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} (${activeDesc?.availabilityState?.name ?: "READY"}). Mesin lokal Rp0 selalu menjadi fallback otomatis."
+                    "Penyedia aktif: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} ($availText). Mesin lokal Rp0 selalu menjadi fallback otomatis."
                 } else {
-                    "Active provider: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} (${activeDesc?.availabilityState?.name ?: "READY"}). Rp0 local rules remain the automatic fallback."
+                    "Active provider: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} ($availText). Rp0 local rules remain the automatic fallback."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -412,7 +419,7 @@ fun SettingsScreen(
                     val exportText = buildString {
                         appendLine("{")
                         appendLine("  \"app\": \"CUYA DAILY\",")
-                        appendLine("  \"version\": \"1.6.0\",")
+                        appendLine("  \"version\": \"${DeveloperIdentitySpec.APP_VERSION_DISPLAY}\",")
                         appendLine("  \"language\": \"${prefs.language.code}\",")
                         appendLine("  \"theme\": \"${prefs.themeMode.name}\",")
                         appendLine("  \"dailyGoalMinutes\": ${prefs.dailyGoalMinutes},")
@@ -447,6 +454,7 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .testTag("export_local_data_button"),
             ) {
                 Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -460,7 +468,7 @@ fun SettingsScreen(
                     onShowNotice(strings.settingsPreferencesResetNotice)
                 },
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
@@ -473,7 +481,7 @@ fun SettingsScreen(
                     contentColor = MaterialTheme.colorScheme.error,
                 ),
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))

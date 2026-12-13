@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -32,6 +36,8 @@ import com.example.knowledge.OpenKnowledgeRepository
 import com.example.model.AppLanguage
 import com.example.projects.ProjectTaskStatus
 import com.example.skills.SkillProgressionTier
+import com.example.skills.localizedLabel
+import com.example.skills.localizedRationale
 import com.example.ui.CuyaUiState
 import com.example.ui.components.ComparisonVisualCard
 import com.example.ui.components.ConfirmDialog
@@ -102,7 +108,7 @@ fun SkillForgeLab(
         LabCard {
             Text(if (isId) def.titleId else def.titleEn, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${result.tier.name} • ${if (isId) "Bukti" else "Evidence"}: ${result.evidenceCount} • ${if (isId) "Praktik" else "Practice"}: ${result.verifiedPracticeCount}",
+                "${result.tier.localizedLabel(lang)} • ${if (isId) "Bukti" else "Evidence"}: ${result.evidenceCount} • ${if (isId) "Praktik" else "Practice"}: ${result.verifiedPracticeCount}",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -127,7 +133,7 @@ fun SkillForgeLab(
                 }
                 Text(gapLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
             }
-            Text(result.rationale, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(result.localizedRationale(lang), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 text = (if (isId) "Kalibrasi Penilaian Diri: " else "Self-Rating Check: ") + "$sliderVal%",
                 style = MaterialTheme.typography.labelSmall,
@@ -220,6 +226,8 @@ fun ProjectExecutionStudioLab(
     var taskLines by rememberSaveable { mutableStateOf("") }
     var selectedDomain by rememberSaveable { mutableStateOf("money_entrepreneurship") }
     var confirmExternalKind by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    var blockingTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var obstacleNoteDraft by rememberSaveable { mutableStateOf("") }
 
     LabPillRow(
         items = state.categories.map { it.id to it.title },
@@ -265,6 +273,29 @@ fun ProjectExecutionStudioLab(
         }
     }
 
+    if (state.activity.storedProjects.isEmpty()) {
+        StudioEmptyStateCard(
+            title = if (isId) "Belum Ada Proyek Aktif" else "No Active Projects Yet",
+            subtitle = if (isId) {
+                "Ubah ide menjadi langkah berurutan bebas-siklus atau isi contoh proyek awal untuk mencoba rantai dependensi."
+            } else {
+                "Turn a goal into an ordered dependency chain or prefill a starter project template to try it out."
+            },
+            actionLabel = if (isId) "Isi Contoh Proyek Awal" else "Prefill Starter Project",
+            onAction = {
+                selectedDomain = "money_entrepreneurship"
+                goalTitle = if (isId) "Audit Arus Kas Mingguan 14 Hari" else "14-Day Weekly Cashflow Audit"
+                milestoneTitle = if (isId) "Validasi Saldo & Margin" else "Ledger & Margin Baseline"
+                taskLines = if (isId) {
+                    "Catat pengeluaran 7 hari terakhir\nPisahkan kategori pokok vs opsional\nTinjau peluang hemat teratas"
+                } else {
+                    "Log last 7 days of expenses\nSeparate essentials from discretionary items\nReview top 1 savings lever"
+                }
+                onShowNotice(if (isId) "Contoh proyek diisi—ketuk Buat Proyek." else "Starter template prefilled—tap Create Project.")
+            },
+        )
+    }
+
     state.activity.storedProjects.values.sortedByDescending { it.updatedAtEpochMs }.forEach { proj ->
         val snap = remember(proj) { CrossModuleIntelligenceEngine.computeProjectSnapshot(proj) }
         LabCard(tinted = true) {
@@ -279,8 +310,9 @@ fun ProjectExecutionStudioLab(
             proj.tasks.forEach { task ->
                 val isReady = task.taskId in snap.readyTaskIds || task.statusKey == ProjectTaskStatus.IN_PROGRESS.name
                 val isBlocked = task.statusKey == ProjectTaskStatus.BLOCKED.name
+                val statusEnum = ProjectTaskStatus.entries.find { it.name == task.statusKey } ?: ProjectTaskStatus.TODO
                 LabCard {
-                    Text("${task.title} [${task.statusKey}]", style = MaterialTheme.typography.labelLarge)
+                    Text("${task.title} [${projectTaskStatusLabel(statusEnum, lang)}]", style = MaterialTheme.typography.labelLarge)
                     if (isBlocked && task.obstacleNote.isNotBlank()) {
                         Text(task.obstacleNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
                     }
@@ -295,6 +327,14 @@ fun ProjectExecutionStudioLab(
                                 Text(if (isId) "Buka Hambatan & Lanjut" else "Unblock & Resume")
                             }
                         } else if (task.statusKey != ProjectTaskStatus.DONE.name) {
+                            if (task.statusKey == ProjectTaskStatus.TODO.name && isReady) {
+                                OutlinedButton(
+                                    onClick = { onUpdateTaskStatus(proj.projectId, task.taskId, ProjectTaskStatus.IN_PROGRESS, "") },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                ) {
+                                    Text(if (isId) "Mulai" else "Start")
+                                }
+                            }
                             Button(
                                 enabled = isReady,
                                 onClick = { onUpdateTaskStatus(proj.projectId, task.taskId, ProjectTaskStatus.DONE, "") },
@@ -304,12 +344,8 @@ fun ProjectExecutionStudioLab(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    onUpdateTaskStatus(
-                                        proj.projectId,
-                                        task.taskId,
-                                        ProjectTaskStatus.BLOCKED,
-                                        if (isId) "Hambatan dicatat" else "Obstacle noted",
-                                    )
+                                    obstacleNoteDraft = ""
+                                    blockingTarget = proj.projectId to task.taskId
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             ) {
@@ -343,6 +379,55 @@ fun ProjectExecutionStudioLab(
         }
     }
 
+    val pendingObstacle = blockingTarget
+    if (pendingObstacle != null) {
+        AlertDialog(
+            onDismissRequest = { blockingTarget = null },
+            title = { Text(if (isId) "Catat Hambatan Tugas" else "Log Task Obstacle") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = if (isId) {
+                            "Tuliskan hambatan nyata agar Anda bisa menyelesaikannya nanti."
+                        } else {
+                            "Capture the specific blocker so you can resolve it intentionally."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedTextField(
+                        value = obstacleNoteDraft,
+                        onValueChange = { obstacleNoteDraft = it },
+                        label = { Text(if (isId) "Catatan hambatan (opsional)" else "Obstacle note (optional)") },
+                        modifier = Modifier.fillMaxWidth().testTag("project_obstacle_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val (projId, taskId) = pendingObstacle
+                        val note = obstacleNoteDraft.trim().ifBlank {
+                            if (isId) "Hambatan dicatat" else "Obstacle noted"
+                        }
+                        onUpdateTaskStatus(projId, taskId, ProjectTaskStatus.BLOCKED, note)
+                        blockingTarget = null
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Simpan Hambatan" else "Save Blocker")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { blockingTarget = null },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(state.strings.settingsDeleteDialogCancel)
+                }
+            },
+        )
+    }
+
     val pendingExternal = confirmExternalKind
     ConfirmDialog(
         open = pendingExternal != null,
@@ -372,9 +457,14 @@ fun ProjectExecutionStudioLab(
 
 @Composable
 fun CareerAndCulturalAndMediaLabs(
-    lang: AppLanguage,
+    state: CuyaUiState,
     labKind: String,
+    onSetSkillSelfRating: (String, Int) -> Unit = { _, _ -> },
+    onCreateProject: (String, String, String, List<String>) -> Boolean = { _, _, _, _ -> false },
+    onSaveVaultNote: (String, String, String, List<String>) -> Unit = { _, _, _, _ -> },
+    onShowNotice: (String) -> Unit = {},
 ) {
+    val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
     when (labKind) {
         "CAREER" -> {
@@ -382,8 +472,20 @@ fun CareerAndCulturalAndMediaLabs(
                 text = if (isId) "Panduan kemampuan karier edukatif—hindari ketergantungan pada klaim sensasional." else "Educational skill resilience tracks—grounded against hype or guaranteed placement claims.",
             )
             ExpansionContentLibrary.careerTracks.forEach { track ->
+                val linkedAssessment = state.skillAssessments.find { (def, _) -> def.skillId == track.linkedSkillId }
+                val linkedResult = linkedAssessment?.second
+                var readinessSlider by rememberSaveable(track.id, linkedResult?.selfAssessmentPercent) {
+                    mutableIntStateOf(linkedResult?.selfAssessmentPercent ?: 40)
+                }
                 LabCard {
                     Text(if (isId) track.titleId else track.titleEn, style = MaterialTheme.typography.titleMedium)
+                    if (linkedResult != null) {
+                        Text(
+                            text = "${if (isId) "Tahap Bukti" else "Verified Tier"}: ${linkedResult.tier.localizedLabel(lang)} (${linkedResult.evidenceCount} ${if (isId) "bukti" else "evidence"})",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                     Text(if (isId) track.coreHumanEdgeId else track.coreHumanEdgeEn, style = MaterialTheme.typography.bodySmall)
                     Text(
                         (if (isId) "Kebiasaan Verifikasi: " else "Verification Habit: ") +
@@ -391,11 +493,40 @@ fun CareerAndCulturalAndMediaLabs(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                    Text(
+                        text = "${if (isId) "Kesiapan Saat Ini" else "Current Readiness Check"}: $readinessSlider%",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    Slider(
+                        value = readinessSlider.toFloat(),
+                        onValueChange = { readinessSlider = it.roundToInt() },
+                        onValueChangeFinished = { onSetSkillSelfRating(track.linkedSkillId, readinessSlider) },
+                        valueRange = 0f..100f,
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val trackTitle = if (isId) track.titleId else track.titleEn
+                            val habit = if (isId) track.verificationHabitId else track.verificationHabitEn
+                            val created = onCreateProject(
+                                if (isId) "Latihan Karier: $trackTitle" else "Career Practice: $trackTitle",
+                                "money_entrepreneurship",
+                                if (isId) "Bukti Praktik Terverifikasi" else "Verified Practice Evidence",
+                                listOf(habit, if (isId) "Dokumentasikan 1 studi kasus nyata di Vault" else "Document 1 real case artifact in Vault"),
+                            )
+                            if (created) {
+                                onShowNotice(if (isId) "Proyek latihan karier dibuat di Studio #14." else "Career practice project created in Studio #14.")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("career_to_project_${track.id}"),
+                    ) {
+                        Text(if (isId) "Latih di Project Studio (#14)" else "Practice in Project Studio (#14)")
+                    }
                 }
             }
         }
         "CULTURAL" -> {
             ExpansionContentLibrary.culturalScenarios.forEach { scen ->
+                var practiceDraft by rememberSaveable(scen.id) { mutableStateOf("") }
                 LabCard {
                     Text(if (isId) scen.titleId else scen.titleEn, style = MaterialTheme.typography.titleMedium)
                     Text(if (isId) scen.contextId else scen.contextEn, style = MaterialTheme.typography.bodySmall)
@@ -404,6 +535,32 @@ fun CareerAndCulturalAndMediaLabs(
                         Text("EN: ${scen.directEnPhrase}", style = MaterialTheme.typography.bodySmall)
                     }
                     Text(if (isId) scen.nuanceNoteId else scen.nuanceNoteEn, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    OutlinedTextField(
+                        value = practiceDraft,
+                        onValueChange = { practiceDraft = it },
+                        label = { Text(if (isId) "Tulis versi kalimat Anda sendiri" else "Draft your own adaptive phrasing") },
+                        modifier = Modifier.fillMaxWidth().testTag("cultural_draft_${scen.id}"),
+                    )
+                    Button(
+                        onClick = {
+                            if (practiceDraft.trim().length < 6) {
+                                onShowNotice(if (isId) "Tulis minimal 6 karakter kalimat latihan Anda." else "Write at least 6 characters in your practice draft.")
+                            } else {
+                                val title = if (isId) scen.titleId else scen.titleEn
+                                onSaveVaultNote(
+                                    if (isId) "Latihan Lintas Budaya: $title" else "Cultural Phrasing: $title",
+                                    "Draft: ${practiceDraft.trim()}\nID Reference: ${scen.diplomaticIdPhrase}\nEN Reference: ${scen.directEnPhrase}",
+                                    "life_personal_development",
+                                    listOf("cultural-intelligence", "communication"),
+                                )
+                                practiceDraft = ""
+                                onShowNotice(if (isId) "Latihan kalimat disimpan ke Vault." else "Phrasing practice saved to Vault.")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Simpan Latihan ke Vault" else "Save Practice to Vault")
+                    }
                 }
             }
         }
@@ -417,13 +574,50 @@ fun CareerAndCulturalAndMediaLabs(
                 isWarning = true,
             )
             ExpansionContentLibrary.mediaVerificationExercises.forEach { ex ->
+                val clues = if (isId) ex.cluesId else ex.cluesEn
+                var checkedMask by rememberSaveable(ex.id) { mutableIntStateOf(0) }
+                val checkedCount = clues.indices.count { idx -> (checkedMask and (1 shl idx)) != 0 }
                 LabCard {
                     Text(if (isId) ex.titleId else ex.titleEn, style = MaterialTheme.typography.titleMedium)
                     Text(if (isId) ex.scenarioId else ex.scenarioEn, style = MaterialTheme.typography.bodySmall)
-                    (if (isId) ex.cluesId else ex.cluesEn).forEach {
-                        Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                    Text(
+                        text = if (isId) "Pemeriksaan Selesai: $checkedCount/${clues.size}" else "Checklist Verified: $checkedCount/${clues.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    clues.forEachIndexed { idx, clue ->
+                        val isChecked = (checkedMask and (1 shl idx)) != 0
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Checkbox(
+                                checked = isChecked,
+                                onCheckedChange = { checked ->
+                                    checkedMask = if (checked) checkedMask or (1 shl idx) else checkedMask and (1 shl idx).inv()
+                                },
+                            )
+                            Text(clue, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        }
                     }
                     Text(if (isId) ex.guidanceId else ex.guidanceEn, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    OutlinedButton(
+                        onClick = {
+                            val title = if (isId) ex.titleId else ex.titleEn
+                            val guidance = if (isId) ex.guidanceId else ex.guidanceEn
+                            onSaveVaultNote(
+                                if (isId) "Audit Media ($checkedCount/${clues.size}): $title" else "Media Audit ($checkedCount/${clues.size}): $title",
+                                "${if (isId) ex.scenarioId else ex.scenarioEn}\n\nGuidance: $guidance",
+                                "digital_intelligence",
+                                listOf("media-literacy", "verification"),
+                            )
+                            onShowNotice(if (isId) "Audit literasi media diarsipkan ke Vault." else "Media audit archived to Vault.")
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Arsipkan Audit ke Vault" else "Archive Audit to Vault")
+                    }
                 }
             }
         }

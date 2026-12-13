@@ -164,7 +164,7 @@ fun ExpansionHubScreen(
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) {
+                    IconButton(onClick = { query = "" }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Outlined.Close, contentDescription = state.strings.learnClearSearchCd)
                     }
                 }
@@ -183,6 +183,21 @@ fun ExpansionHubScreen(
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (filteredLabs.isEmpty()) {
+                StudioEmptyStateCard(
+                    title = if (isId) "Tidak Ada Studio yang Cocok" else "No Matching Studios",
+                    subtitle = if (isId) {
+                        "Tidak ditemukan studio untuk '$query'. Atur ulang filter untuk melihat seluruh 38 Studio CUYA."
+                    } else {
+                        "No studio matches '$query'. Reset filters to browse all 38 CUYA Expansion Studios."
+                    },
+                    actionLabel = if (isId) "Atur Ulang Filter" else "Reset Filters",
+                    onAction = {
+                        query = ""
+                        selectedCategory = "ALL"
+                    },
+                )
+            }
             filteredLabs.forEach { lab ->
                 val palette = pillarVisualPalette(lab.pillar, extra.isDark)
                 val descriptor = registry.find(lab.moduleId)
@@ -257,7 +272,7 @@ fun ExpansionHubScreen(
                                         text = when {
                                             userDisabled -> if (isId) "Dijeda" else "Paused"
                                             lab.requiresConsent && !isReady -> if (isId) "Butuh Izin" else "Consent"
-                                            else -> lab.pillar.name
+                                            else -> pillarDisplayName(lab.pillar, lang)
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (isReady) palette.onContainer else MaterialTheme.colorScheme.onTertiaryContainer,

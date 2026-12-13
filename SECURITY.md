@@ -4,7 +4,7 @@
 
 | Version | Status |
 | --- | --- |
-| 1.0.0 (`versionCode = 1`, `v1.6.0`) | Active (Visual Experience Overhaul & Developer Identity Hub; `187/187` unit tests across `25` suites, `compile_applet`, `:app:lintDebug` `0 errors`, `:app:assembleDebug`, and R8-minified `:app:assembleRelease` verified; authentic developer drawables verified byte-for-byte via SHA-256; Studio #31 pre-download inspection & Pause/Cancel; physical device QA, live OAuth/Drive/Gemini/CDN calls, and owner upload keystore pending provisioning) |
+| 1.0.0 (`versionCode = 1`, `v1.7.0`) | Active (Independent Product Innovation, Daily Growth Pulse, Interactive Expansion Studio Upgrades & Full ID/EN Localization Audit; `192/192` unit tests across `26` suites, `compile_applet`, `:app:lintDebug` `0 errors`, `:app:assembleDebug`, and R8-minified `:app:assembleRelease` verified; authentic developer drawables verified byte-for-byte via SHA-256; physical device QA, TalkBack testing, live OAuth/Drive/Gemini/CDN calls, and owner upload keystore pending provisioning) |
 
 ## Reporting a Vulnerability
 

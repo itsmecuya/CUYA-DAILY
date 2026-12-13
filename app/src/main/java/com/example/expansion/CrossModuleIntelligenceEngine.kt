@@ -3,6 +3,7 @@ package com.example.expansion
 import com.example.core.contracts.DomainEventCategory
 import com.example.core.contracts.EpistemicStatus
 import com.example.core.contracts.EvidenceRecord
+import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.RetentionAnalyticsSummary
 import com.example.domain.TopicReviewStatus
 import com.example.intelligence.IntelligenceContextAssembler
@@ -41,6 +42,7 @@ import com.example.skills.SkillDefinition
 import com.example.skills.SkillEvidenceItem
 import com.example.skills.SkillEvidenceKind
 import com.example.skills.SkillProgressionTier
+import com.example.skills.localizedLabel
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -127,6 +129,18 @@ data class AdaptiveExperiencePlan(
     val suggestCalmMode: Boolean,
     val primaryFocusReason: String,
     val nextStepLabel: String,
+)
+
+data class DailyGrowthPulse(
+    val readinessScorePercent: Int,
+    val streakOrActiveDays: Int,
+    val activeExperimentsCount: Int,
+    val activeProjectTasksCount: Int,
+    val pendingCalibrationsCount: Int,
+    val vaultNotesCount: Int,
+    val headline: String,
+    val suggestedMicroAction: String,
+    val targetLabId: ExpansionLabId,
 )
 
 object CrossModuleIntelligenceEngine {
@@ -672,9 +686,9 @@ object CrossModuleIntelligenceEngine {
                 domainId = domainId,
                 categoryBadge = if (inFocus) (if (isId) "Fokus Aktif" else "Active Focus") else (if (isId) "Jembatan Lintas Domain" else "Cross-Domain Bridge"),
                 rationale = if (isId) {
-                    "Cocok dengan status kompetensi ${matchingSkill?.second?.tier?.name ?: "EXPOSURE"} dan fokus prioritas Anda."
+                    "Cocok dengan status kompetensi ${(matchingSkill?.second?.tier ?: SkillProgressionTier.EXPOSURE).localizedLabel(AppLanguage.ID)} dan fokus prioritas Anda."
                 } else {
-                    "Aligned with your ${matchingSkill?.second?.tier?.name ?: "EXPOSURE"} evidence tier and active priorities."
+                    "Aligned with your ${(matchingSkill?.second?.tier ?: SkillProgressionTier.EXPOSURE).localizedLabel(AppLanguage.EN)} evidence tier and active priorities."
                 },
                 nextConcreteStep = if (isId) "Kirim ke Project Execution Studio untuk langkah terstruktur." else "Send to Project Execution Studio to break into tracked tasks.",
                 matchScorePercent = score.coerceIn(50, 99),
@@ -690,6 +704,109 @@ object CrossModuleIntelligenceEngine {
         val isId = language == AppLanguage.ID
         val list = mutableListOf<KnowledgeToActionProposal>()
 
+        // 1) Recent completed Domain Decision Scenarios from core curriculum
+        activity.decisionSimulations.values
+            .filter { !it.selectedOptionId.isNullOrBlank() }
+            .sortedByDescending { it.updatedAtEpochMs }
+            .take(2)
+            .forEach { dec ->
+                val spec = CURATED_PRACTICAL_SCENARIO_SPECS.find { it.id == dec.scenarioId }
+                val scenarioTitle = spec?.let {
+                    if (isId) it.titleId else it.titleEn
+                } ?: dec.scenarioId
+                val domainId = spec?.domainId ?: dec.domainId.ifBlank { "thinking_decision_making" }
+                list += KnowledgeToActionProposal(
+                    proposalId = "prop_dec_${dec.scenarioId}",
+                    sourceLabel = if (isId) "Lab Keputusan: $scenarioTitle" else "Decision Lab: $scenarioTitle",
+                    targetGoalTitle = if (isId) "Eksekusi Pilihan Terbaik: $scenarioTitle" else "Execute Chosen Option: $scenarioTitle",
+                    domainId = domainId,
+                    suggestedSteps = if (isId) {
+                        listOf(
+                            "Dokumentasikan asumsi utama di balik opsi ${dec.selectedOptionId}",
+                            "Jalankan langkah percobaan berisiko rendah selama 72 jam",
+                            "Catat prediksi hasil di Decision Calibration Journal (#38)",
+                        )
+                    } else {
+                        listOf(
+                            "Document the core assumption behind option ${dec.selectedOptionId}",
+                            "Run a low-risk 72-hour trial of the chosen path",
+                            "Log outcome expectation in Decision Calibration Journal (#38)",
+                        )
+                    },
+                )
+            }
+
+        // 2) Pending Calibration predictions ready for real-world testing
+        activity.calibrationEntries
+            .filter { it.outcomeStatus == com.example.model.CalibrationOutcomeStatus.PENDING }
+            .sortedByDescending { it.createdAtEpochMs }
+            .take(2)
+            .forEach { cal ->
+                list += KnowledgeToActionProposal(
+                    proposalId = "prop_cal_${cal.id}",
+                    sourceLabel = if (isId) "Kalibrasi Terbuka (${cal.confidencePercent}%): ${cal.title}" else "Pending Calibration (${cal.confidencePercent}%): ${cal.title}",
+                    targetGoalTitle = if (isId) "Uji & Verifikasi Prediksi: ${cal.title}" else "Test & Verify Prediction: ${cal.title}",
+                    domainId = cal.domainId,
+                    suggestedSteps = if (isId) {
+                        listOf(
+                            "Kumpulkan bukti objektif untuk menguji: ${cal.predictionStatement.take(80)}",
+                            "Tetapkan tanggal evaluasi lalu perbarui status di Calibration Journal (#38)",
+                        )
+                    } else {
+                        listOf(
+                            "Gather objective evidence to test: ${cal.predictionStatement.take(80)}",
+                            "Set an evaluation date and resolve status in Calibration Journal (#38)",
+                        )
+                    },
+                )
+            }
+
+        // 3) Completed Generalized Simulations (#09)
+        activity.storedSimulations.values.filter { it.isCompleted }.take(2).forEach { sim ->
+            list += KnowledgeToActionProposal(
+                proposalId = "prop_sim_${sim.simulationId}",
+                sourceLabel = if (isId) "Hasil Simulasi: ${sim.simulationId}" else "Simulation Outcome: ${sim.simulationId}",
+                targetGoalTitle = if (isId) "Tindak lanjut eksperimen dari ${sim.simulationId}" else "Action follow-through from ${sim.simulationId}",
+                domainId = mapSimDomainToCategory(sim.domainTypeKey),
+                suggestedSteps = if (isId) {
+                    listOf(
+                        "Uji pilihan simulasi dalam skala kecil selama 7 hari",
+                        "Catat asumsi ke Decision Calibration Journal (#38)",
+                    )
+                } else {
+                    listOf(
+                        "Test your simulated choice at small scale for 7 days",
+                        "Log key assumption in Decision Calibration Journal (#38)",
+                    )
+                },
+            )
+        }
+
+        // 4) Recent Vault Notes (#15) ready to become concrete projects
+        activity.vaultNotes
+            .sortedByDescending { it.updatedAtEpochMs }
+            .take(2)
+            .forEach { note ->
+                list += KnowledgeToActionProposal(
+                    proposalId = "prop_vault_${note.id}",
+                    sourceLabel = if (isId) "Catatan Vault: ${note.title}" else "Vault Note: ${note.title}",
+                    targetGoalTitle = if (isId) "Terapkan Gagasan: ${note.title}" else "Apply Insight: ${note.title}",
+                    domainId = note.domainId,
+                    suggestedSteps = if (isId) {
+                        listOf(
+                            "Pilih satu tindakan konkret 15 menit dari catatan '${note.title}'",
+                            "Selesaikan aksi pertama dan catat hasilnya di Project Studio",
+                        )
+                    } else {
+                        listOf(
+                            "Pick one 15-minute concrete action from '${note.title}'",
+                            "Complete the first step and record results in Project Studio",
+                        )
+                    },
+                )
+            }
+
+        // 5) Curated Case Studies fallback / evergreen baseline
         ExpansionContentLibrary.caseStudies.take(3).forEach { cs ->
             list += KnowledgeToActionProposal(
                 proposalId = "prop_${cs.id}",
@@ -711,27 +828,7 @@ object CrossModuleIntelligenceEngine {
                 },
             )
         }
-
-        activity.storedSimulations.values.filter { it.isCompleted }.take(2).forEach { sim ->
-            list += KnowledgeToActionProposal(
-                proposalId = "prop_sim_${sim.simulationId}",
-                sourceLabel = if (isId) "Hasil Simulasi: ${sim.simulationId}" else "Simulation Outcome: ${sim.simulationId}",
-                targetGoalTitle = if (isId) "Tindak lanjut eksperimen dari ${sim.simulationId}" else "Action follow-through from ${sim.simulationId}",
-                domainId = mapSimDomainToCategory(sim.domainTypeKey),
-                suggestedSteps = if (isId) {
-                    listOf(
-                        "Uji pilihan simulasi dalam skala kecil selama 7 hari",
-                        "Catat asumsi ke Decision Calibration Journal",
-                    )
-                } else {
-                    listOf(
-                        "Test your simulated choice at small scale for 7 days",
-                        "Log key assumption in Decision Calibration Journal",
-                    )
-                },
-            )
-        }
-        return list
+        return list.distinctBy { it.proposalId }
     }
 
     /** #37 Intelligence Benchmark Snapshot Builder */
@@ -808,6 +905,74 @@ object CrossModuleIntelligenceEngine {
             suggestCalmMode = loadHigh && !prefs.accessibleCalmMode,
             primaryFocusReason = reason,
             nextStepLabel = nextStep,
+        )
+    }
+
+    /** #11 Daily Growth Pulse Synthesizer */
+    fun computeDailyGrowthPulse(
+        prefs: UserPreferences,
+        activity: StoredActivityData,
+        retention: RetentionAnalyticsSummary,
+        calibrationSummary: DecisionCalibrationSummary,
+    ): DailyGrowthPulse {
+        val isId = prefs.language == AppLanguage.ID
+        val activeDays = prefs.growthActionLogs.map { it.timestampEpochMs / 86_400_000L }.distinct().size
+        val activeExperiments = activity.actionExperiments.values.count {
+            it.status == ExperimentLifecycleStatus.STARTED || it.status == ExperimentLifecycleStatus.PLANNED
+        }
+        val openTasks = activity.storedProjects.values
+            .flatMap { it.tasks }
+            .count { it.statusKey != ProjectTaskStatus.DONE.name }
+        val pendingCal = calibrationSummary.pendingCount
+        val vaultCount = activity.vaultNotes.size
+
+        val baseScore = 30 +
+            (retention.completedCount.coerceAtMost(8) * 3) +
+            (activeExperiments.coerceAtMost(3) * 5) +
+            (openTasks.coerceAtMost(4) * 3) +
+            (vaultCount.coerceAtMost(5) * 2) +
+            (calibrationSummary.resolvedCount.coerceAtMost(3) * 4) -
+            (retention.dueReviewsCount.coerceAtMost(4) * 3)
+        val readiness = baseScore.coerceIn(15, 98)
+
+        val (headline, nextAction, targetLab) = when {
+            retention.dueReviewsCount >= 3 -> Triple(
+                if (isId) "Prioritaskan Konsolidasi Memori" else "Prioritize Memory Consolidation",
+                if (isId) "${retention.dueReviewsCount} topik menunggu ulasan ringan agar pemahaman bertahan lama." else "${retention.dueReviewsCount} topic(s) due for lightweight recall before starting heavy new material.",
+                ExpansionLabId.PERSONAL_MENTOR,
+            )
+            pendingCal > 0 -> Triple(
+                if (isId) "Uji Kalibrasi Prediksi Anda" else "Verify Open Decision Predictions",
+                if (isId) "Ada $pendingCal prediksi menunggu verifikasi di Calibration Journal." else "$pendingCal prediction(s) waiting for real-world resolution in Calibration Journal.",
+                ExpansionLabId.DECISION_CALIBRATION_JOURNAL,
+            )
+            openTasks > 0 -> Triple(
+                if (isId) "Lanjutkan Eksekusi Proyek Aktif" else "Advance Active Project Execution",
+                if (isId) "$openTasks langkah proyek siap dijalankan agar wawasan menjadi dampak nyata." else "$openTasks project task(s) ready to turn knowledge into tangible progress.",
+                ExpansionLabId.PROJECT_EXECUTION_STUDIO,
+            )
+            vaultCount == 0 -> Triple(
+                if (isId) "Bangun Aset Pengetahuan Pertama" else "Capture Your First Knowledge Asset",
+                if (isId) "Simpan satu catatan atau kerangka keputusan penting ke Personal Knowledge Vault." else "Archive one high-value insight or framework into your Personal Knowledge Vault.",
+                ExpansionLabId.PERSONAL_KNOWLEDGE_VAULT,
+            )
+            else -> Triple(
+                if (isId) "Ritme Pertumbuhan Seimbang" else "Balanced Growth Rhythm",
+                if (isId) "Ubah wawasan hari ini menjadi eksperimen terukur lewat Knowledge-to-Action Bridge." else "Convert today's top insight into a tracked experiment via Knowledge-to-Action Bridge.",
+                ExpansionLabId.KNOWLEDGE_TO_ACTION_AUTOMATION,
+            )
+        }
+
+        return DailyGrowthPulse(
+            readinessScorePercent = readiness,
+            streakOrActiveDays = activeDays,
+            activeExperimentsCount = activeExperiments,
+            activeProjectTasksCount = openTasks,
+            pendingCalibrationsCount = pendingCal,
+            vaultNotesCount = vaultCount,
+            headline = headline,
+            suggestedMicroAction = nextAction,
+            targetLabId = targetLab,
         )
     }
 

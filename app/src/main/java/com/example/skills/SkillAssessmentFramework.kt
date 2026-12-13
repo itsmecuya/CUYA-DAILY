@@ -3,6 +3,7 @@ package com.example.skills
 import com.example.core.contracts.CUYA_CONTRACTS_SCHEMA_VERSION
 import com.example.core.contracts.ContractValidationResult
 import com.example.core.contracts.VersionedContract
+import com.example.model.AppLanguage
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -134,4 +135,37 @@ object SkillAssessmentEvaluator {
             rationale = rationale,
         )
     }
+}
+
+fun SkillProgressionTier.localizedLabel(language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (this) {
+        SkillProgressionTier.NOT_EXPOSED -> "Belum Terpapar"
+        SkillProgressionTier.EXPOSURE -> "Paparan Awal"
+        SkillProgressionTier.PARTICIPATION -> "Partisipasi Aktif"
+        SkillProgressionTier.PRACTICE -> "Latihan Nyata"
+        SkillProgressionTier.DEMONSTRATED_COMPETENCE -> "Kompetensi Terbukti"
+        SkillProgressionTier.MASTERY -> "Penguasaan Berkelanjutan"
+    }
+} else {
+    when (this) {
+        SkillProgressionTier.NOT_EXPOSED -> "Not Exposed"
+        SkillProgressionTier.EXPOSURE -> "Initial Exposure"
+        SkillProgressionTier.PARTICIPATION -> "Active Participation"
+        SkillProgressionTier.PRACTICE -> "Practical Trial"
+        SkillProgressionTier.DEMONSTRATED_COMPETENCE -> "Demonstrated Competence"
+        SkillProgressionTier.MASTERY -> "Sustained Mastery"
+    }
+}
+
+fun SkillAssessmentResult.localizedRationale(language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (tier) {
+        SkillProgressionTier.NOT_EXPOSED -> "Belum ada bukti keterampilan yang tercatat."
+        SkillProgressionTier.EXPOSURE -> "Baru paparan awal atau nilai mandiri; butuh latihan atau kuis untuk naik tingkat."
+        SkillProgressionTier.PARTICIPATION -> "Sudah mengikuti cek nalar; langkah berikut adalah praktik atau simulasi nyata."
+        SkillProgressionTier.PRACTICE -> "Sudah diterapkan dalam simulasi/eksperimen; ulasan terjadwal memperkuat kompetensi."
+        SkillProgressionTier.DEMONSTRATED_COMPETENCE -> "Terbukti melalui penerapan nyata dan hasil evaluasi yang kuat."
+        SkillProgressionTier.MASTERY -> "Penguasaan konsisten yang didukung ingatan kuat dan penerapan berulang."
+    }
+} else {
+    rationale
 }

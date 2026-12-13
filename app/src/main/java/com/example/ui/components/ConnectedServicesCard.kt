@@ -63,6 +63,7 @@ import com.example.connectivity.IntegrationReadinessEvaluator
 import com.example.connectivity.IntegrationReadinessSnapshot
 import com.example.connectivity.IntegrationServiceId
 import com.example.connectivity.ServiceDiagnosticResult
+import com.example.i18n.cloudSyncStatusLabel
 import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountSessionState
 import com.example.identity.ProviderAuthStatus
@@ -242,7 +243,7 @@ fun ConnectedServicesCard(
     }
     val statusColor = when (connectivity.status) {
         ConnectivityStatus.CONNECTED -> extra.success
-        ConnectivityStatus.LIMITED -> Color(0xFFD97706)
+        ConnectivityStatus.LIMITED -> MaterialTheme.colorScheme.tertiary
         ConnectivityStatus.CHECKING -> MaterialTheme.colorScheme.primary
         ConnectivityStatus.OFFLINE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -277,7 +278,7 @@ fun ConnectedServicesCard(
                 }
                 TextButton(
                     onClick = { showDiagnostics = !showDiagnostics },
-                    modifier = Modifier.testTag("toggle_diagnostics_button"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("toggle_diagnostics_button"),
                 ) {
                     Text(
                         text = when {
@@ -334,6 +335,7 @@ fun ConnectedServicesCard(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .testTag("run_diagnostic_button"),
                         ) {
                             Text(
@@ -367,6 +369,7 @@ fun ConnectedServicesCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .testTag("backup_save_saf_button"),
                     ) {
                         Icon(Icons.Outlined.Backup, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -378,6 +381,7 @@ fun ConnectedServicesCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .testTag("backup_restore_saf_button"),
                     ) {
                         Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -405,6 +409,7 @@ fun ConnectedServicesCard(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .testTag("calendar_schedule_button"),
                 ) {
                     Text(if (isId) "Jadwalkan di Kalender" else "Schedule in Calendar")
@@ -427,6 +432,7 @@ fun ConnectedServicesCard(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .testTag("sheets_export_csv_button"),
                 ) {
                     Text(if (isId) "Ekspor Laporan CSV" else "Export CSV Report")
@@ -465,6 +471,7 @@ fun ConnectedServicesCard(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .testTag("gmail_draft_button"),
                 ) {
                     Text(if (isId) "Buat Draf Ringkasan" else "Compose Summary Draft")
@@ -494,6 +501,7 @@ fun ConnectedServicesCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .testTag("maps_library_button"),
                     ) {
                         Text(if (isId) "Perpustakaan" else "Library", maxLines = 1)
@@ -509,6 +517,7 @@ fun ConnectedServicesCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .testTag("maps_museum_button"),
                     ) {
                         Text(if (isId) "Museum" else "Museum", maxLines = 1)
@@ -521,7 +530,7 @@ fun ConnectedServicesCard(
                 accountSession.authStatus == ProviderAuthStatus.CONNECTED_USER_AUTHORIZED
             val identityBadge = when {
                 isSignedIn -> if (isId) "Keystore • Aktif" else "Keystore • Active"
-                !accountSession.configurationStatus.isConfigured -> "OWNER_ACTION_REQUIRED"
+                !accountSession.configurationStatus.isConfigured -> if (isId) "Perlu Setup Pemilik" else "Owner Setup Required"
                 else -> "Rp0 • Opt-in"
             }
             val identitySubtitle = buildString {
@@ -536,7 +545,8 @@ fun ConnectedServicesCard(
                     append(if (isId) "Cadangan SAF & fitur inti 100% tetap berjalan." else "SAF Drive backup & all core features stay 100% functional.")
                 }
                 if (cloudSyncReport != null) {
-                    append("\nSync: ${cloudSyncReport.status.name} — ${cloudSyncReport.message}")
+                    val syncStatusText = cloudSyncStatusLabel(cloudSyncReport.status, state.preferences.language)
+                    append("\n${if (isId) "Sinkronisasi" else "Sync"}: $syncStatusText — ${cloudSyncReport.message}")
                 }
             }
             ServiceActionRow(
@@ -844,7 +854,7 @@ private fun IntegrationReadinessDashboardBlock(
                         val (bgColor, fgColor) = when (item.status) {
                             IntegrationDashboardStatus.CONNECTED -> extra.success.copy(alpha = 0.14f) to extra.success
                             IntegrationDashboardStatus.READY_FOR_CONFIGURATION -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-                            IntegrationDashboardStatus.PERMISSION_REQUIRED -> Color(0xFFD97706).copy(alpha = 0.14f) to Color(0xFFB45309)
+                            IntegrationDashboardStatus.PERMISSION_REQUIRED -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
                             IntegrationDashboardStatus.ERROR -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.error
                             IntegrationDashboardStatus.NOT_CONFIGURED -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
                             IntegrationDashboardStatus.DISABLED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f) to MaterialTheme.colorScheme.onSurfaceVariant

@@ -111,6 +111,7 @@ fun DecisionSimulatorScreen(
     onOpenLesson: (String, LessonStage) -> Unit,
     onOpenActionHistory: (String?, String?) -> Unit,
     onShowNotice: (String) -> Unit,
+    onLogCalibrationPrediction: ((title: String, domainId: String, statement: String, confidencePercent: Int) -> Unit)? = null,
 ) {
     BackHandler { onBack() }
 
@@ -340,6 +341,22 @@ fun DecisionSimulatorScreen(
                                     onTransitionExperiment = onTransitionExperiment,
                                     onOpenLesson = onOpenLesson,
                                     lessonTitles = state.lessons.associate { it.id to it.title },
+                                    onLogCalibrationPrediction = onLogCalibrationPrediction?.let { logger ->
+                                        {
+                                            val chosen = scenario.options.find { it.id == selectedOptionId }
+                                            val conf = when (riskTolerance) {
+                                                RiskToleranceLevel.CAUTIOUS -> 65
+                                                RiskToleranceLevel.BALANCED -> 75
+                                                RiskToleranceLevel.EXPLORATORY -> 80
+                                            }
+                                            logger(
+                                                scenario.title,
+                                                scenario.domainId,
+                                                chosen?.benefits ?: scenario.problemStatement,
+                                                conf,
+                                            )
+                                        }
+                                    },
                                 )
                             }
                         }
@@ -398,6 +415,22 @@ fun DecisionSimulatorScreen(
                             onTransitionExperiment = onTransitionExperiment,
                             onOpenLesson = onOpenLesson,
                             lessonTitles = state.lessons.associate { it.id to it.title },
+                            onLogCalibrationPrediction = onLogCalibrationPrediction?.let { logger ->
+                                {
+                                    val chosen = scenario.options.find { it.id == selectedOptionId }
+                                    val conf = when (riskTolerance) {
+                                        RiskToleranceLevel.CAUTIOUS -> 65
+                                        RiskToleranceLevel.BALANCED -> 75
+                                        RiskToleranceLevel.EXPLORATORY -> 80
+                                    }
+                                    logger(
+                                        scenario.title,
+                                        scenario.domainId,
+                                        chosen?.benefits ?: scenario.problemStatement,
+                                        conf,
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -717,6 +750,7 @@ private fun SimulatorDecisionStepsColumn(
     ) -> ExperimentTransitionOutcome,
     onOpenLesson: (String, LessonStage) -> Unit,
     lessonTitles: Map<String, String>,
+    onLogCalibrationPrediction: (() -> Unit)? = null,
 ) {
     val p = exp.practical
     val extra = LocalCuyaColors.current
@@ -1008,6 +1042,24 @@ private fun SimulatorDecisionStepsColumn(
                         .testTag("sim_save_button"),
                 ) {
                     Text(p.simulatorSaveButton)
+                }
+                if (onLogCalibrationPrediction != null) {
+                    OutlinedButton(
+                        onClick = onLogCalibrationPrediction,
+                        enabled = !selectedOptionId.isNullOrBlank(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("sim_log_calibration_button"),
+                    ) {
+                        Text(
+                            text = if (language == AppLanguage.ID) {
+                                "Catat Prediksi ke Kalibrasi (#38)"
+                            } else {
+                                "Log Prediction to Calibration (#38)"
+                            },
+                        )
+                    }
                 }
             }
 

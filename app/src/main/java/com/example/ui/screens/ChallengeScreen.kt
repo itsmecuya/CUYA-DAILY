@@ -286,6 +286,7 @@ fun ChallengeScreen(
                         onClick = nextSuggested.third,
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF004E82)),
                         shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(exp.challengeQuestAction)
                         Spacer(Modifier.width(4.dp))
@@ -345,8 +346,14 @@ fun ChallengeScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(exp.challengeThinkLabHeader, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                             if (focus == ChallengeFocus.ALL) {
-                                TextButton(onClick = { onChangeFocus(ChallengeFocus.THINK) }) {
-                                    Text("(${exercises.size})", style = MaterialTheme.typography.labelSmall)
+                                TextButton(
+                                    onClick = { onChangeFocus(ChallengeFocus.THINK) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text(
+                                        text = if (prefs.language == AppLanguage.ID) "Semua (${exercises.size})" else "All (${exercises.size})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
                                 }
                             }
                         }
@@ -409,8 +416,14 @@ fun ChallengeScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(exp.challengeMicroExpHeader, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                             if (focus == ChallengeFocus.ALL) {
-                                TextButton(onClick = { onChangeFocus(ChallengeFocus.DO) }) {
-                                    Text("(${experiments.size})", style = MaterialTheme.typography.labelSmall)
+                                TextButton(
+                                    onClick = { onChangeFocus(ChallengeFocus.DO) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text(
+                                        text = if (prefs.language == AppLanguage.ID) "Semua (${experiments.size})" else "All (${experiments.size})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
                                 }
                             }
                         }
@@ -521,8 +534,14 @@ fun ChallengeScreen(
                 subtitle = fmt3(strings.challengeSummaryFormat, quizDoneCount, decisionDoneCount, state.lessons.size),
                 trailing = if (focus == ChallengeFocus.ALL) {
                     {
-                        TextButton(onClick = { onChangeFocus(ChallengeFocus.DECIDE) }) {
-                            Text("(${state.lessons.size})", style = MaterialTheme.typography.labelSmall)
+                        TextButton(
+                            onClick = { onChangeFocus(ChallengeFocus.DECIDE) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = if (prefs.language == AppLanguage.ID) "Semua (${state.lessons.size})" else "All (${state.lessons.size})",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
                         }
                     }
                 } else null,
@@ -661,14 +680,14 @@ fun ChallengeScreen(
                                 OutlinedButton(
                                     onClick = { onOpenLesson(lesson.id, LessonStage.QUIZ) },
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                 ) {
                                     Text(if (quizDone) strings.challengeReviewAction else strings.challengeTakeQuizAction, maxLines = 1)
                                 }
                                 Button(
                                     onClick = { onOpenLesson(lesson.id, LessonStage.DECISION_LAB) },
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                 ) {
                                     Text(if (decDone) strings.challengeReviewAction else strings.challengeOpenDecisionAction, maxLines = 1)
                                 }

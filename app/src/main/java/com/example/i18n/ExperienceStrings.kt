@@ -696,7 +696,7 @@ val IndonesianExperienceStrings = ExperienceStrings(
     profileFocusAreasTitle = "Area Fokus Pribadi (Maks. 3)",
     profileFocusAreasSubtitle = "Memprioritaskan rekomendasi di halaman Eksplorasi dan tersimpan privat secara lokal.",
     settingsAppInfoSection = "Tentang Aplikasi",
-    settingsAppVersionLabel = "v1.6.0 • Rp0",
+    settingsAppVersionLabel = "v1.7.0 • Rp0",
     homePrimaryFocusEyebrow = "Fokus Hari Ini",
     homePrimaryResumeEyebrow = "Lanjutkan Fokus",
     homePrimaryReviewEyebrow = "Tinjauan Harian",
@@ -1136,7 +1136,7 @@ val EnglishExperienceStrings = ExperienceStrings(
     profileFocusAreasTitle = "Personal Focus Areas (Max 3)",
     profileFocusAreasSubtitle = "Shapes recommendations on Explore and remains strictly private on your device.",
     settingsAppInfoSection = "About Application",
-    settingsAppVersionLabel = "v1.6.0 • Rp0",
+    settingsAppVersionLabel = "v1.7.0 • Rp0",
     homePrimaryFocusEyebrow = "Today's Focus",
     homePrimaryResumeEyebrow = "Resume Focus",
     homePrimaryReviewEyebrow = "Daily Review",
@@ -1531,5 +1531,91 @@ fun evaluationOutcomeLabel(exp: ExperienceStrings, outcome: com.example.model.Ex
     com.example.model.ExperimentEvaluationOutcome.HELPFUL_KEEP -> exp.practical.evalHelpfulKeep
     com.example.model.ExperimentEvaluationOutcome.NEEDS_ADJUSTMENT -> exp.practical.evalNeedsAdjustment
     com.example.model.ExperimentEvaluationOutcome.NOT_SUITED -> exp.practical.evalNotSuited
+}
+
+fun epistemicStatusLabel(
+    status: com.example.core.contracts.EpistemicStatus,
+    language: AppLanguage,
+): String = if (language == AppLanguage.ID) {
+    when (status) {
+        com.example.core.contracts.EpistemicStatus.FACT -> "Fakta Terverifikasi"
+        com.example.core.contracts.EpistemicStatus.INTERPRETATION -> "Interpretasi Beralasan"
+        com.example.core.contracts.EpistemicStatus.ASSUMPTION -> "Asumsi Uji"
+        com.example.core.contracts.EpistemicStatus.AI_SYNTHESIS -> "Sintesis AI"
+        com.example.core.contracts.EpistemicStatus.PRACTICAL_GUIDANCE -> "Panduan Praktis"
+    }
+} else {
+    when (status) {
+        com.example.core.contracts.EpistemicStatus.FACT -> "Verified Fact"
+        com.example.core.contracts.EpistemicStatus.INTERPRETATION -> "Reasoned Interpretation"
+        com.example.core.contracts.EpistemicStatus.ASSUMPTION -> "Working Assumption"
+        com.example.core.contracts.EpistemicStatus.AI_SYNTHESIS -> "AI Synthesis"
+        com.example.core.contracts.EpistemicStatus.PRACTICAL_GUIDANCE -> "Practical Guidance"
+    }
+}
+
+fun providerKindLabel(
+    kind: com.example.intelligence.IntelligenceProviderKind,
+    language: AppLanguage,
+): String = if (language == AppLanguage.ID) {
+    when (kind) {
+        com.example.intelligence.IntelligenceProviderKind.LOCAL_RULE_BASED -> "Mesin Aturan Lokal (Rp0)"
+        com.example.intelligence.IntelligenceProviderKind.ON_DEVICE_MODEL -> "Model Lokal Perangkat"
+        com.example.intelligence.IntelligenceProviderKind.GEMINI_API -> "Gemini API Resmi"
+        com.example.intelligence.IntelligenceProviderKind.EXTERNAL_OFFICIAL_PROVIDER -> "Penyedia AI Eksternal Resmi"
+    }
+} else {
+    when (kind) {
+        com.example.intelligence.IntelligenceProviderKind.LOCAL_RULE_BASED -> "Local Rules Engine (Rp0)"
+        com.example.intelligence.IntelligenceProviderKind.ON_DEVICE_MODEL -> "On-Device Model"
+        com.example.intelligence.IntelligenceProviderKind.GEMINI_API -> "Official Gemini API"
+        com.example.intelligence.IntelligenceProviderKind.EXTERNAL_OFFICIAL_PROVIDER -> "Official External AI Provider"
+    }
+}
+
+fun providerAvailabilityLabel(
+    state: com.example.intelligence.ProviderAvailabilityState,
+    language: AppLanguage,
+): String = if (language == AppLanguage.ID) {
+    when (state) {
+        com.example.intelligence.ProviderAvailabilityState.READY -> "Siap"
+        com.example.intelligence.ProviderAvailabilityState.REQUIRES_SEPARATE_AUTHORIZATION -> "Perlu Token Resmi"
+        com.example.intelligence.ProviderAvailabilityState.CONSENT_REQUIRED -> "Butuh Izin"
+        com.example.intelligence.ProviderAvailabilityState.NETWORK_REQUIRED -> "Butuh Internet"
+        com.example.intelligence.ProviderAvailabilityState.NOT_CONFIGURED -> "Belum Dikonfigurasi"
+        com.example.intelligence.ProviderAvailabilityState.UNSUPPORTED_IN_BUILD -> "Belum Didukung"
+    }
+} else {
+    when (state) {
+        com.example.intelligence.ProviderAvailabilityState.READY -> "Ready"
+        com.example.intelligence.ProviderAvailabilityState.REQUIRES_SEPARATE_AUTHORIZATION -> "Token Required"
+        com.example.intelligence.ProviderAvailabilityState.CONSENT_REQUIRED -> "Consent Required"
+        com.example.intelligence.ProviderAvailabilityState.NETWORK_REQUIRED -> "Network Required"
+        com.example.intelligence.ProviderAvailabilityState.NOT_CONFIGURED -> "Not Configured"
+        com.example.intelligence.ProviderAvailabilityState.UNSUPPORTED_IN_BUILD -> "Unsupported"
+    }
+}
+
+fun cloudSyncStatusLabel(
+    status: com.example.sync.CloudSyncStatus,
+    language: AppLanguage,
+): String = if (language == AppLanguage.ID) {
+    when (status) {
+        com.example.sync.CloudSyncStatus.DISABLED_LOCAL_ONLY -> "Khusus Lokal (Nonaktif)"
+        com.example.sync.CloudSyncStatus.MISSING_CONSENT -> "Menunggu Izin Pengguna"
+        com.example.sync.CloudSyncStatus.OWNER_ACTION_REQUIRED -> "Perlu Aktivasi Pemilik"
+        com.example.sync.CloudSyncStatus.OFFLINE_QUEUED -> "Antrean Offline"
+        com.example.sync.CloudSyncStatus.SYNCED -> "Tersinkronisasi"
+        com.example.sync.CloudSyncStatus.ERROR -> "Gagal Sinkronisasi"
+    }
+} else {
+    when (status) {
+        com.example.sync.CloudSyncStatus.DISABLED_LOCAL_ONLY -> "Local Only (Disabled)"
+        com.example.sync.CloudSyncStatus.MISSING_CONSENT -> "Consent Required"
+        com.example.sync.CloudSyncStatus.OWNER_ACTION_REQUIRED -> "Owner Setup Required"
+        com.example.sync.CloudSyncStatus.OFFLINE_QUEUED -> "Queued Offline"
+        com.example.sync.CloudSyncStatus.SYNCED -> "Synced"
+        com.example.sync.CloudSyncStatus.ERROR -> "Sync Error"
+    }
 }
 

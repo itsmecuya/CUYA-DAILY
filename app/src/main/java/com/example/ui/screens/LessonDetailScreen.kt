@@ -132,6 +132,7 @@ fun LessonDetailScreen(
     onOpenReview: ((String) -> Unit)? = null,
     onOpenKnowledgeMap: ((String?, String?) -> Unit)? = null,
     onOpenDecisionSimulator: ((String?, String?) -> Unit)? = null,
+    onArchiveReflectionToVault: ((title: String, body: String, domainId: String) -> Unit)? = null,
     onTransitionExperiment: (
         (
             experimentId: String,
@@ -166,7 +167,11 @@ fun LessonDetailScreen(
 
     if (detail == null) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp)) {
+            OutlinedButton(
+                onClick = onBack,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(strings.backCd)
@@ -342,6 +347,7 @@ fun LessonDetailScreen(
                     OutlinedButton(
                         onClick = { onOpenReview(lessonId) },
                         shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(exp.lessonReviewStartAction, style = MaterialTheme.typography.labelSmall)
                     }
@@ -389,6 +395,7 @@ fun LessonDetailScreen(
                     stepsCount = detail.conceptSections.size,
                     strings = strings,
                     readerScale = readerScale,
+                    isIndonesian = isIndonesian,
                 )
 
                 val infoItems = remember(detail.id, detail.estimatedMinutes, detail.conceptSections.size, detail.keyTakeaways.size, isIndonesian) {
@@ -764,7 +771,7 @@ fun LessonDetailScreen(
                 Button(
                     onClick = { stage = LessonStage.QUIZ },
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(strings.lessonProceedToQuiz)
                     Spacer(Modifier.width(6.dp))
@@ -1187,9 +1194,32 @@ fun LessonDetailScreen(
                                 onShowNotice(strings.lessonReflectionSaved)
                             },
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
                             Text(strings.lessonSaveReflection)
+                        }
+                        if (onArchiveReflectionToVault != null) {
+                            val isIdReflect = prefs.language == AppLanguage.ID
+                            OutlinedButton(
+                                enabled = reflectionDraft.isNotBlank(),
+                                onClick = {
+                                    onSaveReflection(detail.id, reflectionDraft)
+                                    onArchiveReflectionToVault(
+                                        detail.title,
+                                        reflectionDraft.trim(),
+                                        detail.categoryId,
+                                    )
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("archive_reflection_to_vault_button"),
+                            ) {
+                                Text(
+                                    text = if (isIdReflect) "Arsipkan ke Knowledge Vault (#15)" else "Archive to Knowledge Vault (#15)",
+                                )
+                            }
                         }
                         Button(
                             onClick = {
@@ -1206,7 +1236,7 @@ fun LessonDetailScreen(
                                 ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                             } else ButtonDefaults.buttonColors(),
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
                             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -1253,14 +1283,14 @@ fun LessonDetailScreen(
                                     OutlinedButton(
                                         onClick = { onOpenChallenge(ChallengeFocus.THINK) },
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                     ) {
                                         Text(if (isId) "Latihan Think" else "Think Practice", maxLines = 1)
                                     }
                                     OutlinedButton(
                                         onClick = { onOpenChallenge(ChallengeFocus.DO) },
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                     ) {
                                         Text(if (isId) "Eksperimen Do" else "Do Experiment", maxLines = 1)
                                     }
@@ -1274,6 +1304,7 @@ fun LessonDetailScreen(
                                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
                                             .clickable { onOpenLesson(topic.id, LessonStage.LEARN) },
                                     ) {
                                         Row(

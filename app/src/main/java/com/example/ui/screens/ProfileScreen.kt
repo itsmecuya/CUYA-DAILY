@@ -179,6 +179,7 @@ fun ProfileScreen(
                             onShowNotice("${exp.profileLearnerNameSave}: ${nameDraft.trim().ifEmpty { exp.profileDefaultLearnerName }}")
                         },
                         shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
@@ -241,7 +242,7 @@ fun ProfileScreen(
                         shape = RoundedCornerShape(16.dp),
                         color = if (selected) palette.container.copy(alpha = 0.55f) else extra.surfaceTinted,
                         border = BorderStroke(1.dp, if (selected) palette.accent else MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth().clickable { onToggleFocusCategory(cat.id) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onToggleFocusCategory(cat.id) },
                     ) {
                         Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {

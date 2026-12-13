@@ -1,14 +1,14 @@
-# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.5.0`)
+# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.7.0`)
 
 ## Artifact & Baseline Under Test
 - **App Name**: `CUYA DAILY`
 - **Package ID (`applicationId`)**: `com.aistudio.cuyadaily.qxrptk` *(unchanged)*
 - **Namespace**: `com.example` *(unchanged)*
-- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.5.0`)
+- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.7.0`)
 - **Min / Target / Compile SDK**: API `24` (Android 7.0) / API `36` / API `36`
 - **DataStore Schema**: `schemaVersion = 1`
-- **Release Optimization & Signing Note**: `buildTypes.release` now enables `isMinifyEnabled = true`, `isShrinkResources = true`, and `app/proguard-rules.pro`. Unless built with owner `CUYA_UPLOAD_*` credentials (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true`), `app-release.apk` falls back to `debugConfig` (`debug.keystore`) strictly for local QA sideloading — **NOT** Google Play Store ready.
-- **Environment Status at Release Prep (`v1.5.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
+- **Release Optimization & Signing Note**: `buildTypes.release` enables `isMinifyEnabled = true`, `isShrinkResources = true`, and `app/proguard-rules.pro`. Unless built with owner `CUYA_UPLOAD_*` credentials (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true`), `app-release.apk` falls back to `debugConfig` (`debug.keystore`) strictly for local QA sideloading — **NOT** Google Play Store ready.
+- **Environment Status at Release Prep (`v1.7.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
 
 ---
 
@@ -176,7 +176,15 @@ Every studio **`#01` through `#38`** from `ExpansionCatalog` must be reachable, 
 
 ---
 
+## 16. `v1.7.0` Daily Growth Pulse, Interactive Studios & Localization Audit
+| ID | Scenario & Steps | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **QA-V170-01** | **Daily Growth Pulse & Cross-Studio Bridges (`#11`, `#12`, `#27`, `#35`, `#36`)**<br>1. Inspect **Daily Growth Pulse** card inside `#11` and `#12`, tap its recommended Studio CTA.<br>2. In `#35` tap *Buat Proyek / Create Project*; verify creation in `#14` and active roadmap alignment in `#27`; confirm a proposal in `#36`. | Pulse score reflects real activity cleanly and navigates straight to highest-priority Studio; `#35` -> `#14` -> `#27` project bridge persists cleanly; `#36` requires explicit confirmation and updates queue immediately. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-V170-02** | **Interactive Studios (`#08`, `#14`, `#23`, `#24`, `#25`, `#28`, `#38`) & Clean Localization**<br>1. Filter region & save Vault brief in `#08`; test starter preset + `BLOCKED` obstacle dialog in `#14`; test `#23`/`#24`/`#25` persistence, `#28` search, and `#38` empty-state sample prefill.<br>2. Switch language `ID <-> EN` across all Studios and Connected Services. | Zero raw enum identifiers (`EXPOSURE`, `DEMONSTRATED_COMPETENCE`, `FACT`, `FINANCIAL`, `SYNC_BACKEND_NOT_CONFIGURED`) appear anywhere in UI; all interactive studio states save reliably across navigation. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+
+---
+
 ## Sign-Off Summary
-- **Total Scenarios**: `40` structured test cases across `15` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`), `8` integration readiness controls, `v1.6.0` visual overhaul, Developer Identity Hub, and Studio `#31` pre-download UX.
-- **Passed**: `____ / 40`  |  **Failed**: `____ / 40`  |  **Not Run**: `____ / 40`
+- **Total Scenarios**: `42` structured test cases across `16` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`), `8` integration readiness controls, `v1.6.0` visual overhaul & Developer Identity Hub, and `v1.7.0` Daily Growth Pulse & interactive Studio upgrades.
+- **Passed**: `____ / 42`  |  **Failed**: `____ / 42`  |  **Not Run**: `____ / 42`
 - **Blocking Defects Found**: `None recorded yet (Field QA pending)`

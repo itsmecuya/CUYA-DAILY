@@ -395,6 +395,7 @@ fun VisualSummaryCard(
     stepsCount: Int,
     strings: AppStrings,
     readerScale: Float,
+    isIndonesian: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val extra = LocalCuyaColors.current
@@ -420,7 +421,7 @@ fun VisualSummaryCard(
                         if (stepsCount > 0) {
                             Surface(shape = CircleShape, color = palette.container) {
                                 Text(
-                                    text = "$stepsCount gagasan",
+                                    text = if (isIndonesian) "$stepsCount gagasan" else "$stepsCount concepts",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.accent,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -496,7 +497,7 @@ fun InteractiveLearningCard(
                         color = if (deepDiveExpanded) palette.accent else extra.surfaceTinted,
                         border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.35f)),
                         modifier = Modifier
-                            .heightIn(min = 36.dp)
+                            .heightIn(min = 48.dp)
                             .clickable { deepDiveExpanded = !deepDiveExpanded }
                             .testTag("step_deep_dive_toggle_$stepNumber"),
                     ) {
@@ -805,7 +806,7 @@ fun ActionInsightCard(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-        modifier = modifier.fillMaxWidth().clickable { onAction() },
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onAction() },
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

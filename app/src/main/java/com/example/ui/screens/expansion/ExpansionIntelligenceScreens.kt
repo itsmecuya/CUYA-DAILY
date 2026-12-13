@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -414,9 +416,19 @@ fun DebateArenaLab(
 }
 
 @Composable
-fun WorldIntelligenceLab(state: CuyaUiState) {
+fun WorldIntelligenceLab(
+    state: CuyaUiState,
+    onSaveVaultNote: (String, String, String, List<String>) -> Unit = { _, _, _, _ -> },
+    onShowNotice: (String) -> Unit = {},
+) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
+    var selectedRegion by rememberSaveable { mutableStateOf("ALL") }
+
+    val regionChips = remember(isId) {
+        listOf("ALL" to (if (isId) "Semua Wilayah" else "All Regions")) +
+            ExpansionContentLibrary.worldBriefs.map { it.regionTag }.distinct().map { it to it }
+    }
 
     EpistemicNoticeBanner(
         text = if (isId) {
@@ -426,7 +438,18 @@ fun WorldIntelligenceLab(state: CuyaUiState) {
         },
     )
 
-    ExpansionContentLibrary.worldBriefs.forEach { brief ->
+    LabPillRow(
+        items = regionChips,
+        selectedKey = selectedRegion,
+        onSelect = { selectedRegion = it },
+    )
+
+    val visibleBriefs = remember(selectedRegion) {
+        ExpansionContentLibrary.worldBriefs.filter { selectedRegion == "ALL" || it.regionTag == selectedRegion }
+    }
+
+    visibleBriefs.forEach { brief ->
+        var sourceVerified by rememberSaveable(brief.id) { mutableStateOf(false) }
         LabCard {
             Text(brief.regionTag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(if (isId) brief.titleId else brief.titleEn, style = MaterialTheme.typography.titleMedium)
@@ -440,6 +463,50 @@ fun WorldIntelligenceLab(state: CuyaUiState) {
                 Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
             }
             EvidenceRecordList(brief.evidence, lang)
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Checkbox(
+                    checked = sourceVerified,
+                    onCheckedChange = { sourceVerified = it },
+                    modifier = Modifier.testTag("world_brief_verify_${brief.id}"),
+                )
+                Text(
+                    text = if (sourceVerified) {
+                        if (isId) "Sumber & Ketidakpastian Terverifikasi" else "Sources & Uncertainties Verified"
+                    } else {
+                        if (isId) "Tandai Terverifikasi Setelah Tinjau" else "Mark Verified After Review"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (sourceVerified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            OutlinedButton(
+                onClick = {
+                    val title = if (isId) brief.titleId else brief.titleEn
+                    val summary = if (isId) brief.summaryId else brief.summaryEn
+                    val drivers = (if (isId) brief.driversId else brief.driversEn).joinToString("; ")
+                    val uncertainties = (if (isId) brief.uncertaintiesId else brief.uncertaintiesEn).joinToString("; ")
+                    val verifiedFlag = if (sourceVerified) {
+                        if (isId) "Terverifikasi pengguna" else "User verified"
+                    } else {
+                        if (isId) "Belum ditinjau penuh" else "Pending full review"
+                    }
+                    onSaveVaultNote(
+                        if (isId) "Ringkasan Dunia: $title" else "World Brief: $title",
+                        "$summary\n\n${if (isId) "Pendorong" else "Drivers"}: $drivers\n${if (isId) "Ketidakpastian" else "Uncertainties"}: $uncertainties\nStatus: $verifiedFlag",
+                        brief.domainId,
+                        listOf("world-intelligence", brief.regionTag.lowercase().replace(" ", "")),
+                    )
+                    onShowNotice(if (isId) "Ringkasan disimpan ke Knowledge Vault." else "Brief saved to Knowledge Vault.")
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world_brief_save_${brief.id}"),
+            ) {
+                Text(if (isId) "Simpan Ringkasan ke Vault" else "Save Brief to Vault")
+            }
         }
     }
 }

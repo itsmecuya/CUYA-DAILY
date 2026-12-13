@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,10 +36,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.core.architecture.CuyaModuleLayer
 import com.example.core.contracts.EvidenceRecord
 import com.example.expansion.ExpansionLabId
+import com.example.i18n.epistemicStatusLabel
+import com.example.i18n.providerKindLabel
+import com.example.identity.ConsentScope
+import com.example.intelligence.ProviderCostTier
 import com.example.model.AppLanguage
+import com.example.model.CalibrationOutcomeStatus
+import com.example.model.GrowthPillar
+import com.example.projects.ProjectTaskStatus
+import com.example.simulation.SimulationDomainType
 import com.example.ui.theme.LocalCuyaColors
+import com.example.updates.AdaptiveUpdateStatus
 
 @Composable
 fun LabScaffoldHeader(
@@ -180,7 +191,7 @@ fun EvidenceRecordList(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(rec.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            "${rec.sourceName} • ${rec.license} • ${rec.epistemicStatus.name}",
+                            "${rec.sourceName} • ${rec.license} • ${epistemicStatusLabel(rec.epistemicStatus, language)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -288,7 +299,7 @@ fun IntelligenceCoreBriefCard(
             }
             Text(response.headline, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                "${response.providerId} (${response.modelIdUsed.ifBlank { response.providerKind.name }}) • ${response.epistemicStatus.name} • ${response.latencyMs}ms",
+                "${response.providerId} (${response.modelIdUsed.ifBlank { providerKindLabel(response.providerKind, language) }}) • ${epistemicStatusLabel(response.epistemicStatus, language)} • ${response.latencyMs}ms",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -316,13 +327,226 @@ fun IntelligenceCoreBriefCard(
             if (response.evidenceUsed.isNotEmpty()) {
                 EvidenceRecordList(response.evidenceUsed, language)
             }
-            androidx.compose.material3.OutlinedButton(
+            OutlinedButton(
                 onClick = { onSaveBriefToVault(response) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(if (isId) "Simpan Ringkasan ke Vault" else "Save Brief to Knowledge Vault")
             }
         }
+    }
+}
+
+@Composable
+fun StudioEmptyStateCard(
+    title: String,
+    subtitle: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    LabCard(tinted = true) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!actionLabel.isNullOrBlank() && onAction != null) {
+            OutlinedButton(
+                onClick = onAction,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(actionLabel)
+            }
+        }
+    }
+}
+
+fun pillarDisplayName(pillar: GrowthPillar, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (pillar) {
+        GrowthPillar.DISCOVER -> "Temukan"
+        GrowthPillar.THINK -> "Pikirkan"
+        GrowthPillar.DECIDE -> "Putuskan"
+        GrowthPillar.DO -> "Lakukan"
+        GrowthPillar.GROW -> "Bertumbuh"
+    }
+} else {
+    when (pillar) {
+        GrowthPillar.DISCOVER -> "Discover"
+        GrowthPillar.THINK -> "Think"
+        GrowthPillar.DECIDE -> "Decide"
+        GrowthPillar.DO -> "Do"
+        GrowthPillar.GROW -> "Grow"
+    }
+}
+
+fun simDomainLabel(domain: SimulationDomainType, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (domain) {
+        SimulationDomainType.FINANCIAL -> "Literasi Keuangan"
+        SimulationDomainType.BUSINESS -> "Ekonomi & Bisnis"
+        SimulationDomainType.CAREER -> "Strategi Karier"
+        SimulationDomainType.NEGOTIATION -> "Negosiasi"
+        SimulationDomainType.CONFLICT_RESOLUTION -> "Resolusi Konflik"
+        SimulationDomainType.CRISIS_EDUCATION -> "Kesiapsiagaan Krisis"
+        SimulationDomainType.SCIENTIFIC_EXPERIMENT -> "Eksperimen Sains"
+        SimulationDomainType.SYSTEMS_THINKING -> "Berpikir Sistem"
+        SimulationDomainType.STRATEGIC_FORESIGHT -> "Tinjauan Masa Depan"
+    }
+} else {
+    when (domain) {
+        SimulationDomainType.FINANCIAL -> "Financial Literacy"
+        SimulationDomainType.BUSINESS -> "Business Strategy"
+        SimulationDomainType.CAREER -> "Career Strategy"
+        SimulationDomainType.NEGOTIATION -> "Negotiation"
+        SimulationDomainType.CONFLICT_RESOLUTION -> "Conflict Resolution"
+        SimulationDomainType.CRISIS_EDUCATION -> "Crisis Readiness"
+        SimulationDomainType.SCIENTIFIC_EXPERIMENT -> "Scientific Experiment"
+        SimulationDomainType.SYSTEMS_THINKING -> "Systems Thinking"
+        SimulationDomainType.STRATEGIC_FORESIGHT -> "Strategic Foresight"
+    }
+}
+
+fun calibrationStatusLabel(status: CalibrationOutcomeStatus, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (status) {
+        CalibrationOutcomeStatus.PENDING -> "Menunggu Hasil"
+        CalibrationOutcomeStatus.OCCURRED -> "Terjadi"
+        CalibrationOutcomeStatus.PARTIAL -> "Terjadi Sebagian"
+        CalibrationOutcomeStatus.DID_NOT_OCCUR -> "Tidak Terjadi"
+        CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED -> "Ambigu (Dilewati)"
+    }
+} else {
+    when (status) {
+        CalibrationOutcomeStatus.PENDING -> "Pending Outcome"
+        CalibrationOutcomeStatus.OCCURRED -> "Occurred"
+        CalibrationOutcomeStatus.PARTIAL -> "Partial"
+        CalibrationOutcomeStatus.DID_NOT_OCCUR -> "Did Not Occur"
+        CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED -> "Ambiguous (Skipped)"
+    }
+}
+
+fun projectTaskStatusLabel(status: ProjectTaskStatus, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (status) {
+        ProjectTaskStatus.TODO -> "Siap"
+        ProjectTaskStatus.IN_PROGRESS -> "Berjalan"
+        ProjectTaskStatus.BLOCKED -> "Terhambat"
+        ProjectTaskStatus.DONE -> "Selesai"
+        ProjectTaskStatus.DEFERRED -> "Ditunda"
+    }
+} else {
+    when (status) {
+        ProjectTaskStatus.TODO -> "To Do"
+        ProjectTaskStatus.IN_PROGRESS -> "In Progress"
+        ProjectTaskStatus.BLOCKED -> "Blocked"
+        ProjectTaskStatus.DONE -> "Done"
+        ProjectTaskStatus.DEFERRED -> "Deferred"
+    }
+}
+
+fun consentScopeTitle(scope: ConsentScope, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (scope) {
+        ConsentScope.LOCAL_LEARNING_STORAGE -> "Penyimpanan Belajar Lokal"
+        ConsentScope.OPEN_KNOWLEDGE_NETWORK -> "Penjelajah Pengetahuan Terbuka"
+        ConsentScope.GOOGLE_IDENTITY_PROFILE -> "Profil Identitas Google Opsional"
+        ConsentScope.EXTERNAL_AI_PROVIDER -> "Penyedia AI Eksternal (Opt-in)"
+        ConsentScope.REMOTE_CONTENT_UPDATES -> "Pembaruan Paket Konten HTTPS"
+        ConsentScope.MULTI_DEVICE_SYNC -> "Sinkronisasi Multi-Perangkat Opsional"
+        ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT -> "Ringkasan Catatan di Konteks AI"
+    }
+} else {
+    when (scope) {
+        ConsentScope.LOCAL_LEARNING_STORAGE -> "Local Learning Storage"
+        ConsentScope.OPEN_KNOWLEDGE_NETWORK -> "Open Knowledge Web Explorer"
+        ConsentScope.GOOGLE_IDENTITY_PROFILE -> "Optional Google Identity Profile"
+        ConsentScope.EXTERNAL_AI_PROVIDER -> "External AI Provider (Opt-in)"
+        ConsentScope.REMOTE_CONTENT_UPDATES -> "Signed HTTPS Content Updates"
+        ConsentScope.MULTI_DEVICE_SYNC -> "Optional Multi-Device Sync"
+        ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT -> "Redacted Notes in AI Context"
+    }
+}
+
+fun consentScopeDescription(scope: ConsentScope, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (scope) {
+        ConsentScope.LOCAL_LEARNING_STORAGE -> "Menyimpan progres, catatan Vault, dan kalibrasi secara privat di perangkat."
+        ConsentScope.OPEN_KNOWLEDGE_NETWORK -> "Mengambil ringkasan sumber terbuka HTTPS saat dipicu manual."
+        ConsentScope.GOOGLE_IDENTITY_PROFILE -> "Menampilkan alias akun Google lokal tanpa wajib login."
+        ConsentScope.EXTERNAL_AI_PROVIDER -> "Mengirim permintaan terkurasi ke API AI eksternal memakai token Anda."
+        ConsentScope.REMOTE_CONTENT_UPDATES -> "Memeriksa manifes JSON bertanda tangan ECDSA P-256 via HTTPS."
+        ConsentScope.MULTI_DEVICE_SYNC -> "Mengaktifkan sinkronisasi cadangan terkelola saat backend tersedia."
+        ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT -> "Menyertakan ringkasan catatan tersensor saat meminta bantuan AI eksternal."
+    }
+} else {
+    when (scope) {
+        ConsentScope.LOCAL_LEARNING_STORAGE -> "Keeps progress, Vault notes, and calibration strictly private on-device."
+        ConsentScope.OPEN_KNOWLEDGE_NETWORK -> "Fetches public HTTPS open-knowledge summaries when requested."
+        ConsentScope.GOOGLE_IDENTITY_PROFILE -> "Displays optional Google sign-in alias without mandatory login."
+        ConsentScope.EXTERNAL_AI_PROVIDER -> "Sends minimized queries to external AI APIs using your own token."
+        ConsentScope.REMOTE_CONTENT_UPDATES -> "Checks ECDSA P-256 signed static JSON manifests over HTTPS."
+        ConsentScope.MULTI_DEVICE_SYNC -> "Enables optional remote sync when configured by app owner."
+        ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT -> "Includes redacted note summaries when calling external AI providers."
+    }
+}
+
+fun updateStatusLabel(status: AdaptiveUpdateStatus, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (status) {
+        AdaptiveUpdateStatus.IDLE -> "Siaga"
+        AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED -> "URL Belum Dikonfigurasi"
+        AdaptiveUpdateStatus.OFFLINE_FALLBACK -> "Mode Offline (Fallback Lokal)"
+        AdaptiveUpdateStatus.SKIPPED_METERED_NETWORK -> "Dilewati (Jaringan Terukur)"
+        AdaptiveUpdateStatus.UP_TO_DATE -> "Sudah Mutakhir"
+        AdaptiveUpdateStatus.UPDATE_AVAILABLE -> "Pembaruan Tersedia"
+        AdaptiveUpdateStatus.PARTIAL_DOWNLOAD_SAVED -> "Unduhan Dijeda Aman"
+        AdaptiveUpdateStatus.APPLIED -> "Berhasil Diterapkan"
+        AdaptiveUpdateStatus.ROLLED_BACK -> "Dikembalikan ke Versi Sebelumnya"
+        AdaptiveUpdateStatus.ERROR -> "Gagal Memproses"
+    }
+} else {
+    when (status) {
+        AdaptiveUpdateStatus.IDLE -> "Idle"
+        AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED -> "Endpoint Not Configured"
+        AdaptiveUpdateStatus.OFFLINE_FALLBACK -> "Offline (Local Fallback)"
+        AdaptiveUpdateStatus.SKIPPED_METERED_NETWORK -> "Skipped (Metered Network)"
+        AdaptiveUpdateStatus.UP_TO_DATE -> "Up to Date"
+        AdaptiveUpdateStatus.UPDATE_AVAILABLE -> "Update Available"
+        AdaptiveUpdateStatus.PARTIAL_DOWNLOAD_SAVED -> "Download Paused Safely"
+        AdaptiveUpdateStatus.APPLIED -> "Applied"
+        AdaptiveUpdateStatus.ROLLED_BACK -> "Rolled Back"
+        AdaptiveUpdateStatus.ERROR -> "Error"
+    }
+}
+
+fun providerCostTierLabel(tier: ProviderCostTier, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (tier) {
+        ProviderCostTier.RP0_OFFLINE_FREE -> "Rp0 Gratis Offline"
+        ProviderCostTier.FREE_TIER_WITH_QUOTA_RISK -> "Gratis Terbatas (Risiko Kuota)"
+        ProviderCostTier.USER_OR_OWNER_BILLING_RISK -> "Berbayar / Risiko Tagihan"
+    }
+} else {
+    when (tier) {
+        ProviderCostTier.RP0_OFFLINE_FREE -> "Rp0 Free Offline"
+        ProviderCostTier.FREE_TIER_WITH_QUOTA_RISK -> "Free Tier (Quota Limit)"
+        ProviderCostTier.USER_OR_OWNER_BILLING_RISK -> "Billing Applies"
+    }
+}
+
+fun layerDisplayName(layer: CuyaModuleLayer, language: AppLanguage): String = if (language == AppLanguage.ID) {
+    when (layer) {
+        CuyaModuleLayer.CORE_CONTRACTS -> "Kontrak Inti"
+        CuyaModuleLayer.DOMAIN -> "Domain Belajar"
+        CuyaModuleLayer.DATA_PERSISTENCE -> "Penyimpanan Lokal"
+        CuyaModuleLayer.CONTENT_KNOWLEDGE -> "Konten & Pengetahuan"
+        CuyaModuleLayer.INTELLIGENCE -> "Inti Kecerdasan"
+        CuyaModuleLayer.INTEGRATIONS -> "Integrasi Opsional"
+        CuyaModuleLayer.RUNTIME_INFRA -> "Infrastruktur Runtime"
+        CuyaModuleLayer.UI_PRESENTATION -> "Antarmuka UI"
+        CuyaModuleLayer.OPTIONAL_EXPANSION -> "Studio Ekspansi"
+    }
+} else {
+    when (layer) {
+        CuyaModuleLayer.CORE_CONTRACTS -> "Core Contracts"
+        CuyaModuleLayer.DOMAIN -> "Domain Logic"
+        CuyaModuleLayer.DATA_PERSISTENCE -> "Local Persistence"
+        CuyaModuleLayer.CONTENT_KNOWLEDGE -> "Content & Knowledge"
+        CuyaModuleLayer.INTELLIGENCE -> "Intelligence Core"
+        CuyaModuleLayer.INTEGRATIONS -> "Optional Integrations"
+        CuyaModuleLayer.RUNTIME_INFRA -> "Runtime Infra"
+        CuyaModuleLayer.UI_PRESENTATION -> "UI Presentation"
+        CuyaModuleLayer.OPTIONAL_EXPANSION -> "Expansion Studio"
     }
 }
 

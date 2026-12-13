@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -13,6 +14,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -141,6 +143,34 @@ fun PersonalLifeDashboardAndAdaptiveLab(
         }
     }
 
+    val pulse = state.dailyGrowthPulse
+    if (pulse != null) {
+        LabCard(tinted = true) {
+            Text(
+                text = if (isId) "Denyut Pertumbuhan Harian (${pulse.readinessScorePercent}%)" else "Daily Growth Pulse (${pulse.readinessScorePercent}%)",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(pulse.headline, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = if (isId) {
+                    "Hari aktif: ${pulse.streakOrActiveDays}/7 • Eksperimen aktif: ${pulse.activeExperimentsCount} • Tugas terbuka: ${pulse.activeProjectTasksCount} • Kalibrasi tertunda: ${pulse.pendingCalibrationsCount} • Catatan Vault: ${pulse.vaultNotesCount}"
+                } else {
+                    "Active days: ${pulse.streakOrActiveDays}/7 • Active labs: ${pulse.activeExperimentsCount} • Open tasks: ${pulse.activeProjectTasksCount} • Pending calibrations: ${pulse.pendingCalibrationsCount} • Vault notes: ${pulse.vaultNotesCount}"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(pulse.suggestedMicroAction, style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = { onOpenLab(pulse.targetLabId) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("daily_pulse_action_button"),
+            ) {
+                Text(if (isId) "Jalankan Langkah Fokus Berikutnya" else "Open Priority Studio")
+            }
+        }
+    }
+
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LabCard(modifier = Modifier.weight(1f)) {
             Text("${state.retentionAnalytics.retainedOnlyCount + state.retentionAnalytics.masteredCount}/${state.retentionAnalytics.totalTopics}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
@@ -219,6 +249,21 @@ fun PersonalKnowledgeVaultLab(
             q.isEmpty() || it.title.lowercase().contains(q) || it.body.lowercase().contains(q) || it.tags.any { t -> t.lowercase().contains(q) }
         }
     }
+    if (visibleNotes.isEmpty()) {
+        if (searchQuery.isNotBlank()) {
+            StudioEmptyStateCard(
+                title = if (isId) "Tidak Ada Catatan yang Cocok" else "No Matching Vault Notes",
+                subtitle = if (isId) "Coba kata kunci lain atau tampilkan semua catatan di Vault." else "Try another keyword or clear your search filter.",
+                actionLabel = if (isId) "Atur Ulang Pencarian" else "Reset Search",
+                onAction = { searchQuery = "" },
+            )
+        } else {
+            StudioEmptyStateCard(
+                title = if (isId) "Personal Knowledge Vault Masih Kosong" else "Your Personal Knowledge Vault Is Empty",
+                subtitle = if (isId) "Simpan wawasan pelajaran, analisis Dewan Pakar, atau catatan bebas agar mudah ditelusuri kembali." else "Save lesson insights, studio briefs, or notes above so they remain searchable offline.",
+            )
+        }
+    }
     visibleNotes.forEach { note ->
         LabCard(tinted = true) {
             Text(note.title, style = MaterialTheme.typography.titleSmall)
@@ -238,6 +283,8 @@ fun OfflineLibraryAndLifeArchitectAndFamilyLabs(
     onCreateProject: (String, String, String, List<String>) -> Boolean,
     onCreateGroupSession: (String, String, String, List<String>, Boolean) -> Boolean,
     onAddGroupNote: (String, String, String) -> Unit,
+    onSaveVaultNote: (String, String, String, List<String>) -> Unit = { _, _, _, _ -> },
+    onOpenLab: (ExpansionLabId) -> Unit = {},
     onShowNotice: (String) -> Unit,
 ) {
     val lang = state.preferences.language
@@ -245,13 +292,77 @@ fun OfflineLibraryAndLifeArchitectAndFamilyLabs(
 
     when (mode) {
         "OFFLINE_LIB" -> {
-            ExpansionContentLibrary.handbookEntries.forEach { entry ->
+            var searchText by rememberSaveable { mutableStateOf("") }
+            var selectedDomain by rememberSaveable { mutableStateOf("ALL") }
+            val domainFilters = remember(state.categories, isId) {
+                listOf("ALL" to (if (isId) "Semua Domain" else "All Domains")) +
+                    ExpansionContentLibrary.handbookEntries.map { it.domainId }.distinct().map { id -> id to domainDisplayName(id, lang) }
+            }
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                label = { Text(if (isId) "Cari panduan luring..." else "Search offline guides...") },
+                modifier = Modifier.fillMaxWidth().testTag("offline_lib_search"),
+            )
+            LabPillRow(items = domainFilters, selectedKey = selectedDomain, onSelect = { selectedDomain = it })
+            val visibleEntries = remember(searchText, selectedDomain, isId) {
+                val q = searchText.trim().lowercase()
+                ExpansionContentLibrary.handbookEntries.filter { entry ->
+                    val domainMatch = selectedDomain == "ALL" || entry.domainId == selectedDomain
+                    val title = if (isId) entry.titleId else entry.titleEn
+                    val summary = if (isId) entry.summaryId else entry.summaryEn
+                    domainMatch && (q.isEmpty() || title.lowercase().contains(q) || summary.lowercase().contains(q))
+                }
+            }
+            if (visibleEntries.isEmpty()) {
+                StudioEmptyStateCard(
+                    title = if (isId) "Panduan Tidak Ditemukan" else "No Matching Guides",
+                    subtitle = if (isId) "Atur ulang filter atau kata kunci pencarian untuk melihat panduan luring." else "Reset filters or search terms to view built-in offline guides.",
+                    actionLabel = if (isId) "Atur Ulang Filter" else "Reset Filters",
+                    onAction = {
+                        searchText = ""
+                        selectedDomain = "ALL"
+                    },
+                )
+            }
+            visibleEntries.forEach { entry ->
+                val checklist = if (isId) entry.checklistId else entry.checklistEn
+                var checkMask by rememberSaveable(entry.id) { mutableIntStateOf(0) }
                 LabCard {
                     Text(if (isId) entry.titleId else entry.titleEn, style = MaterialTheme.typography.titleMedium)
                     Text(domainDisplayName(entry.domainId, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(if (isId) entry.summaryId else entry.summaryEn, style = MaterialTheme.typography.bodySmall)
-                    (if (isId) entry.checklistId else entry.checklistEn).forEach {
-                        Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    checklist.forEachIndexed { idx, item ->
+                        val checked = (checkMask and (1 shl idx)) != 0
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = { isChecked ->
+                                    checkMask = if (isChecked) checkMask or (1 shl idx) else checkMask and (1 shl idx).inv()
+                                },
+                            )
+                            Text(item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val title = if (isId) entry.titleId else entry.titleEn
+                            val summary = if (isId) entry.summaryId else entry.summaryEn
+                            onSaveVaultNote(
+                                title,
+                                "$summary\n\n${checklist.joinToString("\n")}",
+                                entry.domainId,
+                                listOf("offline-handbook"),
+                            )
+                            onShowNotice(if (isId) "Panduan disimpan ke Vault." else "Guide saved to Vault.")
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Simpan Panduan ke Vault" else "Save Guide to Vault")
                     }
                 }
             }
@@ -286,6 +397,26 @@ fun OfflineLibraryAndLifeArchitectAndFamilyLabs(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(if (isId) "Ubah Jadi Proyek 90 Hari" else "Convert to 90-Day Project")
+                }
+            }
+            val lifeProjects = remember(state.activity.storedProjects) {
+                state.activity.storedProjects.values
+                    .filter { it.domainId == "life_personal_development" }
+                    .sortedByDescending { it.updatedAtEpochMs }
+            }
+            if (lifeProjects.isNotEmpty()) {
+                LabCard(tinted = true) {
+                    Text(if (isId) "Cetak Biru 90 Hari Aktif" else "Active 90-Day Blueprints", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    lifeProjects.forEach { proj ->
+                        val snap = CrossModuleIntelligenceEngine.computeProjectSnapshot(proj)
+                        Text("• ${proj.goalTitle} (${snap.completedTasks}/${snap.totalTasks} • ${snap.completionPercent}%)", style = MaterialTheme.typography.bodySmall)
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenLab(ExpansionLabId.PROJECT_EXECUTION_STUDIO) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(if (isId) "Buka Project Studio (#14)" else "Open Project Studio (#14)")
+                    }
                 }
             }
         }
@@ -323,6 +454,16 @@ fun OfflineLibraryAndLifeArchitectAndFamilyLabs(
                 ) {
                     Text(if (isId) "Buat Lingkar Diskusi" else "Create Circle")
                 }
+            }
+            if (state.activity.groupSessions.isEmpty()) {
+                StudioEmptyStateCard(
+                    title = if (isId) "Belum Ada Sesi Lingkar Belajar" else "No Group Learning Circles Yet",
+                    subtitle = if (isId) {
+                        "Buat satu sesi diskusi keluarga atau kelompok belajar di atas—seluruh catatan tetap tersimpan lokal di perangkat."
+                    } else {
+                        "Create a family or peer discussion circle above—all notes stay private on-device by default."
+                    },
+                )
             }
             state.activity.groupSessions.forEach { sess ->
                 var selectedParticipant by rememberSaveable(sess.id) {
@@ -387,6 +528,8 @@ fun CreatorStudioAndCrossModuleLabs(
     onDeleteCreatorDraft: (String) -> Unit,
     onRecordBenchmark: () -> Unit,
     onConfirmProposalToProject: (KnowledgeToActionProposal) -> Unit,
+    onCreateProject: (String, String, String, List<String>) -> Boolean = { _, _, _, _ -> false },
+    onOpenLab: (ExpansionLabId) -> Unit = {},
     onShowNotice: (String) -> Unit,
 ) {
     val lang = state.preferences.language
@@ -437,6 +580,16 @@ fun CreatorStudioAndCrossModuleLabs(
                 ) {
                     Text(if (isId) "Simpan Draf Paket" else "Save Pack Draft")
                 }
+            }
+            if (state.activity.creatorDrafts.isEmpty()) {
+                StudioEmptyStateCard(
+                    title = if (isId) "Belum Ada Draf Paket Konten" else "No Content Pack Drafts Yet",
+                    subtitle = if (isId) {
+                        "Tulis paket pembelajaran dwibahasa dengan atribusi sumber terbuka HTTPS—CUYA menghasilkan JSON siap SHA-256."
+                    } else {
+                        "Author a bilingual static content pack above with HTTPS attribution to inspect its SHA-256 JSON bundle."
+                    },
+                )
             }
             state.activity.creatorDrafts.forEach { draft ->
                 var showJson by rememberSaveable(draft.id) { mutableStateOf(false) }
@@ -519,12 +672,34 @@ fun CreatorStudioAndCrossModuleLabs(
                     Text(match.categoryBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(match.rationale, style = MaterialTheme.typography.bodySmall)
                     Text(match.nextConcreteStep, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    OutlinedButton(
+                        onClick = {
+                            val created = onCreateProject(
+                                match.title,
+                                "money_entrepreneurship",
+                                if (isId) "Aksi Peluang Nyata" else "Opportunity Action",
+                                listOf(match.nextConcreteStep, if (isId) "Tinjau kemajuan 7 hari di Studio #14" else "Review 7-day progress in Studio #14"),
+                            )
+                            if (created) {
+                                onShowNotice(if (isId) "Peluang diubah menjadi proyek di Studio #14." else "Opportunity converted to project in Studio #14.")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("radar_to_project_${match.id}"),
+                    ) {
+                        Text(if (isId) "Jadikan Proyek (#14)" else "Convert to Project (#14)")
+                    }
                 }
             }
         }
         ExpansionLabId.KNOWLEDGE_TO_ACTION_AUTOMATION -> {
             var pendingProposal by remember { mutableStateOf<KnowledgeToActionProposal?>(null) }
-            val proposals = remember(lang, state.activity.storedSimulations) {
+            val proposals = remember(
+                lang,
+                state.activity.storedSimulations,
+                state.activity.decisionSimulations,
+                state.activity.calibrationEntries,
+                state.activity.vaultNotes,
+            ) {
                 CrossModuleIntelligenceEngine.buildProposalsFromActivity(lang, state.activity)
             }
             EpistemicNoticeBanner(
@@ -570,6 +745,16 @@ fun CreatorStudioAndCrossModuleLabs(
                 ) {
                     Text(if (isId) "Rekam Cuplikan Benchmark Sekarang" else "Capture Benchmark Snapshot Now")
                 }
+            }
+            if (state.activity.benchmarkSnapshots.isEmpty()) {
+                StudioEmptyStateCard(
+                    title = if (isId) "Belum Ada Cuplikan Benchmark" else "No Benchmark Snapshots Yet",
+                    subtitle = if (isId) {
+                        "Rekam cuplikan pertama sekarang untuk mulai membandingkan retensi, kompetensi bukti, dan Skor Brier dari waktu ke waktu."
+                    } else {
+                        "Capture your first snapshot above to track retention, verified skill competence, and Brier calibration over time."
+                    },
+                )
             }
             state.activity.benchmarkSnapshots.forEach { snap ->
                 LabCard {

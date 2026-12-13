@@ -468,6 +468,23 @@ fun CuyaApp(
                             onOpenReview = ::openReview,
                             onOpenKnowledgeMap = ::openKnowledgeMap,
                             onOpenDecisionSimulator = ::openDecisionSimulator,
+                            onArchiveReflectionToVault = { title, body, domainId ->
+                                val ok = viewModel.saveVaultNote(
+                                    title = if (state.preferences.language == AppLanguage.ID) "Refleksi: $title" else "Reflection: $title",
+                                    body = body,
+                                    domainId = domainId,
+                                    tags = listOf("reflection", domainId),
+                                )
+                                if (ok) {
+                                    viewModel.showNotice(
+                                        if (state.preferences.language == AppLanguage.ID) {
+                                            "Refleksi diarsipkan ke Knowledge Vault (#15)"
+                                        } else {
+                                            "Reflection archived to Knowledge Vault (#15)"
+                                        },
+                                    )
+                                }
+                            },
                             onTransitionExperiment = viewModel::transitionPracticalExperiment,
                         )
                     }
@@ -519,6 +536,27 @@ fun CuyaApp(
                             onOpenLesson = ::openLesson,
                             onOpenActionHistory = ::openActionHistory,
                             onShowNotice = viewModel::showNotice,
+                            onLogCalibrationPrediction = { title, domainId, statement, conf ->
+                                val res = viewModel.addCalibrationEntry(
+                                    title = title,
+                                    domainId = domainId,
+                                    predictionStatement = statement,
+                                    confidencePercent = conf,
+                                    reasoning = "",
+                                    assumptions = "",
+                                    expectedOutcome = "",
+                                )
+                                val isId = state.preferences.language == AppLanguage.ID
+                                if (res.isSuccess) {
+                                    viewModel.showNotice(
+                                        if (isId) "Prediksi dicatat ke Calibration Journal (#38)" else "Prediction logged to Calibration Journal (#38)",
+                                    )
+                                } else {
+                                    viewModel.showNotice(
+                                        if (isId) "Gagal mencatat prediksi kalibrasi" else "Unable to log calibration prediction",
+                                    )
+                                }
+                            },
                         )
                     }
 
@@ -627,7 +665,9 @@ fun CuyaApp(
                             manifestPreview = manifestPreview,
                             storageSummary = storageSummary,
                             onInspectUpdates = viewModel::inspectUpdatesBeforeDownload,
-                            onConfirmManifestDownload = { viewModel.confirmManifestDownload() },
+                            onConfirmManifestDownload = { selectedIds ->
+                                viewModel.confirmManifestDownload(selectedIds)
+                            },
                             onDismissManifestPreview = viewModel::dismissManifestPreview,
                             onPauseUpdateDownload = viewModel::pauseUpdateDownload,
                             onCancelUpdateDownload = { viewModel.cancelUpdateDownload(discardPartial = true) },

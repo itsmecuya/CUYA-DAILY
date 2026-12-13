@@ -13,7 +13,7 @@ class DeveloperIdentityTest {
         assertEquals("SURYA ALFARIZKY", DeveloperIdentitySpec.DEVELOPER_NAME)
         assertEquals("@ITSME.CUYA", DeveloperIdentitySpec.DEVELOPER_HANDLE)
         assertEquals("Bandar Lampung, Indonesia", DeveloperIdentitySpec.DEVELOPER_LOCATION)
-        assertEquals("1.6.0", DeveloperIdentitySpec.APP_VERSION_DISPLAY)
+        assertEquals("1.7.0", DeveloperIdentitySpec.APP_VERSION_DISPLAY)
 
         assertEquals("PapSky`", DeveloperIdentitySpec.QRIS_MERCHANT_LABEL)
         assertEquals("ID1022193763185", DeveloperIdentitySpec.QRIS_NMID)
