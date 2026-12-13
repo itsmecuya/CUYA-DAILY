@@ -26,7 +26,7 @@ Run and verify:
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleRelease
 ```
-Current verified baseline (`v1.8.0`): **`199/199` unit tests across `26` suites (`0` errors in `lintDebug`, R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live OAuth/AI/CDN calls, or emulator checks).
+Current verified baseline (`v1.8.0` + Google Identity Phase 1): **`200/200` unit tests across `26` suites (`0` errors, `54` warnings, `1` hint in `lintDebug`; prior `v1.8.0` R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live OAuth/AI/CDN calls, or emulator checks).
 
 ## Documentation Placement
 

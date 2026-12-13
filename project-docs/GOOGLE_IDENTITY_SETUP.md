@@ -27,13 +27,14 @@ This guide covers everything needed on **Google Cloud Console** and the **owner'
    - Billing account is **not required** for basic Google Sign-In (`CredentialManager` / Google Identity Services) or basic Google Drive `appDataFolder` quota, though quota enforcement still applies.
 
 2. **Configure the OAuth Consent Screen (`Google Auth Platform -> Branding / Audience / Data Access`)**
-   - **User Type**: `External`.
+   - **User Type / Audience**: `External`. Keep publishing status in **Testing** with explicit developer/QA test users (up to `100` users) while testing locally; move to **In production** before wide Play release.
    - **App Name**: `CUYA DAILY`.
    - **Support Email & Developer Contact**: Owner email.
    - **App Domain Links**: Homepage and Privacy Policy URL matching your hosted `PRIVACY_POLICY` page.
-   - **Minimal Scopes**:
-     - For Sign-In only: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` *(non-sensitive scopes)*.
-     - **Only if later activating automatic Drive sync**: add `https://www.googleapis.com/auth/drive.appdata` *(non-sensitive/restricted review depends on Google's current app verification policy — keep Testing Mode with explicit test users until verified)*.
+   - **Minimal Scopes & Consent Prerequisites**:
+     - For Sign-In only (Phase 1): `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` *(non-sensitive scopes; no Google restricted-scope review required)*.
+     - **In-App Consent Prerequisite (`ConsentScope.GOOGLE_IDENTITY_PROFILE`)**: When the user taps *Sign in with Google* in Settings or Studio `#19`, `CuyaViewModel` only persists `GOOGLE_IDENTITY_PROFILE` to DataStore **after** Credential Manager + `verifyGoogleIdToken()` succeed; cancelled or failed sign-ins never flip consent to granted, and toggling `GOOGLE_IDENTITY_PROFILE` off in Studio `#19` immediately calls `disconnectGoogleAccount()` to clear Credential Manager state and revoke Keystore vault tokens.
+     - **Only if later activating automatic Drive sync**: add `https://www.googleapis.com/auth/drive.appdata` *(requires `MULTI_DEVICE_SYNC` consent + `AuthorizationClient` flow + Google OAuth app verification beyond 100 test users if published broadly)*.
 
 3. **Create Two OAuth 2.0 Client IDs in Google Cloud Console**
 
@@ -108,6 +109,17 @@ Verify `OwnerIntegrationConfig` rejects placeholders: strings containing `YOUR_`
 - **Password & Scope Boundary (`GoogleOAuthBoundarySpec`)**:
   - Never collects or stores user passwords (`Rp0` offline-first without login always preserved).
   - Never unlocks Gemini Developer API (`grantsGeminiDeveloperApiAccess = false`) or OpenAI-compatible APIs.
+
+---
+
+## 5A. Locally Verified vs. Live Google Authentication Boundary (Honest Status)
+
+| Capability / Verification Step | Status | What Was Actually Verified vs. What Still Needs Owner + Real Device |
+| :--- | :--- | :--- |
+| **OIDC `RS256` + JWKS Signature & Claim Validation** (`GoogleOidcTokenVerifier.kt`) | **`IMPLEMENTED` · `LOCAL TEST PASSED`** | Verified on JVM (`IdentityAndPrivacyTest` — `8/8` tests inside `200/200` total suite) with real 2048-bit RSA keys, `SHA256withRSA`, JWKS `Cache-Control` caching & key rotation (`kid-1` -> `kid-2`), tamper/`alg=none`/wrong-key rejection, and loopback SSRF rejection. Uses an injected test JWKS fetcher locally — **live HTTPS fetch to `https://www.googleapis.com/oauth2/v3/certs` on-device is NOT tested yet**. |
+| **Credential Manager Coordinator & Consent Hardening** (`GoogleIdentityCoordinator.kt`, `CuyaViewModel.kt`, `IntegrationReadiness.kt`) | **`IMPLEMENTED` · `LOCAL TEST PASSED`** | Verified with mock `GoogleCredentialGateway`: unconfigured/placeholder `CUYA_GOOGLE_WEB_CLIENT_ID` fails closed (`OwnerConfigurationRequired`), missing consent blocks sign-in (`ConsentRequired`), `GetCredentialUnsupportedException` & Play Services absence map to `UNSUPPORTED`, `GetCredentialInterruptedException`/`CancelledByUser` preserve local state, account switching/disconnect revokes both SIWG & Drive vault slots. |
+| **Google Cloud OAuth Provisioning** (`CUYA_GOOGLE_WEB_CLIENT_ID` + Android OAuth SHA-1/SHA-256) | **`OWNER CONFIGURATION REQUIRED`** | Owner must create the GCP OAuth Consent Screen, Web Application Client ID (`CUYA_GOOGLE_WEB_CLIENT_ID`), and Android Client ID (`com.aistudio.cuyadaily.qxrptk` + Debug/Upload/Play Signing fingerprints) in Google Cloud Console and local gitignored `owner-integration.properties`. |
+| **Real Play Services Bottom Sheet & Live OIDC Sign-In** (`QA-ID-01`, `QA-DASH-03`) | **`LIVE DEVICE TEST REQUIRED`** (`VERIFIED LIVE`: None yet) | Requires installing an owner-configured APK on a physical Android device with Google Play Services & a logged-in Google account to verify live `GetSignInWithGoogleOption` UI, live Google JWKS verification, Cancel, Offline, Switch Account, and Disconnect transitions. |
 
 ---
 

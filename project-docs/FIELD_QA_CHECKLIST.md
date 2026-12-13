@@ -8,7 +8,7 @@
 - **Min / Target / Compile SDK**: API `24` (Android 7.0) / API `36` / API `36`
 - **DataStore Schema**: `schemaVersion = 1`
 - **Release Optimization & Signing Note**: `buildTypes.release` enables `isMinifyEnabled = true`, `isShrinkResources = true`, and `app/proguard-rules.pro`. Unless built with owner `CUYA_UPLOAD_*` credentials (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true`), `app-release.apk` falls back to `debugConfig` (`debug.keystore`) strictly for local QA sideloading — **NOT** Google Play Store ready.
-- **Environment Status at Release Prep (`v1.8.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
+- **Environment Status at Release Prep (`v1.8.0` + Google Identity Phase 1)**: Local JVM verification (`200/200` unit tests across `26` suites) and `:app:lintDebug` (`0` errors) pass; all `44` physical-device scenarios below (including `QA-ID-01` live Google Sign-In) remain **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, owner OAuth client ID, or ADB emulator exists here).
 
 ---
 

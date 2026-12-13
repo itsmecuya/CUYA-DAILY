@@ -63,8 +63,8 @@ Jika properti belum diisi, aplikasi **tetap terkompilasi dan berjalan offline de
 
 ### A. Mengaktifkan Google Sign-In (`CredentialManager`) & `drive.appdata` Sync
 1. **Google Cloud Console**:
-   - Buat/pilih proyek Google Cloud Anda dan lengkapi **OAuth Consent Screen** (nama aplikasi `CUYA DAILY`, email kontak, Privacy Policy URL, dan cakupan minimal `openid`, `profile`, `email`; tambahkan `https://www.googleapis.com/auth/drive.appdata` hanya jika ingin mengaktifkan sync otomatis).
-   - Buat **Web Application OAuth 2.0 Client ID** (nilai ini dipakai sebagai `serverClientId` untuk `GetGoogleIdOption` & `GetSignInWithGoogleOption` di Jetpack Credential Manager).
+   - Buat/pilih proyek Google Cloud Anda dan lengkapi **OAuth Consent Screen** (`External`; gunakan status **Testing** dengan daftar test user eksplisit saat pengujian awal sebelum **In production**, nama aplikasi `CUYA DAILY`, email kontak, Privacy Policy URL, dan cakupan minimal non-sensitif `openid`, `profile`, `email`; tambahkan `https://www.googleapis.com/auth/drive.appdata` hanya jika ingin mengaktifkan sync otomatis pada fase lanjutan).
+   - Buat **Web Application OAuth 2.0 Client ID** (nilai ini dipakai sebagai `serverClientId` untuk `GetGoogleIdOption` & `GetSignInWithGoogleOption` di Jetpack Credential Manager; biarkan Authorized JS origins / redirect URIs kosong).
    - Buat **Android OAuth 2.0 Client ID** dengan Package Name **`com.aistudio.cuyadaily.qxrptk`** dan daftarkan sidik jari **SHA-1 & SHA-256** dari:
      - **Play App Signing key** (Google Play Console -> App Integrity), **dan**
      - **Upload Keystore** / **Debug keystore** pengujian lokal Anda.
@@ -73,7 +73,10 @@ Jika properti belum diisi, aplikasi **tetap terkompilasi dan berjalan offline de
    # owner-integration.properties (gitignored!)
    CUYA_GOOGLE_WEB_CLIENT_ID=1234567890-abcdefg.apps.googleusercontent.com
    ```
-3. **Catatan Privasi Mutlak**:
+3. **Prasyarat Persetujuan & Batas Verifikasi Phase 1**:
+   - **Persetujuan Atomik (`ConsentScope.GOOGLE_IDENTITY_PROFILE`)**: `CuyaViewModel` hanya menyimpan izin `GOOGLE_IDENTITY_PROFILE` ke DataStore **setelah** Credential Manager dan `verifyGoogleIdToken()` berhasil penuh; penolakan/pembatalan tidak pernah meninggalkan status izin aktif, dan mencabut izin di Studio `#19` otomatis memutus sesi serta mencabut token di Keystore Vault.
+   - **Terverifikasi Lokal vs Live**: Pada Phase 1 (`200/200` unit test, `:app:lintDebug` `0 errors`), verifikasi `RS256` (`SHA256withRSA`), caching/rotasi JWKS, validasi klaim (`iss`, `aud`/`azp`, `nonce`, `exp`, `iat`/`nbf`, `sub`), deteksi Play Services, dan pembersihan token/antrean telah lulus uji lokal (`LOCAL TEST PASSED` dengan kunci RSA-2048 & gateway mock). Pengambilan JWKS langsung ke `https://www.googleapis.com/oauth2/v3/certs` dan dialog Google Play Services nyata masih **`OWNER CONFIGURATION REQUIRED`** + **`LIVE DEVICE TEST REQUIRED`**.
+4. **Catatan Privasi Mutlak**:
    - Login Google **tidak pernah** meminta kata sandi Google di dalam CUYA DAILY.
    - Login Google **tidak pernah** otomatis mengaktifkan atau membuka kuota Gemini Developer API (`grantsGeminiDeveloperApiAccess = false`).
 
