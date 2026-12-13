@@ -23,3 +23,10 @@ keystore.properties
 *.key
 !debug.keystore
 
+# Local independent distribution artifacts (publish via GitHub Releases, never commit binaries)
+*.apk
+*.aab
+*.sha256
+*.idsig
+release-artifacts/
+

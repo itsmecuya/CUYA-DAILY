@@ -39,11 +39,20 @@
 # CUYA_TRUSTED_PUB_KEY_ID=
 # CUYA_TRUSTED_PUB_KEY_B64=
 
-# --- 4. Production Release Upload Signing (Play App Signing) ---
+# --- 4. Independent APK Release Signing (GitHub Releases & Official Website) ---
 # When all 4 upload properties exist and the keystore file is present on disk,
 # `release` builds sign with `uploadRelease` instead of falling back to `debugConfig`.
-# Store the `.jks` file OUTSIDE this repository directory.
+# Store the `.jks` file OUTSIDE this repository directory and retain the SAME
+# signing key for all future APK upgrades.
+# Set `-PCUYA_REQUIRE_RELEASE_SIGNING=true` during release builds to fail closed
+# if signing configuration is incomplete.
 # CUYA_UPLOAD_STORE_FILE=
 # CUYA_UPLOAD_STORE_PASSWORD=
 # CUYA_UPLOAD_KEY_ALIAS=
 # CUYA_UPLOAD_KEY_PASSWORD=
+
+# --- 5. Optional Official App Release Manifest URL (GitHub / Official Website) ---
+# Optional HTTPS URL pointing to a signed `app-release-manifest.json` hosted on
+# `https://itsme-cuya-hub.vercel.app/` or `https://github.com/itsmecuya/CUYA-DAILY/releases/...`.
+# Leave blank for strict offline local version display only.
+# CUYA_APP_RELEASE_MANIFEST_URL=

@@ -282,6 +282,9 @@ class IntegrationReadinessTest {
             assertTrue("${item.id} missing costNote", item.costNote.isNotBlank())
             assertTrue("${item.id} missing revokeMethod", item.revokeMethod.isNotBlank())
         }
+        val signingItem = snapshot.itemFor(IntegrationServiceId.PRODUCTION_SIGNING)!!
+        assertTrue(signingItem.costNote.contains("Rp0"))
+        assertTrue(signingItem.costNote.contains("GitHub", ignoreCase = true))
         assertEquals(8, IntegrationDashboardStatus.entries.size)
 
         val runtimeUnsupported = IntegrationReadinessEvaluator.evaluate(

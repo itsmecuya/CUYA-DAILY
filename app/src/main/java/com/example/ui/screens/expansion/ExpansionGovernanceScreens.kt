@@ -60,9 +60,13 @@ import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.ui.components.GoogleDriveBackupSection
 import com.example.updates.AdaptiveManifestPreview
+import com.example.updates.AppDistributionSpecs
+import com.example.updates.AppReleaseCheckStatus
+import com.example.updates.AppReleaseDiscoveryReport
 import com.example.updates.InstalledPackRecord
 import com.example.updates.PublisherProvisioning
 import com.example.updates.UpdateCycleReport
+import com.example.updates.launchTrustedOfficialReleasePage
 import com.example.visuals.formatCompactBytes
 import kotlin.math.roundToInt
 
@@ -497,7 +501,13 @@ fun RemoteUpdatesControlCard(
     onCancelUpdateDownload: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
     onClearAdaptivePackStorage: () -> Unit = {},
+    appReleaseReport: AppReleaseDiscoveryReport? = null,
+    isAppReleaseChecking: Boolean = false,
+    onCheckAppRelease: () -> Unit = {},
+    onAcknowledgeAppUpgrade: () -> Unit = {},
+    onShowNotice: (String) -> Unit = {},
 ) {
+    val context = LocalContext.current
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
     val provisionedManifestUrl = remember { PublisherProvisioning.defaultManifestUrl() }
@@ -533,6 +543,128 @@ fun RemoteUpdatesControlCard(
         },
         isWarning = false,
     )
+
+    LabCard {
+        val signingModeLabel = if (BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING) {
+            if (isId) "Rilis Independen (uploadRelease)" else "Independent Release (uploadRelease)"
+        } else {
+            if (isId) "Sandbox Uji (debugConfig)" else "Sandbox Test (debugConfig)"
+        }
+        val releaseConfigured = remember { PublisherProvisioning.defaultAppReleaseManifestUrl().isNotEmpty() }
+
+        Text(
+            text = if (isId) "Rilis APK Independen (GitHub & Situs Resmi)" else "Independent APK Release (GitHub & Official Website)",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = if (isId) {
+                "Versi terpasang: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) • Min Android 7.0 (API 24) • Penandatanganan: $signingModeLabel"
+            } else {
+                "Installed version: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) • Min Android 7.0 (API 24) • Signing: $signingModeLabel"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (appReleaseReport?.upgradeDetected != null) {
+            val up = appReleaseReport.upgradeDetected
+            LabCard(tinted = true) {
+                Text(
+                    text = if (isId) {
+                        "Pembaruan APK terdeteksi: code ${up.previousVersionCode} -> v${up.newVersionName} (${up.newVersionCode})"
+                    } else {
+                        "APK upgrade detected: code ${up.previousVersionCode} -> v${up.newVersionName} (${up.newVersionCode})"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                OutlinedButton(
+                    onClick = onAcknowledgeAppUpgrade,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("acknowledge_app_upgrade_button"),
+                ) {
+                    Text(if (isId) "Tandai Sudah Dibaca" else "Dismiss Upgrade Notice")
+                }
+            }
+        }
+        Text(
+            text = if (isId) {
+                "CUYA DAILY didistribusikan hanya lewat GitHub Releases & situs resmi (Rp0). Aplikasi tidak pernah mengunduh diam-diam, memasang APK otomatis, atau melewati konfirmasi instalasi Android."
+            } else {
+                "CUYA DAILY is distributed strictly via GitHub Releases & the official website (Rp0). The app never silently installs APKs or bypasses Android install confirmation."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            enabled = !isAppReleaseChecking,
+            onClick = onCheckAppRelease,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("check_app_release_button"),
+        ) {
+            Text(
+                when {
+                    isAppReleaseChecking -> if (isId) "Memeriksa Manifes Rilis..." else "Checking Release Manifest..."
+                    releaseConfigured -> if (isId) "Cek Versi Rilis Resmi (Opsional)" else "Check Official Release (Optional)"
+                    else -> if (isId) "Lihat Status Versi Lokal" else "Inspect Local Release Status"
+                },
+            )
+        }
+        if (appReleaseReport != null) {
+            LabCard(tinted = true) {
+                val manifest = appReleaseReport.availableManifest
+                Text(
+                    text = if (isId) {
+                        "Status Rilis APK: ${appReleaseReport.status.name}"
+                    } else {
+                        "APK Release Status: ${appReleaseReport.status.name}"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (appReleaseReport.status == AppReleaseCheckStatus.UPDATE_AVAILABLE) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
+                Text(appReleaseReport.message, style = MaterialTheme.typography.bodySmall)
+                if (manifest != null) {
+                    Text(
+                        text = "v${manifest.versionName} (${manifest.versionCode}) • ${manifest.releaseDate} • ${manifest.releaseChannel} • SHA-256: ${manifest.apkSha256.take(20)}…",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (!appReleaseReport.verifiedKeyId.isNullOrBlank()) {
+                        Text(
+                            text = if (isId) {
+                                "Terverifikasi ECDSA P-256 (${appReleaseReport.verifiedKeyId}) • Cocokkan SHA-256 sebelum instalasi manual."
+                            } else {
+                                "ECDSA P-256 verified (${appReleaseReport.verifiedKeyId}) • Verify APK SHA-256 before manual install."
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    val ok = launchTrustedOfficialReleasePage(context, AppDistributionSpecs.OFFICIAL_WEBSITE_DOWNLOAD_URL)
+                    if (!ok) onShowNotice(if (isId) "Tidak dapat membuka browser" else "Unable to open browser")
+                },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open_official_website_release_button"),
+            ) {
+                Text(if (isId) "Situs Resmi" else "Official Website", maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = {
+                    val ok = launchTrustedOfficialReleasePage(context, AppDistributionSpecs.OFFICIAL_GITHUB_RELEASES_URL)
+                    if (!ok) onShowNotice(if (isId) "Tidak dapat membuka browser" else "Unable to open browser")
+                },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open_github_releases_button"),
+            ) {
+                Text("GitHub Releases", maxLines = 1)
+            }
+        }
+    }
 
     LabCard {
         Text(if (isId) "Pembaruan Paket Konten HTTPS & Rollback" else "Signed HTTPS Content Updates & Rollback", style = MaterialTheme.typography.titleMedium)

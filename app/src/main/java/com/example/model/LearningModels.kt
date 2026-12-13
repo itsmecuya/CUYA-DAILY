@@ -423,6 +423,7 @@ data class UserPreferences(
     val externalAiEndpointUrl: String = "",
     val externalAiModelId: String = "",
     val lastCloudSyncEpochMs: Long = 0L,
+    val lastSeenAppVersionCode: Int = 0,
 )
 
 @Serializable

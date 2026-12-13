@@ -140,6 +140,7 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
         },
         externalAiModelId = envelope.preferences.externalAiModelId.trim().take(80),
         lastCloudSyncEpochMs = envelope.preferences.lastCloudSyncEpochMs.coerceAtLeast(0L),
+        lastSeenAppVersionCode = envelope.preferences.lastSeenAppVersionCode.coerceAtLeast(0),
     )
 
     val act = envelope.activity

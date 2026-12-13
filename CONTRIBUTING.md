@@ -15,18 +15,20 @@ Thank you for helping improve **CUYA DAILY**.
 ## Development Setup
 
 - **Android / Kotlin**: JDK 17+, Android Gradle Plugin configured via `gradle/libs.versions.toml`, `compileSdk = 36`, `minSdk = 24`.
-- **Owner Credentials & Signing Safety**: **Do not commit** `local.properties`, `owner-integration.properties`, `keystore.properties`, release keystores (`.jks`/`.keystore`/`.p12`/`.pk8`/`.key`), or keystore passwords. Copy `owner-integration.properties.example` locally only when provisioning external services. Do not modify `debug.keystore` or `signingConfigs.debugConfig` without explicit approval. External integration keys (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, `CUYA_UPLOAD_*`) are read safely at build time via `readOwnerConfig()` and validated by `OwnerIntegrationConfig`.
+- **Owner Credentials & Signing Safety**: **Do not commit** `local.properties`, `owner-integration.properties`, `keystore.properties`, release keystores (`.jks`/`.keystore`/`.p12`/`.pk8`/`.key`), keystore passwords, or built release artifacts (`*.apk`, `*.aab`, `*.sha256`, `*.idsig`, `release-artifacts/`). Copy `owner-integration.properties.example` locally only when provisioning external services. Do not modify `debug.keystore` or `signingConfigs.debugConfig` without explicit approval, and preserve DataStore `schemaVersion = 1` + `applicationId` (`com.aistudio.cuyadaily.qxrptk`). External integration keys (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_APP_RELEASE_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, `CUYA_UPLOAD_*`) are read safely at build time via `readOwnerConfig()` and validated by `OwnerIntegrationConfig`.
 
 ## Verification Before Pull Requests
 
 Run and verify:
 ```bash
 ./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain
+./gradlew :app:verifyIndependentReleaseReadiness --console=plain
 ./gradlew :app:assembleDebug
 ./gradlew :app:lintDebug
-./gradlew :app:assembleRelease
+# Production owner release check (fails closed without real CUYA_UPLOAD_* keystore):
+./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true
 ```
-Current verified baseline (`v1.8.0` + Phase 2 Live Identity Readiness & Drive `appDataFolder` Activation): **`219/219` unit tests across `27` suites (`0` failed, `0` errors, `0` skipped; `0` errors, `54` warnings, `1` hint in `lintDebug`; `compile_applet` PASS; prior `v1.8.0` R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested locally (e.g., physical device, 3 GB RAM profiling, live Google OAuth/Drive/AI/CDN calls, or emulator checks).
+Current verified baseline (`v1.8.0` + Phase 3 Independent Distribution & Release Readiness): **`224/224` unit tests across `28` suites (`0` failed, `0` errors, `0` skipped; `0` errors, `55` warnings, `1` hint in `lintDebug`; `compile_applet` PASS; `:app:verifyIndependentReleaseReadiness` PASS; `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified)**. Document exact test/lint counts and clearly mark anything not tested locally (e.g., physical device, 3 GB RAM profiling, APK upgrade install/SHA-256 verification, live Google OAuth/Drive/AI/CDN calls, or emulator checks).
 
 ## Documentation Placement
 

@@ -54,21 +54,32 @@
   - **Complete Bilingual (ID/EN) & Accessibility Hardening**: Eliminated leaked raw enum identifiers (`EpistemicStatus`, `SkillProgressionTier`, `SimulationDomainType`, `ProviderKind`, `ProviderAvailabilityStatus`, `SyncReadinessState`, `CalibrationOutcomeStatus`) across all UI surfaces, standardized `>= 48.dp` pill/button touch targets, and normalized `VisualDesignSystem` token usage.
 - **Themes, Accessibility & Release Safety**: Light, Dark, System, **Calm Mode**, **High Contrast Boost**, **Guided Reading Focus**, bundled Outfit / Plus Jakarta Sans / Lora fonts, Auto Backup allowlist rules (`backup_rules.xml` / `data_extraction_rules.xml` excluding OAuth/API Keystore vault), `app/proguard-rules.pro` with R8 code & resource shrinking on `release`, and conditional owner `uploadRelease` signing (`debugConfig` fallback in sandbox).
 
+- **Build & Test**
+
+- **Official Independent Distribution (GitHub Releases + Official Website — `Rp0`)**:
+  - **CUYA DAILY** is distributed independently (outside Google Play Store) via:
+    1. **Official GitHub Releases**: [`https://github.com/itsmecuya/CUYA-DAILY/releases`](https://github.com/itsmecuya/CUYA-DAILY/releases) (signed `.apk`, `.sha256` checksum, and release notes).
+    2. **Official CUYA Website**: [`https://itsme-cuya-hub.vercel.app/`](https://itsme-cuya-hub.vercel.app/) (download page, SHA-256 verification guide, and optional signed `AppReleaseManifest` JSON).
+  - **Safe In-App Release Discovery (`AppReleaseDiscoveryEngine`, Studio `#31`)**: Reports local `versionName`/`versionCode` + signing mode (`uploadRelease` vs `debugConfig_sandbox`), safely checks an optional owner-hosted `CUYA_APP_RELEASE_MANIFEST_URL` over HTTPS (trusted GitHub/`itsme-cuya-hub` origins, DNS SSRF guard, `ECDSA P-256` signature verification, `versionCode` anti-rollback, `minimumSdk` check), detects local app upgrades (`detectInstalledAppUpgrade`), and opens the official website or GitHub Releases page in the user's browser — **zero** `REQUEST_INSTALL_PACKAGES`, **zero** in-app `.apk` sideloading.
+  - **User Install & Upgrade Verification**: Download only from the two official URLs above, verify `sha256sum -c <apk>.sha256` before installing, and **always preserve the owner's single release signing key across upgrades** so existing Jetpack DataStore progress remains intact.
+
 ## Build & Test
 
 ```bash
 ./gradlew :app:assembleDebug
 ./gradlew :app:lintDebug
-./gradlew :app:assembleRelease
 ./gradlew :app:testDebugUnitTest --rerun-tasks
+./gradlew :app:verifyIndependentReleaseReadiness
+# Owner release build (fails closed if CUYA_UPLOAD_* release keystore is missing):
+./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true
 ```
 
-### Current Verification Status (`v1.8.0` — Phase 2: Live Google Identity Readiness & Drive `appDataFolder` Activation)
-- JVM unit tests (`219/219` across `27` suites, including RSA-2048 JWKS verification + `18` `GoogleDriveAppDataTest` + `6` `IntegrationReadinessTest`): **PASS** (`0` failed, `0` errors, `0` skipped)
-- Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`, `54 warnings`, `1 hint`)**
+### Current Verification Status (`v1.8.0` — Phase 3: Independent Distribution & Release Readiness)
+- JVM unit tests (`224/224` across `28` suites, including `AppReleaseDiscoveryTest` `5/5`, RSA-2048 JWKS verification, `GoogleDriveAppDataTest` `18/18`, `OwnerIntegrationConfigTest` `5/5`, & `IntegrationReadinessTest` `6/6`): **PASS** (`0` failed, `0` errors, `0` skipped)
+- Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`, `55 warnings`, `1 hint`)**
 - Debug compilation (`compile_applet`): **PASS**
-- Prior `v1.8.0` Release APK baseline (`./gradlew :app:assembleRelease` — `isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`): **PASS** *(sandbox release uses `debugConfig` fallback until `CUYA_UPLOAD_*` owner keystore is supplied; skipped during Phase 2 iteration)*
-- Physical device / 3 GB RAM / emulator UI / TalkBack / live Google OAuth sign-in (`CUYA_GOOGLE_WEB_CLIENT_ID` + Android SHA-1/256) / live Drive `appDataFolder` API / live Gemini/External AI / live HTTPS CDN: **OWNER CONFIGURATION REQUIRED / LIVE DEVICE TEST REQUIRED** (`VERIFIED LIVE`: None yet — no physical device, Play Services login account, or owner credentials in cloud build environment; see `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/FIELD_QA_CHECKLIST.md`, & `project-docs/OWNER_SETUP_GUIDE.md`)
+- Independent Release Signing Guard (`-PCUYA_REQUIRE_RELEASE_SIGNING=true` & `:app:verifyIndependentReleaseReadiness`): **PASS** (fail-closed `GradleException` confirmed when `CUYA_UPLOAD_*` release keystore is absent)
+- Physical device / 3 GB RAM / APK upgrade & SHA-256 check / live Google OAuth sign-in (`CUYA_GOOGLE_WEB_CLIENT_ID` + Android SHA-1/256) / live Drive `appDataFolder` API / live Gemini or CDN checks: **OWNER CONFIGURATION REQUIRED / LIVE DEVICE TEST REQUIRED** (`VERIFIED LIVE`: None yet — no physical device, Play Services login account, release keystore, or Git metadata in cloud build environment; see `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/PRODUCTION_SIGNING_GUIDE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, `project-docs/FIELD_QA_CHECKLIST.md`, & `project-docs/OWNER_SETUP_GUIDE.md`)
 
 ## Privacy & Permissions
 

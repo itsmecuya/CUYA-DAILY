@@ -1,117 +1,128 @@
-# CUYA DAILY — Production Signing, R8 & Google Play Release Guide (`v1.8.0`)
+# CUYA DAILY — Independent Release APK Signing & R8 Guide (`v1.8.0` Phase 3)
 
-This guide documents how **CUYA DAILY** (`com.aistudio.cuyadaily.qxrptk`) keeps sandbox release verification safe while enabling the owner to produce a genuine Google Play Store **Android App Bundle (`.aab`)** without ever exposing private keystores in Git.
+**CUYA DAILY** (`com.aistudio.cuyadaily.qxrptk`) is distributed independently at **Rp0** via:
+1. **Official GitHub Releases**: `https://github.com/itsmecuya/CUYA-DAILY/releases`
+2. **Official CUYA Website**: `https://itsme-cuya-hub.vercel.app/`
+
+Google Play Store publication and Play App Signing are **NOT planned**. Every official public release is a **signed Android APK** built cleanly on the owner's workstation with R8 enabled and verified by SHA-256 checksum. *(`.aab` remains strictly optional for future use and is not a current deliverable.)*
 
 ---
 
-## 1. Current Gradle Signing & Optimization Audit (`app/build.gradle.kts`)
+## 1. Current Gradle Signing & Guard Audit (`app/build.gradle.kts`)
 
-| Configuration | Current State in Repository | Purpose | Play Store Eligible? |
+| Configuration | Current State in Repository | Purpose | Public APK Eligible? |
 | :--- | :--- | :--- | :---: |
-| **`applicationId` / `namespace`** | `com.aistudio.cuyadaily.qxrptk` / `com.example` | Fixed unique package identity + resource namespace | — |
-| **`signingConfigs.debugConfig`** | Uses `./debug.keystore` (`android` / `androiddebugkey`) | Sandbox testing, debug builds, and fallback QA release APK compilation | **NO** *(Never accepted by Play Console)* |
-| **`signingConfigs.uploadRelease`** | Created **only when** all 4 `CUYA_UPLOAD_*` properties are non-empty **and** the keystore file exists on disk | Signs production APK/AAB using the owner's private upload key | **YES** *(Combined with Play App Signing)* |
-| **`buildTypes.release`** | `isMinifyEnabled = true`, `isShrinkResources = true`, `proguard-rules.pro` (`R8`) | Shrinks code/resources cleanly and forces `:app:lintVitalRelease` checks | **YES** *(when `uploadRelease` is active)* |
-| **`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING`** | `false` by default in sandbox; `true` only when `uploadRelease` is active | Drives honest **Production Release Signing (`AAB`)** status in `Settings -> Connected Services` | Diagnostic truth flag |
+| **`applicationId` / `namespace`** | `com.aistudio.cuyadaily.qxrptk` / `com.example` | Fixed package identity & resource namespace | — |
+| **`signingConfigs.debugConfig`** | Uses `./debug.keystore` (`android` / `androiddebugkey`) | Sandbox testing, debug builds, and fallback local QA | **NO — NEVER distribute publicly** |
+| **`signingConfigs.uploadRelease`** | Created **only when** all 4 `CUYA_UPLOAD_*` properties are non-empty **and** the external keystore exists on disk | Signs official release APKs with the owner's permanent independent release key | **YES** |
+| **`-PCUYA_REQUIRE_RELEASE_SIGNING=true`** | Opt-in fail-closed `gradle.taskGraph.whenReady` guard | Throws `GradleException` if `assembleRelease` / `packageRelease` runs without valid external `uploadRelease` or with a keystore inside the repo | **Enforced for official releases** |
+| **`:app:verifyIndependentReleaseReadiness`** | Registered `verification` task | Prints honest `Signing mode`, keystore containment status, and `CUYA_APP_RELEASE_MANIFEST_URL` status without leaking secrets | Verification check |
+| **`buildTypes.release`** | `isMinifyEnabled = true`, `isShrinkResources = true`, `proguard-rules.pro` (`R8`) | Shrinks code/resources cleanly and runs `:app:lintVitalRelease` | **YES** *(when paired with `uploadRelease`)* |
+| **`BuildConfig.SIGNING_MODE_LABEL`** | `"debugConfig_sandbox"` (default) or `"uploadRelease"` | Displayed transparently in **Studio #31** (`Data Ownership, Archive & Updates`) | Honest runtime truth |
 
-> **Critical Policy**: Never alter `debug.keystore` or `signingConfigs.debugConfig`, never remove `isMinifyEnabled = true`, and never commit any `.jks`, `.keystore`, `.p12`, `.pk8`, `keystore.properties`, or `owner-integration.properties` file to Git.
+> **Critical Policy**: Never alter `debug.keystore` or `signingConfigs.debugConfig`, never remove `isMinifyEnabled = true`, and never commit `.jks`, `.keystore`, `.p12`, `.pk8`, `.key`, `*.apk`, `*.aab`, `*.sha256`, `keystore.properties`, or `owner-integration.properties` to Git.
 
 ---
 
-## 2. Step-by-Step Upload Keystore Creation (Owner Workstation Only)
+## 2. Step-by-Step Independent Release Keystore Creation (Owner Workstation Only)
 
-Perform these commands **outside** the repository folder (for example in `~/keys/cuyadaily/`):
+> **CRITICAL UPGRADE RULE**: Because CUYA DAILY is distributed directly as a signed APK (without Play App Signing key reset), **Android enforces that every future APK update has the exact same signing certificate as the installed app**. If you lose this keystore or switch signing keys later, existing users **cannot upgrade in place** and must uninstall first (risking loss of local Jetpack DataStore progress unless backed up first!).
+
+Create your single permanent release keystore **outside** the repository folder (for example in `~/keys/cuyadaily/`):
 
 ```bash
 mkdir -p ~/keys/cuyadaily
 chmod 700 ~/keys/cuyadaily
 
 keytool -genkeypair -v \
-  -keystore ~/keys/cuya-upload.jks \
-  -alias cuya_upload \
+  -keystore ~/keys/cuyadaily/cuya-release.jks \
+  -alias cuya_release \
   -keyalg RSA \
   -keysize 2048 \
   -validity 10000
 ```
 
 When prompted:
-- Use a **strong unique keystore password** and **key password** (save both immediately in an encrypted password manager — **never** type passwords into AI chat or Git commits).
-- Record your Distinguished Name fields (`CN=CUYA DAILY`, `O=...`, `C=ID`).
+- Use a **strong unique keystore password** and **key password** stored immediately in an encrypted password manager — **never** paste passwords into AI chat or Git commits.
+- Record your Distinguished Name fields cleanly (`CN=CUYA DAILY`, `O=CUYA`, `C=ID`).
 
-### Backup & Recovery Rules
-1. Store an encrypted offline backup of `cuya-upload.jks` in **at least two** physically separate secure locations (e.g., encrypted hardware USB drive + encrypted vault).
-2. Export the **public upload certificate** (`.pem`) for Google Play App Signing verification and SHA fingerprint registration:
+### Backup & Recovery Rules (Mandatory Before First Release!)
+1. Back up `~/keys/cuyadaily/cuya-release.jks` in **at least two** physically separate encrypted locations (e.g., encrypted offline USB drive + encrypted vault).
+2. Extract and record its **SHA-1** and **SHA-256** fingerprints for:
+   - Google Cloud Android OAuth Client (see [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md)), and
+   - Public signing-certificate transparency on GitHub Releases & `https://itsme-cuya-hub.vercel.app/`:
    ```bash
-   keytool -export -rfc \
-     -keystore ~/keys/cuya-upload.jks \
-     -alias cuya_upload \
-     -file ~/keys/cuya-upload-cert.pem
+   keytool -list -v -keystore ~/keys/cuyadaily/cuya-release.jks -alias cuya_release
    ```
-3. If your upload key is ever lost or compromised later, **because Play App Signing is enabled**, Google Play Console lets you request an **Upload Key Reset** using a newly generated keystore + exported `.pem` certificate without breaking app updates for existing users.
 
 ---
 
-## 3. Supplying Upload Credentials Safely (`owner-integration.properties` or CI Env)
+## 3. Supplying Release Keystore Properties Safely
 
-Verify `.gitignore` includes `owner-integration.properties`, `keystore.properties`, `*.jks`, `*.keystore`, `*.p12`, `*.pem`, `*.pk8`, and `*.key`.
+Verify `.gitignore` excludes `owner-integration.properties`, `keystore.properties`, `*.jks`, `*.keystore`, `*.p12`, `*.pk8`, `*.key`, `*.apk`, `*.aab`, `*.sha256`, `*.idsig`, and `release-artifacts/`.
 
-### Option A — Local Workstation (`owner-integration.properties`, gitignored)
 ```properties
-CUYA_UPLOAD_STORE_FILE=/absolute/path/outside/repo/keys/cuya-upload.jks
+# owner-integration.properties (gitignored; store outside Git!)
+CUYA_UPLOAD_STORE_FILE=/absolute/path/outside/repo/keys/cuyadaily/cuya-release.jks
 CUYA_UPLOAD_STORE_PASSWORD=<your-strong-store-password>
-CUYA_UPLOAD_KEY_ALIAS=cuya_upload
+CUYA_UPLOAD_KEY_ALIAS=cuya_release
 CUYA_UPLOAD_KEY_PASSWORD=<your-strong-key-password>
 ```
 
-### Option B — CI/CD Runner (GitHub Actions Encrypted Secrets)
-Pass `CUYA_UPLOAD_STORE_FILE`, `CUYA_UPLOAD_STORE_PASSWORD`, `CUYA_UPLOAD_KEY_ALIAS`, and `CUYA_UPLOAD_KEY_PASSWORD` as **environment variables** (`readOwnerConfig` checks Gradle CLI `-P` properties first, then `System.getenv(...)`, then `owner-integration.properties`). Base64-decode your keystore into a runner temp path (`$RUNNER_TEMP/upload.jks`) only for the build step and delete it immediately after.
+You can also pass these via OS environment variables (`export CUYA_UPLOAD_STORE_FILE=...`) or `-PCUYA_UPLOAD_*` Gradle flags so CI runners (if ever used later) never write secrets to disk.
 
 ---
 
-## 4. Generating & Verifying Production `.aab` + R8 Mapping
+## 4. Building, Signing & Verifying the Official Release APK (`Rp0` Local Workflow)
 
-1. Build the signed Android App Bundle:
+Using your workstation avoids burning GitHub Actions minutes or leaking signing keys to third-party build caches:
+
+1. Verify signing config & unit suite:
    ```bash
-   ./gradlew :app:bundleRelease --console=plain
+   ./gradlew :app:testDebugUnitTest :app:verifyIndependentReleaseReadiness --rerun-tasks --console=plain
    ```
-2. Output artifacts:
-   - Bundle: `app/build/outputs/bundle/release/app-release.aab`
-   - R8 Deobfuscation Mapping: `app/build/outputs/mapping/release/mapping.txt` *(archive this per release & upload alongside your `.aab` in Play Console for readable crash stack traces)*.
-3. Verify the `.aab` is genuinely signed with your upload certificate (and **NOT** `Android Debug`):
+2. Build the R8-minified signed APK with **fail-closed release signing enforcement**:
    ```bash
-   jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab | head -n 35
+   ./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true --console=plain
    ```
-4. Sideload-test the R8-minified APK on a real phone using `bundletool`:
+   *(Confirmed verified in Phase 3: running this flag without `CUYA_UPLOAD_*` or with a keystore inside the repo aborts immediately with `GradleException`.)*
+3. Copy and rename the verified APK into a local staging folder (never committed to Git):
    ```bash
-   bundletool build-apks --bundle=app/build/outputs/bundle/release/app-release.aab \
-     --output=cuya-release.apks --connected-device
-   bundletool install-apks --apks=cuya-release.apks
+   mkdir -p release-artifacts
+   cp app/build/outputs/apk/release/app-release.apk release-artifacts/CUYA-DAILY-v1.8.0-release.apk
+   cp app/build/outputs/mapping/release/mapping.txt release-artifacts/CUYA-DAILY-v1.8.0-mapping.txt
    ```
-5. Confirm `ConnectedServicesCard` in **Settings** reports **Production Release Signing (AAB): Ready for configuration** (`uploadRelease keystore configured`), never `debugConfig fallback`.
+4. **Verify APK signature & confirm it is NOT signed by `Android Debug`**:
+   ```bash
+   $ANDROID_SDK_ROOT/build-tools/*/apksigner verify --print-certs -v release-artifacts/CUYA-DAILY-v1.8.0-release.apk
+   ```
+   Check that the signer certificate SHA-256 matches your `cuya-release.jks` fingerprint (`CN=CUYA DAILY`, never `CN=Android Debug`) and v2/v3 APK Signature Scheme is active.
+5. **Generate the official SHA-256 checksum file**:
+   ```bash
+   (cd release-artifacts && sha256sum CUYA-DAILY-v1.8.0-release.apk > CUYA-DAILY-v1.8.0-release.apk.sha256)
+   cat release-artifacts/CUYA-DAILY-v1.8.0-release.apk.sha256
+   ```
+
+*(Optional future `.aab` support remains intact via `:app:bundleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`, but `.aab` is not required for GitHub Releases or website APK distribution.)*
 
 ---
 
-## 5. Google Play App Signing & Versioning Policy
+## 5. Versioning Policy (`versionCode` & `versionName`)
 
-### Play App Signing Enrollment
-1. In **Google Play Console**, create app `CUYA DAILY`.
-2. Navigate to **Release -> Setup -> App integrity -> Play App Signing**.
-3. Let Google manage and protect the **App Signing Key** (recommended default). Upload your first `.aab` signed by `cuya_upload` (`uploadRelease`) — Google strips your upload signature and re-signs distributed APKs with your permanent Play App Signing key.
-4. Immediately copy the **Play App Signing key SHA-1 and SHA-256** into Google Cloud Console (see [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md)) so Play Store installs can use Google Sign-In.
-
-### Versioning Policy
-- **`versionCode`** (`app/build.gradle.kts`): Strictly monotonically increasing integer (`1`, `2`, `3`, ...). Must increment on every Play Console upload (Internal, Closed, or Production).
-- **`versionName`**: Semantic `MAJOR.MINOR.PATCH` string (`"1.0.0"` currently in Gradle; engineering prep track is documented alongside it).
-- Remember dynamic content pack manifests (`AdaptiveManifest` in `Studio #31`) enforce `minAppVersionCode` / `maxAppVersionCode` against `BuildConfig.VERSION_CODE`.
+- **`versionCode`** (`app/build.gradle.kts`): Strictly monotonic increasing integer (`1`, `2`, `3`, ...). Increment on **every** public APK release so Android allows in-place upgrades and `AppReleaseDiscoveryCoordinator` anti-rollback accepts the newer `AppReleaseManifest`.
+- **`versionName`**: Semantic `MAJOR.MINOR.PATCH` string (`"1.0.0"` in Gradle currently; keep aligned when cutting tagged releases).
+- Both dynamic content pack manifests (`Studio #31`) and `AppReleaseManifest` check against `BuildConfig.VERSION_CODE`.
 
 ---
 
-## 6. Final Pre-Play Release Checklist
+## 6. Final Pre-Release Checklist (GitHub Releases + Official Website)
 
-- [ ] `/LICENSE` selected and populated (replace `LICENSE SELECTION PENDING` before public release).
-- [ ] `CUYA_UPLOAD_*` set locally outside Git (`HasProductionUploadSigning == true`); verified `jarsigner` does **not** show `CN=Android Debug`.
-- [ ] Play App Signing enrolled and Play SHA-1/SHA-256 added to Google Cloud Android OAuth client (if Google Identity enabled).
-- [ ] `app/build/outputs/mapping/release/mapping.txt` archived cleanly.
-- [ ] All `44` scenarios in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) executed on real physical Android hardware (including a `3 GB` RAM device and the R8-minified release binary).
-- [ ] Google Play Data Safety form completed accurately: minimal permissions (`ACCESS_NETWORK_STATE`, `INTERNET` only), zero ads/analytics SDKs, local-first storage, optional user-initiated Open Knowledge HTTPS / BYO AI / Google Sign-In disclosures.
-- [ ] Uploaded first to **Internal Testing** track before Closed/Production rollout.
+- [ ] `/LICENSE` explicitly chosen and verified before wide public release (preserve unchanged until owner decision).
+- [ ] `~/keys/cuyadaily/cuya-release.jks` created outside Git & backed up in 2+ offline encrypted places.
+- [ ] `CUYA_UPLOAD_*` configured locally (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true` & `BuildConfig.SIGNING_MODE_LABEL == "uploadRelease"`).
+- [ ] Built with `./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`, verified via `apksigner verify --print-certs` (no `Android Debug`), and checksummed via `sha256sum`.
+- [ ] Release keystore SHA-1 & SHA-256 added to Google Cloud Android OAuth client (`com.aistudio.cuyadaily.qxrptk`) if Google Sign-In / Drive `appDataFolder` is enabled.
+- [ ] `release-artifacts/CUYA-DAILY-*-mapping.txt` archived safely by owner for crash deobfuscation.
+- [ ] Executed physical device QA including `QA-REL-01..08` (fresh sideload, upgrade preserving DataStore, SHA-256 check, Studio `#31` release discovery & browser links) and `QA-ID-01..10` / `QA-DRV-01..10` in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md).
+- [ ] Uploaded signed `.apk` + `.sha256` to **GitHub Releases** and updated [`https://itsme-cuya-hub.vercel.app/`](https://itsme-cuya-hub.vercel.app/) (plus optional signed `AppReleaseManifest` JSON) following [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md).
+

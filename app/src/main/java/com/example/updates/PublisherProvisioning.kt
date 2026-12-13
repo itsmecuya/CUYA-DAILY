@@ -61,6 +61,14 @@ object PublisherProvisioning {
             UpdateEndpointConfig(isConfigured = false)
         }
     }
+
+    fun defaultAppReleaseManifestUrl(): String {
+        val clean = BuildConfig.APP_RELEASE_MANIFEST_URL.trim()
+        return clean.takeIf {
+            OwnerIntegrationConfig.validateAppReleaseManifestUrl(it).status == ConfigFieldStatus.VALID &&
+                AppDistributionSpecs.isTrustedManifestOriginUrl(it)
+        }.orEmpty()
+    }
 }
 
 /**
@@ -107,6 +115,30 @@ object PublisherSigningHelper {
             ),
         )
     }
+
+    fun signAppReleaseManifest(
+        unsignedManifest: AppReleaseManifest,
+        keyId: String,
+        privateKey: PrivateKey,
+    ): AppReleaseManifest {
+        val clean = unsignedManifest.copy(signature = null)
+        val payload = canonicalAppReleaseSigningPayload(clean)
+        val sigBytes = Signature.getInstance("SHA256withECDSA").run {
+            initSign(privateKey)
+            update(payload)
+            sign()
+        }
+        return clean.copy(
+            signature = ManifestSignatureEnvelope(
+                keyId = keyId.trim(),
+                algorithm = SignatureAlgorithm.ECDSA_P256_SHA256,
+                signatureBase64 = encodeBase64Std(sigBytes),
+            ),
+        )
+    }
+
+    fun encodeAppReleaseManifestJson(manifest: AppReleaseManifest): String =
+        helperJson.encodeToString(manifest)
 
     fun encodePackBundleBytes(bundle: PublishedAdaptivePackBundle): ByteArray =
         helperJson.encodeToString(bundle).toByteArray(Charsets.UTF_8)

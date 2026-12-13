@@ -86,6 +86,8 @@ fun CuyaApp(
     val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
     val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
     val remoteUpdateReport by viewModel.remoteUpdateReport.collectAsStateWithLifecycle()
+    val appReleaseReport by viewModel.appReleaseReport.collectAsStateWithLifecycle()
+    val isAppReleaseChecking by viewModel.isAppReleaseChecking.collectAsStateWithLifecycle()
     val manifestPreview by viewModel.manifestPreview.collectAsStateWithLifecycle()
     val isUpdateSyncing by viewModel.isUpdateSyncing.collectAsStateWithLifecycle()
     val installedPackRecords by viewModel.installedPackRecords.collectAsStateWithLifecycle()
@@ -720,6 +722,10 @@ fun CuyaApp(
                             onCancelUpdateDownload = { viewModel.cancelUpdateDownload(discardPartial = true) },
                             onClearOpenKnowledgeCache = viewModel::clearOpenKnowledgeCache,
                             onClearAdaptivePackStorage = viewModel::clearAllAdaptivePackStorage,
+                            appReleaseReport = appReleaseReport,
+                            isAppReleaseChecking = isAppReleaseChecking,
+                            onCheckAppRelease = { viewModel.checkForAppReleaseUpdate(forceRefresh = true) },
+                            onAcknowledgeAppUpgrade = viewModel::acknowledgeAppUpgradeNotice,
                         )
                     }
 

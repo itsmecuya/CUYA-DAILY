@@ -61,6 +61,8 @@ import com.example.identity.GoogleOAuthBoundarySpec
 import com.example.intelligence.IntelligenceRouter
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.updates.AdaptiveUpdateCoordinator
+import com.example.updates.AppReleaseDiscoveryCoordinator
+import com.example.updates.AppReleaseDiscoveryReport
 import com.example.updates.LocalPackStore
 import com.example.updates.ManifestSignaturePolicy
 import java.io.File
@@ -261,6 +263,12 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
         )
     }
+    val appReleaseCoordinator by lazy {
+        AppReleaseDiscoveryCoordinator(
+            keyRing = PublisherProvisioning.defaultTrustedKeyRing(),
+            signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
+        )
+    }
     val expansionRegistry = ExpansionModuleRegistry(
         initialModules = ExpansionCatalog.allModuleDescriptors(),
     )
@@ -300,6 +308,12 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _remoteUpdateReport = MutableStateFlow<UpdateCycleReport?>(null)
     val remoteUpdateReport: StateFlow<UpdateCycleReport?> = _remoteUpdateReport.asStateFlow()
+
+    private val _appReleaseReport = MutableStateFlow<AppReleaseDiscoveryReport?>(null)
+    val appReleaseReport: StateFlow<AppReleaseDiscoveryReport?> = _appReleaseReport.asStateFlow()
+
+    private val _isAppReleaseChecking = MutableStateFlow(false)
+    val isAppReleaseChecking: StateFlow<Boolean> = _isAppReleaseChecking.asStateFlow()
 
     private val _manifestPreview = MutableStateFlow<AdaptiveManifestPreview?>(null)
     val manifestPreview: StateFlow<AdaptiveManifestPreview?> = _manifestPreview.asStateFlow()
@@ -367,6 +381,21 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 .collect { state ->
                     _uiState.value = state
                     refreshAccountSession(state.preferences, state.consentLedger)
+                    if (_appReleaseReport.value == null) {
+                        _appReleaseReport.value = appReleaseCoordinator.localOnlyReport(
+                            lastSeenVersionCode = state.preferences.lastSeenAppVersionCode,
+                        )
+                    }
+                    val lastSeen = state.preferences.lastSeenAppVersionCode
+                    if (lastSeen == 0) {
+                        store.updatePreferences { prev ->
+                            if (prev.lastSeenAppVersionCode == 0) {
+                                prev.copy(lastSeenAppVersionCode = BuildConfig.VERSION_CODE)
+                            } else {
+                                prev
+                            }
+                        }
+                    }
                 }
         }
         viewModelScope.launch {
@@ -1194,6 +1223,36 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmManifestDownload(selectedPackIds: Set<String>? = null) {
         _manifestPreview.value = null
         syncAdaptiveUpdates(userTriggeredManually = true, selectedPackIds = selectedPackIds)
+    }
+
+    fun checkForAppReleaseUpdate(forceRefresh: Boolean = false) {
+        if (_isAppReleaseChecking.value) return
+        _isAppReleaseChecking.value = true
+        viewModelScope.launch {
+            try {
+                val conn = connectivityState.value
+                val prefs = _uiState.value.preferences
+                val report = withContext(Dispatchers.IO) {
+                    appReleaseCoordinator.checkForAppRelease(
+                        manifestUrl = PublisherProvisioning.defaultAppReleaseManifestUrl(),
+                        isOnline = conn.isOnline,
+                        lastSeenVersionCode = prefs.lastSeenAppVersionCode,
+                        forceRefresh = forceRefresh,
+                    )
+                }
+                _appReleaseReport.value = report
+                showNotice(report.message)
+            } finally {
+                _isAppReleaseChecking.value = false
+            }
+        }
+    }
+
+    fun acknowledgeAppUpgradeNotice() {
+        viewModelScope.launch {
+            store.updatePreferences { it.copy(lastSeenAppVersionCode = BuildConfig.VERSION_CODE) }
+            _appReleaseReport.value = _appReleaseReport.value?.copy(upgradeDetected = null)
+        }
     }
 
     fun pauseUpdateDownload() {

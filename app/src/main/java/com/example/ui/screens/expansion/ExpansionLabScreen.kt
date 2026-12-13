@@ -44,6 +44,7 @@ import com.example.sync.DriveBackupUiState
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.updates.AdaptiveManifestPreview
+import com.example.updates.AppReleaseDiscoveryReport
 import com.example.updates.InstalledPackRecord
 import com.example.updates.UpdateCycleReport
 
@@ -131,6 +132,10 @@ fun ExpansionLabScreen(
     onCancelUpdateDownload: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
     onClearAdaptivePackStorage: () -> Unit = {},
+    appReleaseReport: AppReleaseDiscoveryReport? = null,
+    isAppReleaseChecking: Boolean = false,
+    onCheckAppRelease: () -> Unit = {},
+    onAcknowledgeAppUpgrade: () -> Unit = {},
 ) {
     BackHandler { onBack() }
 
@@ -465,6 +470,11 @@ fun ExpansionLabScreen(
                     onCancelUpdateDownload = onCancelUpdateDownload,
                     onClearOpenKnowledgeCache = onClearOpenKnowledgeCache,
                     onClearAdaptivePackStorage = onClearAdaptivePackStorage,
+                    appReleaseReport = appReleaseReport,
+                    isAppReleaseChecking = isAppReleaseChecking,
+                    onCheckAppRelease = onCheckAppRelease,
+                    onAcknowledgeAppUpgrade = onAcknowledgeAppUpgrade,
+                    onShowNotice = onShowNotice,
                 )
                 LabCard {
                     Text(if (isId) "Arsip Cadangan & Ekspor Lengkap" else "Full Archive Backup & Restore", style = MaterialTheme.typography.titleSmall)

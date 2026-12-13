@@ -24,6 +24,10 @@ data class OwnerBuildIntegrationAudit(
     val cdnManifestUrl: ConfigFieldValidation,
     val trustedPublisherKey: ConfigFieldValidation,
     val hasProductionUploadSigning: Boolean,
+    val appReleaseManifestUrl: ConfigFieldValidation = ConfigFieldValidation(
+        status = ConfigFieldStatus.UNCONFIGURED,
+        reason = "OWNER_ACTION_REQUIRED: CUYA_APP_RELEASE_MANIFEST_URL is not provisioned.",
+    ),
 )
 
 /**
@@ -118,6 +122,28 @@ object OwnerIntegrationConfig {
         )
     }
 
+    fun validateAppReleaseManifestUrl(raw: String): ConfigFieldValidation {
+        val clean = raw.trim()
+        if (clean.isEmpty()) {
+            return ConfigFieldValidation(
+                status = ConfigFieldStatus.UNCONFIGURED,
+                reason = "OWNER_ACTION_REQUIRED: CUYA_APP_RELEASE_MANIFEST_URL is not provisioned (local version mode active).",
+            )
+        }
+        if (isPlaceholderValue(clean) || !isValidSafeHttpsUrl(clean)) {
+            return ConfigFieldValidation(
+                status = ConfigFieldStatus.INVALID_OR_PLACEHOLDER,
+                sanitizedPreview = clean.take(48),
+                reason = "Invalid or placeholder CUYA_APP_RELEASE_MANIFEST_URL (must be public HTTPS on official origin).",
+            )
+        }
+        return ConfigFieldValidation(
+            status = ConfigFieldStatus.VALID,
+            sanitizedPreview = clean.take(64),
+            reason = "Valid static HTTPS APK release manifest URL provisioned.",
+        )
+    }
+
     fun validateTrustedPublisherKey(
         keyId: String,
         publicKeyBase64: String,
@@ -172,11 +198,13 @@ object OwnerIntegrationConfig {
         trustedPubKeyId: String,
         trustedPubKeyB64: String,
         hasProductionUploadSigning: Boolean,
+        appReleaseManifestUrl: String = "",
     ): OwnerBuildIntegrationAudit = OwnerBuildIntegrationAudit(
         googleWebClientId = validateGoogleWebClientId(googleWebClientId),
         cdnManifestUrl = validateCdnManifestUrl(cdnManifestUrl),
         trustedPublisherKey = validateTrustedPublisherKey(trustedPubKeyId, trustedPubKeyB64),
         hasProductionUploadSigning = hasProductionUploadSigning,
+        appReleaseManifestUrl = validateAppReleaseManifestUrl(appReleaseManifestUrl),
     )
 
     fun auditFromBuildConfig(): OwnerBuildIntegrationAudit = audit(
@@ -185,6 +213,7 @@ object OwnerIntegrationConfig {
         trustedPubKeyId = BuildConfig.TRUSTED_PUB_KEY_ID,
         trustedPubKeyB64 = BuildConfig.TRUSTED_PUB_KEY_B64,
         hasProductionUploadSigning = BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING,
+        appReleaseManifestUrl = BuildConfig.APP_RELEASE_MANIFEST_URL,
     )
 
     private fun maskPreview(raw: String): String =

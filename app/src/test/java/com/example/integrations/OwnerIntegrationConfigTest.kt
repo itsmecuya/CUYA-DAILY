@@ -93,10 +93,21 @@ class OwnerIntegrationConfigTest {
             trustedPubKeyId = "",
             trustedPubKeyB64 = "",
             hasProductionUploadSigning = false,
+            appReleaseManifestUrl = "https://itsme-cuya-hub.vercel.app/releases/app-release-manifest.json",
         )
         assertEquals(ConfigFieldStatus.UNCONFIGURED, report.googleWebClientId.status)
         assertEquals(ConfigFieldStatus.VALID, report.cdnManifestUrl.status)
         assertEquals(ConfigFieldStatus.UNCONFIGURED, report.trustedPublisherKey.status)
+        assertEquals(ConfigFieldStatus.VALID, report.appReleaseManifestUrl.status)
         assertFalse(report.hasProductionUploadSigning)
+
+        assertEquals(
+            ConfigFieldStatus.INVALID_OR_PLACEHOLDER,
+            OwnerIntegrationConfig.validateAppReleaseManifestUrl("http://itsme-cuya-hub.vercel.app/manifest.json").status,
+        )
+        assertEquals(
+            ConfigFieldStatus.INVALID_OR_PLACEHOLDER,
+            OwnerIntegrationConfig.validateAppReleaseManifestUrl("https://placeholder.example.org/manifest.json").status,
+        )
     }
 }

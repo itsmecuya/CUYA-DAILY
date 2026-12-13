@@ -158,3 +158,81 @@ All content packs are tiny JSON payloads (`<= 5 MB` max enforced in code, typica
   1. **Immediate Remote Mitigation**: Bump `manifestVersion` (must strictly exceed prior version due to anti-rollback `lastVerifiedManifestVersion`), list the compromised `keyId` in `rotatedKeyIds`, remove the bad pack from `packs`, and publish a re-signed `manifest.json` using a healthy backup key.
   2. **On-Device User Recovery**: Users can tap **Rollback** (`LocalPackStore.rollbackPack`) or **Remove Pack** (`removePack`) inside **Studio #31** without reinstalling the APK or losing local progress.
   3. **Native Key Revocation (if needed)**: Release an APK patch marking the compromised `TrustedPublisherKey(..., revoked = true)`.
+
+---
+
+## 7. Stage E — GitHub Releases Distribution SOP (`https://github.com/itsmecuya/CUYA-DAILY/releases`, Rp0)
+
+CUYA DAILY skips Google Play Console and keeps CI costs strictly at **Rp0** by building signed release APKs on the owner's workstation (`-PCUYA_REQUIRE_RELEASE_SIGNING=true`) and publishing release assets manually on GitHub Releases:
+
+1. **Tag & Release Naming**: Use semantic tag matching the release milestone (e.g., `v1.8.0-apk1` or `v1.9.0`, matching Gradle `versionName` / `versionCode` increment).
+2. **Required Release Assets**:
+   - `CUYA-DAILY-v<versionName>-vc<versionCode>-release.apk` *(signed exclusively by `uploadRelease` keystore — verified NOT `Android Debug`)*
+   - `CUYA-DAILY-v<versionName>-vc<versionCode>-release.apk.sha256` *(output of `sha256sum`)*
+3. **Mandatory Release Notes Template**:
+   - App version (`versionName` & `versionCode`), release date (`YYYY-MM-DD`), minimum Android SDK (`Android 7.0 / API 24`), and exact APK file size.
+   - Summary of changes + highlights (e.g., offline-first, 38 Studios, Rp0).
+   - **SHA-256 Checksum Verification Block**:
+     ```bash
+     sha256sum -c CUYA-DAILY-v1.8.0-release.apk.sha256
+     ```
+   - **Signer Certificate Fingerprint**: Display your `uploadRelease` certificate SHA-256 (`keytool -list -v`) so returning users know updates preserve DataStore progress cleanly without uninstalling.
+   - **Official Source Warning**: State clearly that legitimate APKs are distributed ONLY via `https://github.com/itsmecuya/CUYA-DAILY/releases` and `https://itsme-cuya-hub.vercel.app/` (no third-party APK mirrors).
+
+---
+
+## 8. Stage F & G — Official Website Distribution Spec (`https://itsme-cuya-hub.vercel.app/`) & Safe In-App Release Discovery (`AppReleaseDiscoveryEngine`)
+
+*(Note: The website source repository for `itsme-cuya-hub.vercel.app` is maintained separately from this Android repository. Below is the exact integration specification required on the website side + the live Android client contract already implemented and unit-tested in `AppReleaseDiscoveryEngine.kt`.)*
+
+### A. Official Website Download Page Requirements (`https://itsme-cuya-hub.vercel.app/`)
+- Prominent Android APK download link pointing directly to the pinned GitHub Release `.apk` asset (or mirrored static `.apk`) with visible `versionName`, `versionCode`, release date, `Android 7.0+ (API 24)` requirement, and file size.
+- Visible full **64-character lowercase SHA-256 checksum** + copy button and instructions to verify integrity before installing.
+- Clear Android sideloading instructions (*"Download from official GitHub/website only -> verify SHA-256 -> allow browser install permission once -> keep existing app installed to preserve progress"*), plus link to Changelog / Release Notes.
+
+### B. Exact `AppReleaseManifest` JSON Schema (`CUYA_APP_RELEASE_MANIFEST_URL`)
+Host a compact static JSON file (e.g., `https://itsme-cuya-hub.vercel.app/cuya-daily-release.json` or GitHub Releases asset JSON, capped `<= 64 KB`) conforming to the strict 9-field schema validated by `parseAndValidateAppReleaseManifest`:
+
+```json
+{
+  "manifestSchemaVersion": 1,
+  "versionName": "1.0.1",
+  "versionCode": 2,
+  "releaseDate": "2026-12-20",
+  "minimumSdk": 24,
+  "apkDownloadUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/download/v1.0.1/CUYA-DAILY-v1.0.1-release.apk",
+  "apkSha256": "<64-char-lowercase-sha256-of-apk>",
+  "apkSizeBytes": 4950000,
+  "releaseNotesUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/tag/v1.0.1",
+  "officialDownloadPageUrl": "https://itsme-cuya-hub.vercel.app/",
+  "mandatoryUpdate": false,
+  "releaseChannel": "stable",
+  "signature": {
+    "keyId": "cuya-pub-2026-01",
+    "algorithm": "ECDSA_P256_SHA256",
+    "signatureBase64": "<optional Base64 DER signature over canonical payload>"
+  },
+  "rotatedKeyIds": []
+}
+```
+
+Sign cleanly offline via `PublisherSigningHelper.signAppReleaseManifest(manifest, keyId, privateKey)` and encode via `encodeAppReleaseManifestJson(signedManifest)` (or set `CUYA_APP_RELEASE_MANIFEST_URL` in gitignored `owner-integration.properties` after provisioning `CUYA_TRUSTED_PUB_KEY_*`).
+
+### C. In-App Security & Policy Guarantees (`AppReleaseDiscoveryEngine.kt`, Studio `#31`)
+1. **Strict Origin Allowlist**: `isTrustedManifestOriginUrl` and `isTrustedApkDownloadUrl` allow **only** `https://github.com/itsmecuya/CUYA-DAILY...`, `https://objects.githubusercontent.com/...`, `https://itsme-cuya-hub.vercel.app/...`, and `https://itsmecuya.vercel.app/...`. All other hosts, `http://`, `.local`, private IPs, and `@` authority tricks fail closed.
+2. **DNS SSRF & Redirect Guards**: Pre-socket `verifyPublicHttpsHost()`, `instanceFollowRedirects = false` (max `2` allowlisted hops), `64 KB` payload cap, `15`-minute cache TTL, and offline fallback (`OFFLINE_CACHED` / `OFFLINE_UNAVAILABLE` / `LOCAL_VERSION_ONLY`).
+3. **Anti-Rollback & Signature Enforcement**: Rejects any manifest with `versionCode < local.versionCode` (`ANTI_ROLLBACK_REJECTED`), rejects incompatible `minimumSdk > deviceSdk` (`INCOMPATIBLE_DEVICE_SDK`), and enforces `ECDSA P-256` (`SHA256withECDSA`) verification whenever `TrustedKeyRing` is configured or a signature block is supplied.
+4. **Zero In-App Sideloading (`REQUEST_INSTALL_PACKAGES`-Free)**: Pressing **Unduh dari Situs Resmi / Download from Official Website** or **Rilis GitHub / GitHub Releases** calls `launchTrustedOfficialReleasePage()` -> opens an external browser (`Intent.ACTION_VIEW`) after origin validation. The app **never** downloads `.apk` binaries internally and **never** calls `PackageInstaller`.
+5. **Upgrade Preservation Notice**: Tracks `UserPreferences.lastSeenAppVersionCode` (`schemaVersion = 1` compatible) and displays a welcoming upgrade banner in Studio `#31` when `currentVersionCode > lastSeenAppVersionCode`.
+
+---
+
+## 9. Stage H — Independent Distribution Free-Tier Cost & Quota Audit (`Strict Rp0`)
+
+| Service / Channel | Free Tier Limits & Realistic Constraints | Guardrail in CUYA DAILY | Billing Risk |
+| :--- | :--- | :--- | :--- |
+| **GitHub Releases** *(Public Repo)* | **Rp0** — Up to **2 GB** per release file asset, unlimited public releases; automated unauthenticated API polling can hit `60 req/hr/IP` | APK build runs locally on owner workstation (`0` CI minutes used); in-app discovery points directly to static release manifest JSON (15-min cache) + browser launch | **None (`Rp0`)** |
+| **Official Website (`itsme-cuya-hub.vercel.app` / Vercel Hobby)** | **Rp0** — Vercel Hobby non-commercial tier includes **100 GB/month** fast data transfer & serverless limits | Keep large `.apk` binary downloads hosted on GitHub Releases and host lightweight HTML download page + tiny `<5 KB` `AppReleaseManifest` JSON on Vercel so bandwidth stays minimal | **None (`Rp0`)** while non-commercial & linking APK binary to GitHub Releases |
+| **GitHub Pages / Cloudflare Pages** *(Studio #31 JSON Packs)* | **Rp0** — GitHub Pages `1 GB` site / `100 GB/mo` soft limit; Cloudflare Pages `Unlimited static bandwidth` / `500 builds/mo` | Static JSON packs `<= 5 MB` max (`10–200 KB` typical); `15`-min client manifest cache | **None (`Rp0`)** |
+| **Google Sign-In & Drive `appDataFolder`** | **Rp0** — Drive API courtesy project quota + end-user's personal Google Drive space; OAuth Testing capped at `100` test users before public verification | Manual on-demand backups (`Backup Now`), `5 MB` cap, offline queue, `HTTP 429` handling, and **zero** paid GCP billing account linked | **None (`Rp0`)** |
+

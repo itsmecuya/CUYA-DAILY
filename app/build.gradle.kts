@@ -28,11 +28,39 @@ val uploadStorePassword = readOwnerConfig("CUYA_UPLOAD_STORE_PASSWORD")
 val uploadKeyAlias = readOwnerConfig("CUYA_UPLOAD_KEY_ALIAS")
 val uploadKeyPassword = readOwnerConfig("CUYA_UPLOAD_KEY_PASSWORD")
 val uploadKeystoreFile = uploadStoreFilePath.takeIf { it.isNotEmpty() }?.let { file(it) }
+val anyUploadConfigProvided = listOf(
+    uploadStoreFilePath,
+    uploadStorePassword,
+    uploadKeyAlias,
+    uploadKeyPassword,
+).any { it.isNotEmpty() }
+val uploadKeystoreInsideRepo = uploadKeystoreFile?.let { candidate ->
+    runCatching {
+        val repoPath = rootProject.projectDir.toPath().toAbsolutePath().normalize()
+        val keyPath = candidate.toPath().toAbsolutePath().normalize()
+        keyPath.startsWith(repoPath)
+    }.getOrDefault(false)
+} ?: false
 val hasProductionUploadSigning = uploadKeystoreFile != null &&
     uploadKeystoreFile.exists() &&
+    uploadKeystoreFile.isFile &&
     uploadStorePassword.isNotEmpty() &&
     uploadKeyAlias.isNotEmpty() &&
     uploadKeyPassword.isNotEmpty()
+val requireReleaseSigning = readOwnerConfig("CUYA_REQUIRE_RELEASE_SIGNING").equals("true", ignoreCase = true)
+
+if (anyUploadConfigProvided && !hasProductionUploadSigning) {
+    logger.warn(
+        "CUYA_UPLOAD_* is partially configured or the keystore file does not exist on disk. " +
+            "Falling back to debugConfig for local sandbox verification builds only.",
+    )
+}
+if (uploadKeystoreInsideRepo) {
+    logger.warn(
+        "SECURITY WARNING: CUYA_UPLOAD_STORE_FILE resolves inside the repository directory. " +
+            "Move your release keystore outside tracked project directories.",
+    )
+}
 
 android {
     namespace = "com.example"
@@ -71,6 +99,18 @@ android {
             "boolean",
             "HAS_PRODUCTION_UPLOAD_SIGNING",
             hasProductionUploadSigning.toString(),
+        )
+        buildConfigField(
+            "String",
+            "APP_RELEASE_MANIFEST_URL",
+            escapeBuildConfigString(readOwnerConfig("CUYA_APP_RELEASE_MANIFEST_URL")),
+        )
+        buildConfigField(
+            "String",
+            "SIGNING_MODE_LABEL",
+            escapeBuildConfigString(
+                if (hasProductionUploadSigning) "uploadRelease" else "debugConfig_sandbox",
+            ),
         )
     }
 
@@ -149,3 +189,55 @@ dependencies {
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+gradle.taskGraph.whenReady {
+    if (requireReleaseSigning) {
+        val executingReleasePackaging = allTasks.any { task ->
+            task.project == project && task.name in setOf(
+                "assembleRelease",
+                "packageRelease",
+                "bundleRelease",
+                "packageReleaseBundle",
+            )
+        }
+        if (executingReleasePackaging) {
+            if (!hasProductionUploadSigning) {
+                throw GradleException(
+                    "CUYA_REQUIRE_RELEASE_SIGNING=true: Official CUYA_UPLOAD_* release keystore " +
+                        "properties are missing or keystore file was not found on disk. " +
+                        "Never distribute a debugConfig-signed APK as an official release.",
+                )
+            }
+            if (uploadKeystoreInsideRepo) {
+                throw GradleException(
+                    "CUYA_REQUIRE_RELEASE_SIGNING=true: CUYA_UPLOAD_STORE_FILE must reside " +
+                        "outside the tracked repository directory.",
+                )
+            }
+        }
+    }
+}
+
+tasks.register("verifyIndependentReleaseReadiness") {
+    group = "verification"
+    description = "Audits independent APK release signing and non-secret owner BuildConfig readiness."
+    doLast {
+        val webClientConfigured = readOwnerConfig("CUYA_GOOGLE_WEB_CLIENT_ID").isNotEmpty()
+        val pubKeyConfigured = readOwnerConfig("CUYA_TRUSTED_PUB_KEY_ID").isNotEmpty() &&
+            readOwnerConfig("CUYA_TRUSTED_PUB_KEY_B64").isNotEmpty()
+        val appManifestConfigured = readOwnerConfig("CUYA_APP_RELEASE_MANIFEST_URL").isNotEmpty()
+        val cdnManifestConfigured = readOwnerConfig("CUYA_CDN_MANIFEST_URL").isNotEmpty()
+
+        println("CUYA DAILY Independent Release Readiness:")
+        println("  applicationId                = com.aistudio.cuyadaily.qxrptk")
+        println("  versionName / versionCode    = 1.0.0 / 1 (minSdk=24, targetSdk=36)")
+        println("  hasProductionUploadSigning   = $hasProductionUploadSigning (mode=${if (hasProductionUploadSigning) "uploadRelease" else "debugConfig_sandbox"})")
+        println("  uploadKeystoreInsideRepo     = $uploadKeystoreInsideRepo")
+        println("  requireReleaseSigningFlag    = $requireReleaseSigning")
+        println("  googleWebClientConfigured    = $webClientConfigured")
+        println("  trustedPubKeyConfigured      = $pubKeyConfigured")
+        println("  appReleaseManifestConfigured = $appManifestConfigured")
+        println("  cdnManifestConfigured        = $cdnManifestConfigured")
+    }
+}
+

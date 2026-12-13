@@ -611,7 +611,7 @@ object ManifestSignatureVerifier {
     }
 }
 
-private fun decodeBase64Strict(raw: String): ByteArray {
+internal fun decodeBase64Strict(raw: String): ByteArray {
     val clean = raw.filterNot { it.isWhitespace() }
     require(clean.isNotEmpty() && clean.length % 4 == 0) {
         "Malformed Base64 input length."

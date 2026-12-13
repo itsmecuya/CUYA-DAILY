@@ -733,31 +733,31 @@ object IntegrationReadinessEvaluator {
     ): IntegrationServiceStatusItem {
         val (status, summary) = if (buildAudit.hasProductionUploadSigning) {
             IntegrationDashboardStatus.READY_FOR_CONFIGURATION to if (isId) {
-                "Keystore uploadRelease aktif saat build Gradle; selesaikan pendaftaran Play App Signing di Google Play Console."
+                "Keystore rilis independen (uploadRelease) aktif saat build Gradle; siap merakit APK bertanda tangan untuk GitHub Releases & situs resmi CUYA."
             } else {
-                "uploadRelease keystore configured for Gradle release builds; complete Play App Signing verification in Google Play Console."
+                "Independent release keystore (uploadRelease) active for Gradle release builds; ready to package signed APKs for GitHub Releases & the official CUYA website."
             }
         } else {
             IntegrationDashboardStatus.NOT_CONFIGURED to if (isId) {
-                "Build memakai fallback debugConfig untuk pengujian sandbox; keystore upload produksi belum diprovisikan."
+                "Build memakai fallback debugConfig untuk pengujian sandbox; keystore rilis independen pemilik belum diprovisikan."
             } else {
-                "Build currently uses debugConfig fallback for sandbox testing; production upload keystore is not provisioned."
+                "Build currently uses debugConfig fallback for sandbox testing; owner independent release keystore is not provisioned."
             }
         }
         return IntegrationServiceStatusItem(
             id = IntegrationServiceId.PRODUCTION_SIGNING,
-            title = if (isId) "Penandatanganan Rilis Produksi (AAB)" else "Production Release Signing (AAB)",
+            title = if (isId) "Penandatanganan APK Rilis Independen" else "Independent APK Release Signing",
             status = status,
             summary = summary,
             setupInstruction = if (isId) {
-                "Buat upload-keystore.jks di luar repo, isi CUYA_UPLOAD_* di env/owner-integration.properties lokal, lalu bangun `./gradlew :app:bundleRelease`."
+                "Buat keystore rilis di luar repo Git, isi CUYA_UPLOAD_* di env/owner-integration.properties lokal, bangun `./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`, lalu verifikasi dengan `apksigner verify` & `sha256sum`."
             } else {
-                "Generate upload-keystore.jks outside the repo, supply CUYA_UPLOAD_* via local env/owner-integration.properties, then run `./gradlew :app:bundleRelease`."
+                "Generate a release keystore outside the Git repo, supply CUYA_UPLOAD_* via local env/owner-integration.properties, run `./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`, and verify with `apksigner verify` & `sha256sum`."
             },
             dataAccessed = if (isId) "Hanya memeriksa flag BuildConfig kompilasi (kunci keystore privat tidak pernah masuk APK)" else "Reads compile-time BuildConfig flag only (private keystore stays off-APK)",
             offlineBehavior = if (isId) "Verifikasi status kompilasi 100% offline" else "Build signature verification works 100% offline",
-            costNote = if (isId) "Play Console memerlukan biaya pendaftaran satu kali ($25 USD; bukan Rp0)" else "Google Play Console requires a one-time $25 USD registration fee (not Rp0)",
-            revokeMethod = if (isId) "Minta Upload Key Reset di Google Play App Signing bila upload keystore terkompromi" else "Request Upload Key Reset via Google Play App Signing if upload key is lost",
+            costNote = if (isId) "Rp0 — distribusi independen melalui GitHub Releases & situs resmi (tanpa biaya Play Store)" else "Rp0 — independent distribution via GitHub Releases & official website (no Play Store fee)",
+            revokeMethod = if (isId) "Pertahankan kunci yang sama untuk upgrade APK; bila terkompromi, umumkan rotasi/pencabutan resmi di GitHub Security & Releases" else "Keep the same key for APK upgrades; if compromised, publish an official notice via GitHub Security & Releases",
         )
     }
 
