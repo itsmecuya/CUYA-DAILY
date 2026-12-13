@@ -134,7 +134,8 @@ object IntegrationReadinessEvaluator {
             buildAudit.googleWebClientId.status == ConfigFieldStatus.INVALID_OR_PLACEHOLDER -> {
                 IntegrationDashboardStatus.ERROR to buildAudit.googleWebClientId.reason
             }
-            !deviceSupportsCredentialManager && buildAudit.googleWebClientId.status == ConfigFieldStatus.VALID -> {
+            session.authStatus == ProviderAuthStatus.UNSUPPORTED_ON_DEVICE ||
+                (!deviceSupportsCredentialManager && buildAudit.googleWebClientId.status == ConfigFieldStatus.VALID) -> {
                 IntegrationDashboardStatus.UNSUPPORTED to if (isId) {
                     "Perangkat/Play Services ini tidak mendukung Credential Manager."
                 } else {

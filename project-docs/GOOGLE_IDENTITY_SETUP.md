@@ -6,15 +6,17 @@ This guide covers everything needed on **Google Cloud Console** and the **owner'
 
 ## 1. Current Implementation Audit (Honest Baseline)
 
-| Component | File | Current State in `v1.8.0` | Requires Owner Setup? |
-| :--- | :--- | :--- | :--- |
-| **Token Vault** | `identity/AndroidKeystoreTokenVault.kt` | **Implemented & Tested** (`AES/GCM/NoPadding`, alias `cuya_daily_oauth_vault_v1`, excluded from backups) | No |
-| **Identity Coordinator** | `identity/GoogleIdentityCoordinator.kt` | **Implemented & Tested** (`GetGoogleIdOption` / `GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, `SecureRandom` nonce, `validateGoogleIdTokenClaims` `iss`/`aud`/constant-time `nonce`/`exp`, dual-token revocation, `OwnerIntegrationConfig` validation) | Yes (`CUYA_GOOGLE_WEB_CLIENT_ID` + GCP Android OAuth Client) |
-| **Sync Engine & Conflict Merge** | `sync/CloudSyncEngine.kt` | **Implemented & Tested** (`SyncEngineCoordinator` using `DRIVE_APPDATA_VAULT_PROVIDER_ID`, SHA-256 snapshot integrity verification, offline queue `MAX = 20`, account isolation, `lastCloudSyncEpochMs` persistence) | Uses `LocalSafNullSyncAdapter` by default |
-| **Google Drive API Adapter** | `sync/GoogleDriveAppDataContractAdapter` | **Contract Hardened, Untested Live & Disabled by Default** — calls Drive v3 `appDataFolder` (`verifyPublicHttpsHost` SSRF guard, regex file ID check, HTTP `401`/`403` `SecurityException`, `PATCH`/`POST`) | **Yes**: requires OAuth `AuthorizationClient` (`drive.appdata` access token) + GCP Drive API + live testing |
-| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | **Active Today at Rp0** (`CreateDocument` / `OpenDocument`, `5 MB` cap, SHA-256 export checksums, CSV formula escaping) | **No** |
+| Component | File | Current State in `v1.8.0` (Phase 1) | Validation Category | Requires Owner Setup? |
+| :--- | :--- | :--- | :--- | :--- |
+| **Token Vault** | `identity/AndroidKeystoreTokenVault.kt` | `AES/GCM/NoPadding`, alias `cuya_daily_oauth_vault_v1`, excluded from Auto Backup & JSON exports | `IMPLEMENTED` · `LOCAL TEST PASSED` | No |
+| **OIDC RS256 & JWKS Verifier** | `identity/GoogleOidcTokenVerifier.kt` | `HttpsGoogleJwkProvider` (`https://www.googleapis.com/oauth2/v3/certs`, SSRF DNS guard, cache + key-rotation refresh), `RS256` `SHA256withRSA` signature verification, required `iss`, `aud`/`azp`, constant-time `nonce`, `exp`, `iat`/`nbf`, `sub` | `IMPLEMENTED` · `LOCAL TEST PASSED` *(RSA-2048 keys)* | No |
+| **Identity Coordinator & Gateway** | `identity/GoogleIdentityCoordinator.kt` | `GetGoogleIdOption` / `GetSignInWithGoogleOption`, Activity unwrap + `MutableContextWrapper`, `ClearCredentialStateRequest`, `SecureRandom` nonce, `detectGooglePlayServicesSupport`, `UnsupportedOnDevice` / `Interrupted` handling, offline stored-JWT claim checks, dual-token revocation | `IMPLEMENTED` · `LOCAL TEST PASSED` *(mock gateway)* | **Yes** (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`) |
+| **ViewModel & Consent Lifecycle** | `ui/CuyaViewModel.kt`, `connectivity/IntegrationReadiness.kt`, `ui/components/ConnectedServicesCard.kt` | Consent only persisted **after** verified `Authenticated` outcome; revoking `GOOGLE_IDENTITY_PROFILE` auto-disconnects & wipes tokens; runtime Play Services check surfaces `Unsupported` honestly | `IMPLEMENTED` · `LOCAL TEST PASSED` | No |
+| **Sync Engine & Conflict Merge** | `sync/CloudSyncEngine.kt` | `SyncEngineCoordinator` using `DRIVE_APPDATA_VAULT_PROVIDER_ID`, SHA-256 snapshot integrity verification, offline queue `MAX = 20`, account isolation, `lastCloudSyncEpochMs` persistence *(unchanged in Phase 1)* | Uses `LocalSafNullSyncAdapter` by default | Deferred (separate Drive/Sync phase) |
+| **Google Drive API Adapter** | `sync/GoogleDriveAppDataContractAdapter` | Contract hardened, disabled by default *(unchanged/not enabled in Phase 1)* | `IMPLEMENTED` *(not activated in Phase 1)* | Yes (deferred to Drive phase) |
+| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | `CreateDocument` / `OpenDocument`, `5 MB` cap, SHA-256 export checksums, CSV formula escaping | Active Today at Rp0 | **No** |
 
-> **Critical Scope Distinction**: `AndroidCredentialManagerGateway` obtains an **OIDC ID Token** (`openid`, `profile`, `email`) for authentication only. **It does NOT grant a Google Drive OAuth access token** (`https://www.googleapis.com/auth/drive.appdata`). Automatic Drive sync requires an additional runtime `Identity.getAuthorizationClient(context).authorize(...)` step in Android before `GoogleDriveAppDataContractAdapter` can be wired in `CuyaViewModel`.
+> **Critical Scope Distinction**: `AndroidCredentialManagerGateway` obtains an **OIDC ID Token** (`openid`, `profile`, `email`) for authentication only. **It does NOT grant a Google Drive OAuth access token** (`https://www.googleapis.com/auth/drive.appdata`) or Gemini Developer API quota. Both remain intentionally unactivated in Phase 1.
 
 ---
 
@@ -85,21 +87,26 @@ Verify `OwnerIntegrationConfig` rejects placeholders: strings containing `YOUR_`
 
 ---
 
-## 5. Lifecycle, Privacy & Error Handling Already Built In
+## 5. Lifecycle, Cryptography, Privacy & Error Handling Already Built In
 
-- **Sign-In (`GoogleIdentityCoordinator.signInWithGoogle`)**:
-  - Uses `SecureRandom` cryptographic nonce (never stored in DataStore preferences).
-  - Enforces fail-closed `validateGoogleIdTokenClaims()` (`iss` in trusted Google issuers, `aud` matching Web Client ID, constant-time `nonce` match, and `exp` window) before trusting profile claims or deriving `subjectIdHash`.
-  - Persists `StoredTokenMetadata` with real `subjectIdHash`, `issuedAtEpochMs`, and `expiresAtEpochMs`.
+- **Sign-In (`AndroidCredentialManagerGateway.signInWithGoogle` & `GoogleOidcTokenVerifier`)**:
+  - Unwraps foreground `Activity` context safely (`unwrapActivityContext` + `MutableContextWrapper`) as recommended by Credential Manager docs.
+  - Uses `SecureRandom` cryptographic nonce (`32` bytes URL-safe Base64, memory-only per request — never stored in DataStore).
+  - Enforces full fail-closed `verifyGoogleIdToken()` before trusting the credential:
+    1. JWT header must specify `alg == "RS256"` (blocks `alg=none` / algorithm confusion) and non-blank `kid`.
+    2. Verifies `SHA256withRSA` signature against Google's official JWKS (`https://www.googleapis.com/oauth2/v3/certs`), protected by pre-socket `verifyPublicHttpsHost` DNS SSRF validation, no redirects, `256 KB` cap, `Cache-Control` caching, and `forceRefresh` fallback on key rotation.
+    3. Strictly requires valid `iss` (`accounts.google.com` / `https://accounts.google.com`), `aud` matching `CUYA_GOOGLE_WEB_CLIENT_ID` (plus `azp` if multi-audience), constant-time `MessageDigest.isEqual` `nonce`, `exp` window, `nbf`/`iat` sanity bounds, and `sub`.
+  - Attaches UI email hint only when `email_verified != false`, and persists `GOOGLE_IDENTITY_PROFILE` consent only **after** authentication & verification succeed.
 - **Session Inspection & Expiration (`inspectCurrentSession`)**:
-  - Restores deterministic `subjectIdHash` via `StoredTokenMetadata.subjectIdHash` (even across internal key alias changes).
-  - Detects expired credentials cleanly (`ProviderAuthStatus.REVOKED_OR_EXPIRED`) and handles `GetCredentialUnsupportedException` cleanly.
-- **Account Switching & Revocation (`disconnectAndDowngrade` / account-change hook)**:
+  - Restores deterministic `subjectIdHash` via `StoredTokenMetadata.subjectIdHash` and re-validates persisted JWT claims offline (`iss`, `aud` matching current build Web Client ID, `exp`) from Keystore Vault.
+  - Detects expired/mismatched credentials cleanly (`ProviderAuthStatus.REVOKED_OR_EXPIRED`), checks Play Services support (`detectGooglePlayServicesSupport`), and maps `GetCredentialUnsupportedException` -> `ProviderAuthStatus.UNSUPPORTED_ON_DEVICE` (`IntegrationDashboardStatus.UNSUPPORTED`).
+- **Account Switching & Revocation (`disconnectAndDowngrade` / consent toggle)**:
   - Calls `CredentialManager.clearCredentialState(ClearCredentialStateRequest())`.
   - Revokes **both** `GOOGLE_OAUTH_VAULT_PROVIDER_ID` and `DRIVE_APPDATA_VAULT_PROVIDER_ID` entries in `AndroidKeystoreTokenVault` (`cuya_daily_oauth_vault_v1`).
-  - Clears pending offline sync mutations and stale `cloudSyncReport` on account switch or disconnect so Account A's progress queue can never leak into Account B (`CuyaViewModel` + `SyncEngineCoordinator.clearPendingMutationsForSubject`).
+  - Turning off `ConsentScope.GOOGLE_IDENTITY_PROFILE` in Studio `#19` immediately disconnects and wipes stored vault tokens.
+  - Clears pending offline sync mutations and stale `cloudSyncReport` on account switch or disconnect so Account A's queue can never leak into Account B.
 - **Password & Scope Boundary (`GoogleOAuthBoundarySpec`)**:
-  - Never collects or stores user passwords.
+  - Never collects or stores user passwords (`Rp0` offline-first without login always preserved).
   - Never unlocks Gemini Developer API (`grantsGeminiDeveloperApiAccess = false`) or OpenAI-compatible APIs.
 
 ---

@@ -181,6 +181,7 @@ fun TrustAndAiGovernanceLab(
             ProviderAuthStatus.SEPARATE_PROVIDER_AUTH_REQUIRED -> if (isId) "Butuh Otorisasi Terpisah" else "Separate Auth Required"
             ProviderAuthStatus.CONNECTED_USER_AUTHORIZED -> if (isId) "Terhubung" else "Connected"
             ProviderAuthStatus.REVOKED_OR_EXPIRED -> if (isId) "Dicabut / Kedaluwarsa" else "Revoked / Expired"
+            ProviderAuthStatus.UNSUPPORTED_ON_DEVICE -> if (isId) "Tidak Didukung di Perangkat" else "Unsupported on Device"
         }
         val oauthBuildLabel = if (oauthBoundarySpec.isOAuthClientConfiguredInBuild) {
             if (isId) "Terkonfigurasi" else "Configured"

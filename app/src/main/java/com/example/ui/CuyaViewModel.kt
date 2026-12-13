@@ -30,7 +30,9 @@ import com.example.identity.AndroidCredentialManagerGateway
 import com.example.identity.AndroidKeystoreTokenVault
 import com.example.identity.GoogleIdentityCoordinator
 import com.example.identity.IdentitySignInOutcome
+import com.example.identity.ProviderAuthStatus
 import com.example.identity.StoredTokenMetadata
+import com.example.identity.detectGooglePlayServicesSupport
 import com.example.intelligence.AiProviderDescriptor
 import com.example.intelligence.AiRouterDiagnosticEntry
 import com.example.intelligence.EXTERNAL_PROVIDER_ID
@@ -238,6 +240,11 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     val expansionRegistry = ExpansionModuleRegistry(
         initialModules = ExpansionCatalog.allModuleDescriptors(),
     )
+
+    private val _deviceSupportsCredentialManager = MutableStateFlow(
+        detectGooglePlayServicesSupport(application),
+    )
+    val deviceSupportsCredentialManager: StateFlow<Boolean> = _deviceSupportsCredentialManager.asStateFlow()
 
     private val _accountSession = MutableStateFlow(
         AccountSessionState(configurationStatus = identityCoordinator.configurationStatus()),
@@ -1029,6 +1036,12 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 consentUpdatedAtMs = prev.consentUpdatedAtMs + (scope.name to now),
             )
         }
+        if (scope == ConsentScope.GOOGLE_IDENTITY_PROFILE && !granted &&
+            (_accountSession.value.mode == AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED ||
+                !_accountSession.value.subjectIdHash.isNullOrBlank())
+        ) {
+            disconnectGoogleAccount()
+        }
     }
 
     fun setAccessibleCalmMode(enabled: Boolean) = updatePrefs { it.copy(accessibleCalmMode = enabled) }
@@ -1378,22 +1391,19 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val currentState = _uiState.value
             val isId = currentState.preferences.language == AppLanguage.ID
-            var effectiveLedger = currentState.consentLedger
-            if (autoGrantConsentFromUi && !effectiveLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)) {
-                val now = System.currentTimeMillis()
-                effectiveLedger = effectiveLedger.grant(
+            val now = System.currentTimeMillis()
+            val needsAutoConsent = autoGrantConsentFromUi &&
+                !currentState.consentLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)
+            val attemptedLedger = if (needsAutoConsent) {
+                currentState.consentLedger.grant(
                     scope = ConsentScope.GOOGLE_IDENTITY_PROFILE,
                     purposeSummary = "User-initiated Google Identity sign-in",
                     nowEpochMs = now,
                 )
-                store.updatePreferences { prev ->
-                    prev.copy(
-                        consentGrants = prev.consentGrants + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to true),
-                        consentUpdatedAtMs = prev.consentUpdatedAtMs + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to now),
-                    )
-                }
+            } else {
+                currentState.consentLedger
             }
-            when (val outcome = identityCoordinator.signIn(activityContext, effectiveLedger)) {
+            when (val outcome = identityCoordinator.signIn(activityContext, attemptedLedger)) {
                 is IdentitySignInOutcome.Authenticated -> {
                     val previousSubjectHash = _accountSession.value.subjectIdHash
                     if (!previousSubjectHash.isNullOrBlank() && previousSubjectHash != outcome.session.subjectIdHash) {
@@ -1402,7 +1412,19 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     _accountSession.value = outcome.session
                     store.updatePreferences { prev ->
+                        val updatedGrants = if (needsAutoConsent) {
+                            prev.consentGrants + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to true)
+                        } else {
+                            prev.consentGrants
+                        }
+                        val updatedTimestamps = if (needsAutoConsent) {
+                            prev.consentUpdatedAtMs + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to now)
+                        } else {
+                            prev.consentUpdatedAtMs
+                        }
                         prev.copy(
+                            consentGrants = updatedGrants,
+                            consentUpdatedAtMs = updatedTimestamps,
                             accountIdentityModeKey = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED.name,
                             accountDisplayAlias = outcome.session.displayAlias,
                         )
@@ -1419,6 +1441,15 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 is IdentitySignInOutcome.ConsentRequired -> showNotice(
                     if (isId) "Aktifkan persetujuan GOOGLE_IDENTITY_PROFILE terlebih dahulu." else outcome.message,
                 )
+                is IdentitySignInOutcome.UnsupportedOnDevice -> {
+                    _deviceSupportsCredentialManager.value = false
+                    _accountSession.value = _accountSession.value.copy(
+                        mode = AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT,
+                        authStatus = ProviderAuthStatus.UNSUPPORTED_ON_DEVICE,
+                        lastAuthMessage = outcome.reason,
+                    )
+                    showNotice(outcome.reason)
+                }
                 IdentitySignInOutcome.CancelledByUser -> showNotice(
                     if (isId) "Login Google dibatalkan; mode lokal tetap aktif." else "Google sign-in cancelled; staying in local-only mode.",
                 )

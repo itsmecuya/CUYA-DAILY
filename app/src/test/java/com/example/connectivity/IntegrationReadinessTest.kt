@@ -283,5 +283,26 @@ class IntegrationReadinessTest {
             assertTrue("${item.id} missing revokeMethod", item.revokeMethod.isNotBlank())
         }
         assertEquals(8, IntegrationDashboardStatus.entries.size)
+
+        val runtimeUnsupported = IntegrationReadinessEvaluator.evaluate(
+            language = AppLanguage.EN,
+            buildAudit = auditOk,
+            preferences = UserPreferences(),
+            consentLedger = ledger,
+            accountSession = AccountSessionState(
+                mode = AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT,
+                authStatus = ProviderAuthStatus.UNSUPPORTED_ON_DEVICE,
+            ),
+            providerDescriptors = descriptors,
+            aiRouterDiagnostics = emptyList(),
+            cloudSyncReport = null,
+            remoteUpdateReport = null,
+            deviceSupportsCredentialManager = true,
+            nowEpochMs = now,
+        )
+        assertEquals(
+            IntegrationDashboardStatus.UNSUPPORTED,
+            runtimeUnsupported.itemFor(IntegrationServiceId.GOOGLE_IDENTITY)?.status,
+        )
     }
 }

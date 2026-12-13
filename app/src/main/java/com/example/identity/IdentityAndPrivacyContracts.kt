@@ -22,6 +22,7 @@ enum class ProviderAuthStatus {
     SEPARATE_PROVIDER_AUTH_REQUIRED,
     CONNECTED_USER_AUTHORIZED,
     REVOKED_OR_EXPIRED,
+    UNSUPPORTED_ON_DEVICE,
 }
 
 @Serializable

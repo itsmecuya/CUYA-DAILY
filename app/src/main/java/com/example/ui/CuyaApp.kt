@@ -88,6 +88,7 @@ fun CuyaApp(
     val activeRemoteConfigs by viewModel.activeRemoteConfigs.collectAsStateWithLifecycle()
     val mentorResponse by viewModel.mentorResponse.collectAsStateWithLifecycle()
     val accountSession by viewModel.accountSession.collectAsStateWithLifecycle()
+    val deviceSupportsCredentialManager by viewModel.deviceSupportsCredentialManager.collectAsStateWithLifecycle()
     val providerDescriptors by viewModel.providerDescriptors.collectAsStateWithLifecycle()
     val studioIntelligenceResponses by viewModel.studioIntelligenceResponses.collectAsStateWithLifecycle()
     val aiRouterDiagnostics by viewModel.aiRouterDiagnostics.collectAsStateWithLifecycle()
@@ -436,6 +437,7 @@ fun CuyaApp(
                         providerDescriptors = providerDescriptors,
                         aiRouterDiagnostics = aiRouterDiagnostics,
                         remoteUpdateReport = remoteUpdateReport,
+                        deviceSupportsCredentialManager = deviceSupportsCredentialManager,
                         onSignInWithGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
                         onDisconnectGoogle = viewModel::disconnectGoogleAccount,
                         onTriggerCloudSync = viewModel::triggerCloudSync,

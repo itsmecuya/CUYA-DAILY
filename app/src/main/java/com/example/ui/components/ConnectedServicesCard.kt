@@ -118,6 +118,7 @@ fun ConnectedServicesCard(
     aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
     remoteUpdateReport: UpdateCycleReport? = null,
     buildAudit: OwnerBuildIntegrationAudit = OwnerIntegrationConfig.auditFromBuildConfig(),
+    deviceSupportsCredentialManager: Boolean = true,
     onSignInWithGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
@@ -145,6 +146,7 @@ fun ConnectedServicesCard(
         cloudSyncReport,
         remoteUpdateReport,
         buildAudit,
+        deviceSupportsCredentialManager,
     ) {
         IntegrationReadinessEvaluator.evaluate(
             language = state.preferences.language,
@@ -156,6 +158,7 @@ fun ConnectedServicesCard(
             aiRouterDiagnostics = aiRouterDiagnostics,
             cloudSyncReport = cloudSyncReport,
             remoteUpdateReport = remoteUpdateReport,
+            deviceSupportsCredentialManager = deviceSupportsCredentialManager,
         )
     }
 
@@ -528,8 +531,11 @@ fun ConnectedServicesCard(
             // 6. Google Identity & Optional Cloud Sync (Credential Manager + Rp0 Fallback)
             val isSignedIn = accountSession.mode == AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED &&
                 accountSession.authStatus == ProviderAuthStatus.CONNECTED_USER_AUTHORIZED
+            val isUnsupported = accountSession.authStatus == ProviderAuthStatus.UNSUPPORTED_ON_DEVICE ||
+                (!deviceSupportsCredentialManager && accountSession.configurationStatus.isConfigured)
             val identityBadge = when {
                 isSignedIn -> if (isId) "Keystore • Aktif" else "Keystore • Active"
+                isUnsupported -> if (isId) "Tidak Didukung" else "Unsupported"
                 !accountSession.configurationStatus.isConfigured -> if (isId) "Perlu Setup Pemilik" else "Owner Setup Required"
                 else -> "Rp0 • Opt-in"
             }
