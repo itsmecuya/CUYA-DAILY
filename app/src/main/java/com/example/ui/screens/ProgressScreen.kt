@@ -83,11 +83,13 @@ import com.example.ui.CuyaUiState
 import com.example.ui.components.AchievementBadgeCard
 import com.example.ui.components.AnimatedProgressRing
 import com.example.ui.components.CategoryVisualEmblem
+import com.example.ui.components.ComparisonVisualCard
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ConsistencyHeatmapGrid
 import com.example.ui.components.CrossDomainInsightsCard
 import com.example.ui.components.CuyaMindMapCard
 import com.example.ui.components.CuyaSectionHeader
+import com.example.ui.components.DomainMotifBadge
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.GrowthPillarEmblem
 import com.example.ui.components.PersonalIntelligenceCard
@@ -337,6 +339,7 @@ fun ProgressScreen(
         RetentionIntelligenceSection(
             retention = retention,
             exp = exp,
+            accessibleCalmMode = prefs.accessibleCalmMode,
             onOpenReview = onOpenReview,
         )
 
@@ -682,6 +685,7 @@ private fun HeroStatTile(
 private fun RetentionIntelligenceSection(
     retention: RetentionAnalyticsSummary,
     exp: ExperienceStrings,
+    accessibleCalmMode: Boolean,
     onOpenReview: (String) -> Unit,
 ) {
     val extra = LocalCuyaColors.current
@@ -725,6 +729,17 @@ private fun RetentionIntelligenceSection(
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            ComparisonVisualCard(
+                title = "${exp.progressStageCompletionLabel} vs ${exp.progressStageMasteredLabel}",
+                leftLabel = exp.progressStageCompletionLabel,
+                leftRatio = retention.completedCount.toFloat() / total,
+                leftValueText = "${retention.completedCount}/$total",
+                rightLabel = exp.progressStageMasteredLabel,
+                rightRatio = (retention.retainedOnlyCount + retention.masteredCount).toFloat() / total,
+                rightValueText = "${retention.retainedOnlyCount + retention.masteredCount}/$total",
+                accessibleCalmMode = accessibleCalmMode,
+            )
 
             // Activity counts: in-progress, reviewed, due now
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

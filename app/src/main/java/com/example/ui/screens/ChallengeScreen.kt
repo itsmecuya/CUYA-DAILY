@@ -70,7 +70,9 @@ import com.example.model.GrowthPillar
 import com.example.model.LessonStage
 import com.example.ui.CuyaUiState
 import com.example.ui.components.AchievementBadgeCard
+import com.example.ui.components.ComparisonVisualCard
 import com.example.ui.components.CuyaSectionHeader
+import com.example.ui.components.DomainMotifBadge
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MicroExperimentActionCard
 import com.example.ui.components.PillarArtwork
@@ -298,6 +300,19 @@ fun ChallengeScreen(
                 )
             }
         }
+
+        val thinkDoneTotal = exercises.count { it.id in completedLogsByAction }
+        val doDoneTotal = experiments.count { it.id in completedLogsByAction }
+        ComparisonVisualCard(
+            title = if (prefs.language == AppLanguage.ID) "Keseimbangan Latihan Berpikir vs Aksi" else "Think vs Action Practice Balance",
+            leftLabel = exp.challengeFocusThink,
+            leftRatio = if (exercises.isNotEmpty()) thinkDoneTotal.toFloat() / exercises.size else 0f,
+            leftValueText = "$thinkDoneTotal/${exercises.size}",
+            rightLabel = exp.challengeFocusDo,
+            rightRatio = if (experiments.isNotEmpty()) doDoneTotal.toFloat() / experiments.size else 0f,
+            rightValueText = "$doDoneTotal/${experiments.size}",
+            accessibleCalmMode = prefs.accessibleCalmMode,
+        )
 
         // Focus Mode Switcher
         Row(
@@ -621,9 +636,12 @@ fun ChallengeScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Column {
-                                Text(lesson.categoryTitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                Text(lesson.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                DomainMotifBadge(categoryId = lesson.categoryId, modifier = Modifier.size(40.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(lesson.categoryTitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(lesson.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 StatusPill(

@@ -31,6 +31,7 @@ import com.example.model.AppLanguage
 import com.example.model.CalibrationOutcomeStatus
 import com.example.simulation.SimulationDomainType
 import com.example.ui.CuyaUiState
+import com.example.ui.components.ComparisonVisualCard
 import kotlin.math.roundToInt
 
 @Composable
@@ -279,6 +280,16 @@ fun FinancialIntelligenceLab(state: CuyaUiState) {
             text = if (isId) "Proyeksi 5 Tahun (model deterministik): ${eval.projectedFiveYearCompound}" else "5-Year Deterministic Projection: ${eval.projectedFiveYearCompound}",
             style = MaterialTheme.typography.bodyMedium,
         )
+        ComparisonVisualCard(
+            title = if (isId) "Visualisasi Rasio Tabungan vs Beban Cicilan" else "Savings Rate vs Debt Load Visual",
+            leftLabel = if (isId) "Rasio Tabungan" else "Savings Rate",
+            leftRatio = (eval.savingsRatePercent / 100f).coerceIn(0f, 1f),
+            leftValueText = "${eval.savingsRatePercent}%",
+            rightLabel = if (isId) "Beban Cicilan" else "Debt Load",
+            rightRatio = (eval.debtLoadPercent / 100f).coerceIn(0f, 1f),
+            rightValueText = "${eval.debtLoadPercent}%",
+            accessibleCalmMode = state.preferences.accessibleCalmMode,
+        )
         Text(eval.resilienceStatus, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -379,10 +390,15 @@ fun DecisionCalibrationJournalLab(
         }
         Text(summary.narrativeSummary, style = MaterialTheme.typography.bodySmall)
         summary.buckets.filter { it.resolvedCount > 0 }.forEach { b ->
-            Text(
-                "${b.label}: n=${b.resolvedCount} • avg=${b.avgConfidencePercent}% vs actual=${b.empiricalAccuracyPercent}%",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ComparisonVisualCard(
+                title = "${b.label} (n=${b.resolvedCount})",
+                leftLabel = if (isId) "Keyakinan Rata-rata" else "Avg Confidence",
+                leftRatio = b.avgConfidencePercent / 100f,
+                leftValueText = "${b.avgConfidencePercent}%",
+                rightLabel = if (isId) "Realisasi Aktual" else "Empirical Actual",
+                rightRatio = b.empiricalAccuracyPercent / 100f,
+                rightValueText = "${b.empiricalAccuracyPercent}%",
+                accessibleCalmMode = state.preferences.accessibleCalmMode,
             )
         }
     }

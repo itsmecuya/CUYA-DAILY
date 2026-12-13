@@ -49,9 +49,12 @@ import com.example.runtime.LocalPerformanceMonitor
 import com.example.runtime.ResourceBudgetPolicy
 import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
+import com.example.ui.StorageCacheSummary
+import com.example.updates.AdaptiveManifestPreview
 import com.example.updates.InstalledPackRecord
 import com.example.updates.PublisherProvisioning
 import com.example.updates.UpdateCycleReport
+import com.example.visuals.formatCompactBytes
 import kotlin.math.roundToInt
 
 private tailrec fun Context.findActivityOrSelf(): Context = when (this) {
@@ -390,6 +393,15 @@ fun RemoteUpdatesControlCard(
     onSyncUpdates: () -> Unit,
     onRollbackPack: (String) -> Unit,
     onRemovePack: (String) -> Unit = {},
+    manifestPreview: AdaptiveManifestPreview? = null,
+    storageSummary: StorageCacheSummary = StorageCacheSummary(),
+    onInspectUpdates: () -> Unit = onSyncUpdates,
+    onConfirmManifestDownload: () -> Unit = onSyncUpdates,
+    onDismissManifestPreview: () -> Unit = {},
+    onPauseUpdateDownload: () -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
+    onClearOpenKnowledgeCache: () -> Unit = {},
+    onClearAdaptivePackStorage: () -> Unit = {},
 ) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
@@ -418,13 +430,22 @@ fun RemoteUpdatesControlCard(
         isWarning = !hasPublisherKeyRing,
     )
 
+    EpistemicNoticeBanner(
+        text = if (isId) {
+            "Paket Konten JSON vs Rilis APK: Sinkronisasi ini hanya mengunduh paket konten deklaratif JSON (topik, studi kasus, config kompatibel) secara aman. Perubahan kode/UI native aplikasi tetap memerlukan rilis APK resmi."
+        } else {
+            "JSON Content Packs vs APK Release: This sync only downloads verified declarative JSON content packs (lessons, case studies, compatible flags). Native app code or UI updates always require a signed APK release."
+        },
+        isWarning = false,
+    )
+
     LabCard {
         Text(if (isId) "Pembaruan Paket Konten HTTPS & Rollback" else "Signed HTTPS Content Updates & Rollback", style = MaterialTheme.typography.titleMedium)
         Text(
             text = if (isId) {
-                "Hanya JSON deklaratif HTTPS + verifikasi SHA-256 & ECDSA P-256. Paket valid otomatis digabung ke Katalog Belajar & Pustaka Kasus secara aman tanpa menimpa konten bawaan."
+                "Pratinjau manifes & total ukuran sebelum mengunduh, cegah duplikasi paket terpasang, serta dukung Jeda/Batal unduhan kapan saja."
             } else {
-                "Declarative HTTPS JSON only + SHA-256 & ECDSA P-256 verification. Validated bundles dynamically merge into Learn & Case Library without overwriting built-in lessons."
+                "Preview manifest packs and exact byte sizes before download, skip duplicate installed packs, and pause or cancel safely anytime."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -473,12 +494,97 @@ fun RemoteUpdatesControlCard(
                     val trimmed = endpointDraft.trim()
                     onSetEndpointUrl(trimmed)
                     if (trimmed.isEmpty() || isValidSafeHttpsUrl(trimmed)) {
-                        onSyncUpdates()
+                        onInspectUpdates()
                     }
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("sync_updates_button"),
             ) {
-                Text(if (isUpdateSyncing) "..." else (if (isId) "Periksa Pembaruan" else "Check Updates"))
+                Text(if (isUpdateSyncing) "..." else (if (isId) "Pratinjau & Cek" else "Preview Updates"))
+            }
+        }
+        if (isUpdateSyncing) {
+            LabCard(tinted = true) {
+                Text(
+                    text = if (isId) "Sedang Memproses Manifes / Unduhan..." else "Processing Manifest / Pack Download...",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onPauseUpdateDownload,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("pause_update_download_button"),
+                    ) {
+                        Text(if (isId) "Jeda Unduhan" else "Pause")
+                    }
+                    OutlinedButton(
+                        onClick = onCancelUpdateDownload,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("cancel_update_download_button"),
+                    ) {
+                        Text(if (isId) "Batal & Hapus" else "Cancel")
+                    }
+                }
+            }
+        }
+        if (manifestPreview != null) {
+            LabCard(tinted = true) {
+                Text(
+                    text = if (isId) {
+                        "Pratinjau Manifes v${manifestPreview.manifestVersion ?: 0} • Total Unduhan: ${formatCompactBytes(manifestPreview.totalRemainingBytes)}"
+                    } else {
+                        "Manifest v${manifestPreview.manifestVersion ?: 0} Preview • Download: ${formatCompactBytes(manifestPreview.totalRemainingBytes)}"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(manifestPreview.message, style = MaterialTheme.typography.bodySmall)
+                if (manifestPreview.meteredWarning) {
+                    Text(
+                        text = if (isId) {
+                            "Peringatan: Anda berada di jaringan terukur/seluler. Anda tetap dapat mengonfirmasi unduhan manual atau beralih ke Wi-Fi."
+                        } else {
+                            "Warning: Metered/cellular network detected. You can still confirm manual download or switch to Wi-Fi."
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                manifestPreview.pendingPacks.forEach { previewItem ->
+                    val statusTag = when {
+                        !previewItem.isCompatibleWithApp -> if (isId) "Butuh APK lebih baru" else "Requires newer APK"
+                        previewItem.isDuplicateOrCurrent -> if (isId) "Sudah terpasang (Dilewati)" else "Already installed (Skipped)"
+                        previewItem.partialDownloadedBytes > 0L -> if (isId) {
+                            "Lanjut .part (${formatCompactBytes(previewItem.partialDownloadedBytes)}/${formatCompactBytes(previewItem.descriptor.sizeBytes)})"
+                        } else {
+                            "Resume .part (${formatCompactBytes(previewItem.partialDownloadedBytes)}/${formatCompactBytes(previewItem.descriptor.sizeBytes)})"
+                        }
+                        else -> if (isId) {
+                            "Siap diunduh (${formatCompactBytes(previewItem.descriptor.sizeBytes)})"
+                        } else {
+                            "Ready (${formatCompactBytes(previewItem.descriptor.sizeBytes)})"
+                        }
+                    }
+                    Text(
+                        text = "• ${previewItem.descriptor.title} (v${previewItem.descriptor.version}) — $statusTag",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (previewItem.isDuplicateOrCurrent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onDismissManifestPreview,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("dismiss_manifest_preview_button"),
+                    ) {
+                        Text(if (isId) "Tutup" else "Dismiss")
+                    }
+                    if (manifestPreview.hasActionableDownloads) {
+                        Button(
+                            onClick = onConfirmManifestDownload,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("confirm_manifest_download_button"),
+                        ) {
+                            Text(if (isId) "Konfirmasi Unduh" else "Confirm Download")
+                        }
+                    }
+                }
             }
         }
         Text(
@@ -495,6 +601,36 @@ fun RemoteUpdatesControlCard(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
+        LabCard(tinted = true) {
+            Text(
+                text = if (isId) "Rincian Penyimpanan Lokal" else "Local Storage Breakdown",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (isId) {
+                    "Pengetahuan Terbuka: ${formatCompactBytes(storageSummary.openKnowledgeBytes)} • Paket Konten Adaptif: ${formatCompactBytes(storageSummary.adaptivePacksBytes)}"
+                } else {
+                    "Open Knowledge Cache: ${formatCompactBytes(storageSummary.openKnowledgeBytes)} • Adaptive Content Packs: ${formatCompactBytes(storageSummary.adaptivePacksBytes)}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onClearOpenKnowledgeCache,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("clear_open_knowledge_cache_button"),
+                ) {
+                    Text(if (isId) "Bersihkan Web Cache" else "Clear Web Cache", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onClearAdaptivePackStorage,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("clear_adaptive_pack_cache_button"),
+                ) {
+                    Text(if (isId) "Bersihkan Paket" else "Clear Packs", maxLines = 1)
+                }
+            }
+        }
         if (diagnostics.rejectedMessages.isNotEmpty()) {
             Text(
                 text = (if (isId) "Catatan penolakan aman: " else "Safely rejected items: ") +
@@ -507,7 +643,7 @@ fun RemoteUpdatesControlCard(
             LabCard(tinted = true) {
                 Text("Status: ${remoteUpdateReport.status.name}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(remoteUpdateReport.message, style = MaterialTheme.typography.bodySmall)
-                Text("Cache: ${remoteUpdateReport.bytesUsedAfterCycle} bytes", style = MaterialTheme.typography.labelSmall)
+                Text("Cache: ${formatCompactBytes(remoteUpdateReport.bytesUsedAfterCycle)}", style = MaterialTheme.typography.labelSmall)
             }
         }
         installedPacks.values.forEach { pack ->
@@ -521,7 +657,7 @@ fun RemoteUpdatesControlCard(
                 if (provSummary.isNotBlank()) {
                     Text(provSummary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
-                Text("SHA-256: ${pack.activeSha256Hex.take(20)}… • ${pack.sizeBytes} B", style = MaterialTheme.typography.labelSmall)
+                Text("SHA-256: ${pack.activeSha256Hex.take(20)}… • ${formatCompactBytes(pack.sizeBytes)}", style = MaterialTheme.typography.labelSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (pack.previousVersion != null) {
                         OutlinedButton(

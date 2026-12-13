@@ -705,5 +705,84 @@ class AdaptiveUpdateEngineTest {
         )
         assertTrue(PublisherSigningHelper.encodeManifestJson(signed).contains("cuya_pub_2026_12"))
     }
+
+    @Test
+    fun manifestInspection_previewsPacksResumesPartialSkipsDuplicatesAndCancelClearsPartial() = runBlocking {
+        val kp = generateTestEcKeyPair()
+        val pubB64 = Base64.getEncoder().encodeToString(kp.public.encoded)
+        val ring = TrustedKeyRing(listOf(TrustedPublisherKey(keyId = "k_preview", publicKeyBase64 = pubB64)))
+        val store = LocalPackStore(tempFolder.newFolder("preview_store"))
+
+        val installedBundle = PublishedAdaptivePackBundle(packId = "pack_done", version = 1)
+        val installedBytes = PublisherSigningHelper.encodePackBundleBytes(installedBundle)
+        val installedDesc = PublisherSigningHelper.createPackDescriptor(
+            bundle = installedBundle,
+            category = RemotePackCategory.LEARNING_LESSONS,
+            title = "Already Installed Pack",
+            sourceName = "CUYA",
+            license = "CC BY 4.0",
+            attribution = "CUYA",
+            contentUrl = "https://cdn.example.org/pack_done.json",
+        )
+        store.installValidatedPack(installedDesc, installedBytes).getOrThrow()
+
+        val pendingBundle = PublishedAdaptivePackBundle(packId = "pack_new", version = 2)
+        val pendingBytes = PublisherSigningHelper.encodePackBundleBytes(pendingBundle)
+        val pendingDesc = PublisherSigningHelper.createPackDescriptor(
+            bundle = pendingBundle,
+            category = RemotePackCategory.CASE_STUDIES,
+            title = "New Case Pack",
+            sourceName = "CUYA",
+            license = "CC BY 4.0",
+            attribution = "CUYA",
+            contentUrl = "https://cdn.example.org/pack_new.json",
+        )
+
+        // Stage 10 partial bytes for pause/resume preview
+        store.appendPartialChunk("pack_new", 2, pendingBytes.copyOfRange(0, 10)).getOrThrow()
+
+        val signedManifest = PublisherSigningHelper.signManifest(
+            unsignedManifest = AdaptiveManifest(
+                manifestVersion = 9,
+                generatedAtIso = "2026-12-12T15:00:00Z",
+                packs = listOf(installedDesc, pendingDesc),
+            ),
+            keyId = "k_preview",
+            privateKey = kp.private,
+        )
+        val manifestJson = PublisherSigningHelper.encodeManifestJson(signedManifest)
+        val transport = object : RemoteManifestTransport {
+            override suspend fun fetchManifest(url: String): Result<String> = Result.success(manifestJson)
+            override suspend fun downloadChunk(url: String, existingOffsetBytes: Long, maxBytes: Long): Result<ByteArray> =
+                Result.success(pendingBytes.copyOfRange(existingOffsetBytes.toInt(), pendingBytes.size))
+        }
+        val coord = AdaptiveUpdateCoordinator(
+            store = store,
+            transport = transport,
+            keyRing = ring,
+            signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
+        )
+        val endpoint = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/manifest.json")
+
+        val preview = coord.inspectManifest(endpoint, isOnline = true, isMetered = true)
+        assertEquals(AdaptiveUpdateStatus.UPDATE_AVAILABLE, preview.status)
+        assertTrue(preview.meteredWarning)
+        assertEquals(listOf("pack_done"), preview.alreadyInstalledPackIds)
+        assertEquals(2, preview.pendingPacks.size)
+        val pendingItem = preview.pendingPacks.first { it.descriptor.packId == "pack_new" }
+        assertEquals(10L, pendingItem.partialDownloadedBytes)
+        assertEquals(pendingDesc.sizeBytes - 10L, preview.totalRemainingBytes)
+
+        // Confirming download commits pending pack and skips duplicate
+        val report = coord.checkAndSync(endpoint, isOnline = true, isMetered = true, userTriggeredManually = true)
+        assertEquals(AdaptiveUpdateStatus.APPLIED, report.status)
+        assertEquals(listOf("pack_new"), report.appliedPackIds)
+        assertEquals(listOf("pack_done"), report.skippedPackIds)
+
+        // Cancel clears staged partials cleanly without deleting installed packs
+        store.appendPartialChunk("pack_future", 1, byteArrayOf(1, 2, 3, 4)).getOrThrow()
+        assertEquals(1, store.clearAllPartialPacks())
+        assertEquals(2, store.installedRecords().size)
+    }
 }
 

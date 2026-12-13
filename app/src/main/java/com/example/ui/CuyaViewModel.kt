@@ -123,6 +123,8 @@ import com.example.simulation.GeneralizedSimulationEngine
 import com.example.skills.SkillAssessmentResult
 import com.example.skills.SkillDefinition
 import com.example.updates.AdaptiveManifest
+import com.example.updates.AdaptiveManifestPreview
+import com.example.updates.AdaptiveUpdateStatus
 import com.example.updates.InstalledPackRecord
 import com.example.updates.UpdateCycleReport
 import com.example.updates.UpdateEndpointConfig
@@ -130,6 +132,7 @@ import com.example.updates.UpdateFrequencyPolicy
 import com.example.updates.UpdateStorageQuotaPolicy
 import com.example.model.UserProgressRecord
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -259,8 +262,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     private val _remoteUpdateReport = MutableStateFlow<UpdateCycleReport?>(null)
     val remoteUpdateReport: StateFlow<UpdateCycleReport?> = _remoteUpdateReport.asStateFlow()
 
+    private val _manifestPreview = MutableStateFlow<AdaptiveManifestPreview?>(null)
+    val manifestPreview: StateFlow<AdaptiveManifestPreview?> = _manifestPreview.asStateFlow()
+
     private val _isUpdateSyncing = MutableStateFlow(false)
     val isUpdateSyncing: StateFlow<Boolean> = _isUpdateSyncing.asStateFlow()
+
+    private var updateSyncJob: Job? = null
 
     private val _installedPackRecords = MutableStateFlow<Map<String, InstalledPackRecord>>(emptyMap())
     val installedPackRecords: StateFlow<Map<String, InstalledPackRecord>> = _installedPackRecords.asStateFlow()
@@ -1054,7 +1062,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         updatePrefs { it.copy(updateFrequencyMode = valid) }
     }
 
-    fun syncAdaptiveUpdates(userTriggeredManually: Boolean = true) {
+    fun inspectUpdatesBeforeDownload() {
         if (_isUpdateSyncing.value) return
         val prefs = _uiState.value.preferences
         val ledger = _uiState.value.consentLedger
@@ -1066,40 +1074,171 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         _isUpdateSyncing.value = true
+        updateSyncJob?.cancel()
+        updateSyncJob = viewModelScope.launch {
+            try {
+                val conn = connectivityState.value
+                val endpointUrl = prefs.updateEndpointUrl.trim().ifBlank { PublisherProvisioning.defaultManifestUrl() }
+                val config = UpdateEndpointConfig(
+                    isConfigured = isValidSafeHttpsUrl(endpointUrl),
+                    manifestUrl = endpointUrl.ifBlank { null },
+                )
+                val freq = UpdateFrequencyPolicy.entries.find { it.name == prefs.updateFrequencyMode }
+                    ?: UpdateFrequencyPolicy.WIFI_UNMETERED_DAILY
+                val preview = withContext(Dispatchers.IO) {
+                    adaptiveUpdateCoordinator.inspectManifest(
+                        endpointConfig = config,
+                        isOnline = conn.isOnline,
+                        isMetered = conn.isMetered,
+                        policyOverride = UpdateStorageQuotaPolicy(
+                            frequencyPolicy = freq,
+                            allowOnMeteredNetwork = prefs.allowMeteredUpdates,
+                        ),
+                    )
+                }
+                _manifestPreview.value = preview
+                if (preview.status == AdaptiveUpdateStatus.ERROR ||
+                    preview.status == AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED ||
+                    preview.status == AdaptiveUpdateStatus.OFFLINE_FALLBACK
+                ) {
+                    showNotice(preview.message)
+                }
+            } finally {
+                _isUpdateSyncing.value = false
+            }
+        }
+    }
+
+    fun dismissManifestPreview() {
+        _manifestPreview.value = null
+    }
+
+    fun confirmManifestDownload(selectedPackIds: Set<String>? = null) {
+        _manifestPreview.value = null
+        syncAdaptiveUpdates(userTriggeredManually = true, selectedPackIds = selectedPackIds)
+    }
+
+    fun pauseUpdateDownload() {
+        updateSyncJob?.cancel()
+        updateSyncJob = null
+        _isUpdateSyncing.value = false
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
+        refreshStorageSummary()
+        val partialBytes = adaptivePackStore.storageBreakdown().second
+        _remoteUpdateReport.value = UpdateCycleReport(
+            status = AdaptiveUpdateStatus.PARTIAL_DOWNLOAD_SAVED,
+            message = if (isId) {
+                "Unduhan dijeda aman (${partialBytes} B tersimpan di .part untuk dilanjutkan)."
+            } else {
+                "Download paused safely (${partialBytes} B staged in .part for resume)."
+            },
+            bytesUsedAfterCycle = adaptivePackStore.totalUsedBytes(),
+        )
+        showNotice(if (isId) "Unduhan dijeda." else "Download paused.")
+    }
+
+    fun cancelUpdateDownload(discardPartial: Boolean = true) {
+        updateSyncJob?.cancel()
+        updateSyncJob = null
+        _isUpdateSyncing.value = false
+        _manifestPreview.value = null
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
         viewModelScope.launch {
-            val conn = connectivityState.value
-            val endpointUrl = prefs.updateEndpointUrl.trim().ifBlank { PublisherProvisioning.defaultManifestUrl() }
-            val config = UpdateEndpointConfig(
-                isConfigured = isValidSafeHttpsUrl(endpointUrl),
-                manifestUrl = endpointUrl.ifBlank { null },
+            val clearedCount = if (discardPartial) {
+                withContext(Dispatchers.IO) { adaptivePackStore.clearAllPartialPacks() }
+            } else {
+                0
+            }
+            refreshStorageSummary()
+            _remoteUpdateReport.value = UpdateCycleReport(
+                status = AdaptiveUpdateStatus.IDLE,
+                message = if (isId) {
+                    "Unduhan dibatalkan ($clearedCount berkas sementara dibersihkan)."
+                } else {
+                    "Download cancelled ($clearedCount temporary partial file(s) cleared)."
+                },
+                bytesUsedAfterCycle = withContext(Dispatchers.IO) { adaptivePackStore.totalUsedBytes() },
             )
-            val freq = UpdateFrequencyPolicy.entries.find { it.name == prefs.updateFrequencyMode }
-                ?: UpdateFrequencyPolicy.WIFI_UNMETERED_DAILY
-            val report = withContext(Dispatchers.IO) {
-                adaptiveUpdateCoordinator.checkAndSync(
-                    endpointConfig = config,
-                    isOnline = conn.isOnline,
-                    isMetered = conn.isMetered,
-                    userTriggeredManually = userTriggeredManually,
-                    policyOverride = UpdateStorageQuotaPolicy(
-                        frequencyPolicy = freq,
-                        allowOnMeteredNetwork = prefs.allowMeteredUpdates,
-                    ),
-                )
-            }
+            showNotice(if (isId) "Unduhan dibatalkan." else "Download cancelled.")
+        }
+    }
+
+    fun clearAllAdaptivePackStorage() {
+        updateSyncJob?.cancel()
+        updateSyncJob = null
+        _isUpdateSyncing.value = false
+        _manifestPreview.value = null
+        viewModelScope.launch {
             withContext(Dispatchers.IO) {
+                adaptivePackStore.clearAll()
                 catalog.refreshRemotePacks(adaptivePackStore)
-                _installedPackRecords.value = adaptivePackStore.installedRecords()
-                _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
+                _installedPackRecords.value = emptyMap()
+                _activeRemoteConfigs.value = emptyList()
                 _catalogRevision.value = catalog.catalogRevision()
-                _storageSummary.value = StorageCacheSummary(
-                    openKnowledgeBytes = openKnowledge.cacheSizeBytes(),
-                    adaptivePacksBytes = adaptivePackStore.totalUsedBytes(),
-                )
             }
-            _remoteUpdateReport.value = report
-            _isUpdateSyncing.value = false
-            showNotice(report.message)
+            refreshStorageSummary()
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                if (isId) "Cache & paket konten jarak jauh dibersihkan; konten bawaan tetap aktif." else "Adaptive content cache cleared; built-in offline catalog preserved.",
+            )
+        }
+    }
+
+    fun syncAdaptiveUpdates(
+        userTriggeredManually: Boolean = true,
+        selectedPackIds: Set<String>? = null,
+    ) {
+        if (_isUpdateSyncing.value) return
+        val prefs = _uiState.value.preferences
+        val ledger = _uiState.value.consentLedger
+        val isId = prefs.language == AppLanguage.ID
+        if (!ledger.hasActiveConsent(ConsentScope.REMOTE_CONTENT_UPDATES)) {
+            showNotice(
+                if (isId) "Aktifkan persetujuan Pembaruan Konten Terverifikasi terlebih dahulu." else "Grant Remote Content Updates consent first.",
+            )
+            return
+        }
+        _isUpdateSyncing.value = true
+        updateSyncJob?.cancel()
+        updateSyncJob = viewModelScope.launch {
+            try {
+                val conn = connectivityState.value
+                val endpointUrl = prefs.updateEndpointUrl.trim().ifBlank { PublisherProvisioning.defaultManifestUrl() }
+                val config = UpdateEndpointConfig(
+                    isConfigured = isValidSafeHttpsUrl(endpointUrl),
+                    manifestUrl = endpointUrl.ifBlank { null },
+                )
+                val freq = UpdateFrequencyPolicy.entries.find { it.name == prefs.updateFrequencyMode }
+                    ?: UpdateFrequencyPolicy.WIFI_UNMETERED_DAILY
+                val report = withContext(Dispatchers.IO) {
+                    adaptiveUpdateCoordinator.checkAndSync(
+                        endpointConfig = config,
+                        isOnline = conn.isOnline,
+                        isMetered = conn.isMetered,
+                        userTriggeredManually = userTriggeredManually,
+                        policyOverride = UpdateStorageQuotaPolicy(
+                            frequencyPolicy = freq,
+                            allowOnMeteredNetwork = prefs.allowMeteredUpdates,
+                        ),
+                        selectedPackIds = selectedPackIds,
+                    )
+                }
+                withContext(Dispatchers.IO) {
+                    catalog.refreshRemotePacks(adaptivePackStore)
+                    _installedPackRecords.value = adaptivePackStore.installedRecords()
+                    _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
+                    _catalogRevision.value = catalog.catalogRevision()
+                    _storageSummary.value = StorageCacheSummary(
+                        openKnowledgeBytes = openKnowledge.cacheSizeBytes(),
+                        adaptivePacksBytes = adaptivePackStore.totalUsedBytes(),
+                    )
+                }
+                _remoteUpdateReport.value = report
+                _manifestPreview.value = null
+                showNotice(report.message)
+            } finally {
+                _isUpdateSyncing.value = false
+            }
         }
     }
 

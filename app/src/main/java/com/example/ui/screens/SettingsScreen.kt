@@ -74,6 +74,7 @@ import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ConnectedServicesCard
+import com.example.ui.components.DeveloperProfileCompactCard
 import com.example.ui.theme.LocalCuyaColors
 import com.example.updates.UpdateCycleReport
 import kotlin.math.roundToInt
@@ -110,6 +111,7 @@ fun SettingsScreen(
     onTriggerCloudSync: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
     onSetConsentScope: (ConsentScope, Boolean) -> Unit = { _, _ -> },
+    onOpenDeveloperProfile: () -> Unit = {},
 ) {
     BackHandler { onBack() }
 
@@ -410,7 +412,7 @@ fun SettingsScreen(
                     val exportText = buildString {
                         appendLine("{")
                         appendLine("  \"app\": \"CUYA DAILY\",")
-                        appendLine("  \"version\": \"1.5.0\",")
+                        appendLine("  \"version\": \"1.6.0\",")
                         appendLine("  \"language\": \"${prefs.language.code}\",")
                         appendLine("  \"theme\": \"${prefs.themeMode.name}\",")
                         appendLine("  \"dailyGoalMinutes\": ${prefs.dailyGoalMinutes},")
@@ -502,6 +504,11 @@ fun SettingsScreen(
                 Text(strings.developerCredit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+
+        DeveloperProfileCompactCard(
+            isIndonesian = isId,
+            onOpenDeveloperProfile = onOpenDeveloperProfile,
+        )
 
         Spacer(Modifier.height(12.dp))
     }

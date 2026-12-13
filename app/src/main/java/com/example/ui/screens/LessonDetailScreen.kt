@@ -96,13 +96,19 @@ import com.example.ui.CuyaUiState
 import com.example.ui.components.CategoryVisualEmblem
 import com.example.ui.components.CelebrationDialog
 import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.InfographicCard
+import com.example.ui.components.InteractiveLearningCard
 import com.example.ui.components.MicroExperimentActionCard
 import com.example.ui.components.PillarArtwork
+import com.example.ui.components.StorytellingCard
 import com.example.ui.components.StructuredExperimentCard
 import com.example.ui.components.ThinkExerciseCard
 import com.example.ui.components.TopicComparisonCard
+import com.example.ui.components.TopicConceptDiagram
+import com.example.ui.components.VisualSummaryCard
 import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
+import com.example.visuals.extractConciseEssence
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -364,35 +370,50 @@ fun LessonDetailScreen(
                         )
                     }
                 }
-                // Intro card
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (!prefs.readingGuidedFocus) {
-                            PillarArtwork(GrowthPillar.DISCOVER, detail.title, Modifier.fillMaxWidth().height(92.dp))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                            CategoryVisualEmblem(detail.categoryId, size = 44.dp, iconSize = 22.dp)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(detail.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = detail.summaryIntro,
-                                    fontSize = (14f * readerScale).sp,
-                                    lineHeight = (21f * readerScale).sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
+                val isIndonesian = prefs.language == AppLanguage.ID
+                if (!prefs.readingGuidedFocus) {
+                    TopicConceptDiagram(
+                        categoryId = detail.categoryId,
+                        title = detail.title,
+                        nodeLabels = detail.conceptSections.map { it.heading },
+                        isIndonesian = isIndonesian,
+                        accessibleCalmMode = prefs.accessibleCalmMode,
+                    )
                 }
 
-                // Learning Objective & Why It Matters
-                if (detail.learningObjective.isNotBlank() || detail.whyItMatters.isNotBlank()) {
+                VisualSummaryCard(
+                    categoryId = detail.categoryId,
+                    title = detail.title,
+                    coreSummary = detail.summaryIntro,
+                    estimatedMinutes = detail.estimatedMinutes,
+                    stepsCount = detail.conceptSections.size,
+                    strings = strings,
+                    readerScale = readerScale,
+                )
+
+                val infoItems = remember(detail.id, detail.estimatedMinutes, detail.conceptSections.size, detail.keyTakeaways.size, isIndonesian) {
+                    listOf(
+                        "${detail.estimatedMinutes}m" to if (isIndonesian) "Durasi Fokus" else "Focus Time",
+                        "${detail.conceptSections.size}" to if (isIndonesian) "Langkah Visual" else "Visual Steps",
+                        "${detail.keyTakeaways.size}" to if (isIndonesian) "Poin Inti" else "Core Takeaways",
+                    )
+                }
+                InfographicCard(
+                    title = if (isIndonesian) "Ringkasan Visual Topik" else "Topic Visual Snapshot",
+                    items = infoItems,
+                    categoryId = detail.categoryId,
+                )
+
+                if (detail.commonMisconception.isNotBlank() && detail.learningObjective.isNotBlank()) {
+                    StorytellingCard(
+                        eyebrow = if (isIndonesian) "Pergeseran Cara Pandang" else "Mindset & Concept Shift",
+                        beforeLabel = exp.lessonMisconceptionLabel,
+                        beforeText = extractConciseEssence(detail.commonMisconception, 150),
+                        shiftLabel = exp.lessonLearningObjectiveLabel,
+                        shiftText = extractConciseEssence(detail.learningObjective, 150),
+                        categoryId = detail.categoryId,
+                    )
+                } else if (detail.learningObjective.isNotBlank() || detail.whyItMatters.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = extra.surfaceTinted,
@@ -408,7 +429,7 @@ fun LessonDetailScreen(
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
-                                        text = detail.learningObjective,
+                                        text = extractConciseEssence(detail.learningObjective, 175),
                                         fontSize = (14f * readerScale).sp,
                                         lineHeight = (20f * readerScale).sp,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -423,7 +444,7 @@ fun LessonDetailScreen(
                                         color = MaterialTheme.colorScheme.secondary,
                                     )
                                     Text(
-                                        text = detail.whyItMatters,
+                                        text = extractConciseEssence(detail.whyItMatters, 175),
                                         fontSize = (14f * readerScale).sp,
                                         lineHeight = (20f * readerScale).sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -434,92 +455,42 @@ fun LessonDetailScreen(
                     }
                 }
 
-                // Concept sections
+                // Concept sections with concise summary first + progressive deep dive disclosure
                 detail.conceptSections.forEachIndexed { idx, section ->
-                    var showExample by rememberSaveable(detail.id, idx) { mutableStateOf(idx == 0) }
+                    InteractiveLearningCard(
+                        stepNumber = idx + 1,
+                        heading = section.heading,
+                        body = section.body,
+                        practicalExample = section.practicalExample,
+                        categoryId = detail.categoryId,
+                        readerScale = readerScale,
+                        accessibleCalmMode = prefs.accessibleCalmMode,
+                        strings = strings,
+                        exp = exp,
+                        isIndonesian = isIndonesian,
+                        initiallyDeepDiveExpanded = false,
+                    )
+                }
+
+                if (detail.whyItMatters.isNotBlank() && detail.commonMisconception.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(18.dp),
+                        color = extra.surfaceTinted,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text(
-                                    fmt1(exp.lessonDiagramStepPrefix, idx + 1),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                                )
-                            }
-                            Text(section.heading, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = section.body,
-                                fontSize = (15f * readerScale).sp,
-                                lineHeight = (23f * readerScale).sp,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                text = exp.lessonWhyItMattersLabel.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
                             )
-                            if (!section.practicalExample.isNullOrBlank()) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = extra.surfaceTinted,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { showExample = !showExample },
-                                ) {
-                                    Column(modifier = Modifier.padding(12.dp)) {
-                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                if (showExample) exp.lessonInteractiveCheckHide else exp.lessonInteractiveCheckReveal,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
-                                            Icon(if (showExample) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        }
-                                        AnimatedVisibility(visible = showExample) {
-                                            Column(modifier = Modifier.padding(top = 6.dp)) {
-                                                Text(strings.lessonPracticalExampleLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                                                Spacer(Modifier.height(2.dp))
-                                                Text(section.practicalExample, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Common Misconception Watchout
-                if (detail.commonMisconception.isNotBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.42f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(18.dp).padding(top = 2.dp),
+                            Text(
+                                text = extractConciseEssence(detail.whyItMatters, 180),
+                                fontSize = (14f * readerScale).sp,
+                                lineHeight = (20f * readerScale).sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(
-                                    text = exp.lessonMisconceptionLabel.uppercase(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                )
-                                Text(
-                                    text = detail.commonMisconception,
-                                    fontSize = (14f * readerScale).sp,
-                                    lineHeight = (20f * readerScale).sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
                         }
                     }
                 }
@@ -749,20 +720,41 @@ fun LessonDetailScreen(
                     }
                 }
 
-                // References
+                // Collapsible References
                 if (detail.references.isNotEmpty()) {
+                    var refsExpanded by rememberSaveable(detail.id, "refs") { mutableStateOf(false) }
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = extra.surfaceTinted,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable { refsExpanded = !refsExpanded },
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(strings.lessonReferencesTitle, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                            detail.references.forEach { ref ->
-                                Column {
-                                    Text(ref.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                                    Text("${ref.source} • ${ref.license}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "${strings.lessonReferencesTitle} (${detail.references.size})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Icon(
+                                    imageVector = if (refsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                    contentDescription = strings.lessonReferencesTitle,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (refsExpanded) {
+                                detail.references.forEach { ref ->
+                                    Column {
+                                        Text(ref.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                                        Text("${ref.source} • ${ref.license}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
                                 }
                             }
                         }

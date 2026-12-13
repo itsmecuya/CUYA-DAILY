@@ -60,6 +60,8 @@ import com.example.model.AppLanguage
 import com.example.model.PrefLimits
 import com.example.model.ThemeMode
 import com.example.ui.CuyaUiState
+import com.example.ui.components.DeveloperLogoMark
+import com.example.ui.components.TopicConceptDiagram
 import com.example.ui.theme.LocalCuyaColors
 
 @Composable
@@ -104,15 +106,7 @@ fun OnboardingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(extra.heroBrush),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Outlined.Explore, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-                }
+                DeveloperLogoMark(sizeDp = 40)
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(strings.appName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
@@ -330,7 +324,20 @@ fun OnboardingScreen(
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(14.dp))
+                        TopicConceptDiagram(
+                            categoryId = "self_direction",
+                            title = strings.onboardingIntroTitle,
+                            nodeLabels = listOf(
+                                exp.pillarDiscoverTitle,
+                                exp.pillarThinkTitle,
+                                exp.pillarDecideTitle,
+                                exp.pillarDoTitle,
+                            ),
+                            isIndonesian = prefs.language == AppLanguage.ID,
+                            accessibleCalmMode = prefs.accessibleCalmMode,
+                        )
+                        Spacer(Modifier.height(14.dp))
                         OnboardingPillarRow(
                             icon = Icons.Outlined.Explore,
                             iconTint = MaterialTheme.colorScheme.primary,

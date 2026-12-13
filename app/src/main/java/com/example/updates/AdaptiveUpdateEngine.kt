@@ -238,6 +238,34 @@ data class UpdateCycleReport(
     val manifestVersion: Int? = null,
 )
 
+data class PendingPackPreview(
+    val descriptor: AdaptivePackDescriptor,
+    val partialDownloadedBytes: Long = 0L,
+    val alreadyInstalledVersion: Int? = null,
+    val isDuplicateOrCurrent: Boolean = false,
+    val isCompatibleWithApp: Boolean = true,
+) {
+    val remainingBytes: Long
+        get() = (descriptor.sizeBytes - partialDownloadedBytes).coerceAtLeast(0L)
+}
+
+data class AdaptiveManifestPreview(
+    val status: AdaptiveUpdateStatus,
+    val manifestVersion: Int? = null,
+    val verifiedSignatureKeyId: String? = null,
+    val pendingPacks: List<PendingPackPreview> = emptyList(),
+    val alreadyInstalledPackIds: List<String> = emptyList(),
+    val incompatiblePackIds: List<String> = emptyList(),
+    val compatibleConfigKeys: List<String> = emptyList(),
+    val totalDownloadBytes: Long = 0L,
+    val totalRemainingBytes: Long = 0L,
+    val meteredWarning: Boolean = false,
+    val message: String = "",
+) {
+    val hasActionableDownloads: Boolean
+        get() = pendingPacks.any { !it.isDuplicateOrCurrent && it.isCompatibleWithApp }
+}
+
 interface RemoteManifestTransport {
     suspend fun fetchManifest(url: String): Result<String>
     suspend fun downloadChunk(
@@ -787,6 +815,12 @@ class LocalPackStore(
         packBytes + partBytes
     }
 
+    fun storageBreakdown(): Pair<Long, Long> = synchronized(lock) {
+        val packBytes = packsDir.listFiles()?.sumOf { it.length() } ?: 0L
+        val partBytes = partialDir.listFiles()?.sumOf { it.length() } ?: 0L
+        packBytes to partBytes
+    }
+
     fun partialBytesFor(packId: String, version: Int): Long = synchronized(lock) {
         partialFile(packId, version).takeIf { it.exists() }?.length() ?: 0L
     }
@@ -794,6 +828,17 @@ class LocalPackStore(
     fun clearPartialPack(packId: String, version: Int) = synchronized(lock) {
         runCatching { partialFile(packId, version).delete() }
         Unit
+    }
+
+    fun clearAllPartialPacks(): Int = synchronized(lock) {
+        val files = partialDir.listFiles() ?: return@synchronized 0
+        var removed = 0
+        files.forEach { file ->
+            if (runCatching { file.delete() }.getOrDefault(false)) {
+                removed++
+            }
+        }
+        removed
     }
 
     fun appendPartialChunk(packId: String, version: Int, chunk: ByteArray): Result<Long> = synchronized(lock) {
@@ -1011,6 +1056,124 @@ class AdaptiveUpdateCoordinator(
 ) {
     private val syncMutex = Mutex()
 
+    suspend fun inspectManifest(
+        endpointConfig: UpdateEndpointConfig,
+        isOnline: Boolean,
+        isMetered: Boolean,
+        policyOverride: UpdateStorageQuotaPolicy = quotaPolicy,
+    ): AdaptiveManifestPreview = syncMutex.withLock {
+        if (!endpointConfig.isValidConfiguredEndpoint()) {
+            return@withLock AdaptiveManifestPreview(
+                status = AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED,
+                message = "Remote update endpoint is not configured; using bundled offline assets and local cache.",
+            )
+        }
+        if (!isOnline) {
+            return@withLock AdaptiveManifestPreview(
+                status = AdaptiveUpdateStatus.OFFLINE_FALLBACK,
+                message = "Device offline; cannot fetch manifest preview. Offline content remains ready.",
+            )
+        }
+        val rawManifest = transport.fetchManifest(endpointConfig.manifestUrl!!.trim())
+            .getOrElse { err ->
+                if (err is CancellationException) throw err
+                return@withLock AdaptiveManifestPreview(
+                    status = AdaptiveUpdateStatus.ERROR,
+                    message = "Manifest preview failed safely: ${err.message ?: err.javaClass.simpleName}",
+                )
+            }
+
+        val manifest = parseAndValidateAdaptiveManifest(rawManifest, policyOverride.maxSinglePackBytes)
+            .getOrElse { err ->
+                return@withLock AdaptiveManifestPreview(
+                    status = AdaptiveUpdateStatus.ERROR,
+                    message = "Manifest rejected: ${err.message}",
+                )
+            }
+
+        val verifiedKeyId = ManifestSignatureVerifier.verify(manifest, keyRing, signaturePolicy)
+            .getOrElse { err ->
+                return@withLock AdaptiveManifestPreview(
+                    status = AdaptiveUpdateStatus.ERROR,
+                    message = "Manifest signature rejected: ${err.message}",
+                )
+            }
+
+        val lastManifestVer = store.lastVerifiedManifestVersion()
+        if (manifest.manifestVersion < lastManifestVer) {
+            return@withLock AdaptiveManifestPreview(
+                status = AdaptiveUpdateStatus.ERROR,
+                manifestVersion = manifest.manifestVersion,
+                verifiedSignatureKeyId = verifiedKeyId,
+                message = "Rollback protection rejected manifest v${manifest.manifestVersion} (< verified v$lastManifestVer).",
+            )
+        }
+
+        val installed = store.installedRecords()
+        val compatibleConfigKeys = manifest.compatibleConfigs
+            .filter { it.validate().isValid && it.isCompatibleWithApp(appVersionCode) }
+            .map { it.key }
+        val previews = mutableListOf<PendingPackPreview>()
+        val alreadyInstalled = mutableListOf<String>()
+        val incompatible = mutableListOf<String>()
+        var totalDownload = 0L
+        var totalRemaining = 0L
+
+        manifest.packs.forEach { pack ->
+            val current = installed[pack.packId]
+            val duplicateOrCurrent = current != null && (
+                current.activeVersion > pack.version ||
+                    (current.activeVersion == pack.version && current.activeSha256Hex.equals(pack.sha256Hex, ignoreCase = true))
+                )
+            val compatible = pack.isCompatibleWithApk(appVersionCode)
+            var partialBytes = store.partialBytesFor(pack.packId, pack.version)
+            if (partialBytes > pack.sizeBytes) {
+                store.clearPartialPack(pack.packId, pack.version)
+                partialBytes = 0L
+            }
+            if (duplicateOrCurrent) {
+                alreadyInstalled += pack.packId
+            }
+            if (!compatible) {
+                incompatible += pack.packId
+            }
+            val item = PendingPackPreview(
+                descriptor = pack,
+                partialDownloadedBytes = partialBytes,
+                alreadyInstalledVersion = current?.activeVersion,
+                isDuplicateOrCurrent = duplicateOrCurrent,
+                isCompatibleWithApp = compatible,
+            )
+            previews += item
+            if (!duplicateOrCurrent && compatible) {
+                totalDownload += pack.sizeBytes
+                totalRemaining += item.remainingBytes
+            }
+        }
+
+        val actionableCount = previews.count { !it.isDuplicateOrCurrent && it.isCompatibleWithApp }
+        val status = if (actionableCount > 0) AdaptiveUpdateStatus.UPDATE_AVAILABLE else AdaptiveUpdateStatus.UP_TO_DATE
+        val meteredWarning = isMetered && !policyOverride.allowOnMeteredNetwork && actionableCount > 0
+        val message = when {
+            actionableCount > 0 -> "Manifest v${manifest.manifestVersion} verified: $actionableCount pack(s) ready ($totalRemaining B remaining)."
+            else -> "Manifest v${manifest.manifestVersion} verified: all compatible packs are already installed."
+        }
+
+        AdaptiveManifestPreview(
+            status = status,
+            manifestVersion = manifest.manifestVersion,
+            verifiedSignatureKeyId = verifiedKeyId,
+            pendingPacks = previews,
+            alreadyInstalledPackIds = alreadyInstalled,
+            incompatiblePackIds = incompatible,
+            compatibleConfigKeys = compatibleConfigKeys,
+            totalDownloadBytes = totalDownload,
+            totalRemainingBytes = totalRemaining,
+            meteredWarning = meteredWarning,
+            message = message,
+        )
+    }
+
     suspend fun checkAndSync(
         endpointConfig: UpdateEndpointConfig,
         isOnline: Boolean,
@@ -1018,6 +1181,7 @@ class AdaptiveUpdateCoordinator(
         userTriggeredManually: Boolean = false,
         nowEpochMs: Long = System.currentTimeMillis(),
         policyOverride: UpdateStorageQuotaPolicy = quotaPolicy,
+        selectedPackIds: Set<String>? = null,
     ): UpdateCycleReport = syncMutex.withLock {
         if (!endpointConfig.isValidConfiguredEndpoint()) {
             return@withLock UpdateCycleReport(
@@ -1099,6 +1263,10 @@ class AdaptiveUpdateCoordinator(
         val failedPackErrors = mutableListOf<String>()
 
         manifest.packs.forEach { pack ->
+            if (selectedPackIds != null && pack.packId !in selectedPackIds) {
+                skipped += pack.packId
+                return@forEach
+            }
             val current = installed[pack.packId]
             val alreadyCurrentOrNewer = current != null && (
                 current.activeVersion > pack.version ||

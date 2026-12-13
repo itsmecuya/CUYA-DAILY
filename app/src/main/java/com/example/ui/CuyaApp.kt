@@ -67,6 +67,7 @@ import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.ReviewSessionScreen
 import com.example.expansion.ExpansionLabId
+import com.example.ui.screens.DeveloperProfileScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.expansion.ExpansionHubScreen
 import com.example.ui.screens.expansion.ExpansionLabScreen
@@ -81,6 +82,7 @@ fun CuyaApp(
     val lastDiagnostic by viewModel.lastDiagnostic.collectAsStateWithLifecycle()
     val isDiagnosticRunning by viewModel.isDiagnosticRunning.collectAsStateWithLifecycle()
     val remoteUpdateReport by viewModel.remoteUpdateReport.collectAsStateWithLifecycle()
+    val manifestPreview by viewModel.manifestPreview.collectAsStateWithLifecycle()
     val isUpdateSyncing by viewModel.isUpdateSyncing.collectAsStateWithLifecycle()
     val installedPackRecords by viewModel.installedPackRecords.collectAsStateWithLifecycle()
     val activeRemoteConfigs by viewModel.activeRemoteConfigs.collectAsStateWithLifecycle()
@@ -158,6 +160,10 @@ fun CuyaApp(
 
     fun openSettings() {
         navState = navState.openSettings()
+    }
+
+    fun openDeveloperProfile() {
+        navState = navState.openDeveloperProfile()
     }
 
     fun openExpansionHub() {
@@ -392,6 +398,7 @@ fun CuyaApp(
                             onShowNotice = viewModel::showNotice,
                             onOpenExpansionHub = ::openExpansionHub,
                             onOpenExpansionLab = { labId -> openExpansionLab(labId) },
+                            onOpenDeveloperProfile = ::openDeveloperProfile,
                         )
                     }
 
@@ -434,6 +441,7 @@ fun CuyaApp(
                         onTriggerCloudSync = viewModel::triggerCloudSync,
                         onClearOpenKnowledgeCache = viewModel::clearOpenKnowledgeCache,
                         onSetConsentScope = viewModel::setConsentScope,
+                        onOpenDeveloperProfile = ::openDeveloperProfile,
                     )
 
                     is RouteState.Lesson -> {
@@ -616,8 +624,23 @@ fun CuyaApp(
                             onConfigureExternalAi = viewModel::configureExternalAiEndpoint,
                             onSaveProviderToken = viewModel::saveProviderVaultToken,
                             onRevokeProviderToken = viewModel::revokeProviderVaultToken,
+                            manifestPreview = manifestPreview,
+                            storageSummary = storageSummary,
+                            onInspectUpdates = viewModel::inspectUpdatesBeforeDownload,
+                            onConfirmManifestDownload = { viewModel.confirmManifestDownload() },
+                            onDismissManifestPreview = viewModel::dismissManifestPreview,
+                            onPauseUpdateDownload = viewModel::pauseUpdateDownload,
+                            onCancelUpdateDownload = { viewModel.cancelUpdateDownload(discardPartial = true) },
+                            onClearOpenKnowledgeCache = viewModel::clearOpenKnowledgeCache,
+                            onClearAdaptivePackStorage = viewModel::clearAllAdaptivePackStorage,
                         )
                     }
+
+                    RouteState.DeveloperProfile -> DeveloperProfileScreen(
+                        state = state,
+                        onBack = ::goBackToTab,
+                        onShowNotice = viewModel::showNotice,
+                    )
                         }
                     }
                 }

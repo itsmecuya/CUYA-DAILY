@@ -65,6 +65,7 @@ import com.example.ui.CuyaUiState
 import com.example.ui.components.AchievementBadgeCard
 import com.example.ui.components.CategoryVisualEmblem
 import com.example.ui.components.CuyaSectionHeader
+import com.example.ui.components.DeveloperProfileCompactCard
 import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
 import com.example.ui.theme.categoryVisualPalette
@@ -84,6 +85,7 @@ fun ProfileScreen(
     onShowNotice: (String) -> Unit,
     onOpenExpansionHub: () -> Unit = {},
     onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
+    onOpenDeveloperProfile: () -> Unit = {},
 ) {
     val strings = state.strings
     val exp = state.exp
@@ -319,6 +321,11 @@ fun ProfileScreen(
             QuickLinkCard(Icons.AutoMirrored.Outlined.TrendingUp, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, strings.profileOpenProgress, onOpenProgress)
             QuickLinkCard(Icons.Outlined.Settings, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary, strings.profileOpenSettings, onOpenSettings)
         }
+
+        DeveloperProfileCompactCard(
+            isIndonesian = prefs.language == AppLanguage.ID,
+            onOpenDeveloperProfile = onOpenDeveloperProfile,
+        )
 
         // Privacy Guarantee
         Surface(

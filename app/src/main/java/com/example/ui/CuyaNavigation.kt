@@ -37,6 +37,7 @@ sealed interface RouteState {
         val labId: ExpansionLabId,
         val focusId: String? = null,
     ) : RouteState
+    data object DeveloperProfile : RouteState
 }
 
 data class CuyaNavState(
@@ -183,6 +184,15 @@ data class CuyaNavState(
         )
     }
 
+    fun openDeveloperProfile(): CuyaNavState {
+        val nextReturnTab = (route as? RouteState.Tab)?.tab ?: returnTab
+        return copy(
+            route = RouteState.DeveloperProfile,
+            returnTab = nextReturnTab,
+            returnToHub = false,
+        )
+    }
+
     fun goBack(): CuyaNavState = if (route is RouteState.ExpansionLab && returnToHub) {
         copy(route = RouteState.ExpansionHub, returnToHub = false)
     } else {
@@ -205,6 +215,7 @@ data class CuyaNavState(
         private const val ROUTE_ACTION_HISTORY = "action_history"
         private const val ROUTE_EXPANSION_HUB = "expansion_hub"
         private const val ROUTE_EXPANSION_LAB = "expansion_lab"
+        private const val ROUTE_DEVELOPER_PROFILE = "developer_profile"
 
         val Saver: Saver<CuyaNavState, Any> = listSaver(
             save = { state ->
@@ -235,6 +246,7 @@ data class CuyaNavState(
                         r.labId.name,
                         r.focusId.orEmpty(),
                     )
+                    RouteState.DeveloperProfile -> listOf(ROUTE_DEVELOPER_PROFILE, "", "")
                 }
                 listOf(
                     encodedRoute[0],
@@ -305,6 +317,7 @@ data class CuyaNavState(
                             RouteState.ExpansionHub
                         }
                     }
+                    ROUTE_DEVELOPER_PROFILE -> RouteState.DeveloperProfile
                     else -> RouteState.Tab(CuyaTab.HOME)
                 }
 

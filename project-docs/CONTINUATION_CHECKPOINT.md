@@ -1,7 +1,7 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.5.0`)
+# CUYA DAILY — Continuation Checkpoint (`v1.6.0`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.5.0 — Owner Integration Preparation & Deployment Readiness`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.6.0 — Visual Experience Overhaul, Immersive Discovery & Developer Identity`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
@@ -11,9 +11,22 @@
 - **Status Pre-Integration Release Candidate (`v1.3.0-rc`)**: **PASS (`161/161` JVM unit tests PASS across `20` suites | Debug Compile & Release APK PASS)**
 - **Status Field QA Prep & Release Safety Validation (`v1.3.1`)**: **PASS (`162/162` JVM unit tests PASS across `20` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`))**
 - **Status Final Integration & Production Readiness (`v1.4.0`)**: **PASS (`169/169` JVM unit tests PASS across `21` suites | `compile_applet` PASS | `:app:lintDebug` PASS | `:app:assembleRelease` PASS)**
-- **Status Owner Integration Preparation & Deployment Readiness (`v1.5.0`)**: **PASS (`178/178` JVM unit tests PASS across `23` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | Static secret/URL scan CLEAN | Physical Device QA (`35` scenarios) / Live OAuth / Drive / Gemini / CDN / Owner Keystore / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
+- **Status Owner Integration Preparation & Deployment Readiness (`v1.5.0`)**: **PASS (`178/178` JVM unit tests PASS across `23` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
+- **Status Visual Experience Overhaul & Developer Identity (`v1.6.0`)**: **PASS (`187/187` JVM unit tests PASS across `25` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | SHA-256 aset pengembang autentik CLEAN | Physical Device QA (`40` scenarios) / Live OAuth / Drive / Gemini / CDN / Owner Keystore / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
 
-## Ringkasan Pembaruan Terbaru — Owner Integration Preparation (`v1.5.0`)
+## Ringkasan Pembaruan Terbaru — Visual Experience Overhaul & Developer Identity (`v1.6.0`)
+- **Arsitektur Visual-First & Diagram Konsep (`VisualAssetArchitecture.kt`, `VisualDesignSystem.kt`, `ExpansionStudioVisuals.kt`)**:
+  - Menambahkan 6 arketipe visual domain (`VisualDiagramArchetype`), registri aset terdeduplikasi (`VisualAssetCacheIndex`), ekstraksi inti ringkas (`extractConciseEssence()`), format ukuran ringkas (`formatCompactBytes`), serta dukungan gerak tenang (`rememberPrefersReducedMotion()`).
+  - Membangun `TopicConceptDiagram`, `DomainMotifBadge`, `VisualSummaryCard`, `InfographicCard`, `StorytellingCard`, `KnowledgePreviewCard`, `ComparisonVisualCard`, `ActionInsightCard`, dan `InteractiveLearningCard` (dilengkapi toggle **"Baca Mendalam / Read Deep Dive"**).
+  - Merombak tampilan visual pada `CuyaCards.kt`, `HomeSections.kt`, `LearnScreen.kt`, `ChallengeScreen.kt`, `ProgressScreen.kt`, `OnboardingScreen.kt`, `LessonDetailScreen.kt`, `ExpansionHubScreen.kt`, dan menambahkan `StudioVisualBlueprintCard` pada **seluruh 38 Expansion Studios (`#01`–`#38`)** serta perbandingan kalibrasi/bukti pada Studio `#07`, `#22`, `#30`, `#38`.
+- **Developer Identity Hub & Aset Autentik (`DeveloperProfileScreen.kt`, `DeveloperProfileComponents.kt`, `CuyaNavigation.kt`)**:
+  - Mengimpor aset asli tanpa modifikasi byte (`dev_cuya_logo.png` & `dev_cuya_qris.jpg`) dengan verifikasi SHA-256 otomatis (`DeveloperIdentityTest`), decoding tersampel, QRIS zoom dialog dengan *quiet zone* putih bersih (`PapSky`` / `NMID : ID1022193763185`), identitas `SURYA ALFARIZKY` (`@ITSME.CUYA`, `Bandar Lampung, Indonesia`), serta seluruh **9 tautan eksternal terverifikasi** (`RouteState.DeveloperProfile`) dari **Profile** dan **Settings** dengan jaminan nol-kunci **Rp0**.
+- **Peningkatan UX Studio #31 (`AdaptiveUpdateEngine.kt`, `CuyaViewModel.kt`, `ExpansionGovernanceScreens.kt`)**:
+  - Menambahkan `inspectManifest()` (`AdaptiveManifestPreview` / `PendingPackPreview`) untuk pratinjau ukuran, `.part` resume, deteksi duplikasi, dan peringatan jaringan terukur **sebelum mengunduh**; tombol live **Pause / Cancel** unduhan; banner perbedaan **Paket JSON vs Rilis APK**; serta rincian & pembersihan penyimpanan lokal (`Open Knowledge Cache` vs `Adaptive Content Packs`).
+- **Uji & Dokumentasi (`v1.6.0`)**:
+  - Menambah `VisualAssetArchitectureTest.kt` (`5`), `DeveloperIdentityTest.kt` (`2`), serta skenario navigasi & manifest preview baru di `CuyaNavigationPersistenceTest.kt` (+`1`) dan `AdaptiveUpdateEngineTest.kt` (+`1`) -> **`187/187` unit test di `25` suite**; memperbarui label versi `v1.6.0 • Rp0` di `ExperienceStrings.kt` dan ekspor JSON di `SettingsScreen.kt`; menambah `VISUAL_EXPERIENCE_OVERHAUL_v1.6.0.md` & `DEVELOPER_IDENTITY_ASSETS_v1.6.0.md` dan memperbarui `FIELD_QA_CHECKLIST.md` (`40` skenario).
+
+## Ringkasan Pembaruan Sebelumnya — Owner Integration Preparation (`v1.5.0`)
 - **Fail-Closed Owner Build Config Validation & Template (`OwnerIntegrationConfig.kt`, `owner-integration.properties.example`, `.gitignore`)**:
   - Menambahkan validator JVM murni untuk menolak nilai kosong/whitespace/HTTP/placeholder (`YOUR_`, `placeholder`, `<`, `>`, dll.) serta memvalidasi `.apps.googleusercontent.com`, URL CDN HTTPS publik (`isValidSafeHttpsUrl`), dan kunci publik X.509 SPKI ECDSA P-256 (`secp256r1`) di `GoogleIdentityCoordinator` dan `PublisherProvisioning`.
   - Menyediakan `owner-integration.properties.example` di root repositori serta menambah pola `*.keystore`, `*.pk8`, dan `*.key` ke `.gitignore` (menjaga `!debug.keystore`).
@@ -217,7 +230,7 @@
 
 ## Panduan Lanjutan Workspace Berikutnya
 - **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/OWNER_SETUP_GUIDE.md`, `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/AI_PROVIDER_SETUP.md`, `project-docs/PRODUCTION_SIGNING_GUIDE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, dan `project-docs/INTEGRATION_ROADMAP.md` sebagai rujukan resmi.
-- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`178/178` di `23` suite**), `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, dan `./gradlew :app:assembleRelease` setelah perubahan kode.
-- **Langkah Eksternal Pemilik Berikutnya**: 1) Jalankan uji fisik **`35` skenario** pada `project-docs/FIELD_QA_CHECKLIST.md` (termasuk perangkat RAM 3 GB & APK R8 minified); 2) Salin `owner-integration.properties.example` menjadi `owner-integration.properties` (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, dan `CUYA_UPLOAD_*`) di workstation pemilik sesuai `OWNER_SETUP_GUIDE.md`; 3) Deploy host statis Rp0 bertanda tangan ECDSA P-256 dan bangun `.aab` produksi lewat `./gradlew :app:bundleRelease`.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`187/187` di `25` suite**), `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, dan `./gradlew :app:assembleRelease` setelah perubahan kode.
+- **Langkah Eksternal Pemilik Berikutnya**: 1) Jalankan uji fisik **`40` skenario** pada `project-docs/FIELD_QA_CHECKLIST.md` (termasuk perangkat RAM 3 GB & APK R8 minified); 2) Salin `owner-integration.properties.example` menjadi `owner-integration.properties` (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, dan `CUYA_UPLOAD_*`) di workstation pemilik sesuai `OWNER_SETUP_GUIDE.md`; 3) Deploy host statis Rp0 bertanda tangan ECDSA P-256 dan bangun `.aab` produksi lewat `./gradlew :app:bundleRelease`.
 - **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, kompatibilitas `schemaVersion = 1`, serta `LICENSE` (`LICENSE SELECTION PENDING`).
 

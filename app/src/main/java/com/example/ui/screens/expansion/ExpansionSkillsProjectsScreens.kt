@@ -33,6 +33,7 @@ import com.example.model.AppLanguage
 import com.example.projects.ProjectTaskStatus
 import com.example.skills.SkillProgressionTier
 import com.example.ui.CuyaUiState
+import com.example.ui.components.ComparisonVisualCard
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.OpenKnowledgeExplorerCard
 import kotlin.math.roundToInt
@@ -105,7 +106,16 @@ fun SkillForgeLab(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            ComparisonVisualCard(
+                title = if (isId) "Bukti Terverifikasi vs Persepsi Diri" else "Verified Evidence vs Self-Perception",
+                leftLabel = if (isId) "Bukti Terverifikasi" else "Verified Evidence",
+                leftRatio = progress,
+                leftValueText = "${evidencePercent}%",
+                rightLabel = if (isId) "Skala Diri" else "Self-Rating",
+                rightRatio = (sliderVal / 100f).coerceIn(0f, 1f),
+                rightValueText = "$sliderVal%",
+                accessibleCalmMode = state.preferences.accessibleCalmMode,
+            )
             if (isBenchmarkAuditMode) {
                 val gapLabel = when {
                     gap >= 30 && result.tier.ordinal <= SkillProgressionTier.EXPOSURE.ordinal ->

@@ -1,4 +1,4 @@
-# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.5.0`)
+# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.6.0`)
 
 ## 1. Purpose & Capability Boundary
 CUYA DAILY separates **evolutionary content/configuration** from **native APK capabilities**:
@@ -6,16 +6,19 @@ CUYA DAILY separates **evolutionary content/configuration** from **native APK ca
 - **Remote Data-Only Delivery (No APK Update Needed)**:
   - Learning lessons (`LEARNING_LESSONS`, dynamically merged into `CuyaCatalogRepository`, **Explore**, **Lesson Detail** with provenance banner, and **Knowledge Universe**), case studies (`CASE_STUDIES`, dynamically merged into **RealWorldCaseLibraryLab** with source/license attribution), knowledge records (`KNOWLEDGE_RECORDS`), provenance/references (`REFERENCES_PROVENANCE`), exercises, simulations, experiment specs, compatible feature flags (`COMPATIBLE_FEATURE_CONFIG`), and localization bundles.
 - **Native System Updates (APK Rebuild Required)**:
-  - New Kotlin/Compose screens, Android permissions, Gradle dependencies, native libraries, or runtime security boundaries.
+  - New Kotlin/Compose screens, Android permissions, Gradle dependencies, native libraries, or runtime security boundaries. Studio `#31` displays an explicit **JSON Content Packs vs APK Release** banner clarifying this boundary.
 - **Zero-Execution Policy**:
   - Downloaded payloads are declarative JSON only. `UpdateCapabilityBoundary`, `parseAndValidateAdaptiveManifest`, and `CuyaCatalogRepository` strictly reject `.dex`, `.apk`, `.so`, `.jar`, `.sh`, `.js`, `.exe`, `.bat`, `.cmd`, `.ps1`, and `.vbs`.
 
-## 2. Transport, Integrity & Signature Verification
+## 2. Transport, Integrity & Signature Verification (`v1.6.0` Pre-Download UX)
+- **Pre-Download Manifest Inspection, Pause/Cancel & Storage Control (`Studio #31`)**:
+  - `AdaptiveUpdateCoordinator.inspectManifest()` downloads and cryptographically verifies the signed manifest *before* transferring pack chunks, previewing pack versions, byte totals (`formatCompactBytes`), `.part` resume progress, duplicate installed pack skips (`isDuplicateOrCurrent`), and cellular metered warnings (`meteredWarning`).
+  - Live downloads support coroutine **Pause** (`pauseUpdateDownload()` keeping `.part` resume state) and **Cancel** (`cancelUpdateDownload()` clearing `.part` partials), paired with separate **Open Knowledge Cache** and **Adaptive Content Packs** storage cleanup controls.
 - **Bounded HTTPS Transport & Multi-Layer SSRF Protection (`HttpsRemoteManifestTransport`, `isValidSafeHttpsUrl`)**:
   - Rejects `http://`, URI `userInfo` (`@` in authority), `localhost`/`.local`/`.internal`/single-label intranet hosts, literal IPv6, loopback/private/link-local/CGNAT, and multicast/broadcast IPv4 (`>= 224.0.0.0`).
   - Performs an **in-process DNS resolution SSRF check** (`InetAddress.getAllByName` via `hostAddressResolver`) right before every socket connection & HTTPS redirect (`maxRedirects = 3`), blocking resolved loopback, site-local, link-local, multicast, CGNAT (`100.64/10`), ULA IPv6 (`fc00::/7`), and link-local IPv6 (`fe80::/10`).
   - Enforces explicit timeouts (`8s` connect, `10s` read), `CancellationException`-safe transient retries (`maxAttempts = 2`), and bounded response sizes (`1 MB` manifest max, `5 MB` single pack max, `25 MB` total cache quota).
-  - Supports HTTP `Range: bytes=<offset>-` `.part` resumption, recovers cleanly from CDN HTTP `416` (`RangeNotSatisfiableException`) by clearing stale `.part` state and retrying from byte `0`, and serializes `checkAndSync()` with a coroutine `Mutex`.
+  - Supports HTTP `Range: bytes=<offset>-` `.part` resumption, recovers cleanly from CDN HTTP `416` (`RangeNotSatisfiableException`) by clearing stale `.part` state and retrying from byte `0`, and serializes `checkAndSync()` and `inspectManifest()` with a coroutine `Mutex`.
 - **Fail-Closed Publisher Signature Verification (`ManifestSignatureVerifier`, `PublisherProvisioning` & `OwnerIntegrationConfig`)**:
   - `CuyaViewModel` wires `AdaptiveUpdateCoordinator` with `ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`, `PublisherProvisioning.defaultEndpointConfig()`, and `PublisherProvisioning.defaultTrustedKeyRing()` (sourced from non-secret `BuildConfig.CDN_MANIFEST_URL`, `BuildConfig.TRUSTED_PUB_KEY_ID`, and `BuildConfig.TRUSTED_PUB_KEY_B64`).
   - `OwnerIntegrationConfig` strictly validates build-time CDN URLs (`isValidSafeHttpsUrl`), rejects template/placeholder values (`YOUR_`, `placeholder`, `<`, `>`), validates `CUYA_TRUSTED_PUB_KEY_ID`, and parses X.509 SPKI DER public keys with explicit EC P-256 (`secp256r1`) curve checks before trusting them. When unprovisioned or invalid, both endpoint and keyring fail closed cleanly (`ENDPOINT_NOT_CONFIGURED` / `TrustedKeyRing: NOT CONFIGURED` and `Error` on the Settings dashboard).

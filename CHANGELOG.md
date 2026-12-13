@@ -2,6 +2,26 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.6.0] — Visual Experience Overhaul, Immersive Discovery & Developer Identity
+
+### Added — Visual-First Architecture & Domain Diagram System (`VisualAssetArchitecture.kt`, `VisualDesignSystem.kt`, `ExpansionStudioVisuals.kt`)
+- **6 Domain Visual Archetypes & Deduplicated Asset Registry**: Implemented `VisualDiagramArchetype` (`SHIELD_SIGNAL`, `DECISION_TREE`, `COMPASS_LOOP`, `CASHFLOW_CURVE`, `ORBIT_HYPOTHESIS`, `ECOSYSTEM_NODES`), bounded `VisualAssetCacheIndex` (`maxEntries = 256`), `extractConciseEssence()`, `formatCompactBytes()`, and `rememberPrefersReducedMotion()` respecting system Animator Duration Scale = 0 and CUYA `accessibleCalmMode`.
+- **Visual Design Components (`VisualDesignSystem.kt`)**: Added zero-bitmap Compose Canvas `TopicConceptDiagram` & `DomainMotifBadge`, `VisualSummaryCard`, `InfographicCard`, `StorytellingCard` (Misconception vs Learning Objective framing), `KnowledgePreviewCard`, `ComparisonVisualCard`, `ActionInsightCard`, and `InteractiveLearningCard` with collapsible **"Baca Mendalam / Read Deep Dive"** progression.
+- **Visual Transformation Across Core Screens & All 38 Expansion Studios**:
+  - Upgraded `CuyaCards.kt`, `HomeSections.kt`, `LearnScreen.kt` (Visual Discovery Deck & 6-domain grid prioritized before recommendations), `ChallengeScreen.kt` (`Think vs Do` visual balance), `ProgressScreen.kt` (`Completed vs Retained`), `OnboardingScreen.kt` (`DeveloperLogoMark` + `TopicConceptDiagram` preview), and `LessonDetailScreen.kt` (visual-first progressive disclosure respecting `readingGuidedFocus`).
+  - Added `StudioVisualBlueprintCard` schematics + 3-metric KPI headers across all **38 Expansion Studios (`#01`–`#38`)** in `ExpansionLabScreen.kt`, `DomainMotifBadge` headers in `ExpansionHubScreen.kt`, and `ComparisonVisualCard` calibration/evidence bars in Studios `#07`, `#22`, `#30`, and `#38`.
+
+### Added — Developer Identity Hub & Byte-Exact Authentic Assets (`DeveloperProfileScreen.kt`, `DeveloperProfileComponents.kt`, `CuyaNavigation.kt`)
+- **Authentic Assets (`res/drawable/dev_cuya_logo.png`, `res/drawable/dev_cuya_qris.jpg`)**: Bundled unmodified author-supplied binaries verified byte-for-byte via SHA-256 (`a83bf424...` logo; `5b19eafb...` QRIS) with subsampled `BitmapFactory` decoding and clean white quiet-zone `ContentScale.Fit` full-screen QRIS zoom viewer (`PapSky`` / `NMID : ID1022193763185`).
+- **Developer Hub & 9 Verified External Links (`RouteState.DeveloperProfile`)**: Wired `SURYA ALFARIZKY` (`@ITSME.CUYA`, `Bandar Lampung, Indonesia`), Portfolio Website, WhatsApp Channel/Community/Contact, Instagram, TikTok, YouTube, Trakteer, and Saweria with Bundle-safe `CuyaNavState.Saver` navigation from **Profile** and **Settings -> About Application**, plus explicit zero-lock **Rp0** disclaimer (`v1.6.0 • Rp0`).
+
+### Improved — Studio #31 Pre-Download Preview, Pause/Cancel & Storage Breakdown (`AdaptiveUpdateEngine.kt`, `CuyaViewModel.kt`, `ExpansionGovernanceScreens.kt`)
+- **Manifest Inspection & Download Control**: Added `inspectManifest()` (`AdaptiveManifestPreview`, `PendingPackPreview`), metered cellular warning, duplicate installed pack detection (`Already installed / Skipped`), live **Pause** (`pauseUpdateDownload()` keeping `.part` resume chunks) and **Cancel** (`cancelUpdateDownload()` calling `clearAllPartialPacks()`), explicit **JSON Content Packs vs APK Release** clarity banner, and split `Open Knowledge Cache` vs `Adaptive Content Packs` cleanup controls.
+
+### Added & Updated — Regression Tests, Docs & Verification (`v1.6.0`)
+- Added `VisualAssetArchitectureTest.kt` (`5` tests) and `DeveloperIdentityTest.kt` (`2` tests verifying exact 9 URLs & SHA-256 checksums of on-disk drawables), plus expanded `CuyaNavigationPersistenceTest.kt` (`+1` test) and `AdaptiveUpdateEngineTest.kt` (`+1` test) -> **`187/187` tests across `25` suites (`0` failed, `0` errors, `0` skipped)**.
+- Updated `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CONTINUATION_CHECKPOINT.md`, `FIELD_QA_CHECKLIST.md` (`40` scenarios), `REMOTE_UPDATE_AND_PUBLISHING.md`, and created `VISUAL_EXPERIENCE_OVERHAUL_v1.6.0.md` + `DEVELOPER_IDENTITY_ASSETS_v1.6.0.md`.
+
 ## [1.5.0] — Owner Integration Preparation & Deployment Readiness
 
 ### Added — Owner Configuration Hardening & Honest Integration Readiness Dashboard (`OwnerIntegrationConfig.kt`, `IntegrationReadiness.kt`, `owner-integration.properties.example`, `.gitignore`)

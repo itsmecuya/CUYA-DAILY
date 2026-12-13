@@ -89,6 +89,7 @@ import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
 import com.example.ui.theme.categoryVisualPalette
 import com.example.ui.theme.pillarVisualPalette
+import com.example.visuals.extractConciseEssence
 
 data class SecondaryNextStep(
     val lesson: LessonSummary,
@@ -278,14 +279,29 @@ fun PrimaryFocusCard(
                         strings = strings,
                     )
                     Spacer(Modifier.height(12.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White.copy(alpha = 0.92f),
+                        ) {
+                            DomainMotifBadge(
+                                categoryId = lesson.categoryId,
+                                modifier = Modifier.size(50.dp),
+                            )
+                        }
+                        Text(
+                            text = lesson.title,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        text = lesson.title,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = lesson.summaryIntro,
+                        text = extractConciseEssence(lesson.summaryIntro, 130),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFE0F2FE),
                         maxLines = 2,
@@ -341,14 +357,29 @@ fun PrimaryFocusCard(
                     strings = strings,
                 )
                 Spacer(Modifier.height(14.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.White.copy(alpha = 0.92f),
+                    ) {
+                        DomainMotifBadge(
+                            categoryId = lesson.categoryId,
+                            modifier = Modifier.size(48.dp),
+                        )
+                    }
+                    Text(
+                        text = lesson.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = lesson.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = lesson.summaryIntro,
+                    text = extractConciseEssence(lesson.summaryIntro, 130),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFE0F2FE),
                     maxLines = 2,
@@ -1706,15 +1737,22 @@ private fun MergedDailySparkCard(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Text(
-                text = headline,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(6.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                DomainMotifBadge(categoryId = categoryId, modifier = Modifier.size(46.dp))
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             if (useSerifBody) {
                 Text(
-                    text = body,
+                    text = extractConciseEssence(body, 150),
                     fontFamily = LoraFontFamily,
                     fontStyle = FontStyle.Italic,
                     fontSize = 14.sp,
@@ -1723,7 +1761,7 @@ private fun MergedDailySparkCard(
                 )
             } else {
                 Text(
-                    text = body,
+                    text = extractConciseEssence(body, 150),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

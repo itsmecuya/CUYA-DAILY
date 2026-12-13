@@ -229,4 +229,16 @@ class CuyaNavigationPersistenceTest {
         )
         assertEquals(RouteState.ExpansionHub, invalidLabPayload?.route)
     }
+
+    @Test
+    fun developerProfileRouteRoundTripsAndReturnsToOriginatingTab() {
+        val fromProfile = CuyaNavState()
+            .navigateTab(CuyaTab.PROFILE)
+            .openDeveloperProfile()
+        val restored = roundTripNav(fromProfile)
+        assertEquals(RouteState.DeveloperProfile, restored.route)
+        assertEquals(CuyaTab.PROFILE, restored.returnTab)
+        assertEquals(RouteState.Tab(CuyaTab.PROFILE), restored.goBack().route)
+        assertEquals(RouteState.Tab(CuyaTab.PROFILE), restored.goBackToTab().route)
+    }
 }

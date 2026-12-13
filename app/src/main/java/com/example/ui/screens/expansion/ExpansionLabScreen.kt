@@ -40,6 +40,8 @@ import com.example.runtime.LocalPerformanceMonitor
 import com.example.simulation.SimulationDomainType
 import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
+import com.example.ui.StorageCacheSummary
+import com.example.updates.AdaptiveManifestPreview
 import com.example.updates.InstalledPackRecord
 import com.example.updates.UpdateCycleReport
 
@@ -108,6 +110,15 @@ fun ExpansionLabScreen(
     onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
     onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
     onRevokeProviderToken: (String) -> Unit = {},
+    manifestPreview: AdaptiveManifestPreview? = null,
+    storageSummary: StorageCacheSummary = StorageCacheSummary(),
+    onInspectUpdates: () -> Unit = onSyncUpdates,
+    onConfirmManifestDownload: () -> Unit = onSyncUpdates,
+    onDismissManifestPreview: () -> Unit = {},
+    onPauseUpdateDownload: () -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
+    onClearOpenKnowledgeCache: () -> Unit = {},
+    onClearAdaptivePackStorage: () -> Unit = {},
 ) {
     BackHandler { onBack() }
 
@@ -127,6 +138,12 @@ fun ExpansionLabScreen(
             backCd = state.strings.backCd,
             badgeLabel = "#${labId.numberLabel}",
             onBack = onBack,
+        )
+
+        StudioVisualBlueprintCard(
+            labId = labId,
+            state = state,
+            isId = isId,
         )
 
         val isModulePaused = labId != ExpansionLabId.MODULAR_ECOSYSTEM &&
@@ -386,6 +403,15 @@ fun ExpansionLabScreen(
                     onSyncUpdates = onSyncUpdates,
                     onRollbackPack = onRollbackPack,
                     onRemovePack = onRemovePack,
+                    manifestPreview = manifestPreview,
+                    storageSummary = storageSummary,
+                    onInspectUpdates = onInspectUpdates,
+                    onConfirmManifestDownload = onConfirmManifestDownload,
+                    onDismissManifestPreview = onDismissManifestPreview,
+                    onPauseUpdateDownload = onPauseUpdateDownload,
+                    onCancelUpdateDownload = onCancelUpdateDownload,
+                    onClearOpenKnowledgeCache = onClearOpenKnowledgeCache,
+                    onClearAdaptivePackStorage = onClearAdaptivePackStorage,
                 )
                 LabCard {
                     Text(if (isId) "Arsip Cadangan & Ekspor Lengkap" else "Full Archive Backup & Restore", style = MaterialTheme.typography.titleSmall)

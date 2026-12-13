@@ -51,6 +51,7 @@ import com.example.expansion.ExpansionLabId
 import com.example.model.AppLanguage
 import com.example.runtime.ProgressiveFeatureGate
 import com.example.ui.CuyaUiState
+import com.example.ui.components.DomainMotifBadge
 import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.pillarVisualPalette
 
@@ -213,17 +214,26 @@ fun ExpansionHubScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = palette.container,
-                            modifier = Modifier.size(44.dp),
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = lab.numberLabel,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = palette.onContainer,
-                                )
+                            DomainMotifBadge(
+                                categoryId = lab.domainId,
+                                modifier = Modifier.size(38.dp),
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = palette.container,
+                                modifier = Modifier.size(width = 36.dp, height = 38.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = lab.numberLabel,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = palette.onContainer,
+                                    )
+                                }
                             }
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

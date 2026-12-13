@@ -93,6 +93,7 @@ import com.example.ui.theme.LocalCuyaColors
 import com.example.ui.theme.LoraFontFamily
 import com.example.ui.theme.categoryVisualPalette
 import com.example.ui.theme.pillarVisualPalette
+import com.example.visuals.extractConciseEssence
 
 @Composable
 fun CuyaSectionHeader(
@@ -701,11 +702,12 @@ fun CuyaCategoryCard(
     val isDark = LocalCuyaColors.current.isDark
     val palette = categoryVisualPalette(category.id, isDark)
     val ratio = if (category.totalLessons > 0) category.completedLessons.toFloat() / category.totalLessons else 0f
+    val pct = (ratio * 100f).toInt()
 
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.25f)),
         modifier = modifier
             .then(if (compact) Modifier.width(204.dp) else Modifier.fillMaxWidth())
             .clickable { onClick() },
@@ -716,12 +718,25 @@ fun CuyaCategoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CategoryVisualEmblem(categoryId = category.id, size = 38.dp, iconSize = 19.dp)
-                Text(
-                    text = "${category.completedLessons}/${category.totalLessons}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.accent,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DomainMotifBadge(
+                        categoryId = category.id,
+                        modifier = Modifier.size(40.dp),
+                    )
+                    CategoryVisualEmblem(categoryId = category.id, size = 30.dp, iconSize = 16.dp)
+                }
+                Surface(shape = CircleShape, color = palette.container) {
+                    Text(
+                        text = "${category.completedLessons}/${category.totalLessons} • $pct%",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.accent,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
             Text(
@@ -734,7 +749,7 @@ fun CuyaCategoryCard(
             if (!compact) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = category.subtitle,
+                    text = extractConciseEssence(category.subtitle, 78),
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -747,7 +762,7 @@ fun CuyaCategoryCard(
                 progress = { ratio },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(5.dp)
+                    .height(6.dp)
                     .clip(CircleShape),
                 color = palette.accent,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -768,6 +783,8 @@ fun CuyaLessonCard(
     val isDark = LocalCuyaColors.current.isDark
     val palette = categoryVisualPalette(lesson.categoryId, isDark)
     val inProgress = !lesson.isCompleted && (lesson.bestQuizScore != null || lesson.isDecisionLabCompleted)
+    val learnActive = lesson.isCompleted || lesson.bestQuizScore != null || lesson.isDecisionLabCompleted
+    val stageDots = listOf(learnActive, lesson.bestQuizScore != null, lesson.isDecisionLabCompleted, lesson.isCompleted)
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -788,7 +805,7 @@ fun CuyaLessonCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    CategoryVisualEmblem(categoryId = lesson.categoryId, size = 38.dp, iconSize = 19.dp)
+                    DomainMotifBadge(categoryId = lesson.categoryId, modifier = Modifier.size(46.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = lesson.categoryTitle,
@@ -820,7 +837,7 @@ fun CuyaLessonCard(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = lesson.summaryIntro,
+                text = extractConciseEssence(lesson.summaryIntro, 118),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -829,65 +846,86 @@ fun CuyaLessonCard(
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Schedule,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = fmt1(strings.minutesReadFormat, lesson.estimatedMinutes),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                if (lesson.isCompleted) {
-                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
+                                imageVector = Icons.Outlined.Schedule,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(12.dp),
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                text = strings.completedLabel,
+                                text = fmt1(strings.minutesReadFormat, lesson.estimatedMinutes),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                } else if (inProgress) {
-                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Text(
-                            text = exp.learnInProgressBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                    if (lesson.isCompleted) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = strings.completedLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    } else if (inProgress) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text(
+                                text = exp.learnInProgressBadge,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    if (lesson.bestQuizScore != null) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text(
+                                text = fmt2(strings.quizScoreLabelFormat, lesson.bestQuizScore, lesson.totalQuizQuestions),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
                     }
                 }
-                if (lesson.bestQuizScore != null) {
-                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Text(
-                            text = fmt2(strings.quizScoreLabelFormat, lesson.bestQuizScore, lesson.totalQuizQuestions),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    stageDots.forEach { done ->
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (done) palette.accent else MaterialTheme.colorScheme.outlineVariant,
+                                ),
                         )
                     }
                 }

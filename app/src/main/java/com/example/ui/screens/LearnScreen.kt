@@ -222,71 +222,7 @@ fun LearnScreen(
                 }
             }
 
-            // Retention & Review Queue
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CuyaSectionHeader(
-                    title = exp.learnReviewSectionTitle,
-                    subtitle = exp.learnReviewSectionSubtitle,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChipPill(
-                        label = "${exp.learnReviewFilterAll} (${analytics.prioritizedQueue.size})",
-                        selected = !reviewDueOnly,
-                        onClick = { reviewDueOnly = false },
-                    )
-                    FilterChipPill(
-                        label = "${exp.learnReviewFilterDueOnly} (${analytics.dueReviewsCount})",
-                        selected = reviewDueOnly,
-                        onClick = { reviewDueOnly = true },
-                    )
-                }
-
-                if (visibleQueue.isEmpty()) {
-                    EmptyStateCard(
-                        icon = Icons.Outlined.Schedule,
-                        title = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
-                            exp.homeReviewCaughtUpTitle
-                        } else {
-                            exp.learnReviewEmptyTitle
-                        },
-                        subtitle = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
-                            analytics.nextScheduledDays?.let { fmt1(exp.homeReviewCaughtUpNextFormat, it) }
-                                ?: exp.homeReviewCaughtUpUnscheduled
-                        } else {
-                            exp.learnReviewEmptySubtitle
-                        },
-                    )
-                } else {
-                    visibleQueue.forEach { item ->
-                        ReviewQueueItemCard(
-                            item = item,
-                            exp = exp,
-                            onStartReview = { onOpenReview(item.lesson.id) },
-                            onFinishLesson = {
-                                val nextStage = when {
-                                    item.lesson.bestQuizScore == null -> LessonStage.QUIZ
-                                    !item.lesson.isDecisionLabCompleted -> LessonStage.DECISION_LAB
-                                    else -> LessonStage.REFLECT
-                                }
-                                onOpenLesson(item.lesson.id, nextStage)
-                            },
-                        )
-                    }
-                    if (totalFilteredCount > 3) {
-                        TextButton(
-                            onClick = { showAllReviewItems = !showAllReviewItems },
-                            modifier = Modifier.align(Alignment.End),
-                        ) {
-                            Text(
-                                if (showAllReviewItems) exp.homeVisualDiscoveryHide
-                                else "${exp.learnReviewFilterAll} ($totalFilteredCount)"
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Featured discovery deck
+            // 1. Visual Spotlight Deck first for immediate visual curiosity
             if (discoveries.isNotEmpty()) {
                 val activeDiscovery = discoveries[deckIndex % discoveries.size]
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -322,7 +258,24 @@ fun LearnScreen(
                 }
             }
 
-            // Cross-Domain Smart Recommendations & Knowledge Map Shortcut
+            // 2. Visual 6 Life Areas Grid (2 columns with custom motifs & progress)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                CuyaSectionHeader(title = exp.learnPillarsHeader, subtitle = exp.exploreAreasSubtitle)
+                state.categories.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { cat ->
+                            CuyaCategoryCard(
+                                category = cat,
+                                onClick = { onSelectCategory(cat.id) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+
+            // 3. Cross-Domain Smart Recommendations & Knowledge Map Shortcut
             val visibleReviewIds = remember(visibleQueue) {
                 visibleQueue.map { it.lesson.id }.toSet()
             }
@@ -385,19 +338,66 @@ fun LearnScreen(
                 }
             }
 
-            // 6 Areas Grid (2 columns)
+            // 4. Retention & Review Queue
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CuyaSectionHeader(title = exp.learnPillarsHeader, subtitle = exp.exploreAreasSubtitle)
-                state.categories.chunked(2).forEach { pair ->
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { cat ->
-                            CuyaCategoryCard(
-                                category = cat,
-                                onClick = { onSelectCategory(cat.id) },
-                                modifier = Modifier.weight(1f),
+                CuyaSectionHeader(
+                    title = exp.learnReviewSectionTitle,
+                    subtitle = exp.learnReviewSectionSubtitle,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChipPill(
+                        label = "${exp.learnReviewFilterAll} (${analytics.prioritizedQueue.size})",
+                        selected = !reviewDueOnly,
+                        onClick = { reviewDueOnly = false },
+                    )
+                    FilterChipPill(
+                        label = "${exp.learnReviewFilterDueOnly} (${analytics.dueReviewsCount})",
+                        selected = reviewDueOnly,
+                        onClick = { reviewDueOnly = true },
+                    )
+                }
+
+                if (visibleQueue.isEmpty()) {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.Schedule,
+                        title = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
+                            exp.homeReviewCaughtUpTitle
+                        } else {
+                            exp.learnReviewEmptyTitle
+                        },
+                        subtitle = if (reviewDueOnly && analytics.prioritizedQueue.isNotEmpty()) {
+                            analytics.nextScheduledDays?.let { fmt1(exp.homeReviewCaughtUpNextFormat, it) }
+                                ?: exp.homeReviewCaughtUpUnscheduled
+                        } else {
+                            exp.learnReviewEmptySubtitle
+                        },
+                    )
+                } else {
+                    visibleQueue.forEach { item ->
+                        ReviewQueueItemCard(
+                            item = item,
+                            exp = exp,
+                            onStartReview = { onOpenReview(item.lesson.id) },
+                            onFinishLesson = {
+                                val nextStage = when {
+                                    item.lesson.bestQuizScore == null -> LessonStage.QUIZ
+                                    !item.lesson.isDecisionLabCompleted -> LessonStage.DECISION_LAB
+                                    else -> LessonStage.REFLECT
+                                }
+                                onOpenLesson(item.lesson.id, nextStage)
+                            },
+                        )
+                    }
+                    if (totalFilteredCount > 3) {
+                        TextButton(
+                            onClick = { showAllReviewItems = !showAllReviewItems },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Text(
+                                if (showAllReviewItems) exp.homeVisualDiscoveryHide
+                                else "${exp.learnReviewFilterAll} ($totalFilteredCount)"
                             )
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
