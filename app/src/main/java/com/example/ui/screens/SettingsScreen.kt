@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -57,18 +58,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.connectivity.ConnectivityState
 import com.example.connectivity.ServiceDiagnosticResult
+import com.example.expansion.ExpansionLabId
 import com.example.i18n.fmt1
+import com.example.identity.AccountSessionState
+import com.example.identity.ConsentScope
 import com.example.integrations.CuyaBackupEnvelope
+import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.IntelligenceProviderCatalog
 import com.example.model.AppLanguage
 import com.example.model.PrefLimits
 import com.example.model.ThemeMode
+import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
+import com.example.ui.StorageCacheSummary
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ConnectedServicesCard
 import com.example.ui.theme.LocalCuyaColors
 import kotlin.math.roundToInt
-
-import com.example.expansion.ExpansionLabId
 
 @Composable
 fun SettingsScreen(
@@ -91,6 +97,15 @@ fun SettingsScreen(
     onShowNotice: (String) -> Unit,
     onOpenExpansionHub: () -> Unit = {},
     onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
+    accountSession: AccountSessionState = AccountSessionState(),
+    cloudSyncReport: CloudSyncOperationReport? = null,
+    storageSummary: StorageCacheSummary = StorageCacheSummary(),
+    providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
+    onSignInWithGoogle: (Context?) -> Unit = {},
+    onDisconnectGoogle: () -> Unit = {},
+    onTriggerCloudSync: () -> Unit = {},
+    onClearOpenKnowledgeCache: () -> Unit = {},
+    onSetConsentScope: (ConsentScope, Boolean) -> Unit = { _, _ -> },
 ) {
     BackHandler { onBack() }
 
@@ -263,7 +278,52 @@ fun SettingsScreen(
             onRunDiagnostic = onRunDiagnostic,
             onRestoreBackup = onRestoreBackup,
             onShowNotice = onShowNotice,
+            accountSession = accountSession,
+            cloudSyncReport = cloudSyncReport,
+            storageSummary = storageSummary,
+            onSignInWithGoogle = onSignInWithGoogle,
+            onDisconnectGoogle = onDisconnectGoogle,
+            onTriggerCloudSync = onTriggerCloudSync,
+            onClearOpenKnowledgeCache = onClearOpenKnowledgeCache,
         )
+
+        // AI Intelligence & Context Privacy Summary
+        SettingsCard {
+            val activeDesc = providerDescriptors.find { it.providerId == prefs.preferredAiProviderId }
+                ?: providerDescriptors.firstOrNull()
+            Text(
+                text = if (isId) "Kecerdasan AI & Privasi Konteks" else "AI Intelligence & Context Privacy",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (isId) {
+                    "Penyedia aktif: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} (${activeDesc?.availabilityState?.name ?: "READY"}). Mesin lokal Rp0 selalu menjadi fallback otomatis."
+                } else {
+                    "Active provider: ${activeDesc?.displayName ?: prefs.preferredAiProviderId} (${activeDesc?.availabilityState?.name ?: "READY"}). Rp0 local rules remain the automatic fallback."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ToggleRow(
+                title = if (isId) "Izinkan AI Eksternal (Opt-In)" else "Allow External AI Providers (Opt-In)",
+                subtitle = if (isId) "Harus aktif bersama token resmi di Keystore Vault sebelum konteks keluar perangkat." else "Must be enabled alongside an official Keystore-sealed token before context leaves device.",
+                checked = state.consentLedger.hasActiveConsent(ConsentScope.EXTERNAL_AI_PROVIDER),
+                onCheckedChange = { onSetConsentScope(ConsentScope.EXTERNAL_AI_PROVIDER, it) },
+            )
+            ToggleRow(
+                title = if (isId) "Sertakan Ringkasan Catatan di Konteks AI" else "Include Redacted Notes Summary in AI",
+                subtitle = if (isId) "Default mati. Tidak pernah mengirim token rahasia atau catatan mentah tanpa persetujuan ganda." else "Default off. Never sends OAuth secrets or raw notes without dual explicit consent.",
+                checked = state.consentLedger.hasActiveConsent(ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT),
+                onCheckedChange = { onSetConsentScope(ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT, it) },
+            )
+            OutlinedButton(
+                onClick = { onOpenExpansionLab(ExpansionLabId.TRUST_AI_GOVERNANCE) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_ai_governance_button"),
+            ) {
+                Text(if (isId) "Kelola Penyedia AI & Keystore Vault (#38)" else "Manage AI Providers & Keystore Vault (#38)")
+            }
+        }
 
         // Wave 1 Governance, Signed Content Updates & Accessibility Controls
         SettingsCard {
@@ -341,7 +401,7 @@ fun SettingsScreen(
                     val exportText = buildString {
                         appendLine("{")
                         appendLine("  \"app\": \"CUYA DAILY\",")
-                        appendLine("  \"version\": \"1.0.0\",")
+                        appendLine("  \"version\": \"1.4.0\",")
                         appendLine("  \"language\": \"${prefs.language.code}\",")
                         appendLine("  \"theme\": \"${prefs.themeMode.name}\",")
                         appendLine("  \"dailyGoalMinutes\": ${prefs.dailyGoalMinutes},")

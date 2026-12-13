@@ -233,46 +233,147 @@ class LocalRuleBasedIntelligenceProvider : CuyaIntelligenceProvider {
                 "Educational framing only, not medical/legal/financial advice; zero external AI calls used."
             },
             fallbackTriggered = false,
+            modelIdUsed = "deterministic-rules-v1",
         )
     }
 }
 
+data class AiRouterDiagnosticEntry(
+    val timestampEpochMs: Long,
+    val requestId: String,
+    val requestedProviderId: String,
+    val resolvedProviderId: String,
+    val fallbackTriggered: Boolean,
+    val reasonCode: String,
+    val latencyMs: Long,
+    val estimatedPromptTokens: Int,
+)
+
 class IntelligenceRouter(
     private val providers: List<CuyaIntelligenceProvider>,
     private val fallbackProvider: CuyaIntelligenceProvider = LocalRuleBasedIntelligenceProvider(),
+    private val clockEpochMs: () -> Long = { System.currentTimeMillis() },
 ) {
+    private val diagnosticLock = Any()
+    private val diagnosticBuffer = ArrayDeque<AiRouterDiagnosticEntry>()
+
     fun listDescriptors(): List<AiProviderDescriptor> =
         (providers.map { it.descriptor } + fallbackProvider.descriptor).distinctBy { it.providerId }
+
+    suspend fun listCurrentDescriptors(nowEpochMs: Long = clockEpochMs()): List<AiProviderDescriptor> {
+        val current = providers.map { it.currentDescriptor(nowEpochMs) } + fallbackProvider.currentDescriptor(nowEpochMs)
+        return current.distinctBy { it.providerId }
+    }
+
+    fun recentDiagnostics(): List<AiRouterDiagnosticEntry> = synchronized(diagnosticLock) {
+        diagnosticBuffer.toList()
+    }
+
+    private fun recordDiagnostic(entry: AiRouterDiagnosticEntry) {
+        synchronized(diagnosticLock) {
+            if (diagnosticBuffer.size >= 40) {
+                diagnosticBuffer.removeFirst()
+            }
+            diagnosticBuffer.addLast(entry)
+        }
+    }
 
     suspend fun dispatch(
         request: ReasoningRequest,
         isOnline: Boolean,
     ): Result<ReasoningResponse> {
-        val safeContext = request.profileContext.sanitized()
+        val startedMs = clockEpochMs()
+        val rawCtx = request.profileContext.sanitized()
+        val sanitizedCtx = if (request.allowPersonalNotesSummary) {
+            rawCtx
+        } else {
+            rawCtx.copy(approvedPersonalNotesIncluded = false, redactedSummaryNote = "")
+        }
         val safeRequest = request.copy(
-            profileContext = safeContext,
+            profileContext = sanitizedCtx,
             knowledgeContext = request.knowledgeContext.filter { ProvenanceValidator.validate(it).isValid },
         )
+        val (_, minimizationReport) = buildMinimizedPromptPayload(safeRequest)
 
-        val preferred = safeRequest.preferredProviderId?.let { id ->
+        val preferredId = safeRequest.preferredProviderId?.trim()?.takeIf { it.isNotEmpty() }
+        val preferred = preferredId?.let { id ->
             providers.find { it.descriptor.providerId == id }
         }
 
-        val canUsePreferred = preferred != null &&
-            preferred.supports(safeRequest.taskKind) &&
-            preferred.descriptor.availabilityState == ProviderAvailabilityState.READY &&
-            (!preferred.descriptor.requiresUserConsent || (safeRequest.allowExternalAi && safeRequest.explicitUserConsentGranted)) &&
-            (preferred.descriptor.supportsOffline || isOnline)
-
-        if (canUsePreferred) {
-            val result = preferred!!.reason(safeRequest)
-            if (result.isSuccess) return result
+        var denyReason: String? = null
+        if (preferred != null && preferred.descriptor.providerId != fallbackProvider.descriptor.providerId) {
+            val availability = preferred.evaluateAvailability(startedMs)
+            when {
+                !preferred.supports(safeRequest.taskKind) ->
+                    denyReason = "Selected provider does not support ${safeRequest.taskKind.name}."
+                preferred.descriptor.requiresUserConsent &&
+                    (!safeRequest.allowExternalAi || !safeRequest.explicitUserConsentGranted) ->
+                    denyReason = "External AI consent not granted."
+                !preferred.descriptor.supportsOffline && !isOnline ->
+                    denyReason = "Device is offline; external AI skipped."
+                availability != ProviderAvailabilityState.READY ->
+                    denyReason = "Provider not ready (${availability.name})."
+                else -> {
+                    val result = try {
+                        preferred.reason(safeRequest)
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (t: Throwable) {
+                        Result.failure(t)
+                    }
+                    val response = result.getOrNull()
+                    if (response != null && response.validate().isValid) {
+                        val elapsed = (clockEpochMs() - startedMs).coerceAtLeast(0L)
+                        val enriched = response.copy(
+                            minimizationReport = response.minimizationReport ?: minimizationReport,
+                            latencyMs = elapsed,
+                        )
+                        recordDiagnostic(
+                            AiRouterDiagnosticEntry(
+                                timestampEpochMs = clockEpochMs(),
+                                requestId = safeRequest.requestId,
+                                requestedProviderId = preferred.descriptor.providerId,
+                                resolvedProviderId = enriched.providerId,
+                                fallbackTriggered = false,
+                                reasonCode = "PROVIDER_SUCCESS",
+                                latencyMs = elapsed,
+                                estimatedPromptTokens = minimizationReport.estimatedPromptTokens,
+                            ),
+                        )
+                        return Result.success(enriched)
+                    } else {
+                        denyReason = result.exceptionOrNull()?.message
+                            ?: response?.validate()?.issues?.joinToString("; ")
+                            ?: "Provider response validation failed."
+                    }
+                }
+            }
+        } else if (preferredId != null && preferredId != fallbackProvider.descriptor.providerId) {
+            denyReason = "Provider '$preferredId' unavailable in build; fell back to local rules."
         }
 
+        val fellBack = preferredId != null && preferredId != fallbackProvider.descriptor.providerId
         return fallbackProvider.reason(safeRequest).map { response ->
-            val fellBack = safeRequest.preferredProviderId != null &&
-                safeRequest.preferredProviderId != fallbackProvider.descriptor.providerId
-            response.copy(fallbackTriggered = fellBack)
+            val elapsed = (clockEpochMs() - startedMs).coerceAtLeast(0L)
+            val resolved = response.copy(
+                fallbackTriggered = fellBack,
+                fallbackReason = if (fellBack) denyReason else null,
+                minimizationReport = minimizationReport,
+                latencyMs = elapsed,
+            )
+            recordDiagnostic(
+                AiRouterDiagnosticEntry(
+                    timestampEpochMs = clockEpochMs(),
+                    requestId = safeRequest.requestId,
+                    requestedProviderId = preferredId ?: fallbackProvider.descriptor.providerId,
+                    resolvedProviderId = resolved.providerId,
+                    fallbackTriggered = fellBack,
+                    reasonCode = if (fellBack) (denyReason ?: "FALLBACK_TO_LOCAL") else "LOCAL_DEFAULT",
+                    latencyMs = elapsed,
+                    estimatedPromptTokens = minimizationReport.estimatedPromptTokens,
+                ),
+            )
+            resolved
         }
     }
 }

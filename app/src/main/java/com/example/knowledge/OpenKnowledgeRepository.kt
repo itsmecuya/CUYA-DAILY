@@ -320,6 +320,10 @@ class OpenKnowledgeRepository internal constructor(private val cacheDir: File) {
         }
     }
 
+    fun cacheSizeBytes(): Long = runCatching {
+        cacheDir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
+    }.getOrDefault(0L)
+
     fun clearCache() {
         runCatching {
             cacheDir.listFiles()?.forEach { it.delete() }

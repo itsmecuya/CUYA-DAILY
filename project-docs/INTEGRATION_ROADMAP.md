@@ -1,64 +1,101 @@
-# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.3.1`)
+# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.4.0`)
 
-## 1. Completed Offline-First & Zero-Cost Integrations
-- **Automatic Hybrid Connectivity (`NetworkMonitor.kt`)**: Real `ConnectivityManager.NetworkCallback` (`ACCESS_NETWORK_STATE` + `INTERNET`), zero manual mode switches.
-- **Open Knowledge Explorer Wave 1 (`OpenKnowledgeRepository.kt`)**: HTTPS-only queries with validated redirect guards (`maxRedirects = 2`) to **Wikipedia REST + Search fallback**, **Open Library**, and **OpenAlex**, bounded `512 KB` reads, and `14`-day local disk cache (`40` files max).
-- **User-Mediated Google Ecosystem (`ConnectedServicesCard.kt`)**:
-  - SAF JSON Backup/Restore (`5 MB` stream limit, `sanitizeBackupEnvelope()`, atomic DataStore transaction).
-  - Google Calendar `ACTION_INSERT`, Google Sheets RFC-4180 CSV export (formula-neutralized), Gmail `mailto:` draft composer, Google Maps `geo:` discovery.
-- **Dynamic Signed Content Pack Pipeline (`AdaptiveUpdateEngine.kt` + `CuyaCatalogRepository.kt`)**:
-  - Complete runtime merge into `CuyaCatalogRepository`, `LessonDetailScreen`, and `RealWorldCaseLibraryLab` with `LocalPackStore` persistence, rollback, and pack removal (`Studio #31`).
+## 1. Status Matrix Keseluruhan Integrasi (`v1.4.0`)
+
+| Area | Implementasi di Kode | Status Verifikasi Build / JVM | Status Operasional Eksternal |
+| :--- | :--- | :--- | :--- |
+| **Offline-First Core & Connectivity** | `NetworkMonitor.kt` (`ConnectivityManager.NetworkCallback`) | **PASS** | Aktif penuh di Rp0 |
+| **Open Knowledge Explorer** | `OpenKnowledgeRepository.kt` (Wikipedia + Search, Open Library, OpenAlex, `512 KB` cap, `14d` cache) | **PASS** | Opsional online (HTTPS-only) |
+| **Google Ecosystem via SAF & Intent** | `ConnectedServicesCard.kt` (SAF JSON Backup/Restore, CSV Sheets export, Calendar, Gmail, Maps) | **PASS** | Aktif penuh di Rp0 |
+| **Google Identity (`CredentialManager`)** | `GoogleIdentityCoordinator.kt` (`GetGoogleIdOption`/`GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, Keystore vault) | **PASS** (Gateway mock/unit tests + R8 release compile) | **OWNER ACTION REQUIRED** (Isi `CUYA_GOOGLE_WEB_CLIENT_ID` dari GCP) |
+| **Android Keystore AES-256-GCM Vault** | `AndroidKeystoreTokenVault.kt` (`AES/GCM/NoPadding`, `cuya_daily_oauth_vault_v1`, dikecualikan dari Auto Backup) | **PASS** (JCA real cipher test) | Aktif di perangkat Android |
+| **Multi-Device Cloud Sync Engine** | `CloudSyncEngine.kt` (`SyncEngineCoordinator`, `LocalSafNullSyncAdapter`, `GoogleDriveAppDataContractAdapter`, queue offline) | **PASS** | **OWNER ACTION REQUIRED** (Aktivasi OAuth + `drive.appdata` atau backend opsional) |
+| **AI Provider Router & Redaction** | `IntelligenceCore.kt`, `IntelligenceProviders.kt`, `ModelCapabilityRegistry` (`cuya_local_rules`, `gemini_official`, `external_official_provider`) | **PASS** | Aktif di Rp0 (`cuya_local_rules`); provider online aktif bila pengguna memasukkan API key di Vault |
+| **Signed Dynamic Content Packs (`#31`)** | `AdaptiveUpdateEngine.kt`, `PublisherProvisioning.kt`, `PublisherSigningHelper`, `CuyaCatalogRepository.kt` | **PASS** | **OWNER ACTION REQUIRED** (Deploy static HTTPS CDN + `CUYA_CDN_MANIFEST_URL` + public key ECDSA P-256) |
+| **Release Shrinking & Signing** | `app/proguard-rules.pro` (`isMinifyEnabled = true`, `isShrinkResources = true`), `uploadRelease` conditional block | **PASS** (`:app:assembleRelease` + `lintVitalRelease`) | **OWNER ACTION REQUIRED** (Upload Keystore lokal/CI + Play App Signing) |
+| **Physical Device & 3 GB RAM Field QA** | `project-docs/FIELD_QA_CHECKLIST.md` (`32` skenario) | — | **NOT RUN** (Tertunda ke perangkat nyata) |
 
 ---
 
-## 2. Owner External Integration Readiness Guide (When Using Main Google Developer Account)
+## 2. Perbandingan Solusi Cloud Sync & Static Hosting Biaya Rp0
 
-None of the external cloud/developer credentials below are active or embedded in this repository. Use this checklist when ready to activate them on your main developer workstation:
+Untuk menjaga biaya operasional **Rp0**, bebas iklan, dan bebas tracking:
 
-### A. Google Sign-In (`CredentialManager`), OAuth 2.0 & Android Keystore Vault
+| Opsi Infrastruktur | Estimasi Biaya | Batas Gratis & Risiko | Isolasi Privasi & Kepemilikan Data | Keputusan Arsitektur CUYA DAILY |
+| :--- | :--- | :--- | :--- | :--- |
+| **SAF Backup/Restore + Google Drive App** *(Default Aktif)* | **Rp0** | Tanpa kuota API proyek; memakai ruang Google Drive pribadi pengguna | 100% milik pengguna; nol server pengembang | **Default Aktif Sekarang** (`LocalSafNullSyncAdapter` fallback) |
+| **Google Drive API `appDataFolder`** *(Kontrak Siap Pakai)* | **Rp0** | Kuota Drive API besar untuk file JSON per pengguna; memerlukan verifikasi OAuth Google untuk publik luas | Terisolasi di folder tersembunyi khusus aplikasi milik tiap pengguna Google | **Dipilih sebagai adapter sync resmi** (`GoogleDriveAppDataContractAdapter`) |
+| **Firebase Spark Plan (Auth + Firestore)** | **Rp0** *(risiko batas kuota)* | 50k read / 20k write per hari; perlu pemantauan agar tidak melebihi batas gratis | Membutuhkan konfigurasi proyek & security rules di console pengembang | **Ditangguhkan** sampai kebutuhan sinkronisasi multi-user lintas platform muncul |
+| **Supabase Free Tier** | **Rp0** *(jeda inaktivitas)* | Proyek dihentikan sementara jika tidak aktif 7 hari; batas penyimpanan 500 MB | Membutuhkan backend & migrasi skema Postgres eksternal | **Tidak dipakai** untuk arsitektur local-first saat ini |
+| **GitHub Pages / Cloudflare Pages** *(Content CDN)* | **Rp0** | Bandwidth publik statis gratis untuk JSON manifest & pack bertanda tangan | Hanya memuat materi publik tanpa data pribadi pengguna | **Dipilih untuk Studio #31** (`PublisherProvisioning`) |
+
+---
+
+## 3. Panduan Aktivasi Eksternal di Workstation Pemilik (Owner Setup)
+
+Seluruh konfigurasi pemilik dibaca aman oleh `app/build.gradle.kts` melalui fungsi `readOwnerConfig(name)` dengan urutan prioritas:
+1. Gradle property (`-PCUYA_...=...`), atau
+2. Environment variable OS (`export CUYA_...=...`), atau
+3. Berkas lokal **`owner-integration.properties`** di root proyek (sudah terdaftar di `/.gitignore`, **JANGAN pernah di-commit**).
+
+Jika properti belum diisi, aplikasi **tetap terkompilasi dan berjalan offline dengan status jujur (`OWNER_ACTION_REQUIRED` / `NOT CONFIGURED`)** tanpa menyematkan secret apa pun di APK.
+
+### A. Mengaktifkan Google Sign-In (`CredentialManager`) & `drive.appdata` Sync
 1. **Google Cloud Console**:
-   - Create or select your production Google Cloud project and configure the **OAuth Consent Screen** (External/Internal, privacy policy URL, app icon).
-   - Register **Android OAuth 2.0 Client ID(s)** using package name `com.aistudio.cuyadaily.qxrptk` paired with both your **Play App Signing SHA-1/SHA-256** and local release/upload keystore fingerprints.
-2. **Client Integration Wiring**:
-   - Wire Jetpack `androidx.credentials:credentials` (`GetSignInWithGoogleOption`) cleanly behind `ConsentScope` in `IdentityAndPrivacyContracts.kt` (`GoogleOAuthBoundarySpec`).
-   - Persist session/refresh tokens strictly in an `EncryptedSharedPreferences` / Android Keystore implementation of `SecureTokenVault` (`CUYA_KEYSTORE_ALIAS = "cuya_daily_oauth_vault_v1"` — already excluded from cloud backup via `backup_rules.xml` & `data_extraction_rules.xml`).
-   - Keep `ConsentScope` granular: Google sign-in NEVER requests account passwords and NEVER unlocks Gemini Developer API quota (`SEPARATE_PROVIDER_AUTH_REQUIRED`).
-3. **Optional Google Workspace Sync Scopes**:
-   - Add opt-in Drive `drive.appdata` / `drive.file` scopes only after OAuth verification, keeping `ConflictResolutionEngine.mergeStoredActivity` as the deterministic merge layer and existing SAF backup as Rp0 offline fallback.
+   - Buat/pilih proyek Google Cloud Anda dan lengkapi **OAuth Consent Screen** (nama aplikasi `CUYA DAILY`, email kontak, Privacy Policy URL, dan cakupan minimal `openid`, `profile`, `email`; tambahkan `https://www.googleapis.com/auth/drive.appdata` hanya jika ingin mengaktifkan sync otomatis).
+   - Buat **Web Application OAuth 2.0 Client ID** (nilai ini dipakai sebagai `serverClientId` untuk `GetGoogleIdOption` & `GetSignInWithGoogleOption` di Jetpack Credential Manager).
+   - Buat **Android OAuth 2.0 Client ID** dengan Package Name **`com.aistudio.cuyadaily.qxrptk`** dan daftarkan sidik jari **SHA-1 & SHA-256** dari:
+     - **Play App Signing key** (Google Play Console -> App Integrity), **dan**
+     - **Upload Keystore** / **Debug keystore** pengujian lokal Anda.
+2. **Konfigurasi Lokal**:
+   ```properties
+   # owner-integration.properties (gitignored!)
+   CUYA_GOOGLE_WEB_CLIENT_ID=1234567890-abcdefg.apps.googleusercontent.com
+   ```
+3. **Catatan Privasi Mutlak**:
+   - Login Google **tidak pernah** meminta kata sandi Google di dalam CUYA DAILY.
+   - Login Google **tidak pernah** otomatis mengaktifkan atau membuka kuota Gemini Developer API (`grantsGeminiDeveloperApiAccess = false`).
 
-### B. Release Signing Safety, Play Console Prep & Optional Firebase Sync
+### B. Mengaktifkan AI Provider Opsional (Gemini Official API / External OpenAI-Compatible)
+- **Rp0 Default**: Pengguna yang tidak mengisi kunci apa pun tetap memakai `cuya_local_rules` (`ProviderCostTier.RP0_OFFLINE_FREE`) secara penuh offline.
+- **Model Registry (`ModelCapabilityRegistry`)**: Pengguna dapat memilih model (`deterministic-rules-v1`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gpt-4o-mini`) di **Settings** maupun **Studio #19 (`Trust, Consent & AI Governance`)**.
+- **Penyimpanan Kunci Pengguna**:
+  - Kunci API milik pengguna (BYO API Key dari Google AI Studio atau provider kompatibel OpenAI) disimpan terenkripsi **AES-256-GCM** di dalam perangkat melalui `AndroidKeystoreTokenVault` (`cuya_daily_oauth_vault_v1`, dikecualikan dari Android Auto Backup) dan dikirim hanya jika `ConsentScope.CLOUD_AI_ASSISTANT` aktif.
+  - Konteks sensitif seperti catatan pribadi Vault (`allowPersonalNotesSummary`) tetap **diredaksi secara default** (`ContextMinimizationReport`) dan hanya dikirim jika diizinkan eksplisit oleh pengguna.
+  - Saat offline, kuota HTTP `429` cooldown, atau kegagalan jaringan/skema, `IntelligenceRouter` otomatis melakukan fallback aman ke `cuya_local_rules`.
 
-> **Critical Release Safety Notice (`v1.3.1`)**: `buildTypes.release` in `app/build.gradle.kts` currently uses `signingConfig = signingConfigs.getByName("debugConfig")` (`debug.keystore`) strictly as an automated cloud-build sandbox convenience so `:app:assembleRelease` can validate compilation & `lintVitalRelease` without storing real release credentials. **`app/build/outputs/apk/release/app-release.apk` is for internal local sideload QA only — it is NOT signed or ready for Google Play Store distribution.**
+### C. Mengaktifkan Hosting Konten Adaptif Statis Rp0 (`Studio #31`)
+1. Buat pasangan kunci ECDSA P-256 offline memakai OpenSSL atau `PublisherSigningHelper` (lihat `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`).
+2. Unggah `manifest.json` bertanda tangan & bundle pack `.json` ke **GitHub Pages / Cloudflare Pages**.
+3. Isi konfigurasi publik (tanpa private key!) di `owner-integration.properties`:
+   ```properties
+   CUYA_CDN_MANIFEST_URL=https://username.github.io/cuya-content/manifest.json
+   CUYA_TRUSTED_PUB_KEY_ID=cuya-pub-2026-01
+   CUYA_TRUSTED_PUB_KEY_B64=MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...
+   ```
 
-| Dimension | Debug / Cloud QA Sandbox (`debugConfig`) | Production Release (Owner Workstation / CI Only) |
+### D. Release Signing, R8/ProGuard & Google Play App Bundle (`.aab`)
+
+> **Peringatan Build Sandbox**: Apabila `CUYA_UPLOAD_*` belum disetel di workstation/CI, `app/build.gradle.kts` memakai `signingConfigs.debugConfig` agar `:app:assembleRelease` & `:app:lintVitalRelease` tetap dapat diverifikasi tanpa secret di repositori (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == false`). **Build ber-`debugConfig` hanya untuk uji QA sideload internal — BUKAN untuk Google Play Store.**
+
+| Dimensi | Build Sandbox / Sideload QA | Rilis Produksi (Workstation Pemilik / CI) |
 | :--- | :--- | :--- |
-| **Signing Key** | `${rootDir}/debug.keystore` (`signingConfigs.debugConfig`) | Dedicated owner **Upload Keystore** (`.jks` / `.p12`) kept **outside Git** + **Play App Signing** enabled in Google Play Console |
-| **Credential Storage** | Ephemeral sandbox debug credentials (existing Gradle setup untouched) | OS environment variables (`CUYA_UPLOAD_STORE_FILE`, `CUYA_UPLOAD_KEY_ALIAS`, `CUYA_UPLOAD_STORE_PASSWORD`, `CUYA_UPLOAD_KEY_PASSWORD`) or a gitignored `keystore.properties` on the owner's machine — **never** committed or pasted into chat |
-| **Code Shrinking & Obfuscation** | `isMinifyEnabled = false` (current build config; `app/proguard-rules.pro` not created yet) | Create `app/proguard-rules.pro` (keep rules for `@Serializable` models, `kotlinx.serialization`, `TrustedPublisherKey`/JSON contracts), enable `isMinifyEnabled = true` + `isShrinkResources = true`, then re-run full Field QA on APK/AAB |
-| **Artifact Format & Distribution** | Sideload `app-release.apk` for Field QA only | Signed `.aab` (`./gradlew :app:bundleRelease`) uploaded to Google Play Console Internal Testing first |
+| **Signing Config** | `debugConfig` (`debug.keystore`) | `uploadRelease` otomatis aktif saat `CUYA_UPLOAD_*` tersedia & file keystore ada di disk |
+| **Shrinking & Obfuscation** | `isMinifyEnabled = true`, `isShrinkResources = true` + `app/proguard-rules.pro` | Sama (`isMinifyEnabled = true`, `isShrinkResources = true`, mapping `mapping.txt` disimpan untuk Play Console) |
+| **Perintah Rakit Rilis** | `./gradlew :app:assembleRelease` | `./gradlew :app:bundleRelease` -> `app/build/outputs/bundle/release/app-release.aab` |
 
-1. **Owner Production Signing Configuration Steps (Outside Sandbox)**:
-   - On your private workstation, generate an Upload Keystore (`keytool -genkeypair -v -keystore ~/keys/cuya-upload.jks -alias cuya_upload -keyalg RSA -keysize 2048 -validity 10000`) and store its backup + passwords in your password manager (never inside the repository).
-   - Wire `signingConfigs.create("release")` in `app/build.gradle.kts` **only when building on your local/CI release host**, reading paths/passwords via `System.getenv(...)` or a gitignored properties file (`if (releaseSigningConfigured)` fallback guard so debug builds remain zero-config).
-   - Keep `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, and existing `debugConfig` intact so existing debug installs remain distinct from production upload signatures.
-2. **Optional Firebase Cloud Sync (Deferred)**:
-   - Only provision Firebase (`google-services.json`, Auth + Firestore) when multi-device encrypted cloud sync is desired; update `AccountPrivacyCoordinator` (`remoteBackendConfigured = true`) only after security rules and Auth gates are deployed.
+Langkah pembuatan & aktivasi Upload Keystore (di luar repositori):
+```bash
+# 1. Buat upload keystore (simpan di folder aman di luar repo Git, cadangkan beserta sandinya di password manager)
+keytool -genkeypair -v -keystore ~/keys/cuya-upload.jks -alias cuya_upload -keyalg RSA -keysize 2048 -validity 10000
 
-### C. Remote Content Hosting & Offline ECDSA P-256 Key Provisioning
-1. Generate an offline ECDSA P-256 keypair (see `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md` Section 3). Keep the private key strictly in offline/CI secret storage — **never** inside the repo or APK.
-2. Embed only the public X.509 SPKI Base64 key (`TrustedPublisherKey(keyId, publicKeyBase64, validFromIso)`) into the production `TrustedKeyRing` passed to `AdaptiveUpdateCoordinator` in `CuyaViewModel.kt`.
-3. Publish signed `manifest.json` + pack `.json` bundles (`PublishedAdaptivePackBundle`) to an Rp0 static HTTPS host (**GitHub Pages / GitHub Releases** or **Cloudflare Pages**).
-4. Keep `rotatedKeyIds` and `validFromIso` active for safe zero-downtime key rotation.
+# 2. Isi variabel environment atau owner-integration.properties (gitignored):
+CUYA_UPLOAD_STORE_FILE=/home/owner/keys/cuya-upload.jks
+CUYA_UPLOAD_KEY_ALIAS=cuya_upload
+CUYA_UPLOAD_STORE_PASSWORD=***
+CUYA_UPLOAD_KEY_PASSWORD=***
 
-### D. Optional Cloud / BYO AI Provider Integration
-1. Implement `CuyaIntelligenceProvider` (`com.example.intelligence.IntelligenceContracts`) for any external/cloud LLM adapter.
-2. Route through `IntelligenceRouter` only when the matching `ConsentScope` in `ConsentLedger` is explicitly granted by the user and redacted context (`IntelligenceContextAssembler`) excludes vault private notes unless explicitly opted in.
-3. Preserve `LocalRuleBasedIntelligenceProvider` (`isGenerativeAi = false`, Rp0) as the automatic offline fallback and keep non-impersonating epistemic notices visible.
-
----
-
-## 3. Future Zero-Cost Open Content Candidates (Wave 2+)
-- World Bank Indicators API (open macro/economics series for Finance Lab extensions).
-- Our World in Data public CSV/JSON datasets (deliverable via signed static `PublishedAdaptivePackBundle` packs).
-- Crossref metadata & Project Gutenberg/OPDS reading links.
-- BPS WebAPI / NASA Open APIs (only if owner supplies personal free keys via AI Studio Secrets / BuildConfig).
+# 3. Bangun Android App Bundle produksi & audit isi mapping/APK:
+./gradlew :app:bundleRelease
+```
+Pastikan mengaktifkan **Play App Signing** di Google Play Console sebelum mengunggah ke jalur **Internal Testing**.

@@ -72,6 +72,91 @@ data class AiProviderDescriptor(
 }
 
 @Serializable
+enum class ProviderCostTier {
+    RP0_OFFLINE_FREE,
+    FREE_TIER_WITH_QUOTA_RISK,
+    USER_OR_OWNER_BILLING_RISK,
+}
+
+@Serializable
+data class ModelCapabilitySpec(
+    val modelId: String,
+    val displayName: String,
+    val providerId: String,
+    val contextWindowTokens: Int,
+    val maxOutputTokens: Int,
+    val supportsStructuredJson: Boolean,
+    val costTier: ProviderCostTier,
+    val latencyClass: String,
+)
+
+object ModelCapabilityRegistry {
+    val models: List<ModelCapabilitySpec> = listOf(
+        ModelCapabilitySpec(
+            modelId = "deterministic-rules-v1",
+            displayName = "CUYA Deterministic Rules Engine v1",
+            providerId = "cuya_local_rules",
+            contextWindowTokens = 4096,
+            maxOutputTokens = 1024,
+            supportsStructuredJson = true,
+            costTier = ProviderCostTier.RP0_OFFLINE_FREE,
+            latencyClass = "INSTANT_LOCAL",
+        ),
+        ModelCapabilitySpec(
+            modelId = "gemini-2.5-flash",
+            displayName = "Gemini 2.5 Flash (Official API)",
+            providerId = "gemini_official",
+            contextWindowTokens = 8192,
+            maxOutputTokens = 1024,
+            supportsStructuredJson = true,
+            costTier = ProviderCostTier.FREE_TIER_WITH_QUOTA_RISK,
+            latencyClass = "CLOUD_FAST",
+        ),
+        ModelCapabilitySpec(
+            modelId = "gemini-2.5-flash-lite",
+            displayName = "Gemini 2.5 Flash-Lite (Official API)",
+            providerId = "gemini_official",
+            contextWindowTokens = 8192,
+            maxOutputTokens = 768,
+            supportsStructuredJson = true,
+            costTier = ProviderCostTier.FREE_TIER_WITH_QUOTA_RISK,
+            latencyClass = "CLOUD_LOW_LATENCY",
+        ),
+        ModelCapabilitySpec(
+            modelId = "gpt-4o-mini",
+            displayName = "OpenAI-Compatible Standard Slot",
+            providerId = "external_official_provider",
+            contextWindowTokens = 8192,
+            maxOutputTokens = 768,
+            supportsStructuredJson = true,
+            costTier = ProviderCostTier.USER_OR_OWNER_BILLING_RISK,
+            latencyClass = "CLOUD_STANDARD",
+        ),
+    )
+
+    fun modelsForProvider(providerId: String): List<ModelCapabilitySpec> =
+        models.filter { it.providerId == providerId }
+
+    fun findModel(providerId: String, modelId: String?): ModelCapabilitySpec? {
+        val clean = modelId?.trim().orEmpty()
+        if (clean.isNotEmpty()) {
+            models.find { it.providerId == providerId && it.modelId == clean }?.let { return it }
+        }
+        return models.firstOrNull { it.providerId == providerId }
+    }
+}
+
+@Serializable
+data class ContextMinimizationReport(
+    val includedFields: List<String> = emptyList(),
+    val excludedFields: List<String> = emptyList(),
+    val approvedNotesIncluded: Boolean = false,
+    val estimatedPromptTokens: Int = 0,
+    val tokenBudgetLimit: Int = 2048,
+    val truncated: Boolean = false,
+)
+
+@Serializable
 enum class IntelligenceTaskKind {
     CROSS_DOMAIN_SYNTHESIS,
     DECISION_TRADEOFF_ASSIST,
@@ -98,6 +183,8 @@ data class ReasoningRequest(
     val allowExternalAi: Boolean = false,
     val explicitUserConsentGranted: Boolean = false,
     val preferredProviderId: String? = null,
+    val allowPersonalNotesSummary: Boolean = false,
+    val requestedModelId: String? = null,
 )
 
 @Serializable
@@ -116,10 +203,16 @@ data class ReasoningResponse(
     val recommendedNextAction: String? = null,
     val limitations: String,
     val fallbackTriggered: Boolean = false,
+    val minimizationReport: ContextMinimizationReport? = null,
+    val modelIdUsed: String = "",
+    val fallbackReason: String? = null,
+    val latencyMs: Long = 0L,
 ) : VersionedContract {
     override fun validate(): ContractValidationResult {
         val issues = mutableListOf<String>()
         if (requestId.isBlank()) issues += "requestId must not be blank"
+        if (headline.isBlank()) issues += "headline must not be blank"
+        if (answerText.isBlank()) issues += "answerText must not be blank"
         if (providerKind == IntelligenceProviderKind.LOCAL_RULE_BASED && isGenerativeAi) {
             issues += "Rule-based provider output must set isGenerativeAi = false"
         }
@@ -134,5 +227,11 @@ data class ReasoningResponse(
 interface CuyaIntelligenceProvider {
     val descriptor: AiProviderDescriptor
     fun supports(taskKind: IntelligenceTaskKind): Boolean
+    suspend fun evaluateAvailability(nowEpochMs: Long = System.currentTimeMillis()): ProviderAvailabilityState =
+        descriptor.availabilityState
+
+    suspend fun currentDescriptor(nowEpochMs: Long = System.currentTimeMillis()): AiProviderDescriptor =
+        descriptor.copy(availabilityState = evaluateAvailability(nowEpochMs))
+
     suspend fun reason(request: ReasoningRequest): Result<ReasoningResponse>
 }

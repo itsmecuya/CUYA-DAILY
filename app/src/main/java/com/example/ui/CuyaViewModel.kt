@@ -20,6 +20,31 @@ import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
 import com.example.domain.CrossDomainRecommendation
 import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.KnowledgeGraphModel
+import android.content.Context
+import com.example.BuildConfig
+import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.expansion.ExpansionLabId
+import com.example.identity.AccountIdentityMode
+import com.example.identity.AccountSessionState
+import com.example.identity.AndroidCredentialManagerGateway
+import com.example.identity.AndroidKeystoreTokenVault
+import com.example.identity.GoogleIdentityCoordinator
+import com.example.identity.IdentitySignInOutcome
+import com.example.identity.StoredTokenMetadata
+import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.AiRouterDiagnosticEntry
+import com.example.intelligence.EXTERNAL_PROVIDER_ID
+import com.example.intelligence.ExternalOpenAiCompatibleProvider
+import com.example.intelligence.GEMINI_PROVIDER_ID
+import com.example.intelligence.GeminiOfficialApiProvider
+import com.example.intelligence.IntelligenceProviderCatalog
+import com.example.intelligence.IntelligenceTaskKind
+import com.example.intelligence.ProviderAuthMethod
+import com.example.intelligence.VaultBackedProviderCredentialResolver
+import com.example.sync.CloudSyncOperationReport
+import com.example.sync.LocalSafNullSyncAdapter
+import com.example.sync.SyncEngineCoordinator
+import com.example.updates.PublisherProvisioning
 import com.example.identity.GoogleOAuthBoundarySpec
 import com.example.intelligence.IntelligenceRouter
 import com.example.runtime.LocalPerformanceMonitor
@@ -163,6 +188,11 @@ data class CuyaUiState(
     val notice: String? = null,
 )
 
+data class StorageCacheSummary(
+    val openKnowledgeBytes: Long = 0L,
+    val adaptivePacksBytes: Long = 0L,
+)
+
 class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     val catalog = CuyaCatalogRepository(application)
     val openKnowledge = OpenKnowledgeRepository(application)
@@ -170,18 +200,61 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     private val networkMonitor = NetworkMonitor(application)
 
     val perfMonitor = LocalPerformanceMonitor()
-    val oauthBoundarySpec = GoogleOAuthBoundarySpec(isOAuthClientConfiguredInBuild = false)
-    val intelligenceRouter = IntelligenceRouter(providers = emptyList())
+    val tokenVault = AndroidKeystoreTokenVault(application)
+    val identityCoordinator = GoogleIdentityCoordinator(
+        webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        tokenVault = tokenVault,
+        gateway = AndroidCredentialManagerGateway(application),
+    )
+    private val credentialResolver = VaultBackedProviderCredentialResolver(
+        tokenVault = tokenVault,
+        externalEndpointSupplier = { _uiState.value.preferences.externalAiEndpointUrl },
+        externalModelSupplier = { _uiState.value.preferences.externalAiModelId },
+    )
+    val intelligenceRouter = IntelligenceRouter(
+        providers = listOf(
+            GeminiOfficialApiProvider(credentialResolver),
+            ExternalOpenAiCompatibleProvider(credentialResolver),
+        ),
+    )
+    val cloudSyncCoordinator = SyncEngineCoordinator(
+        adapter = LocalSafNullSyncAdapter(),
+        tokenVault = tokenVault,
+    )
     val adaptivePackStore by lazy { LocalPackStore(File(application.filesDir, "adaptive_packs")) }
     val adaptiveUpdateCoordinator by lazy {
         AdaptiveUpdateCoordinator(
             store = adaptivePackStore,
+            keyRing = PublisherProvisioning.defaultTrustedKeyRing(),
             signaturePolicy = ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE,
         )
     }
     val expansionRegistry = ExpansionModuleRegistry(
         initialModules = ExpansionCatalog.allModuleDescriptors(),
     )
+
+    private val _accountSession = MutableStateFlow(
+        AccountSessionState(configurationStatus = identityCoordinator.configurationStatus()),
+    )
+    val accountSession: StateFlow<AccountSessionState> = _accountSession.asStateFlow()
+
+    val oauthBoundarySpec: GoogleOAuthBoundarySpec
+        get() = identityCoordinator.boundarySpec(_accountSession.value.grantedScopes)
+
+    private val _providerDescriptors = MutableStateFlow(IntelligenceProviderCatalog.defaults())
+    val providerDescriptors: StateFlow<List<AiProviderDescriptor>> = _providerDescriptors.asStateFlow()
+
+    private val _studioIntelligenceResponses = MutableStateFlow<Map<ExpansionLabId, ReasoningResponse>>(emptyMap())
+    val studioIntelligenceResponses: StateFlow<Map<ExpansionLabId, ReasoningResponse>> = _studioIntelligenceResponses.asStateFlow()
+
+    private val _aiRouterDiagnostics = MutableStateFlow<List<AiRouterDiagnosticEntry>>(emptyList())
+    val aiRouterDiagnostics: StateFlow<List<AiRouterDiagnosticEntry>> = _aiRouterDiagnostics.asStateFlow()
+
+    private val _cloudSyncReport = MutableStateFlow<CloudSyncOperationReport?>(null)
+    val cloudSyncReport: StateFlow<CloudSyncOperationReport?> = _cloudSyncReport.asStateFlow()
+
+    private val _storageSummary = MutableStateFlow(StorageCacheSummary())
+    val storageSummary: StateFlow<StorageCacheSummary> = _storageSummary.asStateFlow()
 
     private val _remoteUpdateReport = MutableStateFlow<UpdateCycleReport?>(null)
     val remoteUpdateReport: StateFlow<UpdateCycleReport?> = _remoteUpdateReport.asStateFlow()
@@ -233,7 +306,12 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 _installedPackRecords.value = adaptivePackStore.installedRecords()
                 _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
                 _catalogRevision.value = catalog.catalogRevision()
+                _storageSummary.value = StorageCacheSummary(
+                    openKnowledgeBytes = openKnowledge.cacheSizeBytes(),
+                    adaptivePacksBytes = adaptivePackStore.totalUsedBytes(),
+                )
             }
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
             perfMonitor.record("catalog_preload", System.currentTimeMillis() - preloadStartMs, budgetMs = 500L)
             combine(store.preferencesFlow, store.activityFlow, _catalogRevision) { prefs, act, _ ->
                 buildUiState(prefs, act, _uiState.value.notice)
@@ -241,6 +319,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 .flowOn(Dispatchers.Default)
                 .collect { state ->
                     _uiState.value = state
+                    refreshAccountSession(state.preferences, state.consentLedger)
                 }
         }
     }
@@ -989,9 +1068,9 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         _isUpdateSyncing.value = true
         viewModelScope.launch {
             val conn = connectivityState.value
-            val endpointUrl = prefs.updateEndpointUrl.trim()
+            val endpointUrl = prefs.updateEndpointUrl.trim().ifBlank { PublisherProvisioning.defaultManifestUrl() }
             val config = UpdateEndpointConfig(
-                isConfigured = com.example.core.contracts.isValidSafeHttpsUrl(endpointUrl),
+                isConfigured = isValidSafeHttpsUrl(endpointUrl),
                 manifestUrl = endpointUrl.ifBlank { null },
             )
             val freq = UpdateFrequencyPolicy.entries.find { it.name == prefs.updateFrequencyMode }
@@ -1013,6 +1092,10 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 _installedPackRecords.value = adaptivePackStore.installedRecords()
                 _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
                 _catalogRevision.value = catalog.catalogRevision()
+                _storageSummary.value = StorageCacheSummary(
+                    openKnowledgeBytes = openKnowledge.cacheSizeBytes(),
+                    adaptivePacksBytes = adaptivePackStore.totalUsedBytes(),
+                )
             }
             _remoteUpdateReport.value = report
             _isUpdateSyncing.value = false
@@ -1029,6 +1112,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 _catalogRevision.value = catalog.catalogRevision()
                 out
             }
+            refreshStorageSummary()
             val isId = _uiState.value.preferences.language == AppLanguage.ID
             showNotice(
                 res.fold(
@@ -1050,6 +1134,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 _catalogRevision.value = catalog.catalogRevision()
                 out
             }
+            refreshStorageSummary()
             val isId = _uiState.value.preferences.language == AppLanguage.ID
             showNotice(
                 res.fold(
@@ -1063,19 +1148,263 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun askPersonalMentor(query: String) {
+        dispatchStudioIntelligence(
+            labId = ExpansionLabId.PERSONAL_MENTOR,
+            taskKind = IntelligenceTaskKind.MENTOR_REFLECTION_PROMPT,
+            query = query,
+        )
+    }
+
+    fun dispatchStudioIntelligence(
+        labId: ExpansionLabId,
+        taskKind: IntelligenceTaskKind,
+        query: String,
+        topicIds: Set<String> = emptySet(),
+    ) {
         val state = _uiState.value
-        val req = CrossModuleIntelligenceEngine.buildReasoningRequestForMentor(
+        val req = CrossModuleIntelligenceEngine.buildStudioReasoningRequest(
+            taskKind = taskKind,
             query = query,
             prefs = state.preferences,
             activity = state.activity,
             retention = state.retentionAnalytics,
             lessonRecords = catalog.lessons,
+            topicIds = topicIds,
         )
         viewModelScope.launch {
             val start = System.currentTimeMillis()
             val result = intelligenceRouter.dispatch(req, connectivityState.value.isOnline)
-            perfMonitor.record("personal_mentor_dispatch", System.currentTimeMillis() - start, budgetMs = 200L)
-            result.onSuccess { _mentorResponse.value = it }
+            perfMonitor.record("studio_intel_${labId.moduleId}", System.currentTimeMillis() - start, budgetMs = 400L)
+            result.onSuccess { response ->
+                _studioIntelligenceResponses.update { it + (labId to response) }
+                if (labId == ExpansionLabId.PERSONAL_MENTOR) {
+                    _mentorResponse.value = response
+                }
+                _aiRouterDiagnostics.value = intelligenceRouter.recentDiagnostics()
+            }
+        }
+    }
+
+    fun saveReasoningResponseToVault(response: ReasoningResponse, domainId: String): Boolean {
+        val ok = saveVaultNote(
+            title = response.headline,
+            body = buildString {
+                appendLine(response.answerText)
+                if (!response.recommendedNextAction.isNullOrBlank()) {
+                    appendLine()
+                    appendLine("Next step: ${response.recommendedNextAction}")
+                }
+                appendLine()
+                append("Source: ${response.providerId} (${response.epistemicStatus.name})")
+            },
+            domainId = domainId,
+            tags = listOf("intelligence-core", response.providerId),
+        )
+        if (ok) {
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(if (isId) "Ringkasan disimpan ke Personal Knowledge Vault" else "Brief archived to Personal Knowledge Vault")
+        }
+        return ok
+    }
+
+    // --- Identity, AI Provider Configuration, Cloud Sync & Cache Controls ---
+
+    private fun refreshAccountSession(prefs: UserPreferences, ledger: ConsentLedger) {
+        viewModelScope.launch {
+            val savedMode = AccountIdentityMode.entries.find { it.name == prefs.accountIdentityModeKey }
+                ?: AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT
+            _accountSession.value = identityCoordinator.inspectCurrentSession(
+                savedMode = savedMode,
+                savedDisplayAlias = prefs.accountDisplayAlias,
+                consentLedger = ledger,
+            )
+        }
+    }
+
+    fun signInWithGoogle(activityContext: Context?, autoGrantConsentFromUi: Boolean = false) {
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val isId = currentState.preferences.language == AppLanguage.ID
+            var effectiveLedger = currentState.consentLedger
+            if (autoGrantConsentFromUi && !effectiveLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)) {
+                val now = System.currentTimeMillis()
+                effectiveLedger = effectiveLedger.grant(
+                    scope = ConsentScope.GOOGLE_IDENTITY_PROFILE,
+                    purposeSummary = "User-initiated Google Identity sign-in",
+                    nowEpochMs = now,
+                )
+                store.updatePreferences { prev ->
+                    prev.copy(
+                        consentGrants = prev.consentGrants + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to true),
+                        consentUpdatedAtMs = prev.consentUpdatedAtMs + (ConsentScope.GOOGLE_IDENTITY_PROFILE.name to now),
+                    )
+                }
+            }
+            when (val outcome = identityCoordinator.signIn(activityContext, effectiveLedger)) {
+                is IdentitySignInOutcome.Authenticated -> {
+                    _accountSession.value = outcome.session
+                    store.updatePreferences { prev ->
+                        prev.copy(
+                            accountIdentityModeKey = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED.name,
+                            accountDisplayAlias = outcome.session.displayAlias,
+                        )
+                    }
+                    showNotice(
+                        if (isId) {
+                            "Masuk sebagai ${outcome.session.displayAlias} (progres lokal tetap aman)"
+                        } else {
+                            "Signed in as ${outcome.session.displayAlias} (local progress preserved)"
+                        },
+                    )
+                }
+                is IdentitySignInOutcome.OwnerConfigurationRequired -> showNotice(outcome.message)
+                is IdentitySignInOutcome.ConsentRequired -> showNotice(
+                    if (isId) "Aktifkan persetujuan GOOGLE_IDENTITY_PROFILE terlebih dahulu." else outcome.message,
+                )
+                IdentitySignInOutcome.CancelledByUser -> showNotice(
+                    if (isId) "Login Google dibatalkan; mode lokal tetap aktif." else "Google sign-in cancelled; staying in local-only mode.",
+                )
+                is IdentitySignInOutcome.Failed -> showNotice(outcome.reason)
+            }
+        }
+    }
+
+    fun disconnectGoogleAccount() {
+        viewModelScope.launch {
+            val nextSession = identityCoordinator.disconnectAndDowngrade()
+            _accountSession.value = nextSession
+            store.updatePreferences { prev ->
+                prev.copy(
+                    accountIdentityModeKey = AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT.name,
+                    accountDisplayAlias = "",
+                )
+            }
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                if (isId) {
+                    "Akun Google diputus & token Keystore dicabut; data belajar lokal tetap utuh."
+                } else {
+                    "Google account disconnected & Keystore token revoked; local learning data preserved."
+                },
+            )
+        }
+    }
+
+    fun setPreferredAiProvider(providerId: String) {
+        val clean = providerId.trim().takeIf {
+            it in setOf("cuya_local_rules", GEMINI_PROVIDER_ID, EXTERNAL_PROVIDER_ID)
+        } ?: "cuya_local_rules"
+        viewModelScope.launch {
+            store.updatePreferences { it.copy(preferredAiProviderId = clean) }
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
+        }
+    }
+
+    fun configureExternalAiEndpoint(endpointUrl: String, modelId: String) {
+        val cleanUrl = endpointUrl.trim().take(240)
+        val cleanModel = modelId.trim().take(80)
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
+        if (cleanUrl.isNotEmpty() && !isValidSafeHttpsUrl(cleanUrl)) {
+            showNotice(
+                if (isId) "Endpoint AI harus berupa HTTPS publik yang valid." else "AI endpoint must be a valid public HTTPS URL.",
+            )
+            return
+        }
+        viewModelScope.launch {
+            store.updatePreferences {
+                it.copy(
+                    externalAiEndpointUrl = cleanUrl,
+                    externalAiModelId = cleanModel,
+                )
+            }
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
+            showNotice(if (isId) "Konfigurasi penyedia AI diperbarui." else "AI provider settings updated.")
+        }
+    }
+
+    fun saveProviderVaultToken(providerId: String, rawToken: String) {
+        val cleanToken = rawToken.trim()
+        val isId = _uiState.value.preferences.language == AppLanguage.ID
+        if (providerId !in setOf(GEMINI_PROVIDER_ID, EXTERNAL_PROVIDER_ID) || cleanToken.isEmpty()) {
+            showNotice(if (isId) "Token penyedia tidak boleh kosong." else "Provider token must not be blank.")
+            return
+        }
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val res = tokenVault.saveToken(
+                providerId = providerId,
+                secretToken = cleanToken,
+                metadata = StoredTokenMetadata(
+                    providerId = providerId,
+                    authMethodLabel = ProviderAuthMethod.OFFICIAL_USER_API_KEY.name,
+                    scopes = listOf("explicit-user-ai-authorization"),
+                    issuedAtEpochMs = now,
+                    expiresAtEpochMs = null,
+                ),
+            )
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
+            showNotice(
+                res.fold(
+                    onSuccess = {
+                        if (isId) "Token disegel aman di Android Keystore Vault." else "Token sealed securely in Android Keystore Vault."
+                    },
+                    onFailure = { err -> err.message ?: "Failed to save token." },
+                ),
+            )
+        }
+    }
+
+    fun revokeProviderVaultToken(providerId: String) {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            tokenVault.revoke(providerId, now)
+            if (_uiState.value.preferences.preferredAiProviderId == providerId) {
+                store.updatePreferences { it.copy(preferredAiProviderId = "cuya_local_rules") }
+            }
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(if (isId) "Token penyedia dicabut & dihapus dari vault." else "Provider token revoked & removed from vault.")
+        }
+    }
+
+    fun triggerCloudSync() {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val report = cloudSyncCoordinator.syncNow(
+                session = _accountSession.value,
+                consentLedger = current.consentLedger,
+                isOnline = connectivityState.value.isOnline,
+                localPreferences = current.preferences,
+                localActivity = current.activity,
+            )
+            val merged = report.mergedActivity
+            if (merged != null) {
+                store.updateActivity { merged }
+            }
+            _cloudSyncReport.value = report
+            showNotice(report.message)
+        }
+    }
+
+    fun refreshStorageSummary() {
+        viewModelScope.launch {
+            _storageSummary.value = withContext(Dispatchers.IO) {
+                StorageCacheSummary(
+                    openKnowledgeBytes = openKnowledge.cacheSizeBytes(),
+                    adaptivePacksBytes = adaptivePackStore.totalUsedBytes(),
+                )
+            }
+        }
+    }
+
+    fun clearOpenKnowledgeCache() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { openKnowledge.clearCache() }
+            refreshStorageSummary()
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                if (isId) "Cache Penjelajah Pengetahuan Terbuka dibersihkan." else "Open Knowledge Explorer cache cleared.",
+            )
         }
     }
 

@@ -32,7 +32,10 @@ import com.example.ui.CuyaUiState
 fun ExpertCouncilLab(
     state: CuyaUiState,
     catalog: CuyaCatalogRepository,
+    studioResponse: ReasoningResponse? = null,
     onAskSynthesisVault: (String, String, String, List<String>) -> Unit,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
     onOpenLab: (ExpansionLabId) -> Unit,
     onShowNotice: (String) -> Unit,
 ) {
@@ -97,6 +100,16 @@ fun ExpertCouncilLab(
         }
     }
 
+    IntelligenceCoreBriefCard(
+        title = if (isId) "Sintesis CUYA Intelligence Core" else "CUYA Intelligence Core Synthesis",
+        actionLabel = if (isId) "Sintesis Lintas Lensa" else "Run Cross-Lens Synthesis",
+        response = studioResponse,
+        language = lang,
+        onRunIntelligence = { onDispatchIntelligence(dossier.topicQuery) },
+        onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, "thinking_decision_making") },
+        actionTag = "expert_council_intel_button",
+    )
+
     LabCard {
         Text(if (isId) "Referensi Institusi Terkait" else "Grounded References", style = MaterialTheme.typography.titleSmall)
         EvidenceRecordList(dossier.evidenceFound, lang)
@@ -108,6 +121,7 @@ fun PersonalMentorLab(
     state: CuyaUiState,
     mentorResponse: ReasoningResponse?,
     onAskMentor: (String) -> Unit,
+    onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
     onOpenLab: (ExpansionLabId) -> Unit,
 ) {
     val lang = state.preferences.language
@@ -116,9 +130,9 @@ fun PersonalMentorLab(
 
     EpistemicNoticeBanner(
         text = if (isId) {
-            "Personal Mentor berjalan deterministik 100% di perangkat Anda lewat IntelligenceRouter. Tidak mengirim data pribadi ke AI awan tanpa izin eksplisit."
+            "Personal Mentor berjalan lokal secara default via IntelligenceRouter (Rp0). AI awan hanya aktif dengan persetujuan dan otorisasi terpisah."
         } else {
-            "Personal Mentor runs 100% deterministically on-device via IntelligenceRouter. Zero personal notes leave your phone without explicit opt-in."
+            "Personal Mentor runs locally by default via IntelligenceRouter (Rp0). External AI activates only with explicit opt-in consent and authorization."
         },
     )
 
@@ -136,29 +150,20 @@ fun PersonalMentorLab(
             onClick = { onAskMentor(promptDraft) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("mentor_ask_button"),
         ) {
-            Text(if (isId) "Hasilkan Panduan Mentor Lokal" else "Generate Local Mentor Guidance")
+            Text(if (isId) "Hasilkan Panduan Mentor (${state.preferences.preferredAiProviderId})" else "Generate Mentor Brief (${state.preferences.preferredAiProviderId})")
         }
     }
 
     if (mentorResponse != null) {
-        LabCard(tinted = true) {
-            Text(mentorResponse.headline, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "${mentorResponse.providerId} • isGenerativeAi=${mentorResponse.isGenerativeAi} • ${mentorResponse.epistemicStatus.name}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Text(mentorResponse.answerText, style = MaterialTheme.typography.bodyMedium)
-            mentorResponse.recommendedNextAction?.let {
-                Text(
-                    text = (if (isId) "Langkah berikutnya: " else "Next step: ") + it,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Text(mentorResponse.limitations, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            EvidenceRecordList(mentorResponse.evidenceUsed, lang)
-        }
+        IntelligenceCoreBriefCard(
+            title = if (isId) "Respon Mentor Terstruktur" else "Structured Mentor Brief",
+            actionLabel = if (isId) "Perbarui Panduan" else "Refresh Brief",
+            response = mentorResponse,
+            language = lang,
+            onRunIntelligence = { onAskMentor(promptDraft) },
+            onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, "life_personal_development") },
+            actionTag = "mentor_refresh_button",
+        )
     }
 
     LabCard {
@@ -325,6 +330,9 @@ fun RealWorldCaseLibraryLab(
 @Composable
 fun DebateArenaLab(
     state: CuyaUiState,
+    studioResponse: ReasoningResponse? = null,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
     onSaveVaultNote: (String, String, String, List<String>) -> Unit,
     onShowNotice: (String) -> Unit,
 ) {
@@ -391,6 +399,18 @@ fun DebateArenaLab(
             Text(if (isId) "Simpan Latihan Steelman ke Vault" else "Save Steelman Practice to Vault")
         }
     }
+
+    IntelligenceCoreBriefCard(
+        title = if (isId) "Uji Argumen dengan Intelligence Core" else "Test Arguments with Intelligence Core",
+        actionLabel = if (isId) "Audit Steelman & Bukti" else "Run Counter-Argument & Evidence Audit",
+        response = studioResponse,
+        language = lang,
+        onRunIntelligence = {
+            onDispatchIntelligence("${if (isId) topic.motionId else topic.motionEn} | ${steelmanDraft.take(120)}")
+        },
+        onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, topic.domainId) },
+        actionTag = "debate_intel_button",
+    )
 }
 
 @Composable
@@ -428,6 +448,9 @@ fun WorldIntelligenceLab(state: CuyaUiState) {
 fun MultiPerspectiveReasoningLab(
     state: CuyaUiState,
     catalog: CuyaCatalogRepository,
+    studioResponse: ReasoningResponse? = null,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
     onSaveVaultNote: (String, String, String, List<String>) -> Unit,
     onShowNotice: (String) -> Unit,
 ) {
@@ -460,6 +483,16 @@ fun MultiPerspectiveReasoningLab(
             Text(lens.framingQuestion, style = MaterialTheme.typography.bodySmall)
         }
     }
+
+    IntelligenceCoreBriefCard(
+        title = if (isId) "Sintesis Intelligence Core (#33)" else "Intelligence Core Synthesis (#33)",
+        actionLabel = if (isId) "Jalankan Penalaran Terpadu" else "Run Unified Reasoning",
+        response = studioResponse,
+        language = lang,
+        onRunIntelligence = { onDispatchIntelligence(synthesis.topic) },
+        onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, "thinking_decision_making") },
+        actionTag = "multi_perspective_intel_button",
+    )
 
     LabCard {
         Text(if (isId) "Steelman & Pre-Mortem Terpadu" else "Unified Steelman & Pre-Mortem", style = MaterialTheme.typography.titleSmall)

@@ -146,7 +146,12 @@ fun LifeSimulatorLab(
 }
 
 @Composable
-fun DecisionIntelligenceLab(state: CuyaUiState) {
+fun DecisionIntelligenceLab(
+    state: CuyaUiState,
+    studioResponse: com.example.intelligence.ReasoningResponse? = null,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (com.example.intelligence.ReasoningResponse, String) -> Unit = { _, _ -> },
+) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
     var optionA by rememberSaveable { mutableStateOf(if (isId) "Opsi Konservatif" else "Low-Risk Path") }
@@ -193,6 +198,18 @@ fun DecisionIntelligenceLab(state: CuyaUiState) {
         Text(eval.reversibilityNote, style = MaterialTheme.typography.bodySmall)
         Text(eval.preMortemPrompt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
     }
+
+    IntelligenceCoreBriefCard(
+        title = if (isId) "Bantuan Trade-Off Intelligence Core" else "Intelligence Core Trade-Off Assist",
+        actionLabel = if (isId) "Tinjau Trade-Off Keputusan" else "Analyze Decision Trade-Offs",
+        response = studioResponse,
+        language = lang,
+        onRunIntelligence = {
+            onDispatchIntelligence("$optionA vs $optionB (twoWayDoor=$twoWayDoor)")
+        },
+        onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, "thinking_decision_making") },
+        actionTag = "decision_intel_button",
+    )
 }
 
 @Composable

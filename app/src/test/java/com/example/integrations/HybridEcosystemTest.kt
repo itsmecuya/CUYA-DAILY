@@ -443,5 +443,42 @@ class HybridEcosystemTest {
         assertEquals("", decoded.preferences.updateEndpointUrl)
         assertEquals("", decoded.activity.creatorDrafts.first().sourceUrl)
     }
+
+    @Test
+    fun backupSanitizer_roundTripsAndSanitizesV14IdentityAndAiFields() {
+        val prefs = UserPreferences(
+            accountIdentityModeKey = "UNSAFE_MODE",
+            accountDisplayAlias = "   Surya Explorer   ",
+            preferredAiProviderId = "unknown_provider",
+            externalAiEndpointUrl = "http://insecure-ai.example.com/v1/chat/completions",
+            externalAiModelId = "  gpt-4o-mini  ",
+            lastCloudSyncEpochMs = -99L,
+        )
+        val encoded = encodeCuyaBackup(prefs, StoredActivityData(), exportedAtEpochMs = 1_760_000_300_000L)
+        val decoded = decodeAndValidateBackup(encoded).getOrThrow()
+
+        assertEquals("LOCAL_ONLY_NO_ACCOUNT", decoded.preferences.accountIdentityModeKey)
+        assertEquals("Surya Explorer", decoded.preferences.accountDisplayAlias)
+        assertEquals("cuya_local_rules", decoded.preferences.preferredAiProviderId)
+        assertEquals("", decoded.preferences.externalAiEndpointUrl)
+        assertEquals("gpt-4o-mini", decoded.preferences.externalAiModelId)
+        assertEquals(0L, decoded.preferences.lastCloudSyncEpochMs)
+
+        val validExternal = encodeCuyaBackup(
+            UserPreferences(
+                accountIdentityModeKey = "GOOGLE_OAUTH_USER_CONTROLLED",
+                preferredAiProviderId = "gemini_official",
+                externalAiEndpointUrl = "https://api.example.org/v1/chat/completions",
+                lastCloudSyncEpochMs = 1_760_000_000_000L,
+            ),
+            StoredActivityData(),
+            exportedAtEpochMs = 1_760_000_300_000L,
+        )
+        val validDecoded = decodeAndValidateBackup(validExternal).getOrThrow()
+        assertEquals("GOOGLE_OAUTH_USER_CONTROLLED", validDecoded.preferences.accountIdentityModeKey)
+        assertEquals("gemini_official", validDecoded.preferences.preferredAiProviderId)
+        assertEquals("https://api.example.org/v1/chat/completions", validDecoded.preferences.externalAiEndpointUrl)
+        assertEquals(1_760_000_000_000L, validDecoded.preferences.lastCloudSyncEpochMs)
+    }
 }
 

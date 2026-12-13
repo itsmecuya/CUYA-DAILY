@@ -209,42 +209,81 @@ object CrossModuleIntelligenceEngine {
         )
     }
 
+    fun buildStudioReasoningRequest(
+        taskKind: IntelligenceTaskKind,
+        query: String,
+        prefs: UserPreferences,
+        activity: StoredActivityData,
+        retention: RetentionAnalyticsSummary,
+        lessonRecords: List<LessonRecord>,
+        topicIds: Set<String> = emptySet(),
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): ReasoningRequest {
+        val weakIds = retention.prioritizedQueue
+            .filter { it.status == TopicReviewStatus.WEAK_REINFORCEMENT || it.isDueForReview }
+            .take(4)
+            .map { it.lesson.id }
+        val allowExternal = prefs.consentGrants[com.example.identity.ConsentScope.EXTERNAL_AI_PROVIDER.name] == true
+        val allowNotes = prefs.consentGrants[com.example.identity.ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT.name] == true
+        val latestNoteSummary = if (allowNotes) {
+            val latestVault = activity.vaultNotes.firstOrNull()
+            if (latestVault != null) {
+                "${latestVault.title}: ${latestVault.body}".take(200)
+            } else {
+                activity.progress.values.firstOrNull { !it.reflectionNote.isNullOrBlank() }?.reflectionNote.orEmpty().take(200)
+            }
+        } else {
+            ""
+        }
+        val context = IntelligenceContextAssembler.assembleProfileContext(
+            preferences = prefs,
+            activity = activity,
+            weakTopicIds = weakIds,
+            activeSkillIds = ExpansionCatalog.curatedSkills().map { it.skillId },
+            includeApprovedNotesSummary = allowNotes && latestNoteSummary.isNotBlank(),
+            redactedNoteSummary = latestNoteSummary,
+        )
+        val filterTopics = topicIds.ifEmpty { weakIds.toSet() }
+        val evidence = IntelligenceContextAssembler.gatherEvidenceFromLessons(
+            lessons = lessonRecords,
+            topicIds = filterTopics,
+            language = prefs.language,
+            maxItems = 4,
+        )
+        val defaultQuery = if (prefs.language == AppLanguage.ID) {
+            "prioritas belajar dan tindak lanjut minggu ini"
+        } else {
+            "learning focus and weekly follow-through"
+        }
+        return ReasoningRequest(
+            requestId = "${taskKind.name.lowercase()}_$nowEpochMs",
+            taskKind = taskKind,
+            query = query.trim().ifBlank { defaultQuery },
+            language = prefs.language,
+            profileContext = context,
+            knowledgeContext = evidence,
+            allowExternalAi = allowExternal,
+            explicitUserConsentGranted = allowExternal,
+            preferredProviderId = prefs.preferredAiProviderId.ifBlank { "cuya_local_rules" },
+            allowPersonalNotesSummary = allowNotes,
+            requestedModelId = prefs.externalAiModelId.trim().takeIf { it.isNotEmpty() },
+        )
+    }
+
     fun buildReasoningRequestForMentor(
         query: String,
         prefs: UserPreferences,
         activity: StoredActivityData,
         retention: RetentionAnalyticsSummary,
         lessonRecords: List<LessonRecord>,
-    ): ReasoningRequest {
-        val weakIds = retention.prioritizedQueue
-            .filter { it.status == TopicReviewStatus.WEAK_REINFORCEMENT || it.isDueForReview }
-            .take(4)
-            .map { it.lesson.id }
-        val context = IntelligenceContextAssembler.assembleProfileContext(
-            preferences = prefs,
-            activity = activity,
-            weakTopicIds = weakIds,
-            activeSkillIds = ExpansionCatalog.curatedSkills().map { it.skillId },
-        )
-        val evidence = IntelligenceContextAssembler.gatherEvidenceFromLessons(
-            lessons = lessonRecords,
-            topicIds = weakIds.toSet(),
-            language = prefs.language,
-            maxItems = 4,
-        )
-        return ReasoningRequest(
-            requestId = "mentor_${System.currentTimeMillis()}",
-            taskKind = IntelligenceTaskKind.MENTOR_REFLECTION_PROMPT,
-            query = query.ifBlank {
-                if (prefs.language == AppLanguage.ID) "prioritas belajar dan tindak lanjut minggu ini" else "learning focus and weekly follow-through"
-            },
-            language = prefs.language,
-            profileContext = context,
-            knowledgeContext = evidence,
-            allowExternalAi = false,
-            explicitUserConsentGranted = false,
-        )
-    }
+    ): ReasoningRequest = buildStudioReasoningRequest(
+        taskKind = IntelligenceTaskKind.MENTOR_REFLECTION_PROMPT,
+        query = query,
+        prefs = prefs,
+        activity = activity,
+        retention = retention,
+        lessonRecords = lessonRecords,
+    )
 
     fun evaluateDecisionMatrix(
         optionALabel: String,

@@ -1,5 +1,6 @@
 package com.example.ui.screens.expansion
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +23,13 @@ import com.example.core.architecture.ExpansionModuleRegistry
 import com.example.core.contracts.FeatureConfigEntry
 import com.example.expansion.ExpansionLabId
 import com.example.expansion.KnowledgeToActionProposal
+import com.example.identity.AccountSessionState
 import com.example.identity.ConsentScope
 import com.example.identity.GoogleOAuthBoundarySpec
+import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.AiRouterDiagnosticEntry
+import com.example.intelligence.IntelligenceProviderCatalog
+import com.example.intelligence.IntelligenceTaskKind
 import com.example.intelligence.ReasoningResponse
 import com.example.knowledge.OpenKnowledgeRepository
 import com.example.model.AppLanguage
@@ -32,6 +38,7 @@ import com.example.model.LessonStage
 import com.example.projects.ProjectTaskStatus
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.simulation.SimulationDomainType
+import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
 import com.example.updates.InstalledPackRecord
 import com.example.updates.UpdateCycleReport
@@ -87,6 +94,20 @@ fun ExpansionLabScreen(
     onRollbackPack: (String) -> Unit,
     onRemovePack: (String) -> Unit,
     onShowNotice: (String) -> Unit,
+    accountSession: AccountSessionState = AccountSessionState(),
+    providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
+    studioResponses: Map<ExpansionLabId, ReasoningResponse> = emptyMap(),
+    aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
+    cloudSyncReport: CloudSyncOperationReport? = null,
+    onDispatchStudioIntelligence: (ExpansionLabId, IntelligenceTaskKind, String) -> Unit = { _, _, _ -> },
+    onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
+    onSignInGoogle: (Context?) -> Unit = {},
+    onDisconnectGoogle: () -> Unit = {},
+    onTriggerCloudSync: () -> Unit = {},
+    onSelectAiProvider: (String) -> Unit = {},
+    onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
+    onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
+    onRevokeProviderToken: (String) -> Unit = {},
 ) {
     BackHandler { onBack() }
 
@@ -141,7 +162,12 @@ fun ExpansionLabScreen(
             ExpansionLabId.EXPERT_COUNCIL -> ExpertCouncilLab(
                 state = state,
                 catalog = viewModelCatalog,
+                studioResponse = studioResponses[ExpansionLabId.EXPERT_COUNCIL],
                 onAskSynthesisVault = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.EXPERT_COUNCIL, IntelligenceTaskKind.CROSS_DOMAIN_SYNTHESIS, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
                 onOpenLab = onOpenLab,
                 onShowNotice = onShowNotice,
             )
@@ -178,8 +204,9 @@ fun ExpansionLabScreen(
             )
             ExpansionLabId.PERSONAL_MENTOR -> PersonalMentorLab(
                 state = state,
-                mentorResponse = mentorResponse,
+                mentorResponse = mentorResponse ?: studioResponses[ExpansionLabId.PERSONAL_MENTOR],
                 onAskMentor = onAskMentor,
+                onSaveBriefToVault = onSaveBriefToVault,
                 onOpenLab = onOpenLab,
             )
             ExpansionLabId.KNOWLEDGE_UNIVERSE -> KnowledgeUniverseLab(
@@ -195,6 +222,11 @@ fun ExpansionLabScreen(
             )
             ExpansionLabId.DEBATE_ARENA -> DebateArenaLab(
                 state = state,
+                studioResponse = studioResponses[ExpansionLabId.DEBATE_ARENA],
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.DEBATE_ARENA, IntelligenceTaskKind.EVIDENCE_CHECK, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
                 onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
                 onShowNotice = onShowNotice,
             )
@@ -202,10 +234,22 @@ fun ExpansionLabScreen(
             ExpansionLabId.MULTI_PERSPECTIVE_REASONING -> MultiPerspectiveReasoningLab(
                 state = state,
                 catalog = viewModelCatalog,
+                studioResponse = studioResponses[ExpansionLabId.MULTI_PERSPECTIVE_REASONING],
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.MULTI_PERSPECTIVE_REASONING, IntelligenceTaskKind.CROSS_DOMAIN_SYNTHESIS, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
                 onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
                 onShowNotice = onShowNotice,
             )
-            ExpansionLabId.DECISION_INTELLIGENCE -> DecisionIntelligenceLab(state)
+            ExpansionLabId.DECISION_INTELLIGENCE -> DecisionIntelligenceLab(
+                state = state,
+                studioResponse = studioResponses[ExpansionLabId.DECISION_INTELLIGENCE],
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.DECISION_INTELLIGENCE, IntelligenceTaskKind.DECISION_TRADEOFF_ASSIST, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
+            )
             ExpansionLabId.FINANCIAL_INTELLIGENCE -> FinancialIntelligenceLab(state)
             ExpansionLabId.COMMUNICATION_NEGOTIATION_LAB -> NegotiationAndCommunicationLab(
                 state = state,
@@ -228,6 +272,11 @@ fun ExpansionLabScreen(
                 state = state,
                 openKnowledgeRepository = openKnowledgeRepository,
                 connectivity = connectivity,
+                studioResponse = studioResponses[ExpansionLabId.RESEARCH_FACT_CHECK],
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.RESEARCH_FACT_CHECK, IntelligenceTaskKind.EVIDENCE_CHECK, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
             )
             ExpansionLabId.PROJECT_EXECUTION_STUDIO -> ProjectExecutionStudioLab(
                 state = state,
@@ -241,6 +290,11 @@ fun ExpansionLabScreen(
             ExpansionLabId.MEDIA_LITERACY_DEEPFAKE_VERIFICATION -> CareerAndCulturalAndMediaLabs(lang, "MEDIA")
             ExpansionLabId.CREATIVE_STUDIO -> CreativeStudioLab(
                 state = state,
+                studioResponse = studioResponses[ExpansionLabId.CREATIVE_STUDIO],
+                onDispatchIntelligence = { query ->
+                    onDispatchStudioIntelligence(ExpansionLabId.CREATIVE_STUDIO, IntelligenceTaskKind.CROSS_DOMAIN_SYNTHESIS, query)
+                },
+                onSaveBriefToVault = onSaveBriefToVault,
                 onSaveVaultNote = { t, b, d, tags -> onSaveVaultNote(t, b, d, tags, null) },
                 onShowNotice = onShowNotice,
             )
@@ -298,6 +352,17 @@ fun ExpansionLabScreen(
                 oauthBoundarySpec = oauthBoundarySpec,
                 connectivity = connectivity,
                 onSetConsentScope = onSetConsentScope,
+                accountSession = accountSession,
+                providerDescriptors = providerDescriptors,
+                cloudSyncReport = cloudSyncReport,
+                aiRouterDiagnostics = aiRouterDiagnostics,
+                onSignInGoogle = onSignInGoogle,
+                onDisconnectGoogle = onDisconnectGoogle,
+                onTriggerCloudSync = onTriggerCloudSync,
+                onSelectAiProvider = onSelectAiProvider,
+                onConfigureExternalAi = onConfigureExternalAi,
+                onSaveProviderToken = onSaveProviderToken,
+                onRevokeProviderToken = onRevokeProviderToken,
             )
             ExpansionLabId.MODULAR_ECOSYSTEM -> ModularEcosystemLab(
                 state = state,

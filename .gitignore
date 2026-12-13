@@ -11,3 +11,12 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Owner-only integration & signing properties (never commit secrets or release keys)
+owner-integration.properties
+keystore.properties
+*.jks
+*.p12
+*.pem
+!debug.keystore
+

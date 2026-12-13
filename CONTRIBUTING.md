@@ -15,18 +15,18 @@ Thank you for helping improve **CUYA DAILY**.
 ## Development Setup
 
 - **Android / Kotlin**: JDK 17+, Android Gradle Plugin configured via `gradle/libs.versions.toml`, `compileSdk = 36`, `minSdk = 24`.
-- **Do not commit** `local.properties`, release keystores (`.jks`/`.p12`), or keystore passwords, and do not modify `debug.keystore` / signing configs without explicit approval.
+- **Owner Credentials & Signing Safety**: **Do not commit** `local.properties`, `owner-integration.properties`, `keystore.properties`, release keystores (`.jks`/`.p12`), or keystore passwords. Do not modify `debug.keystore` or `signingConfigs.debugConfig` without explicit approval. External integration keys (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, `CUYA_UPLOAD_*`) are read safely at build time via `readOwnerConfig()`.
 
 ## Verification Before Pull Requests
 
 Run and verify:
 ```bash
-./gradlew :app:testDebugUnitTest --rerun-tasks
+./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain
 ./gradlew :app:assembleDebug
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleRelease
 ```
-Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live network clicks, or emulator checks).
+Current verified baseline (`v1.4.0`): **`169/169` unit tests across `21` suites (`0` errors in `lintDebug`, R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live OAuth/AI/CDN calls, or emulator checks).
 
 ## Documentation Placement
 

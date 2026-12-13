@@ -417,6 +417,12 @@ data class UserPreferences(
     val highContrastBoost: Boolean = false,
     val readingGuidedFocus: Boolean = false,
     val disabledModuleIds: Set<String> = emptySet(),
+    val accountIdentityModeKey: String = "LOCAL_ONLY_NO_ACCOUNT",
+    val accountDisplayAlias: String = "",
+    val preferredAiProviderId: String = "cuya_local_rules",
+    val externalAiEndpointUrl: String = "",
+    val externalAiModelId: String = "",
+    val lastCloudSyncEpochMs: Long = 0L,
 )
 
 @Serializable

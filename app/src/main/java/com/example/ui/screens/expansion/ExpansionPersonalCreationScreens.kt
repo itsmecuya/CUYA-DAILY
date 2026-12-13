@@ -44,6 +44,9 @@ private val prettyPackJson = Json {
 @Composable
 fun CreativeStudioLab(
     state: CuyaUiState,
+    studioResponse: com.example.intelligence.ReasoningResponse? = null,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (com.example.intelligence.ReasoningResponse, String) -> Unit = { _, _ -> },
     onSaveVaultNote: (String, String, String, List<String>) -> Unit,
     onShowNotice: (String) -> Unit,
 ) {
@@ -92,6 +95,18 @@ fun CreativeStudioLab(
             Text(if (isId) "Kirim ke Knowledge Vault" else "Save Concept to Vault")
         }
     }
+
+    IntelligenceCoreBriefCard(
+        title = if (isId) "Sintesis Ide Lintas Domain (Intelligence Core)" else "Cross-Domain Ideation (Intelligence Core)",
+        actionLabel = if (isId) "Perluas Analogi & Langkah Uji" else "Expand Analogy & Validation Step",
+        response = studioResponse,
+        language = lang,
+        onRunIntelligence = {
+            onDispatchIntelligence("${domainDisplayName(domainA, lang)} x ${domainDisplayName(domainB, lang)}: ${problemPrompt.ifBlank { "experiment" }}")
+        },
+        onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, domainB) },
+        actionTag = "creative_intel_button",
+    )
 }
 
 @Composable

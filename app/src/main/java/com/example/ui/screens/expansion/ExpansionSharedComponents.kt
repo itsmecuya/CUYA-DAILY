@@ -256,3 +256,73 @@ fun domainDisplayName(domainId: String, language: AppLanguage): String {
 
 fun labShortcutLabel(lab: ExpansionLabId, language: AppLanguage): String =
     "${lab.numberLabel}. ${lab.title(language)}"
+
+@Composable
+fun IntelligenceCoreBriefCard(
+    title: String,
+    actionLabel: String,
+    response: com.example.intelligence.ReasoningResponse?,
+    language: AppLanguage,
+    onRunIntelligence: () -> Unit,
+    onSaveBriefToVault: (com.example.intelligence.ReasoningResponse) -> Unit,
+    actionTag: String = "intelligence_dispatch_button",
+) {
+    val isId = language == AppLanguage.ID
+    LabCard(tinted = true) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        androidx.compose.material3.Button(
+            onClick = onRunIntelligence,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag(actionTag),
+        ) {
+            Text(actionLabel)
+        }
+        if (response != null) {
+            if (response.fallbackTriggered && !response.fallbackReason.isNullOrBlank()) {
+                EpistemicNoticeBanner(
+                    text = (if (isId) "Fallback Aman Lokal: " else "Safe Local Fallback: ") + response.fallbackReason,
+                    isWarning = true,
+                )
+            }
+            Text(response.headline, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "${response.providerId} (${response.modelIdUsed.ifBlank { response.providerKind.name }}) • ${response.epistemicStatus.name} • ${response.latencyMs}ms",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            Text(response.answerText, style = MaterialTheme.typography.bodySmall)
+            response.recommendedNextAction?.let { nextAct ->
+                Text(
+                    text = (if (isId) "Langkah berikutnya: " else "Next action: ") + nextAct,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(response.uncertaintyReason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+            Text(response.limitations, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            response.minimizationReport?.let { min ->
+                Text(
+                    text = if (isId) {
+                        "Minimasi Konteks (~${min.estimatedPromptTokens} token): Masuk=[${min.includedFields.joinToString()}] • Dikecualikan=[${min.excludedFields.joinToString()}]"
+                    } else {
+                        "Context Minimization (~${min.estimatedPromptTokens} tokens): Sent=[${min.includedFields.joinToString()}] • Excluded=[${min.excludedFields.joinToString()}]"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (response.evidenceUsed.isNotEmpty()) {
+                EvidenceRecordList(response.evidenceUsed, language)
+            }
+            androidx.compose.material3.OutlinedButton(
+                onClick = { onSaveBriefToVault(response) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(if (isId) "Simpan Ringkasan ke Vault" else "Save Brief to Knowledge Vault")
+            }
+        }
+    }
+}
+

@@ -137,9 +137,35 @@ fun ResearchAndFactCheckLab(
     state: CuyaUiState,
     openKnowledgeRepository: OpenKnowledgeRepository,
     connectivity: ConnectivityState,
+    studioResponse: com.example.intelligence.ReasoningResponse? = null,
+    onDispatchIntelligence: (String) -> Unit = {},
+    onSaveBriefToVault: (com.example.intelligence.ReasoningResponse, String) -> Unit = { _, _ -> },
 ) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
+    var claimToCheck by rememberSaveable { mutableStateOf("") }
+
+    LabCard {
+        Text(if (isId) "Uji Klaim via CUYA Intelligence Core" else "Check a Claim via CUYA Intelligence Core", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(
+            value = claimToCheck,
+            onValueChange = { claimToCheck = it },
+            placeholder = { Text(if (isId) "Masukkan klaim atau pertanyaan riset untuk diperiksa..." else "Enter a claim or research question to verify...") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("research_claim_input"),
+        )
+        IntelligenceCoreBriefCard(
+            title = if (isId) "Kerangka Verifikasi & Bukti" else "Evidence & Hypothesis Verification",
+            actionLabel = if (isId) "Audit Klaim & Pertanyaan Riset" else "Run Evidence & Hypothesis Check",
+            response = studioResponse,
+            language = lang,
+            onRunIntelligence = {
+                onDispatchIntelligence(claimToCheck.ifBlank { if (isId) "klaim viral tanpa sumber primer" else "viral claim lacking primary sources" })
+            },
+            onSaveBriefToVault = { resp -> onSaveBriefToVault(resp, "digital_intelligence") },
+            actionTag = "research_intel_button",
+        )
+    }
 
     ExpansionContentLibrary.factCheckExercises.forEach { fc ->
         var revealed by rememberSaveable(fc.id) { mutableStateOf(false) }

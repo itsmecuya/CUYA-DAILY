@@ -1,4 +1,4 @@
-# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.3.0-rc`)
+# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.4.0`)
 
 ## 1. Purpose & Capability Boundary
 CUYA DAILY separates **evolutionary content/configuration** from **native APK capabilities**:
@@ -16,10 +16,11 @@ CUYA DAILY separates **evolutionary content/configuration** from **native APK ca
   - Performs an **in-process DNS resolution SSRF check** (`InetAddress.getAllByName` via `hostAddressResolver`) right before every socket connection & HTTPS redirect (`maxRedirects = 3`), blocking resolved loopback, site-local, link-local, multicast, CGNAT (`100.64/10`), ULA IPv6 (`fc00::/7`), and link-local IPv6 (`fe80::/10`).
   - Enforces explicit timeouts (`8s` connect, `10s` read), `CancellationException`-safe transient retries (`maxAttempts = 2`), and bounded response sizes (`1 MB` manifest max, `5 MB` single pack max, `25 MB` total cache quota).
   - Supports HTTP `Range: bytes=<offset>-` `.part` resumption, recovers cleanly from CDN HTTP `416` (`RangeNotSatisfiableException`) by clearing stale `.part` state and retrying from byte `0`, and serializes `checkAndSync()` with a coroutine `Mutex`.
-- **Fail-Closed Publisher Signature Verification (`ManifestSignatureVerifier`)**:
-  - Production `CuyaViewModel` initializes `AdaptiveUpdateCoordinator` with `ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`: manifests are rejected before advancing `lastVerifiedManifestVersion` or applying configs whenever `TrustedKeyRing` is empty or the signature is missing/invalid/revoked/retired.
+- **Fail-Closed Publisher Signature Verification (`ManifestSignatureVerifier` & `PublisherProvisioning`)**:
+  - `CuyaViewModel` wires `AdaptiveUpdateCoordinator` with `ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`, `PublisherProvisioning.defaultEndpointConfig()`, and `PublisherProvisioning.defaultTrustedKeyRing()` (sourced from non-secret `BuildConfig.CDN_MANIFEST_URL`, `BuildConfig.TRUSTED_PUB_KEY_ID`, and `BuildConfig.TRUSTED_PUB_KEY_B64`).
+  - When unprovisioned (empty default `BuildConfig` values), both endpoint and keyring fail closed cleanly (`ENDPOINT_NOT_CONFIGURED` / `TrustedKeyRing: NOT CONFIGURED`).
   - Enforces **key rotation & validity windows**: rejects any signing `keyId` present in `manifest.rotatedKeyIds`, checks `TrustedPublisherKey.revoked`, and enforces UTC ISO-8601 `validFromIso <= manifest.generatedAtIso` (using API-24-compatible `SimpleDateFormat` in UTC).
-  - **Private signing keys are NEVER embedded in the Android APK.** `TrustedKeyRing` holds only public X.509 DER Base64 keys (`TrustedPublisherKey`).
+  - **Private signing keys are NEVER embedded in the Android APK.** `PublisherSigningHelper` provides JVM-only key generation and signing helpers for publisher tooling while `TrustedKeyRing` holds only public X.509 DER Base64 keys (`TrustedPublisherKey`).
 
 ## 3. Canonical Signing & Publishing Specification
 `ManifestSignatureVerifier` verifies `SHA256withECDSA` (ASN.1/DER Base64 signature) over the exact UTF-8 byte sequence produced by `canonicalManifestSigningPayload(manifest)`:
@@ -27,28 +28,118 @@ CUYA DAILY separates **evolutionary content/configuration** from **native APK ca
 1. Construct `AdaptiveManifest` with all `encodeDefaults = true` fields in exact schema declaration order:
    `app`, `schemaVersion`, `manifestVersion`, `generatedAtIso`, `packs`, `compatibleConfigs`, `signature`, `rotatedKeyIds`.
 2. Set `signature = null` (`"signature":null` appears explicitly in the canonical JSON).
-3. Serialize minified JSON (no whitespace/pretty-printing) preserving exact field order and explicit default fields (verified against the golden vector in `AdaptiveUpdateEngineTest.canonicalManifestSigningPayload_matchesDeterministicGoldenVectorAndSignsEcdsa`).
-4. Encode UTF-8 bytes and sign with the owner's offline **ECDSA P-256 (`secp256r1` / `prime256v1`)** private key using `SHA256withECDSA`, storing Base64(DER) in `manifest.signature.signatureBase64`.
+3. Serialize minified JSON (no whitespace/pretty-printing) preserving exact field order and explicit default fields (verified against `AdaptiveUpdateEngineTest`).
+4. Encode UTF-8 bytes and sign with the owner's offline **ECDSA P-256 (`secp256r1` / `prime256v1`)** private key using `SHA256withECDSA` (via OpenSSL or `PublisherSigningHelper.signManifest(...)`), storing Base64(DER) in `manifest.signature.signatureBase64`.
 
 ### Owner Offline Keypair Generation (OpenSSL Reference)
 ```bash
 # 1. Generate offline private key (NEVER commit to Git or embed in APK!)
 openssl ecparam -name prime256v1 -genkey -noout -out cuya_publisher_private.pem
 
-# 2. Extract X.509 SPKI DER Base64 public key for TrustedKeyRing
+# 2. Extract X.509 SPKI DER Base64 public key for CUYA_TRUSTED_PUB_KEY_B64 / TrustedKeyRing
 openssl ec -in cuya_publisher_private.pem -pubout -outform DER | base64 -w 0
 
-# 3. Sign canonical manifest bytes offline (from Kotlin/JVM or CI publisher script)
-openssl dgst -sha256 -sign cuya_publisher_private.pem canonical_manifest.json | base64 -w 0
+# 3. Compute SHA-256 checksum & sizeBytes for each pack bundle .json
+sha256sum packs/pack_civic_01_v1.json
+wc -c packs/pack_civic_01_v1.json
+
+# 4. Sign exact canonical_manifest_unsigned.json bytes (signature:null, compact JSON)
+openssl dgst -sha256 -sign cuya_publisher_private.pem canonical_manifest_unsigned.json | base64 -w 0
 ```
 
-## 4. Runtime Catalog Merge, Rollback & Removal (`LocalPackStore` -> `CuyaCatalogRepository`)
-- Synchronized `LocalPackStore` protects all index/file mutations and enforces `quotaPolicy.maxSinglePackBytes` before reading disk files into memory (safe for 3 GB RAM devices).
-- `CuyaCatalogRepository.refreshRemotePacks(localPackStore)` parses validated active bundles off-main-thread (`Dispatchers.IO`) and atomically swaps an immutable `@Volatile` snapshot:
-  - **Built-in Precedence**: Built-in bundled lessons and case studies (`di_01..wc_03`, `ExpansionContentLibrary.caseStudies`) can never be overwritten by remote packs.
-  - **Bounds & Deduplication**: Rejects cross-pack duplicate IDs, unknown categories, incomplete/unsafe records, >50 lessons/pack, >100 cases/pack, and >250 total remote items per kind.
-  - **Provenance & Lifecycle**: Tracks `RemoteContentProvenance` (`packId`, `packVersion`, `sourceName`, `license`, `attribution`, `updatedDate`), survives app restarts, and updates immediately on pack replacement, `rollbackPack(packId)`, and `removePack(packId)`.
+## 4. Concrete JSON Schema Examples
 
-## 5. Rp0 Static Hosting & Current Status
-- **Hosting Options**: GitHub Pages / GitHub Releases static HTTPS assets (Rp0) or Cloudflare Pages static JSON hosting (Rp0).
-- **Current Pre-Integration Default**: `UpdateEndpointConfig(isConfigured = false)` and `TrustedKeyRing()` empty (`NOT CONFIGURED`). CUYA DAILY runs offline-first at Rp0 on bundled assets and shows an honest disclosure banner in **Studio #31** until the owner provisions a real static HTTPS URL and public X.509 key.
+### A. Example `manifest.json` (`AdaptiveManifest`)
+```json
+{
+  "app": "CUYA DAILY",
+  "schemaVersion": 1,
+  "manifestVersion": 2,
+  "generatedAtIso": "2026-12-12T08:00:00Z",
+  "packs": [
+    {
+      "packId": "pack_civic_01",
+      "category": "LEARNING_LESSONS",
+      "version": 1,
+      "schemaVersion": 1,
+      "minAppVersionCode": 1,
+      "maxAppVersionCode": null,
+      "language": "id",
+      "title": "Literasi Data Publik & Kebijakan Lokal",
+      "sourceName": "CUYA Editorial Open Pack",
+      "license": "CC BY 4.0",
+      "attribution": "Compiled from OpenStax & public statistical releases",
+      "contentUrl": "https://owner.github.io/cuya-content/packs/pack_civic_01_v1.json",
+      "sha256Hex": "<64-char lowercase sha256 of pack_civic_01_v1.json>",
+      "sizeBytes": 14820,
+      "publishedDate": "2026-12-12",
+      "updatedDate": "2026-12-12"
+    }
+  ],
+  "compatibleConfigs": [
+    {
+      "schemaVersion": 1,
+      "key": "studio_pack_notice",
+      "value": "edisi_desember_2026",
+      "minAppVersionCode": 1
+    }
+  ],
+  "signature": {
+    "keyId": "cuya-pub-2026-01",
+    "algorithm": "ECDSA_P256_SHA256",
+    "signatureBase64": "<Base64 ASN.1/DER SHA256withECDSA signature of canonical payload>"
+  },
+  "rotatedKeyIds": []
+}
+```
+
+### B. Example Pack Bundle `packs/pack_civic_01_v1.json` (`PublishedAdaptivePackBundle`)
+```json
+{
+  "schemaVersion": 1,
+  "packId": "pack_civic_01",
+  "version": 1,
+  "lessons": [
+    {
+      "id": "wc_pack_01",
+      "categoryId": "world_civics",
+      "language": "id",
+      "title": "Membaca Anggaran Publik Secara Kritis",
+      "subtitle": "Membedakan alokasi, realisasi, dan dampak nyata.",
+      "summary": "Ringkasan konsep membaca pos anggaran daerah tanpa salah tafsir angka mentah.",
+      "readMinutes": 5,
+      "concepts": ["Belanja Modal vs Rutin", "Rasio Realisasi", "Baseline Perbandingan"],
+      "keyTakeaways": ["Selalu cek angka per kapita dan baseline inflasi."],
+      "actionPrompt": "Bandingkan 2 pos belanja layanan publik di kota Anda.",
+      "practicalTip": "Cari laporan realisasi semesteran di portal resmi Pemda."
+    }
+  ],
+  "caseStudies": [
+    {
+      "id": "case_pack_civic_01",
+      "domainId": "world_civics",
+      "titleId": "Audit Transparansi Pengadaan Terbuka",
+      "titleEn": "Open Contracting Transparency Audit",
+      "summaryId": "Studi kasus pemantauan publik menggunakan data kontrak terbuka.",
+      "summaryEn": "Case study on civic monitoring using open contracting records.",
+      "sourceName": "Open Contracting Partnership",
+      "sourceUrl": "https://www.open-contracting.org/",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "configs": []
+}
+```
+
+## 5. Rp0 Static Deployment, Key Rotation & Emergency Rollback SOP
+- **Rp0 Hosting Workflow (GitHub Pages / Cloudflare Pages)**:
+  1. Generate pack JSON and compute exact `sha256Hex` + `sizeBytes` via `PublisherSigningHelper.createPackDescriptor(...)`.
+  2. Sign the canonical unsigned manifest payload offline (CI secret or offline owner workstation).
+  3. Commit static JSON files (`manifest.json` + `packs/*.json`) to your public `gh-pages` branch or Cloudflare Pages project (HTTPS enforced automatically, Rp0).
+- **Zero-Downtime Key Rotation**:
+  - Ship an APK update first adding the new `TrustedPublisherKey(keyId = "cuya-pub-2027-01", validFromIso = "2026-12-01T00:00:00Z")` alongside the previous key, or keep both keys active during overlap.
+  - Once ready to retire the old key, add the old `keyId` to `manifest.rotatedKeyIds` and sign with the new key.
+- **Key Compromise / Bad Pack Emergency Rollback SOP**:
+  1. **Immediate Remote Mitigation**: Bump `manifestVersion` (must strictly exceed prior version due to anti-rollback `lastVerifiedManifestVersion`), list the compromised `keyId` in `rotatedKeyIds`, remove the bad pack from `packs`, and publish a re-signed `manifest.json` using a healthy backup key.
+  2. **On-Device User Recovery**: Users can tap **Rollback** (`LocalPackStore.rollbackPack`) or **Remove Pack** (`removePack`) inside **Studio #31** without reinstalling the APK or losing local progress.
+  3. **Native Key Revocation (if needed)**: Release an APK patch marking the compromised `TrustedPublisherKey(..., revoked = true)`.

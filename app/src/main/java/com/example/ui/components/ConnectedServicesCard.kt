@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,12 +24,11 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudQueue
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Wifi
-import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +55,9 @@ import androidx.compose.ui.unit.sp
 import com.example.connectivity.ConnectivityState
 import com.example.connectivity.ConnectivityStatus
 import com.example.connectivity.ServiceDiagnosticResult
+import com.example.identity.AccountIdentityMode
+import com.example.identity.AccountSessionState
+import com.example.identity.ProviderAuthStatus
 import com.example.integrations.CalendarEventWindow
 import com.example.integrations.CuyaBackupEnvelope
 import com.example.integrations.buildProgressCsvReport
@@ -63,7 +69,9 @@ import com.example.integrations.launchGmailDraft
 import com.example.integrations.launchMapsDiscovery
 import com.example.integrations.readBoundedBackupUtf8
 import com.example.model.AppLanguage
+import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
+import com.example.ui.StorageCacheSummary
 import com.example.ui.theme.LocalCuyaColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,6 +79,12 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private tailrec fun Context.findActivityContextOrSelf(): Context = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext?.findActivityContextOrSelf() ?: this
+    else -> this
+}
 
 @Composable
 fun ConnectedServicesCard(
@@ -82,6 +96,13 @@ fun ConnectedServicesCard(
     onRestoreBackup: (CuyaBackupEnvelope) -> Unit,
     onShowNotice: (String) -> Unit,
     modifier: Modifier = Modifier,
+    accountSession: AccountSessionState = AccountSessionState(),
+    cloudSyncReport: CloudSyncOperationReport? = null,
+    storageSummary: StorageCacheSummary = StorageCacheSummary(),
+    onSignInWithGoogle: (Context?) -> Unit = {},
+    onDisconnectGoogle: () -> Unit = {},
+    onTriggerCloudSync: () -> Unit = {},
+    onClearOpenKnowledgeCache: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appContext = remember(context) { context.applicationContext }
@@ -451,41 +472,94 @@ fun ConnectedServicesCard(
                 }
             }
 
-            // 6. Direct Google OAuth Cloud Sync — Honestly marked Deferred
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = extra.surfaceTinted,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth(),
+            // 6. Google Identity & Optional Cloud Sync (Credential Manager + Rp0 Fallback)
+            val isSignedIn = accountSession.mode == AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED &&
+                accountSession.authStatus == ProviderAuthStatus.CONNECTED_USER_AUTHORIZED
+            val identityBadge = when {
+                isSignedIn -> if (isId) "Keystore • Aktif" else "Keystore • Active"
+                !accountSession.configurationStatus.isConfigured -> "OWNER_ACTION_REQUIRED"
+                else -> "Rp0 • Opt-in"
+            }
+            val identitySubtitle = buildString {
+                if (isSignedIn) {
+                    append(accountSession.displayAlias.ifBlank { if (isId) "Akun Google terhubung" else "Google account connected" })
+                    accountSession.emailHint?.let { append(" ($it)") }
+                    append(" • ")
+                    append(if (isId) "Progres lokal tetap sumber kebenaran." else "Local progress remains primary source of truth.")
+                } else {
+                    append(accountSession.configurationStatus.statusReason)
+                    append(" ")
+                    append(if (isId) "Cadangan SAF & fitur inti 100% tetap berjalan." else "SAF Drive backup & all core features stay 100% functional.")
+                }
+                if (cloudSyncReport != null) {
+                    append("\nSync: ${cloudSyncReport.status.name} — ${cloudSyncReport.message}")
+                }
+            }
+            ServiceActionRow(
+                icon = if (isSignedIn) Icons.Outlined.CloudQueue else Icons.Outlined.CloudOff,
+                title = if (isId) "Identitas Google & Sinkronisasi Opsional" else "Google Identity & Optional Cloud Sync",
+                badge = identityBadge,
+                subtitle = identitySubtitle,
             ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        Icons.Outlined.CloudOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (isId) "Sinkronisasi Langsung Akun Google (OAuth)" else "Direct Google Account Sync (OAuth)",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = if (isId) {
-                                "Ditunda • Memerlukan konfigurasi OAuth Cloud. Gunakan Cadangan SAF di atas untuk sinkronisasi gratis lewat Drive."
-                            } else {
-                                "Deferred • Requires Cloud OAuth client setup. Use SAF Backup above for free Drive sync today."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                if (!isSignedIn) {
+                    OutlinedButton(
+                        onClick = { onSignInWithGoogle(context.findActivityContextOrSelf()) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("google_signin_button"),
+                    ) {
+                        Text(if (isId) "Masuk dengan Google (Opsional)" else "Sign in with Google (Optional)")
                     }
+                } else {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = onTriggerCloudSync,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("cloud_sync_now_button"),
+                        ) {
+                            Text(if (isId) "Sinkronkan" else "Sync Now", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onDisconnectGoogle,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("google_disconnect_button"),
+                        ) {
+                            Text(if (isId) "Putuskan" else "Disconnect", maxLines = 1)
+                        }
+                    }
+                }
+            }
+
+            // 7. Local Cache & Storage Control (3 GB RAM Budget Guard)
+            val knowledgeKb = (storageSummary.openKnowledgeBytes / 1024L).coerceAtLeast(0L)
+            val packsKb = (storageSummary.adaptivePacksBytes / 1024L).coerceAtLeast(0L)
+            ServiceActionRow(
+                icon = Icons.Outlined.DeleteOutline,
+                title = if (isId) "Kontrol Cache & Penyimpanan Lokal" else "Local Cache & Storage Control",
+                badge = "${knowledgeKb + packsKb} KB",
+                subtitle = if (isId) {
+                    "Cache Penjelajah Terbuka: $knowledgeKb KB • Paket Konten Adaptif: $packsKb KB. Membersihkan cache tidak menghapus progres atau vault Anda."
+                } else {
+                    "Open Knowledge Cache: $knowledgeKb KB • Adaptive Content Packs: $packsKb KB. Clearing cache never touches progress or vault notes."
+                },
+            ) {
+                OutlinedButton(
+                    onClick = onClearOpenKnowledgeCache,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("clear_open_knowledge_cache_button"),
+                ) {
+                    Text(if (isId) "Bersihkan Cache Penjelajah Terbuka" else "Clear Open Knowledge Cache")
                 }
             }
         }

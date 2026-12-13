@@ -114,6 +114,18 @@ fun sanitizeBackupEnvelope(envelope: CuyaBackupEnvelope): CuyaBackupEnvelope {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .toSet(),
+        accountIdentityModeKey = envelope.preferences.accountIdentityModeKey.takeIf {
+            it in setOf("LOCAL_ONLY_NO_ACCOUNT", "GOOGLE_OAUTH_USER_CONTROLLED")
+        } ?: "LOCAL_ONLY_NO_ACCOUNT",
+        accountDisplayAlias = envelope.preferences.accountDisplayAlias.trim().take(48),
+        preferredAiProviderId = envelope.preferences.preferredAiProviderId.takeIf {
+            it in setOf("cuya_local_rules", "on_device_slm", "gemini_official", "external_official_provider")
+        } ?: "cuya_local_rules",
+        externalAiEndpointUrl = envelope.preferences.externalAiEndpointUrl.trim().take(240).let { url ->
+            if (isValidSafeHttpsUrl(url)) url else ""
+        },
+        externalAiModelId = envelope.preferences.externalAiModelId.trim().take(80),
+        lastCloudSyncEpochMs = envelope.preferences.lastCloudSyncEpochMs.coerceAtLeast(0L),
     )
 
     val act = envelope.activity

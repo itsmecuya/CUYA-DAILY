@@ -1,5 +1,8 @@
 package com.example.ui.screens.expansion
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,25 +23,42 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.connectivity.ConnectivityState
 import com.example.core.architecture.ExpansionModuleRegistry
 import com.example.core.contracts.FeatureConfigEntry
 import com.example.core.contracts.isValidSafeHttpsUrl
 import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountPrivacyCoordinator
+import com.example.identity.AccountSessionState
 import com.example.identity.ConsentScope
 import com.example.identity.GoogleOAuthBoundarySpec
+import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.AiRouterDiagnosticEntry
+import com.example.intelligence.EXTERNAL_PROVIDER_ID
+import com.example.intelligence.GEMINI_PROVIDER_ID
 import com.example.intelligence.IntelligenceProviderCatalog
+import com.example.intelligence.ModelCapabilityRegistry
 import com.example.model.AppLanguage
 import com.example.model.PrefLimits
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.runtime.ResourceBudgetPolicy
+import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
 import com.example.updates.InstalledPackRecord
+import com.example.updates.PublisherProvisioning
 import com.example.updates.UpdateCycleReport
 import kotlin.math.roundToInt
+
+private tailrec fun Context.findActivityOrSelf(): Context = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext?.findActivityOrSelf() ?: this
+    else -> this
+}
 
 @Composable
 fun AccessibilityInclusiveLab(
@@ -91,14 +111,35 @@ fun TrustAndAiGovernanceLab(
     oauthBoundarySpec: GoogleOAuthBoundarySpec,
     connectivity: ConnectivityState,
     onSetConsentScope: (ConsentScope, Boolean) -> Unit,
+    accountSession: AccountSessionState = AccountSessionState(),
+    providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
+    cloudSyncReport: CloudSyncOperationReport? = null,
+    aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
+    onSignInGoogle: (Context?) -> Unit = {},
+    onDisconnectGoogle: () -> Unit = {},
+    onTriggerCloudSync: () -> Unit = {},
+    onSelectAiProvider: (String) -> Unit = {},
+    onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
+    onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
+    onRevokeProviderToken: (String) -> Unit = {},
 ) {
+    val context = LocalContext.current
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
-    val syncDescriptor = remember(connectivity.isOnline, state.consentLedger) {
+    val activeProviderId = state.preferences.preferredAiProviderId
+    var tokenDraft by rememberSaveable(activeProviderId) { mutableStateOf("") }
+    var endpointDraft by rememberSaveable(state.preferences.externalAiEndpointUrl) {
+        mutableStateOf(state.preferences.externalAiEndpointUrl)
+    }
+    var modelDraft by rememberSaveable(state.preferences.externalAiModelId) {
+        mutableStateOf(state.preferences.externalAiModelId)
+    }
+
+    val syncDescriptor = remember(connectivity.isOnline, state.consentLedger, oauthBoundarySpec.isOAuthClientConfiguredInBuild) {
         AccountPrivacyCoordinator.evaluateSyncReadiness(
             isOnline = connectivity.isOnline,
             consentLedger = state.consentLedger,
-            remoteBackendConfigured = false,
+            remoteBackendConfigured = oauthBoundarySpec.isOAuthClientConfiguredInBuild,
             localRevisionEpochMs = System.currentTimeMillis(),
         )
     }
@@ -112,11 +153,167 @@ fun TrustAndAiGovernanceLab(
 
     EpistemicNoticeBanner(
         text = if (isId) {
-            "Transparansi Tata Kelola: login Google tidak membuka kuota Gemini API; saat ini hanya mesin deterministik lokal yang aktif (Rp0)."
+            "Transparansi Tata Kelola: login Google tidak membuka kuota Gemini API; mesin deterministik lokal (Rp0) selalu menjadi fallback aman dan fitur inti 100% offline."
         } else {
-            "Governance Honesty: Google consumer login never grants Gemini API quota; currently only the Rp0 local deterministic engine is active."
+            "Governance Honesty: Google consumer login never grants Gemini API quota; the Rp0 local deterministic engine always stays the safe fallback and all core features work offline."
         },
     )
+
+    LabCard {
+        Text(if (isId) "Sesi Identitas Google & Sinkronisasi Cloud" else "Google Identity Session & Cloud Sync", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Mode=${accountSession.mode.name} • Auth=${accountSession.authStatus.name} • OAuthBuild=${oauthBoundarySpec.isOAuthClientConfiguredInBuild}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        if (accountSession.displayAlias.isNotBlank() || !accountSession.emailHint.isNullOrBlank()) {
+            Text(
+                text = listOfNotNull(
+                    accountSession.displayAlias.takeIf { it.isNotBlank() },
+                    accountSession.emailHint,
+                ).joinToString(" • "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            text = accountSession.configurationStatus.statusReason.ifBlank { accountSession.lastAuthMessage },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { onSignInGoogle(context.findActivityOrSelf()) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("governance_google_signin_button"),
+            ) {
+                Text(if (isId) "Masuk Google" else "Sign In Google", maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = onDisconnectGoogle,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("governance_google_disconnect_button"),
+            ) {
+                Text(if (isId) "Putuskan Akun" else "Disconnect", maxLines = 1)
+            }
+        }
+        OutlinedButton(
+            onClick = onTriggerCloudSync,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("governance_cloud_sync_button"),
+        ) {
+            Text(
+                if (isId) "Sinkronkan Sekarang (${syncDescriptor.readinessState.name})" else "Sync Cloud Now (${syncDescriptor.readinessState.name})",
+            )
+        }
+        if (cloudSyncReport != null) {
+            Text(
+                text = "Sync ${cloudSyncReport.status.name}: ${cloudSyncReport.message} (pending=${cloudSyncReport.pendingMutationsCount})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            text = "Migration=${migrationPlan.status.name} • Keystore=${com.example.identity.CUYA_KEYSTORE_ALIAS}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    LabCard(tinted = true) {
+        Text(if (isId) "Pemilihan Penyedia AI & Registri Model" else "AI Provider Selection & Model Registry", style = MaterialTheme.typography.titleMedium)
+        LabPillRow(
+            items = listOf(
+                "cuya_local_rules" to (if (isId) "Lokal Rp0" else "Local Rp0"),
+                GEMINI_PROVIDER_ID to "Gemini API",
+                EXTERNAL_PROVIDER_ID to (if (isId) "HTTPS Kustom" else "Custom HTTPS"),
+            ),
+            selectedKey = activeProviderId,
+            onSelect = onSelectAiProvider,
+        )
+        providerDescriptors.forEach { provider ->
+            val models = ModelCapabilityRegistry.modelsForProvider(provider.providerId)
+            val modelText = if (models.isEmpty()) "-" else models.joinToString(", ") { "${it.modelId} (${it.costTier.name})" }
+            Text(
+                text = "• ${provider.displayName}: ${provider.availabilityState.name} • ${provider.pricingDisclosure} • Models: $modelText",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
+        if (activeProviderId == GEMINI_PROVIDER_ID || activeProviderId == EXTERNAL_PROVIDER_ID) {
+            OutlinedTextField(
+                value = tokenDraft,
+                onValueChange = { tokenDraft = it },
+                label = { Text(if (isId) "Token / API Key Resmi (Disegel Keystore)" else "Official Token / API Key (Keystore Sealed)") },
+                visualTransformation = PasswordVisualTransformation(),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("ai_provider_token_input"),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        onSaveProviderToken(activeProviderId, tokenDraft)
+                        tokenDraft = ""
+                    },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("ai_save_token_button"),
+                ) {
+                    Text(if (isId) "Segel ke Vault" else "Seal in Vault", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = { onRevokeProviderToken(activeProviderId) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("ai_revoke_token_button"),
+                ) {
+                    Text(if (isId) "Cabut Token" else "Revoke Token", maxLines = 1)
+                }
+            }
+        }
+
+        if (activeProviderId == EXTERNAL_PROVIDER_ID) {
+            OutlinedTextField(
+                value = endpointDraft,
+                onValueChange = { endpointDraft = it },
+                label = { Text(if (isId) "Endpoint HTTPS OpenAI-Compatible" else "HTTPS OpenAI-Compatible Endpoint") },
+                placeholder = { Text("https://api.example.com/v1/chat/completions") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("external_ai_endpoint_input"),
+            )
+            OutlinedTextField(
+                value = modelDraft,
+                onValueChange = { modelDraft = it },
+                label = { Text(if (isId) "ID Model (mis. gpt-4o-mini)" else "Model ID (e.g. gpt-4o-mini)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("external_ai_model_input"),
+            )
+            OutlinedButton(
+                onClick = { onConfigureExternalAi(endpointDraft, modelDraft) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("external_ai_save_button"),
+            ) {
+                Text(if (isId) "Simpan Endpoint Eksternal" else "Save External Endpoint")
+            }
+        }
+    }
+
+    LabCard {
+        Text(if (isId) "Apa Konteks yang Keluar dari Perangkat?" else "What Context Leaves Device?", style = MaterialTheme.typography.titleSmall)
+        val extAiAllowed = state.consentLedger.hasActiveConsent(ConsentScope.EXTERNAL_AI_PROVIDER)
+        val notesAllowed = state.consentLedger.hasActiveConsent(ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT)
+        Text(
+            text = if (isId) {
+                "AI Eksternal=${if (extAiAllowed) "Diizinkan (Opt-in)" else "Nonaktif"} • Ringkasan Catatan Pribadi=${if (notesAllowed && extAiAllowed) "Diizinkan" else "Diblokir/Redaksi"}. Token OAuth, kunci AES Keystore, & jurnal pribadi tidak pernah dikirim tanpa persetujuan eksplisit."
+            } else {
+                "External AI=${if (extAiAllowed) "Opted-In" else "Disabled"} • Personal Notes Summary=${if (notesAllowed && extAiAllowed) "Allowed" else "Redacted/Blocked"}. OAuth secrets, Keystore keys, & private notes never leave the device without explicit consent."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (aiRouterDiagnostics.isNotEmpty()) {
+            Text(if (isId) "Diagnostik Router AI Terbaru" else "Recent AI Router Diagnostics", style = MaterialTheme.typography.labelLarge)
+            aiRouterDiagnostics.takeLast(5).reversed().forEach { entry ->
+                Text(
+                    text = "• ${entry.requestedProviderId} -> ${entry.resolvedProviderId} | fallback=${entry.fallbackTriggered} (${entry.reasonCode}) | ${entry.latencyMs}ms | ~${entry.estimatedPromptTokens} tok",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+        }
+    }
 
     LabCard {
         Text(if (isId) "Buku Besar Persetujuan (ConsentLedger)" else "Granular Consent Ledger", style = MaterialTheme.typography.titleMedium)
@@ -128,21 +325,6 @@ fun TrustAndAiGovernanceLab(
                 checked = granted,
                 onCheckedChange = { onSetConsentScope(scope, it) },
                 tag = "consent_${scope.name.lowercase()}",
-            )
-        }
-    }
-
-    LabCard(tinted = true) {
-        Text(if (isId) "Status Penyedia AI & Batas OAuth" else "AI Providers & OAuth Boundary Status", style = MaterialTheme.typography.titleSmall)
-        Text(
-            "OAuth Build Configured=${oauthBoundarySpec.isOAuthClientConfiguredInBuild} • Sync=${syncDescriptor.readinessState.name} • Migration=${migrationPlan.status.name}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.secondary,
-        )
-        IntelligenceProviderCatalog.defaults().forEach { provider ->
-            Text(
-                "• ${provider.displayName}: ${provider.availabilityState.name} (${provider.pricingDisclosure})",
-                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
@@ -211,19 +393,29 @@ fun RemoteUpdatesControlCard(
 ) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
-    var endpointDraft by rememberSaveable(state.preferences.updateEndpointUrl) {
-        mutableStateOf(state.preferences.updateEndpointUrl)
+    val provisionedManifestUrl = remember { PublisherProvisioning.defaultManifestUrl() }
+    var endpointDraft by rememberSaveable(state.preferences.updateEndpointUrl, provisionedManifestUrl) {
+        mutableStateOf(state.preferences.updateEndpointUrl.ifBlank { provisionedManifestUrl })
     }
     val hasConsent = state.consentLedger.hasActiveConsent(ConsentScope.REMOTE_CONTENT_UPDATES)
     val diagnostics = state.remoteCatalogDiagnostics
+    val hasPublisherKeyRing = remember { PublisherProvisioning.isPublisherKeyRingConfigured() }
 
     EpistemicNoticeBanner(
-        text = if (isId) {
-            "Status Kunci Publik Penerbit (TrustedKeyRing): BELUM DIKONFIGURASI. Sinkronisasi jarak jauh akan fail-closed untuk manifes bertanda tangan sampai kunci publik ECDSA P-256 pemilik diprovisikan."
+        text = if (hasPublisherKeyRing) {
+            if (isId) {
+                "Status Kunci Publik Penerbit (TrustedKeyRing): TERKONFIGURASI (${BuildConfig.TRUSTED_PUB_KEY_ID}) • URL CDN Default: ${provisionedManifestUrl.ifBlank { "Manual" }}"
+            } else {
+                "Publisher Public Key Ring (TrustedKeyRing): PROVISIONED (${BuildConfig.TRUSTED_PUB_KEY_ID}) • Default CDN URL: ${provisionedManifestUrl.ifBlank { "Manual" }}"
+            }
         } else {
-            "Publisher Public Key Ring (TrustedKeyRing): NOT CONFIGURED. Signed manifest sync fails closed until the owner's ECDSA P-256 public key is provisioned."
+            if (isId) {
+                "Status Kunci Publik Penerbit (TrustedKeyRing): BELUM DIKONFIGURASI. Sinkronisasi jarak jauh akan fail-closed untuk manifes bertanda tangan sampai kunci publik ECDSA P-256 pemilik diprovisikan."
+            } else {
+                "Publisher Public Key Ring (TrustedKeyRing): NOT CONFIGURED. Signed manifest sync fails closed until the owner's ECDSA P-256 public key is provisioned."
+            }
         },
-        isWarning = true,
+        isWarning = !hasPublisherKeyRing,
     )
 
     LabCard {

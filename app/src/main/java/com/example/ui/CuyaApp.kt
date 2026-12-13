@@ -85,6 +85,12 @@ fun CuyaApp(
     val installedPackRecords by viewModel.installedPackRecords.collectAsStateWithLifecycle()
     val activeRemoteConfigs by viewModel.activeRemoteConfigs.collectAsStateWithLifecycle()
     val mentorResponse by viewModel.mentorResponse.collectAsStateWithLifecycle()
+    val accountSession by viewModel.accountSession.collectAsStateWithLifecycle()
+    val providerDescriptors by viewModel.providerDescriptors.collectAsStateWithLifecycle()
+    val studioIntelligenceResponses by viewModel.studioIntelligenceResponses.collectAsStateWithLifecycle()
+    val aiRouterDiagnostics by viewModel.aiRouterDiagnostics.collectAsStateWithLifecycle()
+    val cloudSyncReport by viewModel.cloudSyncReport.collectAsStateWithLifecycle()
+    val storageSummary by viewModel.storageSummary.collectAsStateWithLifecycle()
     var navState by rememberSaveable(stateSaver = CuyaNavState.Saver) { mutableStateOf(CuyaNavState()) }
 
     if (!state.isLoaded) {
@@ -417,6 +423,15 @@ fun CuyaApp(
                         onShowNotice = viewModel::showNotice,
                         onOpenExpansionHub = ::openExpansionHub,
                         onOpenExpansionLab = { labId -> openExpansionLab(labId) },
+                        accountSession = accountSession,
+                        cloudSyncReport = cloudSyncReport,
+                        storageSummary = storageSummary,
+                        providerDescriptors = providerDescriptors,
+                        onSignInWithGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
+                        onDisconnectGoogle = viewModel::disconnectGoogleAccount,
+                        onTriggerCloudSync = viewModel::triggerCloudSync,
+                        onClearOpenKnowledgeCache = viewModel::clearOpenKnowledgeCache,
+                        onSetConsentScope = viewModel::setConsentScope,
                     )
 
                     is RouteState.Lesson -> {
@@ -581,6 +596,24 @@ fun CuyaApp(
                             onRollbackPack = viewModel::rollbackAdaptivePack,
                             onRemovePack = viewModel::removeAdaptivePack,
                             onShowNotice = viewModel::showNotice,
+                            accountSession = accountSession,
+                            providerDescriptors = providerDescriptors,
+                            studioResponses = studioIntelligenceResponses,
+                            aiRouterDiagnostics = aiRouterDiagnostics,
+                            cloudSyncReport = cloudSyncReport,
+                            onDispatchStudioIntelligence = { id, kind, query ->
+                                viewModel.dispatchStudioIntelligence(labId = id, taskKind = kind, query = query)
+                            },
+                            onSaveBriefToVault = { response, domainId ->
+                                viewModel.saveReasoningResponseToVault(response, domainId)
+                            },
+                            onSignInGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
+                            onDisconnectGoogle = viewModel::disconnectGoogleAccount,
+                            onTriggerCloudSync = viewModel::triggerCloudSync,
+                            onSelectAiProvider = viewModel::setPreferredAiProvider,
+                            onConfigureExternalAi = viewModel::configureExternalAiEndpoint,
+                            onSaveProviderToken = viewModel::saveProviderVaultToken,
+                            onRevokeProviderToken = viewModel::revokeProviderVaultToken,
                         )
                     }
                         }

@@ -97,4 +97,157 @@ class IdentityAndPrivacyTest {
         )
         assertEquals(SyncReadinessState.SYNC_BACKEND_NOT_CONFIGURED, sync.readinessState)
     }
+
+    @Test
+    fun keystoreTokenVault_encryptsAesGcmRoundTripsAndRejectsTamperedCiphertext() = runBlocking {
+        val backingMap = LinkedHashMap<String, String>()
+        val store = object : KeyValueVaultStore {
+            override fun putString(key: String, value: String) { backingMap[key] = value }
+            override fun getString(key: String): String? = backingMap[key]
+            override fun remove(key: String) { backingMap.remove(key) }
+            override fun allKeys(): Set<String> = backingMap.keys.toSet()
+            override fun clear() { backingMap.clear() }
+        }
+        val keyGen = javax.crypto.KeyGenerator.getInstance("AES").apply { init(256) }
+        val secretKey = keyGen.generateKey()
+        val cipherEngine = object : VaultCipherEngine {
+            override fun encrypt(plaintextUtf8: ByteArray): EncryptedPayload {
+                val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey)
+                return EncryptedPayload(iv = cipher.iv, ciphertext = cipher.doFinal(plaintextUtf8))
+            }
+
+            override fun decrypt(iv: ByteArray, ciphertext: ByteArray): ByteArray {
+                val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(
+                    javax.crypto.Cipher.DECRYPT_MODE,
+                    secretKey,
+                    javax.crypto.spec.GCMParameterSpec(128, iv),
+                )
+                return cipher.doFinal(ciphertext)
+            }
+        }
+
+        val vault = AndroidKeystoreTokenVault(storage = store, cipherEngine = cipherEngine)
+        val now = 1_760_000_000_000L
+        val rawSecret = "AIzaSy-Simulated-User-Token-998877"
+        vault.saveToken(
+            providerId = "gemini_official",
+            secretToken = rawSecret,
+            metadata = StoredTokenMetadata(
+                providerId = "gemini_official",
+                authMethodLabel = "OFFICIAL_USER_API_KEY",
+                scopes = listOf("explicit-user-ai-authorization"),
+                issuedAtEpochMs = now,
+                expiresAtEpochMs = now + 300_000L,
+            ),
+        ).getOrThrow()
+
+        val rawStored = backingMap["sec_gemini_official"]!!
+        assertFalse(rawStored.contains(rawSecret))
+        assertEquals(rawSecret, vault.readSecretToken("gemini_official", now + 10_000L))
+        assertNull(vault.readSecretToken("gemini_official", now + 400_000L))
+
+        // Corrupt AES-GCM payload and confirm decryption fails closed without crashing
+        backingMap["sec_gemini_official"] = rawStored.replace("A", "B")
+        assertNull(vault.readSecretToken("gemini_official", now + 10_000L))
+
+        vault.revoke("gemini_official", now + 20_000L).getOrThrow()
+        assertNull(vault.getMetadata("gemini_official")?.takeIf { !it.revoked })
+        vault.clearAll().getOrThrow()
+        assertTrue(backingMap.isEmpty())
+    }
+
+    @Test
+    fun googleIdentityCoordinator_enforcesBuildConfigConsentMaskingExpiryAndDisconnect() = runBlocking {
+        var now = 1_760_000_000_000L
+        val vault = InMemoryTokenVault()
+        val unconfiguredCoord = GoogleIdentityCoordinator(
+            webClientId = "",
+            tokenVault = vault,
+            gateway = object : GoogleCredentialGateway {
+                override suspend fun signInWithGoogle(
+                    activityContext: android.content.Context?,
+                    webClientId: String,
+                    useSignInButtonFlow: Boolean,
+                ): Result<GoogleIdTokenSummary> = Result.failure(AssertionError("Should not invoke gateway when unconfigured"))
+
+                override suspend fun clearCredentialState(): Result<Unit> = Result.success(Unit)
+            },
+            clockEpochMs = { now },
+        )
+        assertFalse(unconfiguredCoord.isConfiguredInBuild)
+        assertTrue(
+            unconfiguredCoord.signIn(null, ConsentLedger()) is IdentitySignInOutcome.OwnerConfigurationRequired,
+        )
+
+        var gatewayBehaviour: () -> Result<GoogleIdTokenSummary> = {
+            Result.success(
+                GoogleIdTokenSummary(
+                    idToken = "header.payload.sig",
+                    subjectId = "sub_google_12345",
+                    displayName = "Surya Pratama",
+                    email = "alexandra@example.com",
+                    expiresAtEpochMs = now + 120_000L,
+                ),
+            )
+        }
+        val configuredCoord = GoogleIdentityCoordinator(
+            webClientId = "1234567890-abcdefg.apps.googleusercontent.com",
+            tokenVault = vault,
+            gateway = object : GoogleCredentialGateway {
+                override suspend fun signInWithGoogle(
+                    activityContext: android.content.Context?,
+                    webClientId: String,
+                    useSignInButtonFlow: Boolean,
+                ): Result<GoogleIdTokenSummary> = gatewayBehaviour()
+
+                override suspend fun clearCredentialState(): Result<Unit> = Result.success(Unit)
+            },
+            clockEpochMs = { now },
+        )
+
+        // Missing consent blocks sign-in cleanly
+        assertTrue(configuredCoord.signIn(null, ConsentLedger()) is IdentitySignInOutcome.ConsentRequired)
+
+        val grantedLedger = ConsentLedger().grant(
+            scope = ConsentScope.GOOGLE_IDENTITY_PROFILE,
+            purposeSummary = "User Google Identity opt-in",
+            nowEpochMs = now,
+        )
+
+        // Successful sign-in seals token in vault and masks email
+        val authed = configuredCoord.signIn(null, grantedLedger) as IdentitySignInOutcome.Authenticated
+        assertEquals(AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED, authed.session.mode)
+        assertEquals(ProviderAuthStatus.CONNECTED_USER_AUTHORIZED, authed.session.authStatus)
+        assertEquals("al***@example.com", authed.session.emailHint)
+        assertEquals("Surya Pratama", authed.session.displayAlias)
+        assertEquals("header.payload.sig", vault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now + 1000L))
+
+        // Session inspection reflects expiry cleanly
+        val activeInspect = configuredCoord.inspectCurrentSession(
+            savedMode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
+            savedDisplayAlias = "Surya Pratama",
+            consentLedger = grantedLedger,
+        )
+        assertEquals(ProviderAuthStatus.CONNECTED_USER_AUTHORIZED, activeInspect.authStatus)
+        assertTrue(activeInspect.isSessionActiveAt(now + 1000L))
+
+        now += 180_000L
+        val expiredInspect = configuredCoord.inspectCurrentSession(
+            savedMode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
+            savedDisplayAlias = "Surya Pratama",
+            consentLedger = grantedLedger,
+        )
+        assertEquals(ProviderAuthStatus.REVOKED_OR_EXPIRED, expiredInspect.authStatus)
+
+        // User cancellation keeps local state safe
+        gatewayBehaviour = { Result.failure(androidx.credentials.exceptions.GetCredentialCancellationException("cancelled")) }
+        assertTrue(configuredCoord.signIn(null, grantedLedger) is IdentitySignInOutcome.CancelledByUser)
+
+        // Disconnect clears vault token and returns to LOCAL_ONLY_NO_ACCOUNT
+        val downgraded = configuredCoord.disconnectAndDowngrade()
+        assertEquals(AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT, downgraded.mode)
+        assertNull(vault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now))
+    }
 }

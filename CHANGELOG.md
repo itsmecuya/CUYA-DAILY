@@ -2,6 +2,37 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.4.0] — Final Integration, Intelligence Connectivity & Production Readiness
+
+### Added — Build Readiness, R8/ProGuard & Conditional Upload Signing (`app/build.gradle.kts`, `app/proguard-rules.pro`, `.gitignore`, `gradle/libs.versions.toml`)
+- **Non-Secret Owner Config & Conditional Upload Keystore**: Enabled `buildConfig = true` with safe empty/false defaults (`GOOGLE_WEB_CLIENT_ID`, `CDN_MANIFEST_URL`, `TRUSTED_PUB_KEY_ID`, `TRUSTED_PUB_KEY_B64`, `HAS_PRODUCTION_UPLOAD_SIGNING`) resolved via `readOwnerConfig()` (Gradle property -> OS env -> gitignored `owner-integration.properties`). Added conditional `uploadRelease` signing when `CUYA_UPLOAD_*` credentials and keystore exist on disk (retaining `debugConfig` fallback in sandbox without embedded secrets).
+- **R8 Code & Resource Shrinking**: Created `app/proguard-rules.pro` preserving `kotlinx.serialization`, `CredentialManager`, and `Play Services Auth` contracts and enabled `isMinifyEnabled = true` + `isShrinkResources = true` on `buildTypes.release`.
+- **Credential Manager Dependencies**: Added `androidx.credentials`, `androidx.credentials.play.services.auth`, and `google.identity.googleid` via `libs.versions.toml`.
+
+### Added — Google Identity & Android Keystore AEAD Vault (`AndroidKeystoreTokenVault.kt`, `GoogleIdentityCoordinator.kt`, `IdentityAndPrivacyContracts.kt`)
+- **Hardware-Backed AEAD Token Vault (`AndroidKeystoreTokenVault`)**: Implemented `AES/GCM/NoPadding` encryption/decryption (`AndroidKeystoreCipherEngine`, `256`-bit key alias `cuya_daily_oauth_vault_v1`, `128`-bit GCM tag) over `cuya_daily_oauth_vault_v1.xml` (excluded from Auto Backup), separated cleanly from pure-JVM JCA testing via `VaultCipherEngine`/`KeyValueVaultStore` and API-24-safe Base64 codecs.
+- **Passwordless Google Sign-In (`GoogleIdentityCoordinator`, `AndroidCredentialManagerGateway`)**: Added `GetGoogleIdOption` / `GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, `SecureRandom` nonces, `MutableContextWrapper(uiContext)`, safe JWT claims parsing, email masking for UI, fail-closed `OwnerConfigurationRequired` state when `CUYA_GOOGLE_WEB_CLIENT_ID` is absent, and explicit boundaries preventing password collection or implicit Gemini API quota unlocking.
+
+### Added — Multi-Provider AI Router, Model Registry & Privacy Redaction (`IntelligenceCore.kt`, `IntelligenceProviders.kt`, `IntelligenceContracts.kt`, `CrossModuleIntelligenceEngine.kt`)
+- **Provider Catalog & HTTP Transports**: Added `ModelCapabilityRegistry` (`deterministic-rules-v1`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gpt-4o-mini` with `ProviderCostTier`), `VaultBackedProviderCredentialResolver` (scoping `externalEndpointSupplier` & `externalModelSupplier` strictly to `EXTERNAL_PROVIDER_ID`), `HttpsAiHttpTransport` (SSRF guards, `instanceFollowRedirects = false`, `512 KB` response cap), `GeminiOfficialApiProvider`, `ExternalOpenAiCompatibleProvider`, bounded retries, HTTP `429` cooldowns, non-PII diagnostic ring buffer (max 40 entries), and strict `allowPersonalNotesSummary` context redaction (`ContextMinimizationReport`) with automatic offline **Rp0** fallback to `cuya_local_rules`.
+- **Cross-Studio & Governance Wiring (`Expansion*Screens.kt`, `SettingsScreen.kt`, `CuyaViewModel.kt`)**: Embedded `IntelligenceCoreBriefCard` in Studios `#01`, `#03`, `#06`, `#09`, `#10`, `#13`, and `#33`, and surfaced full Google Identity, AI provider/model selection, Keystore vault sealing/revocation, live *"What Context Leaves Device?"* controls, and diagnostic summaries inside **Studio #19** and **Settings**.
+
+### Added — Cloud Sync Engine, Publisher Provisioning & Storage Control (`CloudSyncEngine.kt`, `PublisherProvisioning.kt`, `OpenKnowledgeRepository.kt`, `ConnectedServicesCard.kt`)
+- **Account-Isolated Sync Coordinator (`SyncEngineCoordinator`)**: Implemented `LocalSafNullSyncAdapter` (default honest `OWNER_ACTION_REQUIRED` fallback), `GoogleDriveAppDataContractAdapter` (HTTPS `drive.appdata` REST contract), account hash isolation, offline mutation queue (`MAX_PENDING_MUTATIONS = 20`), and deterministic `ConflictResolutionEngine.mergeStoredActivity` merges.
+- **Publisher Provisioning & Storage Controls**: Wired `AdaptiveUpdateCoordinator` in `CuyaViewModel` to fail-closed `PublisherProvisioning` (`BuildConfig` CDN URL + public ECDSA P-256 key) and added `PublisherSigningHelper` for publisher tooling without bundled private keys. Added **Google Identity & Optional Cloud Sync** and **Local Cache & Storage Control** (`Clear Open Knowledge Cache`) rows to `ConnectedServicesCard.kt`, preserving backward-compatible `UserPreferences` / SAF `schemaVersion = 1` sanitization.
+
+### Added & Updated — Unit Tests & Documentation (`v1.4.0`)
+- Added `CloudSyncEngineTest.kt` (`2` tests) and expanded `IdentityAndPrivacyTest.kt` (+`2` real JCA AES-GCM + `GoogleIdentityCoordinator` tests), `IntelligenceCoreTest.kt` (+`1` comprehensive HTTP/429/redaction/scoping test), `AdaptiveUpdateEngineTest.kt` (+`1` `PublisherSigningHelper` test), and `HybridEcosystemTest.kt` (+`1` `v1.4.0` sanitization test).
+- Updated `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `project-docs/INTEGRATION_ROADMAP.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, `project-docs/FIELD_QA_CHECKLIST.md` (`32` scenarios), and `project-docs/CONTINUATION_CHECKPOINT.md`.
+
+### Verified (`v1.4.0`)
+- `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`169/169` tests across `21` XML suites, `0` failed, `0` errors, `0` skipped)**.
+- `compile_applet` (Debug compile & Compose Previews): **PASS**.
+- `./gradlew :app:lintDebug --console=plain`: **PASS (`0 errors`, `46 warnings`)**.
+- `./gradlew :app:assembleDebug --console=plain` & `./gradlew :app:assembleRelease --console=plain` (`minifyReleaseWithR8`, `optimizeReleaseResources`, `:app:lintVitalRelease`): **PASS**.
+- Static source scan (`app/src/main/java/`): **CLEAN** (`0` hardcoded API keys/secrets, `0` `java.util.Base64`, `0` unsafe `http://` links).
+- **Deferred / Requires Owner Provisioning (`NOT RUN` / `OWNER ACTION REQUIRED`)**: Physical device / 3 GB RAM Field QA (`32/32` `NOT RUN`), live Google Sign-In / Drive / Gemini / External AI / CDN requests, owner Upload Keystore & `owner-integration.properties`, and Git remote tracking (no `.git` in container).
+
 ## [1.3.1] — Field QA Preparation & Release Safety Validation
 
 ### Fixed — Real Security, Android API-24 Compatibility & Performance Findings

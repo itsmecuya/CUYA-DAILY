@@ -282,3 +282,34 @@ object AccountPrivacyCoordinator {
         )
     }
 }
+
+@Serializable
+data class IdentityConfigurationStatus(
+    val isConfigured: Boolean,
+    val webClientIdPreview: String = "",
+    val statusReason: String = "",
+)
+
+@Serializable
+data class AccountSessionState(
+    val mode: AccountIdentityMode = AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT,
+    val authStatus: ProviderAuthStatus = ProviderAuthStatus.DISCONNECTED,
+    val subjectIdHash: String? = null,
+    val displayAlias: String = "",
+    val emailHint: String? = null,
+    val issuedAtEpochMs: Long? = null,
+    val expiresAtEpochMs: Long? = null,
+    val grantedScopes: Set<String> = emptySet(),
+    val configurationStatus: IdentityConfigurationStatus = IdentityConfigurationStatus(
+        isConfigured = false,
+        statusReason = "OAuth Web Client ID not provisioned in build.",
+    ),
+    val lastAuthMessage: String = "",
+) {
+    fun isSessionActiveAt(nowEpochMs: Long): Boolean =
+        mode == AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED &&
+            authStatus == ProviderAuthStatus.CONNECTED_USER_AUTHORIZED &&
+            !subjectIdHash.isNullOrBlank() &&
+            (expiresAtEpochMs == null || nowEpochMs < expiresAtEpochMs)
+}
+

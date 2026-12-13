@@ -1,7 +1,7 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.3.1`)
+# CUYA DAILY — Continuation Checkpoint (`v1.4.0`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.3.1 — Field QA Preparation & Release Safety Validation`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.4.0 — Final Integration, Intelligence Connectivity & Production Readiness`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
@@ -9,9 +9,32 @@
 - **Status Expansion Wave 1 (`v1.2.0-wave1`)**: **PASS (`146/146` JVM unit tests PASS across `19` suites)**
 - **Status Independent Audit & Hardening (`v1.2.1`)**: **PASS (`153/153` JVM unit tests PASS across `19` suites | Debug Compile PASS)**
 - **Status Pre-Integration Release Candidate (`v1.3.0-rc`)**: **PASS (`161/161` JVM unit tests PASS across `20` suites | Debug Compile & Release APK PASS)**
-- **Status Field QA Prep & Release Safety Validation (`v1.3.1`)**: **PASS (`162/162` JVM unit tests PASS across `20` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `40 warnings`, `1 hint`) | `./gradlew :app:assembleRelease` & `:app:lintVitalRelease` PASS (`14.57 MiB`, `debugConfig` QA-only, NOT Play ready) | Physical Device / 3 GB RAM / Live CDN / Git Remote: NOT RUN / UNAVAILABLE)**
+- **Status Field QA Prep & Release Safety Validation (`v1.3.1`)**: **PASS (`162/162` JVM unit tests PASS across `20` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`))**
+- **Status Final Integration & Production Readiness (`v1.4.0`)**: **PASS (`169/169` JVM unit tests PASS across `21` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `46 warnings`) | `:app:assembleDebug` & `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | Static secret/URL scan CLEAN | Physical Device QA / Live OAuth / Live Gemini / Live CDN / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
 
-## Ringkasan Pembaruan Terbaru — Field QA Prep & Release Safety (`v1.3.1`)
+## Ringkasan Pembaruan Terbaru — Final Integration & Production Readiness (`v1.4.0`)
+- **Build, ProGuard/R8 & Conditional Upload Signing (`app/build.gradle.kts`, `app/proguard-rules.pro`, `.gitignore`, `gradle/libs.versions.toml`)**:
+  - Mengaktifkan `buildConfig = true` dengan field publik non-rahasia (`GOOGLE_WEB_CLIENT_ID`, `CDN_MANIFEST_URL`, `TRUSTED_PUB_KEY_ID`, `TRUSTED_PUB_KEY_B64`, `HAS_PRODUCTION_UPLOAD_SIGNING`) yang terbaca aman melalui `readOwnerConfig(...)` (default kosong/aman tanpa secret di repositori).
+  - Menambahkan `app/proguard-rules.pro` dan mengaktifkan `isMinifyEnabled = true` + `isShrinkResources = true` pada `buildTypes.release`, plus konfigurasi `signingConfigs.uploadRelease` bersyarat saat `CUYA_UPLOAD_*` & file keystore tersedia di disk pemilik (fallback aman ke `debugConfig` di sandbox).
+  - Menambahkan dependensi `androidx.credentials`, `androidx.credentials.play.services.auth`, dan `google.identity.googleid` ke `libs.versions.toml`.
+- **Google Identity (`CredentialManager`) & Android Keystore AEAD Vault (`identity/`)**:
+  - Mengimplementasikan `AndroidKeystoreTokenVault.kt` (`AES/GCM/NoPadding`, 256-bit `AndroidKeyStore` alias `cuya_daily_oauth_vault_v1`, diuji end-to-end memakai cipher JCA nyata & deteksi tamper tag GCM di JVM) dan kodek Base64 aman API 24.
+  - Mengimplementasikan `GoogleIdentityCoordinator.kt` + `AndroidCredentialManagerGateway` (`MutableContextWrapper(uiContext)`, `GetGoogleIdOption`/`GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, nonce `SecureRandom`, klaim JWT aman, masker email UI, dan pemisahan mutlak agar login Google tidak pernah meminta kata sandi maupun membuka kuota Gemini API).
+- **Multi-Provider AI Router, Model Registry & Privacy Redaction (`intelligence/`, `CrossModuleIntelligenceEngine.kt`, `Expansion*Screens.kt`, `SettingsScreen.kt`)**:
+  - Menambahkan `ModelCapabilityRegistry` (`deterministic-rules-v1`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gpt-4o-mini`), `VaultBackedProviderCredentialResolver` (dengan scoping ketat `EXTERNAL_PROVIDER_ID` untuk endpoint/model eksternal), `HttpsAiHttpTransport` (SSRF + tanpa redirect + batas `512 KB`), `GeminiOfficialApiProvider`, `ExternalOpenAiCompatibleProvider`, retry terbatas & cooldown HTTP `429`, ring buffer diagnostik non-PII (maks 40 entri), serta redaksi catatan pribadi (`ContextMinimizationReport`) di `IntelligenceCore.kt`.
+  - Menghubungkan `IntelligenceCoreBriefCard` ke **Studio `#01`, `#03`, `#06`, `#09`, `#10`, `#13`, `#33`**, kontrol lengkap ke **Studio `#19`** & **`SettingsScreen`**, dengan fallback otomatis 100% offline Rp0 ke `cuya_local_rules`.
+- **Cloud Sync Engine, Publisher Provisioning & Storage Control (`CloudSyncEngine.kt`, `PublisherProvisioning.kt`, `OpenKnowledgeRepository.kt`, `ConnectedServicesCard.kt`)**:
+  - Membangun `SyncEngineCoordinator` + `LocalSafNullSyncAdapter` + `GoogleDriveAppDataContractAdapter` (isolasi per hash akun, antrean mutasi offline, dan merge aman `ConflictResolutionEngine.mergeStoredActivity`), serta `PublisherProvisioning` + `PublisherSigningHelper` (fail-closed tanpa kunci privat tertanam di APK).
+  - Menambahkan baris **Identitas Google & Sinkronisasi Opsional** dan **Kontrol Cache & Penyimpanan Lokal** (`Clear Open Knowledge Cache`) pada `ConnectedServicesCard.kt`, sambil menjaga skema DataStore & SAF `schemaVersion = 1` kompatibel mundur (`UserPreferences` & `sanitizeBackupEnvelope()`).
+- **Verifikasi `v1.4.0`**:
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`169/169` test di `21` suite XML, `0` failed, `0` errors, `0` skipped)** — menambah test nyata JCA AES-GCM + `GoogleIdentityCoordinator` (`IdentityAndPrivacyTest`), skenario HTTP/429/redaksi/scoping `IntelligenceCoreTest`, suite baru `CloudSyncEngineTest` (`2` test), `PublisherSigningHelper` (`AdaptiveUpdateEngineTest`), dan sanitasi preferensi `v1.4.0` (`HybridEcosystemTest`).
+  - `compile_applet` (Debug compile + Compose Previews): **PASS**.
+  - `./gradlew :app:lintDebug --console=plain`: **PASS (`0 errors`, `46 warnings`)**.
+  - `./gradlew :app:assembleDebug --console=plain` & `./gradlew :app:assembleRelease --console=plain` (`minifyReleaseWithR8`, `optimizeReleaseResources`, `lintVitalRelease`): **PASS**.
+  - Pemindaian statis `app/src/main/java/`: **CLEAN** (`0` API key/secret tertanam, `0` `java.util.Base64`, `0` endpoint `http://` selain rule upgrade DOI/OpenAlex ke HTTPS).
+  - **Belum Diverifikasi / Menunggu Pemilik (`NOT RUN` / `OWNER ACTION REQUIRED`)**: Uji perangkat fisik (`32/32` skenario di `FIELD_QA_CHECKLIST.md`), profiling RAM 3 GB nyata, login Google/Drive/Gemini/CDN langsung, penyediaan Upload Keystore & `CUYA_*` pada workstation pemilik, dan tidak adanya direktori `.git` di container.
+
+## Ringkasan Pembaruan Sebelumnya — Field QA Prep & Release Safety (`v1.3.1`)
 - **Temuan & Perbaikan Terbukti Saat Audit + Static Analysis**:
   - **`AdaptiveUpdateEngine.kt` (`NewApi` API 24 Fix)**: Mengganti `java.util.Base64.getDecoder()` (API 26+) dengan `decodeBase64Strict()` yang aman untuk Android 7.0–7.1 (`minSdk = 24`), menutup risiko crash verifikasi tanda tangan ECDSA P-256 pada perangkat API 24–25 serta menyelesaikan 4 error Lint `[NewApi]`.
   - **`ServiceDiagnostics.kt` & `ServiceDiagnosticsTest.kt`**: Menambahkan validasi `isValidSafeHttpsUrl()` sebelum koneksi, `instanceFollowRedirects = false`, propagasi `CancellationException`, serta `safeLogDebug`/`safeLogWarn` agar teruji di JVM murni (+1 test menjadi `4` test).
@@ -178,8 +201,8 @@
 6. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
 
 ## Panduan Lanjutan Workspace Berikutnya
-- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md`, dan `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md` sebagai rujukan resmi.
-- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`146/146` di `19` suite**) sebelum memulai gelombang fitur berikutnya.
-- **Gelombang Implementasi Berikutnya yang Direkomendasikan (Opsional Pasca-Wave 1)**: 1) Deploy host manifest statis Rp0 (GitHub Pages/Releases atau Cloudflare Pages) bertanda tangan ECDSA P-256 (`private key` disimpan aman di CI/owner, bukan di APK); 2) Apabila menginginkan akun Google OAuth nyata atau sinkronisasi antar-perangkat, tambahkan konfigurasi OAuth client resmi di GCP + `CredentialManager` & Android Keystore `SecureTokenVault` secara eksplisit tanpa mengasumsikan akses Gemini API gratis otomatis.
+- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, dan `project-docs/INTEGRATION_ROADMAP.md` sebagai rujukan resmi.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`169/169` di `21` suite**), `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, dan `./gradlew :app:assembleRelease` setelah perubahan kode.
+- **Langkah Eksternal Pemilik Berikutnya**: 1) Jalankan uji fisik **`32` skenario** pada `project-docs/FIELD_QA_CHECKLIST.md` (termasuk perangkat RAM 3 GB & APK R8 minified); 2) Provisioning `owner-integration.properties` (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, dan `CUYA_UPLOAD_*`) di workstation pemilik; 3) Deploy host statis Rp0 bertanda tangan ECDSA P-256 dan bangun `.aab` produksi lewat `./gradlew :app:bundleRelease`.
 - **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, kompatibilitas `schemaVersion = 1`, serta `LICENSE` (`LICENSE SELECTION PENDING`).
 

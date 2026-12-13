@@ -646,5 +646,64 @@ class AdaptiveUpdateEngineTest {
         assertTrue(store.readActivePackBundles().isEmpty())
         assertEquals(0L, store.totalUsedBytes())
     }
+
+    @Test
+    fun publisherSigningHelper_signsManifestMatchesDescriptorAndProvisioningFailsClosedWhenUnset() {
+        // Default sandbox BuildConfig leaves public publisher key unset -> TrustedKeyRing is empty (fail-closed)
+        assertFalse(PublisherProvisioning.isPublisherKeyRingConfigured())
+        assertTrue(PublisherProvisioning.defaultTrustedKeyRing().isEmpty())
+        assertEquals("", PublisherProvisioning.defaultManifestUrl())
+        assertFalse(PublisherProvisioning.defaultEndpointConfig().isConfigured)
+
+        val kp = PublisherSigningHelper.generateEcdsaP256KeyPair()
+        val pubB64 = PublisherSigningHelper.exportPublicKeyBase64(kp)
+        val bundle = PublishedAdaptivePackBundle(
+            packId = "pub_pack_01",
+            version = 1,
+            caseStudies = listOf(
+                PublishedCaseStudyItem(
+                    id = "cs_pub_1",
+                    domainId = "world_civics_environment",
+                    titleId = "Energi Terbarukan",
+                    titleEn = "Clean Energy Trade-offs",
+                    summaryId = "Ringkasan kasus.",
+                    summaryEn = "Case summary.",
+                    sourceName = "IEA",
+                    sourceUrl = "https://www.iea.org",
+                    license = "CC BY 4.0",
+                ),
+            ),
+        )
+        val desc = PublisherSigningHelper.createPackDescriptor(
+            bundle = bundle,
+            category = RemotePackCategory.CASE_STUDIES,
+            title = "Clean Energy Pack",
+            sourceName = "IEA",
+            license = "CC BY 4.0",
+            attribution = "IEA Open",
+            contentUrl = "https://cdn.example.org/packs/pub_pack_01.json",
+        )
+        assertEquals(sha256Hex(PublisherSigningHelper.encodePackBundleBytes(bundle)), desc.sha256Hex)
+
+        val unsigned = AdaptiveManifest(
+            manifestVersion = 7,
+            generatedAtIso = "2026-12-12T12:00:00Z",
+            packs = listOf(desc),
+        )
+        val signed = PublisherSigningHelper.signManifest(unsigned, "cuya_pub_2026_12", kp.private)
+        val ring = TrustedKeyRing(
+            listOf(
+                TrustedPublisherKey(
+                    keyId = "cuya_pub_2026_12",
+                    publicKeyBase64 = pubB64,
+                ),
+            ),
+        )
+        assertEquals(
+            "cuya_pub_2026_12",
+            ManifestSignatureVerifier.verify(signed, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).getOrThrow(),
+        )
+        assertTrue(PublisherSigningHelper.encodeManifestJson(signed).contains("cuya_pub_2026_12"))
+    }
 }
 
