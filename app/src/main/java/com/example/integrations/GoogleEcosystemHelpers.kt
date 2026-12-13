@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
 import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.knowledge.sha256Hex
 import com.example.model.AppLanguage
 import com.example.model.LessonSummary
 import com.example.model.PrefLimits
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -31,6 +33,7 @@ data class CuyaBackupEnvelope(
     val exportedAtEpochMs: Long = 0L,
     val preferences: UserPreferences = UserPreferences(),
     val activity: StoredActivityData = StoredActivityData(),
+    val contentSha256Hex: String? = null,
 )
 
 data class CalendarEventWindow(
@@ -43,6 +46,17 @@ private val backupJson = Json {
     ignoreUnknownKeys = true
     encodeDefaults = true
     prettyPrint = true
+}
+
+private val canonicalChecksumJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+    prettyPrint = false
+}
+
+fun computeBackupEnvelopeChecksum(envelope: CuyaBackupEnvelope): String {
+    val canonical = canonicalChecksumJson.encodeToString(envelope.copy(contentSha256Hex = null))
+    return sha256Hex(canonical.toByteArray(Charsets.UTF_8))
 }
 
 /**
@@ -365,12 +379,13 @@ fun encodeCuyaBackup(
     activity: StoredActivityData,
     exportedAtEpochMs: Long = System.currentTimeMillis(),
 ): String {
-    val envelope = CuyaBackupEnvelope(
+    val unsigned = CuyaBackupEnvelope(
         exportedAtEpochMs = exportedAtEpochMs,
         preferences = preferences,
         activity = activity,
     )
-    return backupJson.encodeToString(envelope)
+    val signed = unsigned.copy(contentSha256Hex = computeBackupEnvelopeChecksum(unsigned))
+    return backupJson.encodeToString(signed)
 }
 
 fun decodeAndValidateBackup(rawJson: String): Result<CuyaBackupEnvelope> {
@@ -391,6 +406,17 @@ fun decodeAndValidateBackup(rawJson: String): Result<CuyaBackupEnvelope> {
         }
         require(parsed.preferences.readerFontScale.isFinite()) {
             "Invalid reader font scale in backup."
+        }
+        val expectedChecksum = parsed.contentSha256Hex?.trim()?.lowercase()
+        if (!expectedChecksum.isNullOrEmpty()) {
+            val actualChecksum = computeBackupEnvelopeChecksum(parsed)
+            val validDigest = expectedChecksum.length == 64 && MessageDigest.isEqual(
+                actualChecksum.toByteArray(Charsets.UTF_8),
+                expectedChecksum.toByteArray(Charsets.UTF_8),
+            )
+            require(validDigest) {
+                "Backup integrity verification failed (SHA-256 mismatch)."
+            }
         }
         sanitizeBackupEnvelope(parsed)
     }

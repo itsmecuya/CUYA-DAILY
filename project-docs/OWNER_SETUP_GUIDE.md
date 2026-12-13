@@ -1,4 +1,4 @@
-# CUYA DAILY — Master Owner Setup Guide (`v1.5.0`)
+# CUYA DAILY — Master Owner Setup Guide (`v1.8.0`)
 
 Welcome! This guide gives the **project owner** a single, plain-language checklist to take **CUYA DAILY** (`com.aistudio.cuyadaily.qxrptk`) from its clean **Rp0 offline-first default** to optionally enabled external integrations when you are ready.
 
@@ -8,16 +8,16 @@ Welcome! This guide gives the **project owner** a single, plain-language checkli
 
 ## 1. Quick Decision: Do You Need Each Service?
 
-| Service in `Settings -> Connected Services` | Default Status in Unprovisioned Build | Required to Run App? | Rp0 Forever? | Dedicated Guide |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Google Identity (Passwordless Sign-In)** | `Not configured` | No | Yes (`Rp0`) | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
-| **2. Google Drive (`appDataFolder` API)** | `Not configured` | No *(Manual SAF Drive picker already works!)* | Yes *(quota limits & OAuth verification apply)* | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
-| **3. Gemini Official API (BYO Key / Proxy)** | `Disabled` | No *(`cuya_local_rules` runs offline at Rp0)* | User BYO free tier / Paid if owner proxy | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
-| **4. Other AI Providers (OpenAI-Compatible)** | `Disabled` | No | Paid by user or proxy owner | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
-| **5. Multi-Device Cloud Sync (`SyncEngineCoordinator`)** | `Disabled` *(when local-only)* / `Not configured` | No | Depends on chosen backend | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
-| **6. Dynamic Content CDN (`Studio #31`)** | `Not configured` | No | Yes *(GitHub Pages / Cloudflare Pages)* | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
-| **7. Trusted Publisher Public Key (`ECDSA P-256`)** | `Not configured` | No | Yes (`Rp0`) | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
-| **8. Production Release Signing (`AAB`)** | `Not configured` *(uses `debugConfig` sandbox fallback)* | Yes **only for Google Play Store** | Play Console $25 one-time fee | [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) |
+| Service in `Settings -> Connected Services` | Default Status in Unprovisioned Build | Cost Governance Tag | Required? | Dedicated Guide |
+| :--- | :--- | :--- | :---: | :--- |
+| **1. Google Identity (Passwordless Sign-In)** | `Not configured` | `ZERO-COST VERIFIED` | No | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **2. Google Drive (`appDataFolder` API)** | `Not configured` | `FREE TIER WITH LIMITS` *(Manual SAF = `ZERO-COST VERIFIED`)* | No | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **3. Gemini Official API (BYO Key / Proxy)** | `Disabled by user` *(or `Not configured`)* | `LOCAL ALTERNATIVE AVAILABLE` / `POTENTIAL BILLING RISK` *(if proxy)* | No | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
+| **4. Other AI Providers (OpenAI-Compatible)** | `Disabled by user` | `PAYMENT METHOD REQUIRED` / `PAID — NOT APPROVED` | No | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
+| **5. Multi-Device Cloud Sync (`SyncEngineCoordinator`)** | `Disabled by user` / `Not configured` | `LOCAL ALTERNATIVE AVAILABLE` *(SAF)* / `OWNER DECISION REQUIRED` | No | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **6. Dynamic Content CDN (`Studio #31`)** | `Not configured` | `FREE TIER WITH LIMITS` *(GitHub/Cloudflare Pages)* | No | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
+| **7. Trusted Publisher Public Key (`ECDSA P-256`)** | `Not configured` | `ZERO-COST VERIFIED` | No | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
+| **8. Production Release Signing (`AAB`)** | `Not configured` *(uses `debugConfig` sandbox fallback)* | `PAID — NOT APPROVED` *(Play Console $25 one-time fee)* | Store only | [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) |
 
 ---
 
@@ -57,17 +57,19 @@ Before configuring any external accounts, confirm the baseline passes on your wo
 3. **Dynamic Content CDN & ECDSA P-256 Keyring (`Studio #31`)** *(if publishing new JSON lesson/case packs over HTTPS without APK updates)*: follow [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md).
 4. **AI Providers (`Studio #19`)** *(if testing user BYO keys or evaluating an owner-hosted proxy)*: read [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) carefully, including cost/billing risks if considering keyless end-user AI.
 
-### Step 4 — Verify Honest Statuses Inside the App
-Open **Settings -> Connected Services -> Integration Readiness Dashboard**. You will see all **8 services** evaluated live via `IntegrationReadinessEvaluator` using strictly **6 honest states**:
-- **Not configured** — Build config or optional backend is empty (`Rp0` fallback intact).
-- **Ready for configuration** — Build value or Keystore entry is valid, waiting for live verification or Play Console step.
-- **Connected** — Verified in-session (active OAuth session, live `PROVIDER_SUCCESS` AI call, verified CDN manifest fetch, or confirmed sync report).
-- **Permission required** — Config exists, but the corresponding `ConsentScope` in `ConsentLedger` is turned off.
-- **Error** — Placeholder/invalid config, revoked credential, expired token, or failed live call.
-- **Disabled** — Intentionally turned off by user preference (e.g., AI companion off, Local-Only mode).
+### Step 4 — Verify Honest Statuses & Disclosures Inside the App
+Open **Settings -> Connected Services -> Integration Readiness Dashboard**. You will see all **8 services** evaluated live via `IntegrationReadinessEvaluator` using strictly **8 honest states** alongside explicit **Data accessed**, **Offline behavior**, **Cost**, and **Disconnect** disclosures:
+- **Not configured** (`NOT_CONFIGURED`) — Build config or optional backend is empty (`Rp0` fallback intact).
+- **Ready for configuration** (`READY_FOR_CONFIGURATION`) — Build value or Keystore entry is valid, waiting for live verification (`Sign In`, Studio `#19` **Test Live Connection**, or Play Console step).
+- **Connected & verified** (`CONNECTED`) — Verified in-session (active OAuth session, live `PROVIDER_SUCCESS` AI call, verified CDN manifest fetch, or confirmed sync report).
+- **Authorization required** (`PERMISSION_REQUIRED`) — Config exists, but the corresponding `ConsentScope` in `ConsentLedger` is turned off.
+- **Connection error** (`ERROR`) — Placeholder/invalid config, revoked credential, expired token, or failed live call.
+- **Disabled by user** (`DISABLED`) — Intentionally turned off by user preference (e.g., AI companion off, Local-Only mode).
+- **Unsupported** (`UNSUPPORTED`) — Device or Play Services environment lacks Credential Manager support.
+- **Blocked by cost/policy** (`BLOCKED_BY_COST_OR_POLICY`) — Blocked by strict `Rp0` policy or provider billing/HTTP `402` guardrail; local fallback remains active.
 
 ### Step 5 — Run Physical Device QA Before Any Public Release
-Run every test in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md), especially:
+Run every test in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) (`44` scenarios), especially:
 - 3 GB RAM cold-start and heavy navigation (`QA-MEM-01`, `QA-MEM-02`),
 - R8-minified APK smoke testing (`isMinifyEnabled = true`),
 - Offline airplane mode verification across all **38 Expansion Studios**, and
@@ -76,9 +78,9 @@ Run every test in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md), especially
 ---
 
 ## 4. Reference Links Across Documentation
-- [`INTEGRATION_ROADMAP.md`](./INTEGRATION_ROADMAP.md) — Architecture matrix & honest **Rp0 vs Billing Risk** cost table.
-- [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) — Google Cloud Console, Credential Manager, SHA fingerprints & Drive API paths.
-- [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) — OAuth vs Consumer Subscription vs Gemini API vs BYO Key vs Backend Proxy analysis.
+- [`INTEGRATION_ROADMAP.md`](./INTEGRATION_ROADMAP.md) — Architecture matrix & full 7-tag **Cost Governance Classification**.
+- [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) — Google Cloud Console, Credential Manager, OIDC claim checks, SHA fingerprints & Drive API paths.
+- [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) — OAuth vs Consumer Subscription vs Gemini API vs BYO Key vs Backend Proxy analysis & Studio `#19` live test button.
 - [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) — ECDSA P-256 signing, schemas & GitHub Pages/Releases/Cloudflare Pages comparison.
 - [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) — Upload keystore creation, R8/ProGuard, Play App Signing & `.aab` checklist.
-- [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) — 32 physical device test scenarios.
+- [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) — `44` physical device test scenarios.

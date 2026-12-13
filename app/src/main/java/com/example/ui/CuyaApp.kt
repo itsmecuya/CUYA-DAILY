@@ -662,6 +662,7 @@ fun CuyaApp(
                             onConfigureExternalAi = viewModel::configureExternalAiEndpoint,
                             onSaveProviderToken = viewModel::saveProviderVaultToken,
                             onRevokeProviderToken = viewModel::revokeProviderVaultToken,
+                            onTestAiProviderConnection = viewModel::testAiProviderConnection,
                             manifestPreview = manifestPreview,
                             storageSummary = storageSummary,
                             onInspectUpdates = viewModel::inspectUpdatesBeforeDownload,

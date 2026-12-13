@@ -387,7 +387,7 @@ class HttpsRemoteManifestTransport(
                 connectTimeout = connectTimeoutMs
                 readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.0 (adaptive-content-sync)")
+                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8 (adaptive-content-sync)")
                 setRequestProperty("Accept", acceptHeader)
                 if (existingOffsetBytes > 0L) {
                     setRequestProperty("Range", "bytes=$existingOffsetBytes-")

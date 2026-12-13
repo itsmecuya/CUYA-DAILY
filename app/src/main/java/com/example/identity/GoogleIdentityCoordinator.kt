@@ -8,6 +8,8 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.integrations.ConfigFieldStatus
 import com.example.integrations.OwnerIntegrationConfig
@@ -18,12 +20,17 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import java.security.MessageDigest
 import java.security.SecureRandom
 
 const val GOOGLE_OAUTH_VAULT_PROVIDER_ID = "google_identity_siwg"
+const val DRIVE_APPDATA_VAULT_PROVIDER_ID = "google_drive_appdata"
 
 data class GoogleIdTokenSummary(
     val idToken: String,
@@ -92,7 +99,12 @@ class AndroidCredentialManagerGateway(
             throw IllegalStateException("Unexpected credential type returned.")
         }
         val googleCred = GoogleIdTokenCredential.createFrom(cred.data)
-        val claims = parseJwtClaimsSafely(googleCred.idToken)
+        val claims = validateGoogleIdTokenClaims(
+            idToken = googleCred.idToken,
+            expectedNonce = nonce,
+            expectedWebClientId = webClientId,
+            nowEpochMs = System.currentTimeMillis(),
+        ).getOrThrow()
         val subject = claims.subject.ifBlank { googleCred.id }
         val display = googleCred.displayName?.takeIf { it.isNotBlank() }
             ?: claims.name.ifBlank { googleCred.id }
@@ -121,6 +133,9 @@ internal data class ParsedJwtClaims(
     val name: String = "",
     val email: String? = null,
     val expiresAtEpochMs: Long? = null,
+    val issuer: String? = null,
+    val audience: String? = null,
+    val nonce: String? = null,
 )
 
 internal fun parseJwtClaimsSafely(idToken: String): ParsedJwtClaims {
@@ -129,17 +144,74 @@ internal fun parseJwtClaimsSafely(idToken: String): ParsedJwtClaims {
     return runCatching {
         val payloadJson = decodeBase64Flexible(parts[1]).toString(Charsets.UTF_8)
         val obj = Json.parseToJsonElement(payloadJson).jsonObject
-        val sub = obj["sub"]?.jsonPrimitive?.content.orEmpty()
-        val name = obj["name"]?.jsonPrimitive?.content.orEmpty()
-        val email = obj["email"]?.jsonPrimitive?.content
+        val sub = obj["sub"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val name = obj["name"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val email = obj["email"]?.jsonPrimitive?.contentOrNull
         val expSeconds = obj["exp"]?.jsonPrimitive?.longOrNull
+        val iss = obj["iss"]?.jsonPrimitive?.contentOrNull
+        val nonce = obj["nonce"]?.jsonPrimitive?.contentOrNull
+        val audElement = obj["aud"]
+        val aud = when (audElement) {
+            is JsonPrimitive -> audElement.contentOrNull
+            is kotlinx.serialization.json.JsonArray -> audElement.firstOrNull()?.jsonPrimitive?.contentOrNull
+            else -> null
+        }
         ParsedJwtClaims(
             subject = sub,
             name = name,
             email = email,
             expiresAtEpochMs = expSeconds?.let { it * 1000L },
+            issuer = iss,
+            audience = aud,
+            nonce = nonce,
         )
     }.getOrDefault(ParsedJwtClaims())
+}
+
+/**
+ * Client-side sanity validation for Google OIDC ID token claims received from Credential Manager
+ * (issuer, audience, cryptographic nonce binding, and expiry). Full JWK signature verification
+ * must additionally be executed on an owner backend before granting multi-user server privileges.
+ */
+internal fun validateGoogleIdTokenClaims(
+    idToken: String,
+    expectedNonce: String? = null,
+    expectedWebClientId: String? = null,
+    nowEpochMs: Long = System.currentTimeMillis(),
+): Result<ParsedJwtClaims> = runCatching {
+    val parts = idToken.split('.')
+    require(parts.size == 3 && parts.all { it.isNotBlank() }) {
+        "Malformed Google OIDC ID token structure."
+    }
+    val claims = parseJwtClaimsSafely(idToken)
+    require(claims.subject.isNotBlank()) { "Google ID token missing subject claim." }
+
+    val allowedIssuers = setOf("accounts.google.com", "https://accounts.google.com")
+    if (!claims.issuer.isNullOrBlank()) {
+        require(claims.issuer in allowedIssuers) {
+            "Unexpected Google ID token issuer."
+        }
+    }
+    if (!expectedWebClientId.isNullOrBlank() && !claims.audience.isNullOrBlank()) {
+        require(claims.audience == expectedWebClientId.trim()) {
+            "Google ID token audience mismatch."
+        }
+    }
+    if (!expectedNonce.isNullOrBlank()) {
+        val tokenNonce = claims.nonce.orEmpty()
+        val matches = tokenNonce.isNotEmpty() && MessageDigest.isEqual(
+            tokenNonce.toByteArray(Charsets.UTF_8),
+            expectedNonce.toByteArray(Charsets.UTF_8),
+        )
+        require(matches) { "Google ID token nonce verification failed." }
+    }
+    val exp = claims.expiresAtEpochMs
+    if (exp != null) {
+        require(exp > nowEpochMs - 30_000L) {
+            "Google ID token is already expired."
+        }
+    }
+    claims
 }
 
 /**
@@ -303,6 +375,7 @@ class GoogleIdentityCoordinator(
                 val previousSubjectHash = tokenVault.getMetadata(GOOGLE_OAUTH_VAULT_PROVIDER_ID)?.subjectIdHash
                 if (!previousSubjectHash.isNullOrBlank() && previousSubjectHash != subjectHash) {
                     tokenVault.revoke(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now)
+                    tokenVault.revoke(DRIVE_APPDATA_VAULT_PROVIDER_ID, now)
                 }
                 val maskedEmail = summary.email?.let(::maskEmailForUi)
                 val scopes = listOf("openid", "profile") + if (summary.email != null) listOf("email") else emptyList()
@@ -350,6 +423,12 @@ class GoogleIdentityCoordinator(
                     is NoCredentialException -> IdentitySignInOutcome.Failed(
                         "No eligible Google credential found on device.",
                     )
+                    is GetCredentialUnsupportedException -> IdentitySignInOutcome.Failed(
+                        "Credential Manager is unsupported on this device/Play Services version.",
+                    )
+                    is GetCredentialProviderConfigurationException -> IdentitySignInOutcome.Failed(
+                        "Credential provider configuration unavailable; check Google Play Services.",
+                    )
                     is GoogleIdTokenParsingException -> IdentitySignInOutcome.Failed(
                         "Invalid Google ID token payload received.",
                     )
@@ -368,6 +447,7 @@ class GoogleIdentityCoordinator(
         val now = clockEpochMs()
         runCatching { gateway.clearCredentialState() }
         tokenVault.revoke(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now)
+        tokenVault.revoke(DRIVE_APPDATA_VAULT_PROVIDER_ID, now)
         return AccountSessionState(
             mode = AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT,
             authStatus = if (isConfiguredInBuild) {
@@ -376,7 +456,7 @@ class GoogleIdentityCoordinator(
                 ProviderAuthStatus.OAUTH_CLIENT_NOT_CONFIGURED_IN_BUILD
             },
             configurationStatus = configurationStatus(),
-            lastAuthMessage = "Disconnected Google Identity and revoked Keystore token; local learning records remain intact.",
+            lastAuthMessage = "Disconnected Google Identity and revoked Keystore tokens; local learning records remain intact.",
         )
     }
 

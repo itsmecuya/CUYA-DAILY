@@ -141,7 +141,7 @@ class HttpsAiHttpTransport(
                 instanceFollowRedirects = false
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.4")
+                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8")
                 headers.forEach { (k, v) -> setRequestProperty(k, v) }
             }
             try {
@@ -400,6 +400,11 @@ class GeminiOfficialApiProvider(
             cooldownUntilEpochMs = clockEpochMs() + (waitSec * 1000L)
             throw RateLimitCooldownException(waitSec, "HTTP 429 rate limited by Gemini API; cooldown ${waitSec}s.")
         }
+        when (httpResult.statusCode) {
+            400 -> error("Gemini API rejected request format (HTTP 400). Check selected model ID.")
+            401 -> error("Gemini API authentication failed (HTTP 401): renew or verify API key.")
+            403 -> error("Gemini API access forbidden (HTTP 403): check key permissions or billing/quota status.")
+        }
         require(httpResult.statusCode in 200..299) {
             "Gemini API returned HTTP ${httpResult.statusCode}."
         }
@@ -542,6 +547,11 @@ class ExternalOpenAiCompatibleProvider(
             val waitSec = httpResult.retryAfterSeconds ?: 60L
             cooldownUntilEpochMs = clockEpochMs() + (waitSec * 1000L)
             throw RateLimitCooldownException(waitSec, "HTTP 429 rate limited by external provider; cooldown ${waitSec}s.")
+        }
+        when (httpResult.statusCode) {
+            400 -> error("External provider rejected payload format (HTTP 400). Check endpoint/model ID.")
+            401 -> error("External provider authentication failed (HTTP 401): renew or verify bearer token.")
+            403 -> error("External provider access forbidden (HTTP 403): check token scope or billing status.")
         }
         require(httpResult.statusCode in 200..299) {
             "External provider returned HTTP ${httpResult.statusCode}."

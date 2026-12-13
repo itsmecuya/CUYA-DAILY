@@ -2,6 +2,22 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.8.0] — Final Integration Hardening, 8-Status Owner Activation & Security Verification
+
+### Hardened — Google Identity, Drive `appDataFolder`, Backup Integrity & Unified SSRF Guards (`DomainContracts.kt`, `GoogleIdentityCoordinator.kt`, `GoogleEcosystemHelpers.kt`, `CloudSyncEngine.kt`, `ServiceDiagnostics.kt`, `OpenKnowledgeRepository.kt`, `IntelligenceProviders.kt`)
+- **Unified DNS-Resolved SSRF Protection (`verifyPublicHttpsHost`)**: Centralized `isNonPublicResolvedIp` & `verifyPublicHttpsHost` inside `DomainContracts.kt` and applied it across `GoogleDriveAppDataContractAdapter`, `ServiceDiagnostics`, `OpenKnowledgeRepository` (including redirect hops), `IntelligenceProviders`, and `AdaptiveUpdateEngine`, blocking private/loopback/link-local/CGNAT/multicast resolution before opening sockets and stripping query strings from diagnostics logs.
+- **OIDC Claim Validation & Dual-Token Revocation (`GoogleIdentityCoordinator.kt`)**: Added `validateGoogleIdTokenClaims` (verifying `iss`, `aud`, constant-time `MessageDigest.isEqual` `nonce`, and `exp` inside `AndroidCredentialManagerGateway`), clean `GetCredentialUnsupportedException` / `GetCredentialProviderConfigurationException` handling, and automatic revocation of both `GOOGLE_OAUTH_VAULT_PROVIDER_ID` and `DRIVE_APPDATA_VAULT_PROVIDER_ID` on account switch or disconnect.
+- **Tamper Detection on Backups & Sync Snapshots (`GoogleEcosystemHelpers.kt`, `CloudSyncEngine.kt`)**: Added backward-compatible `contentSha256Hex` SHA-256 integrity checks (`computeBackupEnvelopeChecksum`, `computeSyncSnapshotChecksum`) rejecting modified payloads via constant-time `MessageDigest.isEqual` while retaining legacy null-checksum `schemaVersion = 1` restore compatibility; switched `SyncEngineCoordinator` default token slot to `DRIVE_APPDATA_VAULT_PROVIDER_ID` and hardened `GoogleDriveAppDataContractAdapter` file-ID validation & HTTP `401`/`403` `SecurityException` mapping.
+- **Safe AI Error Sanitization & Sync Timestamp Persistence (`IntelligenceProviders.kt`, `CuyaViewModel.kt`)**: Mapped HTTP `400`/`401`/`403` responses without exposing bearer tokens or raw error payloads, added `testAiProviderConnection()` to verify live AI endpoints on user tap, and persisted `lastCloudSyncEpochMs` in `CuyaViewModel.triggerCloudSync()`.
+
+### Improved — 8-Status Integration Readiness Center, User Disclosures & Studio #19 Test Control (`IntegrationReadiness.kt`, `ConnectedServicesCard.kt`, `ExpansionGovernanceScreens.kt`, `ExperienceStrings.kt`, `VisualAssetArchitecture.kt`)
+- **All 8 Honest Dashboard Statuses & Per-Service Disclosures**: Expanded `IntegrationDashboardStatus` with `UNSUPPORTED` and `BLOCKED_BY_COST_OR_POLICY` alongside `NOT_CONFIGURED`, `READY_FOR_CONFIGURATION`, `PERMISSION_REQUIRED`, `CONNECTED`, `ERROR`, and `DISABLED`; added non-empty `dataAccessed`, `offlineBehavior`, `costNote`, and `revokeMethod` disclosures for all 8 services and surfaced them in `ConnectedServicesCard.kt` plus SHA-256 status in SAF restore dialogs.
+- **Live AI Connection Verification (`Studio #19`) & Version Alignment**: Added explicit `>= 48.dp` *Test Live Connection / Uji Koneksi Langsung* button (`ai_test_connection_button`) in `TrustAndAiGovernanceLab`, updated `APP_VERSION_DISPLAY = "1.8.0"` and `settingsAppVersionLabel = "v1.8.0 • Rp0"`.
+
+### Added & Verified — Regression Tests & Release Checks (`v1.8.0`)
+- Expanded `IdentityAndPrivacyTest.kt`, `CloudSyncEngineTest.kt`, `HybridEcosystemTest.kt`, `IntelligenceCoreTest.kt`, and `IntegrationReadinessTest.kt`, and updated `DeveloperIdentityTest.kt` -> **`199/199` tests across `26` suites (`0` failed, `0` errors, `0` skipped)**.
+- Verified `compile_applet`, `./gradlew :app:lintDebug --console=plain` (**`0 errors`**, `54` warnings), `./gradlew :app:assembleRelease --console=plain` (`app-release.apk`, R8 + `:app:lintVitalRelease` clean), byte-for-byte SHA-256 integrity of `dev_cuya_logo.png` & `dev_cuya_qris.jpg`, and static source security scan (`0` embedded keys/tokens). Synchronized all `project-docs/` playbooks, cost governance classification tags, and `44`-scenario `FIELD_QA_CHECKLIST.md`.
+
 ## [1.7.0] — Independent Product Innovation, Experience Intelligence & Interactive Studio Upgrades
 
 ### Added — Daily Growth Pulse & Multi-Source Cross-Studio Intelligence (`CrossModuleIntelligenceEngine.kt`, `ExpansionPersonalCreationScreens.kt`)

@@ -2,6 +2,7 @@ package com.example.knowledge
 
 import android.content.Context
 import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.core.contracts.verifyPublicHttpsHost
 import com.example.model.AppLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -364,15 +365,13 @@ class OpenKnowledgeRepository internal constructor(private val cacheDir: File) {
         var currentUrl = urlString.trim()
         var hops = 0
         while (true) {
-            require(isValidSafeHttpsUrl(currentUrl)) {
-                "Only public HTTPS requests are permitted."
-            }
+            verifyPublicHttpsHost(currentUrl)
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 8_000
                 readTimeout = 8_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.0 (offline-first educational app)")
+                setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8 (offline-first educational app)")
                 setRequestProperty("Accept", "application/json")
             }
             try {
@@ -381,9 +380,7 @@ class OpenKnowledgeRepository internal constructor(private val cacheDir: File) {
                     val location = conn.getHeaderField("Location")?.trim().orEmpty()
                     require(location.isNotEmpty()) { "Redirect missing Location header." }
                     val resolved = URL(URL(currentUrl), location).toString()
-                    require(isValidSafeHttpsUrl(resolved)) {
-                        "Unsafe redirect target rejected: $resolved"
-                    }
+                    verifyPublicHttpsHost(resolved)
                     hops++
                     require(hops <= 2) { "Too many HTTPS redirects." }
                     currentUrl = resolved

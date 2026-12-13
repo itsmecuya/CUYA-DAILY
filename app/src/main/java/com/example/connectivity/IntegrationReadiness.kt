@@ -38,10 +38,12 @@ enum class IntegrationDashboardStatus(
 ) {
     NOT_CONFIGURED("Not configured", "Belum dikonfigurasi"),
     READY_FOR_CONFIGURATION("Ready for configuration", "Siap dikonfigurasi"),
-    CONNECTED("Connected", "Terhubung"),
-    PERMISSION_REQUIRED("Permission required", "Izin diperlukan"),
-    ERROR("Error", "Error"),
-    DISABLED("Disabled", "Dinonaktifkan"),
+    CONNECTED("Connected & verified", "Terhubung & terverifikasi"),
+    PERMISSION_REQUIRED("Authorization required", "Butuh otorisasi"),
+    ERROR("Connection error", "Error koneksi"),
+    DISABLED("Disabled by user", "Dinonaktifkan"),
+    UNSUPPORTED("Unsupported", "Tidak didukung"),
+    BLOCKED_BY_COST_OR_POLICY("Blocked by cost/policy", "Diblokir kebijakan/biaya"),
     ;
 
     fun localizedLabel(language: AppLanguage): String =
@@ -55,6 +57,10 @@ data class IntegrationServiceStatusItem(
     val summary: String,
     val setupInstruction: String,
     val isOptional: Boolean = true,
+    val dataAccessed: String = "",
+    val offlineBehavior: String = "",
+    val costNote: String = "",
+    val revokeMethod: String = "",
 )
 
 data class IntegrationReadinessSnapshot(
@@ -66,8 +72,9 @@ data class IntegrationReadinessSnapshot(
 
 /**
  * Pure deterministic evaluator for all 8 external / owner integration points surfaced in
- * Settings -> Connected Services. Never marks any integration as [IntegrationDashboardStatus.CONNECTED]
- * unless a real session, verified inference call, verified manifest check, or synced backend report succeeded.
+ * Settings -> Connected Services. Enforces strict status separation across all 8 dashboard states
+ * and never marks any integration as [IntegrationDashboardStatus.CONNECTED] unless a verified
+ * live session, inference response, manifest check, or synced report succeeded.
  */
 object IntegrationReadinessEvaluator {
 
@@ -83,6 +90,8 @@ object IntegrationReadinessEvaluator {
         remoteUpdateReport: UpdateCycleReport?,
         isDriveAppDataProvisionedInBuild: Boolean = false,
         isCloudSyncBackendProvisioned: Boolean = false,
+        deviceSupportsCredentialManager: Boolean = true,
+        rp0StrictMode: Boolean = false,
         nowEpochMs: Long = System.currentTimeMillis(),
     ): IntegrationReadinessSnapshot {
         val isId = language == AppLanguage.ID
@@ -92,11 +101,11 @@ object IntegrationReadinessEvaluator {
         val lastExternalDiag = aiRouterDiagnostics.lastOrNull { it.requestedProviderId == EXTERNAL_PROVIDER_ID }
 
         val items = listOf(
-            evaluateGoogleIdentity(isId, buildAudit, consentLedger, accountSession, nowEpochMs),
-            evaluateGoogleDrive(isId, buildAudit, consentLedger, cloudSyncReport, isDriveAppDataProvisionedInBuild),
-            evaluateGemini(isId, preferences, consentLedger, geminiDesc, lastGeminiDiag),
-            evaluateOtherAiProviders(isId, preferences, consentLedger, externalDesc, lastExternalDiag),
-            evaluateCloudSync(isId, consentLedger, accountSession, cloudSyncReport, isCloudSyncBackendProvisioned, nowEpochMs),
+            evaluateGoogleIdentity(isId, buildAudit, consentLedger, accountSession, deviceSupportsCredentialManager, nowEpochMs),
+            evaluateGoogleDrive(isId, buildAudit, consentLedger, cloudSyncReport, isDriveAppDataProvisionedInBuild, deviceSupportsCredentialManager),
+            evaluateGemini(isId, preferences, consentLedger, geminiDesc, lastGeminiDiag, rp0StrictMode),
+            evaluateOtherAiProviders(isId, preferences, consentLedger, externalDesc, lastExternalDiag, rp0StrictMode),
+            evaluateCloudSync(isId, consentLedger, accountSession, cloudSyncReport, isCloudSyncBackendProvisioned, rp0StrictMode, nowEpochMs),
             evaluateDynamicContentCdn(isId, buildAudit, preferences, consentLedger, remoteUpdateReport),
             evaluateTrustedPublisherKey(isId, buildAudit, remoteUpdateReport),
             evaluateProductionSigning(isId, buildAudit),
@@ -117,12 +126,20 @@ object IntegrationReadinessEvaluator {
         buildAudit: OwnerBuildIntegrationAudit,
         consentLedger: ConsentLedger,
         session: AccountSessionState,
+        deviceSupportsCredentialManager: Boolean,
         nowEpochMs: Long,
     ): IntegrationServiceStatusItem {
         val hasConsent = consentLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)
         val (status, summary) = when {
             buildAudit.googleWebClientId.status == ConfigFieldStatus.INVALID_OR_PLACEHOLDER -> {
                 IntegrationDashboardStatus.ERROR to buildAudit.googleWebClientId.reason
+            }
+            !deviceSupportsCredentialManager && buildAudit.googleWebClientId.status == ConfigFieldStatus.VALID -> {
+                IntegrationDashboardStatus.UNSUPPORTED to if (isId) {
+                    "Perangkat/Play Services ini tidak mendukung Credential Manager."
+                } else {
+                    "Credential Manager is unsupported on this device or Play Services build."
+                }
             }
             session.authStatus == ProviderAuthStatus.REVOKED_OR_EXPIRED -> {
                 IntegrationDashboardStatus.ERROR to if (isId) {
@@ -147,9 +164,9 @@ object IntegrationReadinessEvaluator {
             }
             !hasConsent -> {
                 IntegrationDashboardStatus.PERMISSION_REQUIRED to if (isId) {
-                    "OAuth Web Client ID tersedia, tetapi izin GOOGLE_IDENTITY_PROFILE masih nonaktif."
+                    "OAuth Web Client ID tersedia, tetapi otorisasi/izin GOOGLE_IDENTITY_PROFILE masih nonaktif."
                 } else {
-                    "OAuth Web Client ID is provisioned, but GOOGLE_IDENTITY_PROFILE consent is off."
+                    "OAuth Web Client ID is provisioned, but GOOGLE_IDENTITY_PROFILE authorization/consent is off."
                 }
             }
             else -> {
@@ -170,6 +187,10 @@ object IntegrationReadinessEvaluator {
             } else {
                 "Set CUYA_GOOGLE_WEB_CLIENT_ID in owner-integration.properties (GCP OAuth Web Client ID plus Android OAuth SHA-1/SHA-256 fingerprints)."
             },
+            dataAccessed = if (isId) "Alias profil dasar, email tersamar, ID token OIDC (openid, profile, email)" else "Display alias, masked email, OIDC ID token (openid, profile, email)",
+            offlineBehavior = if (isId) "Opsional; sesi lokal tetap penuh offline tanpa akun" else "Optional; full offline mode stays intact without an account",
+            costNote = if (isId) "Rp0 — gratis tanpa billing" else "Rp0 — zero-cost free identity",
+            revokeMethod = if (isId) "Ketuk Putuskan di Pengaturan atau Studio #19 (cabut Keystore & CredentialState)" else "Tap Disconnect in Settings or Studio #19 (revokes Keystore & CredentialState)",
         )
     }
 
@@ -179,6 +200,7 @@ object IntegrationReadinessEvaluator {
         consentLedger: ConsentLedger,
         cloudSyncReport: CloudSyncOperationReport?,
         isDriveAppDataProvisionedInBuild: Boolean,
+        deviceSupportsCredentialManager: Boolean,
     ): IntegrationServiceStatusItem {
         val hasSyncConsent = consentLedger.hasActiveConsent(ConsentScope.MULTI_DEVICE_SYNC)
         val hasIdentityConsent = consentLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)
@@ -188,6 +210,13 @@ object IntegrationReadinessEvaluator {
                     "Konfigurasi OAuth Google tidak valid; perbaiki CUYA_GOOGLE_WEB_CLIENT_ID terlebih dahulu."
                 } else {
                     "Invalid Google OAuth config; fix CUYA_GOOGLE_WEB_CLIENT_ID first."
+                }
+            }
+            !deviceSupportsCredentialManager && isDriveAppDataProvisionedInBuild -> {
+                IntegrationDashboardStatus.UNSUPPORTED to if (isId) {
+                    "OAuth Play Services tidak tersedia di perangkat ini; gunakan cadangan SAF lokal."
+                } else {
+                    "Google Play Services OAuth unavailable on this device; use local SAF backup."
                 }
             }
             isDriveAppDataProvisionedInBuild && cloudSyncReport?.status == CloudSyncStatus.ERROR -> {
@@ -202,16 +231,16 @@ object IntegrationReadinessEvaluator {
             }
             !isDriveAppDataProvisionedInBuild -> {
                 IntegrationDashboardStatus.NOT_CONFIGURED to if (isId) {
-                    "API Drive appDataFolder otomatis belum diaktifkan/diuji live. Gunakan Cadangan JSON via pemilih file Drive/SAF di Rp0."
+                    "API Drive appDataFolder otomatis belum diaktifkan/diuji live. Cadangan JSON via pemilih file Drive/SAF aktif sekarang di Rp0."
                 } else {
-                    "Automatic Drive appDataFolder API is not enabled or live-tested yet. Use SAF JSON Backup via the Drive file picker at Rp0."
+                    "Automatic Drive appDataFolder API is not enabled or live-tested yet. SAF JSON Backup via Drive file picker works today at Rp0."
                 }
             }
             !hasIdentityConsent || !hasSyncConsent -> {
                 IntegrationDashboardStatus.PERMISSION_REQUIRED to if (isId) {
-                    "Izin GOOGLE_IDENTITY_PROFILE dan MULTI_DEVICE_SYNC diperlukan sebelum akses drive.appdata."
+                    "Otorisasi GOOGLE_IDENTITY_PROFILE, MULTI_DEVICE_SYNC, dan scope drive.appdata diperlukan sebelum sinkronisasi."
                 } else {
-                    "GOOGLE_IDENTITY_PROFILE and MULTI_DEVICE_SYNC consents are required for drive.appdata."
+                    "GOOGLE_IDENTITY_PROFILE, MULTI_DEVICE_SYNC consent, and drive.appdata scope required before sync."
                 }
             }
             else -> {
@@ -228,10 +257,14 @@ object IntegrationReadinessEvaluator {
             status = status,
             summary = summary,
             setupInstruction = if (isId) {
-                "Memerlukan Google Cloud Drive API aktif, OAuth scope drive.appdata via AuthorizationClient, dan persetujuan pengguna. Cadangan manual SAF tidak butuh setup ini."
+                "Memerlukan Google Cloud Drive API aktif, OAuth scope drive.appdata via AuthorizationClient, dan verifikasi OAuth Google. Cadangan manual SAF tidak butuh setup ini."
             } else {
-                "Requires enabled Drive API in GCP, OAuth drive.appdata access token flow, and user consent. Manual SAF Backup works today without this."
+                "Requires enabled Drive API in GCP, OAuth drive.appdata access token flow, and Google OAuth verification. Manual SAF Backup works today without this."
             },
+            dataAccessed = if (isId) "Snapshot belajar JSON privat terisolasi di folder appDataFolder pengguna (tanpa membaca file Drive lain)" else "Private learning JSON snapshot in user appDataFolder only (zero access to other Drive files)",
+            offlineBehavior = if (isId) "Permintaan sync diantrekan offline; ekspor SAF bekerja offline" else "Offline sync requests queue safely; manual SAF export works offline",
+            costNote = if (isId) "Kuota Drive API gratis GCP (Rp0 dengan batas RPM); SAF 100% Rp0" else "GCP Drive API courtesy free tier (Rp0 within quota); SAF is 100% Rp0",
+            revokeMethod = if (isId) "Putuskan akun di Pengaturan + hapus izin aplikasi di Kelola Aplikasi Google Drive" else "Disconnect account in Settings + revoke app access in Google Drive Manage Apps",
         )
     }
 
@@ -241,16 +274,32 @@ object IntegrationReadinessEvaluator {
         consentLedger: ConsentLedger,
         geminiDesc: AiProviderDescriptor?,
         lastGeminiDiag: AiRouterDiagnosticEntry?,
+        rp0StrictMode: Boolean,
     ): IntegrationServiceStatusItem {
         val hasVaultCredential = geminiDesc?.availabilityState == ProviderAvailabilityState.READY
         val hasConsent = consentLedger.hasActiveConsent(ConsentScope.EXTERNAL_AI_PROVIDER)
         val lastCallFailed = isRealProviderFailure(lastGeminiDiag, GEMINI_PROVIDER_ID)
+        val costOrBillingFailure = isCostOrBillingBlock(lastGeminiDiag)
         val lastCallSucceeded = lastGeminiDiag != null &&
             !lastGeminiDiag.fallbackTriggered &&
             lastGeminiDiag.resolvedProviderId == GEMINI_PROVIDER_ID &&
             lastGeminiDiag.reasonCode == "PROVIDER_SUCCESS"
 
         val (status, summary) = when {
+            rp0StrictMode -> {
+                IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY to if (isId) {
+                    "Kebijakan ketat Rp0 aktif; permintaan Gemini eksternal diblokir dan dialihkan ke mesin lokal."
+                } else {
+                    "Strict Rp0 policy active; external Gemini requests are blocked and routed to local rules."
+                }
+            }
+            costOrBillingFailure -> {
+                IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY to if (isId) {
+                    "Diblokir oleh batas kuota/billing API (${lastGeminiDiag?.reasonCode.orEmpty()}); fallback lokal Rp0 aktif."
+                } else {
+                    "Blocked by API quota/billing policy (${lastGeminiDiag?.reasonCode.orEmpty()}); Rp0 local fallback active."
+                }
+            }
             lastCallFailed -> {
                 IntegrationDashboardStatus.ERROR to if (isId) {
                     "Permintaan Gemini terakhir fallback ke mesin lokal: ${lastGeminiDiag?.reasonCode.orEmpty()}"
@@ -281,9 +330,9 @@ object IntegrationReadinessEvaluator {
             }
             hasVaultCredential && hasConsent -> {
                 IntegrationDashboardStatus.READY_FOR_CONFIGURATION to if (isId) {
-                    "Kunci Gemini tersimpan & izin aktif; belum diuji ke endpoint live. Uji di Studio #19 untuk memverifikasi."
+                    "Kunci Gemini tersimpan & izin aktif; ketuk Uji Koneksi di Studio #19 untuk memverifikasi endpoint live."
                 } else {
-                    "Gemini key stored & consented; awaiting first live call verification in Studio #19."
+                    "Gemini key stored & consented; tap Test Live Connection in Studio #19 to verify endpoint."
                 }
             }
             preferences.preferredAiProviderId == GEMINI_PROVIDER_ID && !hasConsent -> {
@@ -307,10 +356,14 @@ object IntegrationReadinessEvaluator {
             status = status,
             summary = summary,
             setupInstruction = if (isId) {
-                "Masukkan kunci resmi Google AI Studio di Studio #19 -> Keystore Vault dan aktifkan izin AI Eksternal (atau gunakan backend proxy bertoken server)."
+                "Masukkan kunci resmi Google AI Studio di Studio #19 -> Keystore Vault, aktifkan izin AI Eksternal, lalu ketuk Uji Koneksi."
             } else {
-                "Enter an official Google AI Studio key inside Studio #19 -> Keystore Vault and grant External AI consent (or wire a server-mediated token backend)."
+                "Enter an official Google AI Studio key in Studio #19 -> Keystore Vault, grant External AI consent, and tap Test Connection."
             },
+            dataAccessed = if (isId) "Hanya pertanyaan topik, fokus domain & referensi tervalidasi (catatan Vault diredaksi kecuali izin ganda aktif)" else "Topic query, focus domains & verified references only (Vault notes redacted unless dual-consented)",
+            offlineBehavior = if (isId) "Otomatis fallback ke mesin deterministik lokal cuya_local_rules (Rp0)" else "Automatically falls back to offline deterministic cuya_local_rules (Rp0)",
+            costNote = if (isId) "Free tier terbatas untuk BYO Key pribadi; biaya token berlaku bila kunci melebihi free tier / proxy berbayar" else "Free tier limits apply to user BYO Key; metered charges apply if billing enabled / owner proxy used",
+            revokeMethod = if (isId) "Ketuk Cabut Token di Studio #19 atau matikan izin EXTERNAL_AI_PROVIDER" else "Tap Revoke Token in Studio #19 or turn off EXTERNAL_AI_PROVIDER consent",
         )
     }
 
@@ -320,6 +373,7 @@ object IntegrationReadinessEvaluator {
         consentLedger: ConsentLedger,
         externalDesc: AiProviderDescriptor?,
         lastExternalDiag: AiRouterDiagnosticEntry?,
+        rp0StrictMode: Boolean,
     ): IntegrationServiceStatusItem {
         val rawEndpoint = preferences.externalAiEndpointUrl.trim()
         val endpointInvalid = rawEndpoint.isNotEmpty() &&
@@ -327,12 +381,27 @@ object IntegrationReadinessEvaluator {
         val hasTokenInVault = externalDesc?.availabilityState == ProviderAvailabilityState.READY
         val hasConsent = consentLedger.hasActiveConsent(ConsentScope.EXTERNAL_AI_PROVIDER)
         val lastCallFailed = isRealProviderFailure(lastExternalDiag, EXTERNAL_PROVIDER_ID)
+        val costOrBillingFailure = isCostOrBillingBlock(lastExternalDiag)
         val lastCallSucceeded = lastExternalDiag != null &&
             !lastExternalDiag.fallbackTriggered &&
             lastExternalDiag.resolvedProviderId == EXTERNAL_PROVIDER_ID &&
             lastExternalDiag.reasonCode == "PROVIDER_SUCCESS"
 
         val (status, summary) = when {
+            rp0StrictMode -> {
+                IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY to if (isId) {
+                    "Diblokir kebijakan Rp0: penyedia eksternal berbayar dinonaktifkan; fallback lokal aktif."
+                } else {
+                    "Blocked by Rp0 policy: paid/external AI providers restricted; local fallback active."
+                }
+            }
+            costOrBillingFailure -> {
+                IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY to if (isId) {
+                    "Diblokir kebijakan/kuota penyedia eksternal (${lastExternalDiag?.reasonCode.orEmpty()})."
+                } else {
+                    "Blocked by external provider quota/billing policy (${lastExternalDiag?.reasonCode.orEmpty()})."
+                }
+            }
             endpointInvalid -> {
                 IntegrationDashboardStatus.ERROR to if (isId) {
                     "URL endpoint AI eksternal tidak valid atau memakai placeholder; wajib HTTPS publik."
@@ -378,13 +447,13 @@ object IntegrationReadinessEvaluator {
             rawEndpoint.isNotEmpty() || hasTokenInVault -> {
                 IntegrationDashboardStatus.READY_FOR_CONFIGURATION to if (isId) {
                     if (hasTokenInVault && rawEndpoint.isNotEmpty()) {
-                        "Endpoint & token siap; jalankan uji di Studio #19 untuk memverifikasi respons JSON."
+                        "Endpoint & token siap; jalankan Uji Koneksi di Studio #19 untuk memverifikasi respons JSON."
                     } else {
                         "Lengkapi URL endpoint HTTPS dan bearer token di Studio #19 untuk siap diuji."
                     }
                 } else {
                     if (hasTokenInVault && rawEndpoint.isNotEmpty()) {
-                        "Endpoint & token ready; run a test request in Studio #19 to verify live JSON output."
+                        "Endpoint & token ready; run Test Live Connection in Studio #19 to verify live JSON output."
                     } else {
                         "Provide both a public HTTPS endpoint URL and Keystore bearer token in Studio #19."
                     }
@@ -408,6 +477,10 @@ object IntegrationReadinessEvaluator {
             } else {
                 "Set an official public HTTPS completions endpoint + model ID + bearer token in Studio #19 -> Keystore Vault."
             },
+            dataAccessed = if (isId) "Prompt ringkas non-PII sesuai ContextMinimizationReport (token Keystore tidak dikirim ke luar)" else "Minimized non-PII prompt per ContextMinimizationReport (local secrets never exported)",
+            offlineBehavior = if (isId) "Fallback deterministik offline cuya_local_rules (Rp0)" else "Deterministic offline fallback to cuya_local_rules (Rp0)",
+            costNote = if (isId) "Berbayar sesuai pemakaian pada akun API penyedia eksternal Anda (bukan Rp0)" else "Pay-as-you-go metered billing on your external API provider account (not Rp0)",
+            revokeMethod = if (isId) "Ketuk Cabut Token + kosongkan endpoint di Studio #19" else "Tap Revoke Token + clear endpoint URL in Studio #19",
         )
     }
 
@@ -417,11 +490,19 @@ object IntegrationReadinessEvaluator {
         accountSession: AccountSessionState,
         cloudSyncReport: CloudSyncOperationReport?,
         isCloudSyncBackendProvisioned: Boolean,
+        rp0StrictMode: Boolean,
         nowEpochMs: Long,
     ): IntegrationServiceStatusItem {
         val hasSyncConsent = consentLedger.hasActiveConsent(ConsentScope.MULTI_DEVICE_SYNC)
         val signedIn = accountSession.isSessionActiveAt(nowEpochMs)
         val (status, summary) = when {
+            rp0StrictMode && !isCloudSyncBackendProvisioned -> {
+                IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY to if (isId) {
+                    "Mode ketat Rp0 menahan backend cloud berbayar; sinkronisasi memakai SAF lokal gratis."
+                } else {
+                    "Strict Rp0 policy withholds paid cloud backends; using free SAF backups."
+                }
+            }
             cloudSyncReport?.status == CloudSyncStatus.ERROR -> {
                 IntegrationDashboardStatus.ERROR to cloudSyncReport.message
             }
@@ -476,6 +557,10 @@ object IntegrationReadinessEvaluator {
             } else {
                 "Requires active Google Identity, MULTI_DEVICE_SYNC consent, and a provisioned cloud adapter (Drive appDataFolder or isolated backend)."
             },
+            dataAccessed = if (isId) "Preferensi non-rahasia, progres pelajaran, skor, & refleksi (token vault selalu dikecualikan)" else "Non-secret preferences, lesson progress, scores & reflections (vault tokens excluded)",
+            offlineBehavior = if (isId) "Antrean lokal aman (maks. 20 mutasi) sampai online & terverifikasi" else "Safe offline queue (max 20 mutations) until online & authorized",
+            costNote = if (isId) "Rp0 untuk SAF / Drive appDataFolder; tergantung kuota jika memakai backend kustom" else "Rp0 for SAF / Drive appDataFolder; quota-dependent if using custom backend",
+            revokeMethod = if (isId) "Matikan MULTI_DEVICE_SYNC atau Putuskan akun Google" else "Revoke MULTI_DEVICE_SYNC consent or Disconnect Google account",
         )
     }
 
@@ -540,9 +625,9 @@ object IntegrationReadinessEvaluator {
             }
             else -> {
                 IntegrationDashboardStatus.READY_FOR_CONFIGURATION to if (isId) {
-                    "Endpoint manifest HTTPS & izin aktif; jalankan sinkronisasi di Studio #31 untuk memverifikasi koneksi CDN."
+                    "Endpoint manifest HTTPS & izin aktif; jalankan pratinjau di Studio #31 untuk memverifikasi koneksi CDN."
                 } else {
-                    "HTTPS manifest URL & consent ready; run a sync check in Studio #31 to verify live CDN fetch."
+                    "HTTPS manifest URL & consent ready; run a preview check in Studio #31 to verify live CDN fetch."
                 }
             }
         }
@@ -552,10 +637,14 @@ object IntegrationReadinessEvaluator {
             status = status,
             summary = summary,
             setupInstruction = if (isId) {
-                "Host manifest.json bertanda tangan ECDSA di HTTPS statis Rp0 (GitHub Pages / Releases / Cloudflare Pages) lalu isi CUYA_CDN_MANIFEST_URL."
+                "Host manifest.json bertanda tangan ECDSA di HTTPS statis Rp0 (GitHub Pages / Cloudflare Pages) lalu isi CUYA_CDN_MANIFEST_URL."
             } else {
-                "Host ECDSA-signed manifest.json on Rp0 static HTTPS (GitHub Pages / Releases / Cloudflare Pages) and set CUYA_CDN_MANIFEST_URL."
+                "Host ECDSA-signed manifest.json on Rp0 static HTTPS (GitHub Pages / Cloudflare Pages) and set CUYA_CDN_MANIFEST_URL."
             },
+            dataAccessed = if (isId) "Hanya mengunduh JSON statis publik bertanda tangan ECDSA (zero telemetry/PII)" else "Fetches signed public JSON manifests & content packs only (zero telemetry/PII)",
+            offlineBehavior = if (isId) "21 topik, 64 kuis, & paket JSON terpasang tetap 100% tersedia offline" else "All 21 lessons, 64 quizzes & installed JSON packs stay 100% available offline",
+            costNote = if (isId) "Rp0 via GitHub Pages / Cloudflare Pages (perhatikan batas kuota bulanan)" else "Rp0 on GitHub Pages / Cloudflare Pages static free tier (within bandwidth caps)",
+            revokeMethod = if (isId) "Matikan REMOTE_CONTENT_UPDATES atau hapus paket di Studio #31" else "Turn off REMOTE_CONTENT_UPDATES or clear/remove packs in Studio #31",
         )
     }
 
@@ -602,6 +691,10 @@ object IntegrationReadinessEvaluator {
             } else {
                 "Set ONLY the public key (CUYA_TRUSTED_PUB_KEY_ID & X.509 SPKI CUYA_TRUSTED_PUB_KEY_B64). Keep the private key offline."
             },
+            dataAccessed = if (isId) "Verifikasi kriptografis lokal SHA256withECDSA pada manifes paket (tanpa data pengguna)" else "Local cryptographic SHA256withECDSA verification of manifest JSON (zero user data)",
+            offlineBehavior = if (isId) "Penegakan fail-closed penuh secara lokal pada build" else "Local fail-closed cryptographic verification on device",
+            costNote = if (isId) "Rp0 — kriptografi JCA bawaan Android" else "Rp0 — built-in Android JCA cryptography",
+            revokeMethod = if (isId) "Rotasi keyId lewat `rotatedKeyIds` manifes atau perbarui kunci publik pada rilis APK" else "Retire via `rotatedKeyIds` in manifest or update public keyring in APK release",
         )
     }
 
@@ -632,6 +725,10 @@ object IntegrationReadinessEvaluator {
             } else {
                 "Generate upload-keystore.jks outside the repo, supply CUYA_UPLOAD_* via local env/owner-integration.properties, then run `./gradlew :app:bundleRelease`."
             },
+            dataAccessed = if (isId) "Hanya memeriksa flag BuildConfig kompilasi (kunci keystore privat tidak pernah masuk APK)" else "Reads compile-time BuildConfig flag only (private keystore stays off-APK)",
+            offlineBehavior = if (isId) "Verifikasi status kompilasi 100% offline" else "Build signature verification works 100% offline",
+            costNote = if (isId) "Play Console memerlukan biaya pendaftaran satu kali ($25 USD; bukan Rp0)" else "Google Play Console requires a one-time $25 USD registration fee (not Rp0)",
+            revokeMethod = if (isId) "Minta Upload Key Reset di Google Play App Signing bila upload keystore terkompromi" else "Request Upload Key Reset via Google Play App Signing if upload key is lost",
         )
     }
 
@@ -647,5 +744,12 @@ object IntegrationReadinessEvaluator {
             code.startsWith("Provider not ready") ||
             code.contains("offline", ignoreCase = true)
         return !benignSkip
+    }
+
+    private fun isCostOrBillingBlock(diag: AiRouterDiagnosticEntry?): Boolean {
+        if (diag == null || !diag.fallbackTriggered) return false
+        val code = diag.reasonCode
+        return code.contains("HTTP 402", ignoreCase = true) ||
+            code.contains("billing", ignoreCase = true)
     }
 }

@@ -277,10 +277,81 @@ class IdentityAndPrivacyTest {
         gatewayBehaviour = { Result.failure(androidx.credentials.exceptions.GetCredentialCancellationException("cancelled")) }
         assertTrue(configuredCoord.signIn(null, grantedLedger) is IdentitySignInOutcome.CancelledByUser)
 
-        // Disconnect clears vault token and returns to LOCAL_ONLY_NO_ACCOUNT
+        // Disconnect clears vault tokens (SIWG + Drive AppData) and returns to LOCAL_ONLY_NO_ACCOUNT
+        vault.saveToken(
+            providerId = DRIVE_APPDATA_VAULT_PROVIDER_ID,
+            secretToken = "drive-scope-access-token",
+            metadata = StoredTokenMetadata(
+                providerId = DRIVE_APPDATA_VAULT_PROVIDER_ID,
+                authMethodLabel = "OAUTH2",
+                scopes = listOf("https://www.googleapis.com/auth/drive.appdata"),
+                issuedAtEpochMs = now,
+                expiresAtEpochMs = null,
+            ),
+        ).getOrThrow()
         val downgraded = configuredCoord.disconnectAndDowngrade()
         assertEquals(AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT, downgraded.mode)
         assertNull(vault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now))
+        assertNull(vault.readSecretToken(DRIVE_APPDATA_VAULT_PROVIDER_ID, now))
+
+        // Unsupported Credential Manager exception degrades cleanly without crashing
+        gatewayBehaviour = {
+            Result.failure(androidx.credentials.exceptions.GetCredentialUnsupportedException("unsupported"))
+        }
+        val unsupportedOutcome = configuredCoord.signIn(null, grantedLedger)
+        assertTrue(unsupportedOutcome is IdentitySignInOutcome.Failed)
+        assertTrue((unsupportedOutcome as IdentitySignInOutcome.Failed).reason.contains("support", ignoreCase = true))
+    }
+
+    @Test
+    fun googleIdTokenClaimValidator_verifiesIssuerAudienceNonceAndExpiryFailClosed() {
+        val now = 1_760_000_000_000L
+        val expSec = (now + 300_000L) / 1000L
+        val clientId = "1234567890-owner.apps.googleusercontent.com"
+        val nonce = "nonce-secure-abc123"
+
+        fun makeJwt(payloadJson: String): String {
+            val header = java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString("""{"alg":"RS256","typ":"JWT"}""".toByteArray(Charsets.UTF_8))
+            val payload = java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(payloadJson.toByteArray(Charsets.UTF_8))
+            return "$header.$payload.fakesig"
+        }
+
+        val validJwt = makeJwt(
+            """{"iss":"https://accounts.google.com","aud":"$clientId","sub":"sub_1","name":"Test User","nonce":"$nonce","exp":$expSec}""",
+        )
+        val ok = validateGoogleIdTokenClaims(
+            idToken = validJwt,
+            expectedNonce = nonce,
+            expectedWebClientId = clientId,
+            nowEpochMs = now,
+        )
+        assertTrue(ok.isSuccess)
+        assertEquals("sub_1", ok.getOrThrow().subject)
+
+        // Wrong nonce must fail
+        assertTrue(
+            validateGoogleIdTokenClaims(validJwt, expectedNonce = "wrong-nonce", expectedWebClientId = clientId, nowEpochMs = now).isFailure,
+        )
+        // Wrong audience must fail
+        assertTrue(
+            validateGoogleIdTokenClaims(validJwt, expectedNonce = nonce, expectedWebClientId = "other-client.apps.googleusercontent.com", nowEpochMs = now).isFailure,
+        )
+        // Untrusted issuer must fail
+        val badIssuerJwt = makeJwt(
+            """{"iss":"https://evil.example.com","aud":"$clientId","sub":"sub_1","nonce":"$nonce","exp":$expSec}""",
+        )
+        assertTrue(
+            validateGoogleIdTokenClaims(badIssuerJwt, expectedNonce = nonce, expectedWebClientId = clientId, nowEpochMs = now).isFailure,
+        )
+        // Expired token must fail
+        val expiredJwt = makeJwt(
+            """{"iss":"https://accounts.google.com","aud":"$clientId","sub":"sub_1","nonce":"$nonce","exp":${(now - 120_000L) / 1000L}}""",
+        )
+        assertTrue(
+            validateGoogleIdTokenClaims(expiredJwt, expectedNonce = nonce, expectedWebClientId = clientId, nowEpochMs = now).isFailure,
+        )
     }
 
     private fun configuredCoordGatewayNoOp(): GoogleCredentialGateway = object : GoogleCredentialGateway {

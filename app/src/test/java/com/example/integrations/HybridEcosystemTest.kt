@@ -480,5 +480,33 @@ class HybridEcosystemTest {
         assertEquals("https://api.example.org/v1/chat/completions", validDecoded.preferences.externalAiEndpointUrl)
         assertEquals(1_760_000_000_000L, validDecoded.preferences.lastCloudSyncEpochMs)
     }
+
+    @Test
+    fun backupEnvelope_emitsSha256ChecksumAndRejectsTamperedPayload() {
+        val prefs = UserPreferences(learnerName = "Verified User")
+        val activity = StoredActivityData(bookmarks = mapOf("di_01" to 555L))
+        val encoded = encodeCuyaBackup(prefs, activity, exportedAtEpochMs = 1_760_000_500_000L)
+        val decoded = decodeAndValidateBackup(encoded).getOrThrow()
+        assertEquals(64, decoded.contentSha256Hex?.length)
+
+        val tampered = encoded.replace("Verified User", "Tampered User")
+        assertTrue(tampered != encoded)
+        val rejected = decodeAndValidateBackup(tampered)
+        assertTrue(rejected.isFailure)
+        assertTrue(rejected.exceptionOrNull()?.message.orEmpty().contains("integrity", ignoreCase = true))
+    }
+
+    @Test
+    fun serviceDiagnostic_blocksLoopbackDnsResolutionBeforeConnecting() = kotlinx.coroutines.runBlocking {
+        val result = com.example.connectivity.runServiceDiagnostic(
+            endpoint = "https://public.example.org/health?token=secret",
+            hostAddressResolver = {
+                listOf(java.net.InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)))
+            },
+        )
+        assertFalse(result.isReachable)
+        assertEquals(null, result.httpStatus)
+        assertEquals(com.example.connectivity.ServiceHealthCategory.NETWORK_ERROR, result.category)
+    }
 }
 

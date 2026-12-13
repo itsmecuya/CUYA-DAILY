@@ -1,7 +1,7 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.7.0`)
+# CUYA DAILY — Continuation Checkpoint (`v1.8.0`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.7.0 — Independent Product Innovation, Experience Intelligence & Interactive Studio Upgrades`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.8.0 — Final Integration Hardening, 8-Status Owner Activation & Security Verification`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
@@ -13,9 +13,20 @@
 - **Status Final Integration & Production Readiness (`v1.4.0`)**: **PASS (`169/169` JVM unit tests PASS across `21` suites | `compile_applet` PASS | `:app:lintDebug` PASS | `:app:assembleRelease` PASS)**
 - **Status Owner Integration Preparation & Deployment Readiness (`v1.5.0`)**: **PASS (`178/178` JVM unit tests PASS across `23` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
 - **Status Visual Experience Overhaul & Developer Identity (`v1.6.0`)**: **PASS (`187/187` JVM unit tests PASS across `25` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
-- **Status Product Innovation & Experience Intelligence (`v1.7.0`)**: **PASS (`192/192` JVM unit tests PASS across `26` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `54 warnings`) | `:app:assembleRelease` (`4,886,480` bytes, `isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | SHA-256 aset pengembang & pemindaian rahasia CLEAN | Physical Device QA (`42` scenarios) / TalkBack / Live OAuth / Drive / Gemini / CDN / Owner Keystore / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
+- **Status Product Innovation & Experience Intelligence (`v1.7.0`)**: **PASS (`192/192` JVM unit tests PASS across `26` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
+- **Status Final Integration Hardening & Owner Activation (`v1.8.0`)**: **PASS (`199/199` JVM unit tests PASS across `26` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `54 warnings`) | `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | SHA-256 aset pengembang & pemindaian rahasia CLEAN | Physical Device QA (`44` scenarios) / TalkBack / Live OAuth / Drive / Gemini / CDN / Owner Keystore / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
 
-## Ringkasan Pembaruan Terbaru — Product Innovation & Experience Intelligence (`v1.7.0`)
+## Ringkasan Pembaruan Terbaru — Final Integration Hardening & Owner Activation (`v1.8.0`)
+- **Keamanan & Isolasi Jaringan / Kredensial (`DomainContracts.kt`, `GoogleIdentityCoordinator.kt`, `GoogleEcosystemHelpers.kt`, `CloudSyncEngine.kt`, `ServiceDiagnostics.kt`, `OpenKnowledgeRepository.kt`, `IntelligenceProviders.kt`)**:
+  - Memusatkan `isNonPublicResolvedIp()` & `verifyPublicHttpsHost()` pada `DomainContracts.kt` untuk memblokir resolusi DNS privat/loopback/link-local/CGNAT/multicast sebelum membuka soket di seluruh adapter HTTP (`Drive`, `Diagnostics`, `OpenKnowledge`, `AI Providers`, `AdaptiveUpdates`) dan menyingkirkan query string dari log diagnostik.
+  - Menambah `validateGoogleIdTokenClaims()` (`iss`, `aud`, constant-time `nonce`, `exp`), penanganan `GetCredentialUnsupportedException`/`GetCredentialProviderConfigurationException`, dan pencabutan token ganda (`GOOGLE_OAUTH_VAULT_PROVIDER_ID` & `DRIVE_APPDATA_VAULT_PROVIDER_ID`).
+  - Memisahkan token `SyncEngineCoordinator` ke slot khusus `DRIVE_APPDATA_VAULT_PROVIDER_ID`, menambah verifikasi SHA-256 tamper detection pada `CuyaBackupEnvelope` & `CloudSyncSnapshot`, memvalidasi regex ID file Drive + HTTP `401`/`403` aman pada AI & Drive, serta menyimpan `lastCloudSyncEpochMs` di `CuyaViewModel.triggerCloudSync()`.
+- **Owner Activation Center 8 Status & Uji Koneksi Studio #19 (`IntegrationReadiness.kt`, `ConnectedServicesCard.kt`, `ExpansionGovernanceScreens.kt`, `CuyaViewModel.kt`)**:
+  - Memperluas `IntegrationDashboardStatus` menjadi **8 status jujur** (menambah `UNSUPPORTED` & `BLOCKED_BY_COST_OR_POLICY`), melengkapi pengungkapan pengguna per layanan (`dataAccessed`, `offlineBehavior`, `costNote`, `revokeMethod`) pada **Settings -> Connected Services**, menandai status SHA-256 pada dialog restore SAF, serta menambah tombol *Uji Koneksi Langsung / Test Live Connection* di **Studio #19** dan memperbarui label versi `v1.8.0 • Rp0`.
+- **Uji & Verifikasi (`v1.8.0`)**:
+  - Memperbarui `DeveloperIdentityTest.kt` (`1.8.0`) serta menambah skenario pengujian di `IdentityAndPrivacyTest.kt`, `CloudSyncEngineTest.kt`, `HybridEcosystemTest.kt`, `IntelligenceCoreTest.kt`, dan `IntegrationReadinessTest.kt` -> **`199/199` unit test lintas `26` suite (`0` gagal, `0` error, `0` dilewati)**; `:app:lintDebug` `0 errors` (`54 warnings`); `:app:assembleRelease` (`4.7 MB`) clean; serta menyinkronkan `FIELD_QA_CHECKLIST.md` (`44` skenario) dan matriks 7-tag biaya pemilik.
+
+## Ringkasan Pembaruan Sebelumnya — Product Innovation & Experience Intelligence (`v1.7.0`)
 - **Daily Growth Pulse & Jembatan Lintas Studio (`CrossModuleIntelligenceEngine.kt`, `ExpansionPersonalCreationScreens.kt`)**:
   - Menambahkan `DailyGrowthPulse` & `computeDailyGrowthPulse()` (`15..98%`) pada Studio `#11` dan `#12` yang memadukan hari aktif belajar, review retensi jatuh tempo, kalibrasi keputusan tertunda, tugas proyek terbuka, dan catatan Vault dengan tombol navigasi 1-ketuk ke studio prioritas.
   - Memperkaya `#36` (`buildProposalsFromActivity`) dari seluruh sumber aktivitas (`decisionSimulations`, `calibrationEntries`, `storedSimulations`, `vaultNotes`), memperbaiki key `remember` konfirmasi `#36`, serta menambahkan jembatan 1-ketuk *Buat Proyek / Create Project* dari `#35` ke `#14` dan ringkasan proyek aktif di `#27`.

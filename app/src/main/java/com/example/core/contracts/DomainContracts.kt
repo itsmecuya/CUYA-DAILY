@@ -211,3 +211,59 @@ fun isValidSafeHttpsUrl(rawUrl: String): Boolean {
     return rawHost.contains('.')
 }
 
+/**
+ * Checks whether a DNS-resolved IP address points to a loopback, link-local,
+ * site-local, CGNAT, multicast, ULA IPv6, or IPv4-mapped non-public range.
+ */
+fun isNonPublicResolvedIp(addr: java.net.InetAddress): Boolean {
+    if (addr.isAnyLocalAddress ||
+        addr.isLoopbackAddress ||
+        addr.isLinkLocalAddress ||
+        addr.isSiteLocalAddress ||
+        addr.isMulticastAddress
+    ) {
+        return true
+    }
+    val b = addr.address
+    if (b.size == 4) {
+        val a0 = b[0].toInt() and 0xFF
+        val a1 = b[1].toInt() and 0xFF
+        if (a0 == 0 || a0 == 10 || a0 == 127 || a0 >= 224) return true
+        if (a0 == 169 && a1 == 254) return true
+        if (a0 == 172 && a1 in 16..31) return true
+        if (a0 == 192 && a1 == 168) return true
+        if (a0 == 100 && a1 in 64..127) return true
+    } else if (b.size == 16) {
+        val f = b[0].toInt() and 0xFF
+        val s = b[1].toInt() and 0xFF
+        if ((f and 0xFE) == 0xFC) return true // ULA fc00::/7
+        if (f == 0xFE && (s and 0xC0) == 0x80) return true // Link-local fe80::/10
+    }
+    return false
+}
+
+/**
+ * Validates both static URL safety and live DNS-resolved public IP safety prior to opening an HTTPS socket.
+ */
+fun verifyPublicHttpsHost(
+    urlString: String,
+    hostAddressResolver: (String) -> List<java.net.InetAddress> = {
+        java.net.InetAddress.getAllByName(it).toList()
+    },
+) {
+    val cleanUrl = urlString.trim()
+    require(isValidSafeHttpsUrl(cleanUrl)) {
+        "Only public HTTPS URLs are permitted."
+    }
+    val host = java.net.URI(cleanUrl).host?.trim()?.lowercase()?.trimEnd('.')
+        ?: error("Missing host in HTTPS URL.")
+    val addresses = hostAddressResolver(host)
+    require(addresses.isNotEmpty()) { "Unable to resolve remote host: $host" }
+    addresses.forEach { addr ->
+        require(!isNonPublicResolvedIp(addr)) {
+            "Resolved non-public address rejected for SSRF protection ($host)."
+        }
+    }
+}
+
+

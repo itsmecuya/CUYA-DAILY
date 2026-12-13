@@ -153,4 +153,93 @@ class CloudSyncEngineTest {
         coord.clearAllPendingMutations()
         assertTrue(coord.pendingQueueSnapshot().isEmpty())
     }
+
+    @Test
+    fun syncEngine_rejectsTamperedRemoteSnapshotChecksumAndReadsDriveVaultToken() = runBlocking {
+        val now = 1_760_000_050_000L
+        val vault = com.example.identity.InMemoryTokenVault()
+        vault.saveToken(
+            providerId = com.example.identity.DRIVE_APPDATA_VAULT_PROVIDER_ID,
+            secretToken = "drive-appdata-scoped-token",
+            metadata = com.example.identity.StoredTokenMetadata(
+                providerId = com.example.identity.DRIVE_APPDATA_VAULT_PROVIDER_ID,
+                authMethodLabel = "OAUTH2",
+                scopes = listOf("https://www.googleapis.com/auth/drive.appdata"),
+                issuedAtEpochMs = now - 1000L,
+                expiresAtEpochMs = null,
+            ),
+        ).getOrThrow()
+
+        var capturedPullToken: String? = null
+        var pushedSnapshot: CloudSyncSnapshot? = null
+        val coord = SyncEngineCoordinator(
+            adapter = object : CloudSyncAdapter {
+                override val adapterId: String = "mock_drive_adapter"
+                override val isConfiguredInBuild: Boolean = true
+                override suspend fun pullLatestSnapshot(accountKeyHash: String, authToken: String?): Result<CloudSyncSnapshot?> {
+                    capturedPullToken = authToken
+                    return Result.success(
+                        CloudSyncSnapshot(
+                            accountKeyHash = accountKeyHash,
+                            revisionEpochMs = now - 500L,
+                            preferences = UserPreferences(),
+                            activity = StoredActivityData(
+                                progress = mapOf("di_01" to UserProgressRecord(isCompleted = true)),
+                            ),
+                            contentSha256Hex = "0000000000000000000000000000000000000000000000000000000000000000",
+                        ),
+                    )
+                }
+
+                override suspend fun pushSnapshot(snapshot: CloudSyncSnapshot, authToken: String?): Result<CloudSyncSnapshot> {
+                    pushedSnapshot = snapshot
+                    return Result.success(snapshot)
+                }
+            },
+            tokenVault = vault,
+            clockEpochMs = { now },
+        )
+        val consent = ConsentLedger().grant(
+            scope = ConsentScope.MULTI_DEVICE_SYNC,
+            purposeSummary = "Opt-in sync",
+            nowEpochMs = now - 1000L,
+        )
+        val session = AccountSessionState(
+            mode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
+            authStatus = ProviderAuthStatus.CONNECTED_USER_AUTHORIZED,
+            subjectIdHash = "alice_sub_01",
+        )
+
+        val tamperedResult = coord.syncNow(
+            session = session,
+            consentLedger = consent,
+            isOnline = true,
+            localPreferences = UserPreferences(),
+            localActivity = StoredActivityData(),
+        )
+        assertEquals("drive-appdata-scoped-token", capturedPullToken)
+        assertEquals(CloudSyncStatus.ERROR, tamperedResult.status)
+        assertTrue(tamperedResult.message.contains("SHA-256", ignoreCase = true))
+        assertEquals(null, pushedSnapshot)
+    }
+
+    @Test
+    fun googleDriveAdapter_blocksUnconfiguredBuildAndBlankTokensSafely() = runBlocking {
+        val disabledAdapter = GoogleDriveAppDataContractAdapter(isDriveAppDataProvisionedInBuild = false)
+        val pullRes = disabledAdapter.pullLatestSnapshot("abc123", "token")
+        assertTrue(pullRes.isFailure)
+        assertTrue(pullRes.exceptionOrNull()?.message.orEmpty().contains("OWNER_ACTION_REQUIRED"))
+
+        val enabledAdapter = GoogleDriveAppDataContractAdapter(isDriveAppDataProvisionedInBuild = true)
+        val blankTokenRes = enabledAdapter.pushSnapshot(
+            CloudSyncSnapshot(
+                accountKeyHash = "abc123",
+                revisionEpochMs = 1L,
+                preferences = UserPreferences(),
+                activity = StoredActivityData(),
+            ),
+            " ",
+        )
+        assertTrue(blankTokenRes.isFailure)
+    }
 }

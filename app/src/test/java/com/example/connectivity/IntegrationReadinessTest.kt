@@ -210,4 +210,78 @@ class IntegrationReadinessTest {
         assertEquals(IntegrationDashboardStatus.ERROR, snapshot.itemFor(IntegrationServiceId.DYNAMIC_CONTENT_CDN)?.status)
         assertEquals(IntegrationDashboardStatus.ERROR, snapshot.itemFor(IntegrationServiceId.TRUSTED_PUBLISHER_KEY)?.status)
     }
+
+    @Test
+    fun unsupportedDeviceAndRp0StrictPolicy_surfaceDedicatedHonestStatusesAndFullDisclosures() {
+        val now = 1_760_000_000_000L
+        val pubB64 = PublisherSigningHelper.exportPublicKeyBase64(PublisherSigningHelper.generateEcdsaP256KeyPair())
+        val auditOk = OwnerIntegrationConfig.audit(
+            googleWebClientId = "9876543210-ownerapp.apps.googleusercontent.com",
+            cdnManifestUrl = "https://updates.cuyadaily.id/manifest.json",
+            trustedPubKeyId = "cuya_pub_2026_01",
+            trustedPubKeyB64 = pubB64,
+            hasProductionUploadSigning = true,
+        )
+        val ledger = ConsentLedger()
+            .grant(ConsentScope.GOOGLE_IDENTITY_PROFILE, "Identity", now)
+            .grant(ConsentScope.EXTERNAL_AI_PROVIDER, "AI", now)
+            .grant(ConsentScope.MULTI_DEVICE_SYNC, "Sync", now)
+            .grant(ConsentScope.REMOTE_CONTENT_UPDATES, "CDN", now)
+
+        val descriptors = listOf(
+            IntelligenceProviderCatalog.LOCAL_RULE_BASED,
+            IntelligenceProviderCatalog.GEMINI_OFFICIAL_SLOT.copy(availabilityState = ProviderAvailabilityState.READY),
+            IntelligenceProviderCatalog.EXTERNAL_PROVIDER_SLOT.copy(availabilityState = ProviderAvailabilityState.READY),
+        )
+
+        val snapshot = IntegrationReadinessEvaluator.evaluate(
+            language = AppLanguage.ID,
+            buildAudit = auditOk,
+            preferences = UserPreferences(
+                aiCompanionEnabled = true,
+                externalAiEndpointUrl = "https://api.cuyadaily.id/v1/chat/completions",
+            ),
+            consentLedger = ledger,
+            accountSession = AccountSessionState(
+                mode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
+                authStatus = ProviderAuthStatus.CONNECTED_USER_AUTHORIZED,
+                subjectIdHash = "abc12345",
+                displayAlias = "Cuya Owner",
+                expiresAtEpochMs = now + 60_000L,
+            ),
+            providerDescriptors = descriptors,
+            aiRouterDiagnostics = listOf(
+                AiRouterDiagnosticEntry(
+                    timestampEpochMs = now,
+                    requestId = "r_402",
+                    requestedProviderId = EXTERNAL_PROVIDER_ID,
+                    resolvedProviderId = "cuya_local_rules",
+                    fallbackTriggered = true,
+                    reasonCode = "HTTP 402 billing required",
+                    latencyMs = 45L,
+                    estimatedPromptTokens = 30,
+                ),
+            ),
+            cloudSyncReport = null,
+            remoteUpdateReport = null,
+            isDriveAppDataProvisionedInBuild = true,
+            isCloudSyncBackendProvisioned = false,
+            deviceSupportsCredentialManager = false,
+            rp0StrictMode = true,
+            nowEpochMs = now,
+        )
+
+        assertEquals(IntegrationDashboardStatus.UNSUPPORTED, snapshot.itemFor(IntegrationServiceId.GOOGLE_IDENTITY)?.status)
+        assertEquals(IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY, snapshot.itemFor(IntegrationServiceId.GEMINI_AI)?.status)
+        assertEquals(IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY, snapshot.itemFor(IntegrationServiceId.OTHER_AI_PROVIDERS)?.status)
+        assertEquals(IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY, snapshot.itemFor(IntegrationServiceId.CLOUD_SYNC)?.status)
+
+        snapshot.items.forEach { item ->
+            assertTrue("${item.id} missing dataAccessed", item.dataAccessed.isNotBlank())
+            assertTrue("${item.id} missing offlineBehavior", item.offlineBehavior.isNotBlank())
+            assertTrue("${item.id} missing costNote", item.costNote.isNotBlank())
+            assertTrue("${item.id} missing revokeMethod", item.revokeMethod.isNotBlank())
+        }
+        assertEquals(8, IntegrationDashboardStatus.entries.size)
+    }
 }

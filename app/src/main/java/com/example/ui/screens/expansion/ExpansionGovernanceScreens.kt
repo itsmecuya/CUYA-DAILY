@@ -131,6 +131,7 @@ fun TrustAndAiGovernanceLab(
     onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
     onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
     onRevokeProviderToken: (String) -> Unit = {},
+    onTestAiProviderConnection: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lang = state.preferences.language
@@ -309,6 +310,12 @@ fun TrustAndAiGovernanceLab(
                 ) {
                     Text(if (isId) "Cabut Token" else "Revoke Token", maxLines = 1)
                 }
+            }
+            OutlinedButton(
+                onClick = { onTestAiProviderConnection(activeProviderId) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ai_test_connection_button"),
+            ) {
+                Text(if (isId) "Uji Koneksi Langsung" else "Test Live Connection")
             }
         }
 

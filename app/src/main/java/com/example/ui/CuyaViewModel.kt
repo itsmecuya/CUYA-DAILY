@@ -1532,6 +1532,59 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun testAiProviderConnection(providerId: String) {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            val targetProvider = providerId.trim().takeIf {
+                it in setOf("cuya_local_rules", GEMINI_PROVIDER_ID, EXTERNAL_PROVIDER_ID)
+            } ?: current.preferences.preferredAiProviderId
+            if (current.preferences.preferredAiProviderId != targetProvider) {
+                store.updatePreferences { it.copy(preferredAiProviderId = targetProvider) }
+            }
+            val latest = _uiState.value
+            val req = CrossModuleIntelligenceEngine.buildStudioReasoningRequest(
+                taskKind = IntelligenceTaskKind.EVIDENCE_CHECK,
+                query = if (isId) {
+                    "Uji konektivitas penyedia AI: berikan satu kalimat ringkas status verifikasi konsep belajar."
+                } else {
+                    "Verify live AI provider connectivity with one concise educational concept sentence."
+                },
+                prefs = latest.preferences.copy(preferredAiProviderId = targetProvider),
+                activity = latest.activity,
+                retention = latest.retentionAnalytics,
+                lessonRecords = catalog.lessons,
+            )
+            val result = intelligenceRouter.dispatch(req, connectivityState.value.isOnline)
+            _providerDescriptors.value = intelligenceRouter.listCurrentDescriptors()
+            val updatedDiagnostics = intelligenceRouter.recentDiagnostics()
+            _aiRouterDiagnostics.value = updatedDiagnostics
+            val latestDiag = updatedDiagnostics.lastOrNull()
+            result.fold(
+                onSuccess = { response ->
+                    val noticeText = if (response.providerId == targetProvider && latestDiag?.fallbackTriggered == false) {
+                        if (isId) {
+                            "Verifikasi berhasil: ${response.providerId} merespons (${latestDiag.latencyMs}ms)."
+                        } else {
+                            "Verification succeeded: ${response.providerId} responded (${latestDiag.latencyMs}ms)."
+                        }
+                    } else {
+                        val reason = latestDiag?.reasonCode ?: "LOCAL_FALLBACK"
+                        if (isId) {
+                            "Dialihkan ke fallback lokal ($reason). Periksa token, izin, atau jaringan sebelum mengandalkan $targetProvider."
+                        } else {
+                            "Fell back locally ($reason). Check token, consent, or network before relying on $targetProvider."
+                        }
+                    }
+                    showNotice(noticeText)
+                },
+                onFailure = { err ->
+                    showNotice(err.message ?: if (isId) "Uji koneksi AI gagal." else "AI connection test failed.")
+                },
+            )
+        }
+    }
+
     fun triggerCloudSync() {
         viewModelScope.launch {
             val current = _uiState.value
@@ -1545,6 +1598,9 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             val merged = report.mergedActivity
             if (merged != null) {
                 store.updateActivity { merged }
+            }
+            if (report.status == com.example.sync.CloudSyncStatus.SYNCED && report.mergedRevisionEpochMs > 0L) {
+                store.updatePreferences { it.copy(lastCloudSyncEpochMs = report.mergedRevisionEpochMs) }
             }
             _cloudSyncReport.value = report
             showNotice(report.message)

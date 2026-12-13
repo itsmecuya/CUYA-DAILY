@@ -2,11 +2,12 @@ package com.example.sync
 
 import com.example.core.contracts.CUYA_CONTRACTS_SCHEMA_VERSION
 import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.core.contracts.verifyPublicHttpsHost
 import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountSessionState
 import com.example.identity.ConsentLedger
 import com.example.identity.ConsentScope
-import com.example.identity.GOOGLE_OAUTH_VAULT_PROVIDER_ID
+import com.example.identity.DRIVE_APPDATA_VAULT_PROVIDER_ID
 import com.example.identity.SecureTokenVault
 import com.example.integrations.CuyaBackupEnvelope
 import com.example.integrations.sanitizeBackupEnvelope
@@ -25,11 +26,14 @@ import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
+import java.security.MessageDigest
 
 const val DRIVE_APPDATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
 private const val MAX_SYNC_PAYLOAD_BYTES = 2 * 1024 * 1024
 private const val MAX_PENDING_MUTATIONS = 20
+private val DRIVE_FILE_ID_REGEX = Regex("^[a-zA-Z0-9_-]{8,128}$")
 
 private val syncJson = Json {
     ignoreUnknownKeys = true
@@ -54,7 +58,13 @@ data class CloudSyncSnapshot(
     val deviceLabel: String = "android",
     val preferences: UserPreferences,
     val activity: StoredActivityData,
+    val contentSha256Hex: String? = null,
 )
+
+fun computeSyncSnapshotChecksum(snapshot: CloudSyncSnapshot): String {
+    val canonical = syncJson.encodeToString(snapshot.copy(contentSha256Hex = null))
+    return sha256Hex(canonical.toByteArray(Charsets.UTF_8))
+}
 
 @Serializable
 data class PendingSyncMutation(
@@ -104,13 +114,23 @@ class LocalSafNullSyncAdapter : CloudSyncAdapter {
  */
 class GoogleDriveAppDataContractAdapter(
     private val isDriveAppDataProvisionedInBuild: Boolean = false,
+    private val hostAddressResolver: (String) -> List<InetAddress> = {
+        InetAddress.getAllByName(it).toList()
+    },
 ) : CloudSyncAdapter {
     override val adapterId: String = "google_drive_appdata"
     override val isConfiguredInBuild: Boolean = isDriveAppDataProvisionedInBuild
 
+    private fun checkHttpSuccessOrAuthError(code: Int, contextLabel: String) {
+        if (code == 401 || code == 403) {
+            throw SecurityException("Google Drive authorization expired or revoked (HTTP $code). Re-authorize drive.appdata access.")
+        }
+        require(code in 200..299) { "$contextLabel returned HTTP $code" }
+    }
+
     private fun findSnapshotFileId(accountKeyHash: String, token: String): String? {
         val listUrl = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27cuya_snapshot_${accountKeyHash.take(16)}.json%27&fields=files(id,name,modifiedTime)"
-        require(isValidSafeHttpsUrl(listUrl))
+        verifyPublicHttpsHost(listUrl, hostAddressResolver)
         val conn = (URL(listUrl).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 10_000
@@ -118,12 +138,13 @@ class GoogleDriveAppDataContractAdapter(
             instanceFollowRedirects = false
             setRequestProperty("Authorization", "Bearer $token")
             setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8 (drive-appdata)")
         }
         return try {
-            val code = conn.responseCode
-            require(code in 200..299) { "Drive appData list returned HTTP $code" }
+            checkHttpSuccessOrAuthError(conn.responseCode, "Drive appData list")
             val raw = readBoundedUtf8(conn.inputStream, MAX_SYNC_PAYLOAD_BYTES)
-            Regex("\"id\"\\s*:\\s*\"([a-zA-Z0-9_-]+)\"").find(raw)?.groupValues?.getOrNull(1)
+            val id = Regex("\"id\"\\s*:\\s*\"([a-zA-Z0-9_-]+)\"").find(raw)?.groupValues?.getOrNull(1)
+            id?.takeIf { DRIVE_FILE_ID_REGEX.matches(it) }
         } finally {
             conn.disconnect()
         }
@@ -141,18 +162,22 @@ class GoogleDriveAppDataContractAdapter(
                 }
                 val fileId = findSnapshotFileId(accountKeyHash, token)
                 if (fileId.isNullOrBlank()) return@runCatching null
+                require(DRIVE_FILE_ID_REGEX.matches(fileId)) {
+                    "Rejected malformed Drive file identifier."
+                }
 
                 val downloadUrl = "https://www.googleapis.com/drive/v3/files/$fileId?alt=media"
+                verifyPublicHttpsHost(downloadUrl, hostAddressResolver)
                 val dlConn = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 10_000
                     readTimeout = 15_000
                     instanceFollowRedirects = false
                     setRequestProperty("Authorization", "Bearer $token")
+                    setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8 (drive-appdata)")
                 }
                 try {
-                    val code = dlConn.responseCode
-                    require(code in 200..299) { "Drive appData read returned HTTP $code" }
+                    checkHttpSuccessOrAuthError(dlConn.responseCode, "Drive appData read")
                     val payload = readBoundedUtf8(dlConn.inputStream, MAX_SYNC_PAYLOAD_BYTES)
                     syncJson.decodeFromString<CloudSyncSnapshot>(payload)
                 } finally {
@@ -171,16 +196,19 @@ class GoogleDriveAppDataContractAdapter(
                 require(token.isNotEmpty()) {
                     "Google OAuth access token with drive.appdata scope is required."
                 }
-                val bodyBytes = syncJson.encodeToString(snapshot).toByteArray(Charsets.UTF_8)
+                val signedSnapshot = snapshot.copy(
+                    contentSha256Hex = snapshot.contentSha256Hex ?: computeSyncSnapshotChecksum(snapshot),
+                )
+                val bodyBytes = syncJson.encodeToString(signedSnapshot).toByteArray(Charsets.UTF_8)
                 require(bodyBytes.size <= MAX_SYNC_PAYLOAD_BYTES) {
                     "Snapshot exceeds 2 MB sync safety limit."
                 }
-                val existingFileId = findSnapshotFileId(snapshot.accountKeyHash, token)
-                val boundary = "cuya_sync_${snapshot.revisionEpochMs}"
+                val existingFileId = findSnapshotFileId(signedSnapshot.accountKeyHash, token)
+                val boundary = "cuya_sync_${signedSnapshot.revisionEpochMs}"
                 val metaJson = if (existingFileId.isNullOrBlank()) {
-                    """{"name":"cuya_snapshot_${snapshot.accountKeyHash.take(16)}.json","parents":["appDataFolder"]}"""
+                    """{"name":"cuya_snapshot_${signedSnapshot.accountKeyHash.take(16)}.json","parents":["appDataFolder"]}"""
                 } else {
-                    """{"name":"cuya_snapshot_${snapshot.accountKeyHash.take(16)}.json"}"""
+                    """{"name":"cuya_snapshot_${signedSnapshot.accountKeyHash.take(16)}.json"}"""
                 }
                 val multipart = buildString {
                     append("--$boundary\r\n")
@@ -197,6 +225,7 @@ class GoogleDriveAppDataContractAdapter(
                 } else {
                     "https://www.googleapis.com/upload/drive/v3/files/$existingFileId?uploadType=multipart"
                 }
+                verifyPublicHttpsHost(uploadUrl, hostAddressResolver)
                 val conn = (URL(uploadUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = if (existingFileId.isNullOrBlank()) "POST" else "PATCH"
                     doOutput = true
@@ -205,12 +234,12 @@ class GoogleDriveAppDataContractAdapter(
                     instanceFollowRedirects = false
                     setRequestProperty("Authorization", "Bearer $token")
                     setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
+                    setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.8 (drive-appdata)")
                 }
                 try {
                     conn.outputStream.use { it.write(multipart) }
-                    val code = conn.responseCode
-                    require(code in 200..299) { "Drive appData upload returned HTTP $code" }
-                    snapshot
+                    checkHttpSuccessOrAuthError(conn.responseCode, "Drive appData upload")
+                    signedSnapshot
                 } finally {
                     conn.disconnect()
                 }
@@ -293,7 +322,7 @@ class SyncEngineCoordinator(
         isOnline: Boolean,
         localPreferences: UserPreferences,
         localActivity: StoredActivityData,
-        authScopeTokenProviderId: String = GOOGLE_OAUTH_VAULT_PROVIDER_ID,
+        authScopeTokenProviderId: String = DRIVE_APPDATA_VAULT_PROVIDER_ID,
     ): CloudSyncOperationReport = syncMutex.withLock {
         val now = clockEpochMs()
         if (session.mode != AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED || session.subjectIdHash.isNullOrBlank()) {
@@ -365,6 +394,21 @@ class SyncEngineCoordinator(
                     accountKeyHash = accountKey,
                 )
             }
+            val expectedRemoteSha = remote.contentSha256Hex?.trim()?.lowercase()
+            if (!expectedRemoteSha.isNullOrEmpty()) {
+                val actualRemoteSha = computeSyncSnapshotChecksum(remote)
+                val integrityOk = expectedRemoteSha.length == 64 && MessageDigest.isEqual(
+                    actualRemoteSha.toByteArray(Charsets.UTF_8),
+                    expectedRemoteSha.toByteArray(Charsets.UTF_8),
+                )
+                if (!integrityOk) {
+                    return@withLock CloudSyncOperationReport(
+                        status = CloudSyncStatus.ERROR,
+                        message = "Remote snapshot integrity verification failed (SHA-256 mismatch).",
+                        accountKeyHash = accountKey,
+                    )
+                }
+            }
             val safeRemote = sanitizeBackupEnvelope(
                 CuyaBackupEnvelope(
                     schemaVersion = remote.schemaVersion,
@@ -381,12 +425,15 @@ class SyncEngineCoordinator(
             localActivity
         }
 
-        val outgoing = CloudSyncSnapshot(
+        val unsignedOutgoing = CloudSyncSnapshot(
             schemaVersion = CUYA_CONTRACTS_SCHEMA_VERSION,
             accountKeyHash = accountKey,
             revisionEpochMs = now,
             preferences = localPreferences.copy(lastCloudSyncEpochMs = now),
             activity = mergedActivity,
+        )
+        val outgoing = unsignedOutgoing.copy(
+            contentSha256Hex = computeSyncSnapshotChecksum(unsignedOutgoing),
         )
 
         val pushResult = try {

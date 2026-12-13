@@ -1,14 +1,14 @@
-# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.7.0`)
+# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.8.0`)
 
 ## Artifact & Baseline Under Test
 - **App Name**: `CUYA DAILY`
 - **Package ID (`applicationId`)**: `com.aistudio.cuyadaily.qxrptk` *(unchanged)*
 - **Namespace**: `com.example` *(unchanged)*
-- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.7.0`)
+- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.8.0`)
 - **Min / Target / Compile SDK**: API `24` (Android 7.0) / API `36` / API `36`
 - **DataStore Schema**: `schemaVersion = 1`
 - **Release Optimization & Signing Note**: `buildTypes.release` enables `isMinifyEnabled = true`, `isShrinkResources = true`, and `app/proguard-rules.pro`. Unless built with owner `CUYA_UPLOAD_*` credentials (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true`), `app-release.apk` falls back to `debugConfig` (`debug.keystore`) strictly for local QA sideloading — **NOT** Google Play Store ready.
-- **Environment Status at Release Prep (`v1.7.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
+- **Environment Status at Release Prep (`v1.8.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
 
 ---
 
@@ -184,7 +184,15 @@ Every studio **`#01` through `#38`** from `ExpansionCatalog` must be reachable, 
 
 ---
 
+## 17. `v1.8.0` Integration Security, 8-Status Disclosures & Live AI Probe
+| ID | Scenario & Steps | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **QA-V180-01** | **8-Status Disclosures & SAF SHA-256 Integrity (`ConnectedServicesCard`)**<br>1. Expand **Integration Readiness Dashboard** in `Settings -> Connected Services` in both `ID` & `EN`.<br>2. Export a JSON backup (`v1.8.0`), verify restore confirmation shows `SHA-256 verified`, then edit 1 character in the backup file and try importing again. | Every service row displays honest status plus explicit `Data accessed`, `Offline behavior`, `Cost`, and `Disconnect` rows; tampered backup JSON fails closed with SHA-256 mismatch notice while leaving local progress untouched. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-V180-02** | **Studio `#19` Live AI Connection Probe & Safe Auth Errors**<br>1. Open **Studio `#19`**, select `Gemini API`, revoke or enter invalid test key, and tap **Test Live Connection / Uji Koneksi Langsung**.<br>2. Inspect recent diagnostics and dashboard state; repeat with real owner key + consent if testing live. | Invalid `401`/`403` key falls back to `cuya_local_rules` (`Rp0`) without exposing token characters in notices/diagnostics; genuine `PROVIDER_SUCCESS` updates dashboard cleanly to `Connected & verified`. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+
+---
+
 ## Sign-Off Summary
-- **Total Scenarios**: `42` structured test cases across `16` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`), `8` integration readiness controls, `v1.6.0` visual overhaul & Developer Identity Hub, and `v1.7.0` Daily Growth Pulse & interactive Studio upgrades.
-- **Passed**: `____ / 42`  |  **Failed**: `____ / 42`  |  **Not Run**: `____ / 42`
+- **Total Scenarios**: `44` structured test cases across `17` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`), `8` integration readiness controls & disclosures, `v1.6.0` visual overhaul & Developer Identity Hub, `v1.7.0` Daily Growth Pulse, and `v1.8.0` integration hardening.
+- **Passed**: `____ / 44`  |  **Failed**: `____ / 44`  |  **Not Run**: `____ / 44`
 - **Blocking Defects Found**: `None recorded yet (Field QA pending)`

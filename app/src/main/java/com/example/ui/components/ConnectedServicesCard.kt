@@ -592,7 +592,7 @@ fun ConnectedServicesCard(
                 }
             }
 
-            // 7. Owner & External Integration Readiness Dashboard (8 Services • 6 Honest Statuses)
+            // 7. Owner & External Integration Readiness Dashboard (8 Services • 8 Honest Statuses)
             IntegrationReadinessDashboardBlock(
                 snapshot = readinessSnapshot,
                 language = state.preferences.language,
@@ -630,13 +630,14 @@ fun ConnectedServicesCard(
     }
 
     val restoreTarget = pendingRestore
+    val hasShaDigest = !restoreTarget?.contentSha256Hex.isNullOrBlank()
     ConfirmDialog(
         open = restoreTarget != null,
         title = if (isId) "Pulihkan Cadangan Lokal?" else "Restore Local Backup?",
         body = if (isId) {
-            "File valid (skema v${restoreTarget?.schemaVersion ?: 1}) dengan ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmark dan ${restoreTarget?.activity?.progress?.size ?: 0} catatan progres. Data lokal saat ini akan diganti."
+            "File valid (skema v${restoreTarget?.schemaVersion ?: 1}, ${if (hasShaDigest) "SHA-256 terverifikasi" else "ekspor v1 lama"}) dengan ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmark dan ${restoreTarget?.activity?.progress?.size ?: 0} catatan progres. Data lokal saat ini akan diganti."
         } else {
-            "Valid backup (schema v${restoreTarget?.schemaVersion ?: 1}) with ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmarks and ${restoreTarget?.activity?.progress?.size ?: 0} progress entries. Current local data will be replaced."
+            "Valid backup (schema v${restoreTarget?.schemaVersion ?: 1}, ${if (hasShaDigest) "SHA-256 verified" else "legacy v1 export"}) with ${restoreTarget?.activity?.bookmarks?.size ?: 0} bookmarks and ${restoreTarget?.activity?.progress?.size ?: 0} progress entries. Current local data will be replaced."
         },
         confirmLabel = if (isId) "Pulihkan" else "Restore",
         cancelLabel = if (isId) "Batal" else "Cancel",
@@ -858,6 +859,8 @@ private fun IntegrationReadinessDashboardBlock(
                             IntegrationDashboardStatus.ERROR -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.error
                             IntegrationDashboardStatus.NOT_CONFIGURED -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
                             IntegrationDashboardStatus.DISABLED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f) to MaterialTheme.colorScheme.onSurfaceVariant
+                            IntegrationDashboardStatus.UNSUPPORTED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f) to MaterialTheme.colorScheme.onSurfaceVariant
+                            IntegrationDashboardStatus.BLOCKED_BY_COST_OR_POLICY -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f) to MaterialTheme.colorScheme.onErrorContainer
                         }
 
                         Surface(
@@ -907,6 +910,38 @@ private fun IntegrationReadinessDashboardBlock(
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
+                                if (item.dataAccessed.isNotBlank()) {
+                                    Text(
+                                        text = if (isId) "Akses data: ${item.dataAccessed}" else "Data accessed: ${item.dataAccessed}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (item.offlineBehavior.isNotBlank()) {
+                                    Text(
+                                        text = if (isId) "Saat offline: ${item.offlineBehavior}" else "Offline behavior: ${item.offlineBehavior}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (item.costNote.isNotBlank()) {
+                                    Text(
+                                        text = if (isId) "Biaya: ${item.costNote}" else "Cost: ${item.costNote}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                    )
+                                }
+                                if (item.revokeMethod.isNotBlank()) {
+                                    Text(
+                                        text = if (isId) "Putuskan: ${item.revokeMethod}" else "Disconnect: ${item.revokeMethod}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }

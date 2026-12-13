@@ -1,4 +1,4 @@
-# CUYA DAILY — Production Signing, R8 & Google Play Release Guide (`v1.5.0`)
+# CUYA DAILY — Production Signing, R8 & Google Play Release Guide (`v1.8.0`)
 
 This guide documents how **CUYA DAILY** (`com.aistudio.cuyadaily.qxrptk`) keeps sandbox release verification safe while enabling the owner to produce a genuine Google Play Store **Android App Bundle (`.aab`)** without ever exposing private keystores in Git.
 
@@ -112,6 +112,6 @@ Pass `CUYA_UPLOAD_STORE_FILE`, `CUYA_UPLOAD_STORE_PASSWORD`, `CUYA_UPLOAD_KEY_AL
 - [ ] `CUYA_UPLOAD_*` set locally outside Git (`HasProductionUploadSigning == true`); verified `jarsigner` does **not** show `CN=Android Debug`.
 - [ ] Play App Signing enrolled and Play SHA-1/SHA-256 added to Google Cloud Android OAuth client (if Google Identity enabled).
 - [ ] `app/build/outputs/mapping/release/mapping.txt` archived cleanly.
-- [ ] All 32 scenarios in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) executed on real physical Android hardware (including a `3 GB` RAM device and the R8-minified release binary).
+- [ ] All `44` scenarios in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) executed on real physical Android hardware (including a `3 GB` RAM device and the R8-minified release binary).
 - [ ] Google Play Data Safety form completed accurately: minimal permissions (`ACCESS_NETWORK_STATE`, `INTERNET` only), zero ads/analytics SDKs, local-first storage, optional user-initiated Open Knowledge HTTPS / BYO AI / Google Sign-In disclosures.
 - [ ] Uploaded first to **Internal Testing** track before Closed/Production rollout.

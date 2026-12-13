@@ -1,18 +1,18 @@
-# CUYA DAILY — Google Identity & Google Drive Sync Preparation (`v1.5.0`)
+# CUYA DAILY — Google Identity & Google Drive Sync Preparation (`v1.8.0`)
 
-This guide covers everything needed on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` and explains the exact engineering gap between manual SAF Drive backup (**active now at Rp0**) vs automatic Google Drive `appDataFolder` API sync (**contract prepared, not activated**).
+This guide covers everything needed on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` and explains the exact engineering gap between manual SAF Drive backup (**active now at Rp0**) vs automatic Google Drive `appDataFolder` API sync (**contract hardened, owner-gated**).
 
 ---
 
 ## 1. Current Implementation Audit (Honest Baseline)
 
-| Component | File | Current State in `v1.5.0` | Requires Owner Setup? |
+| Component | File | Current State in `v1.8.0` | Requires Owner Setup? |
 | :--- | :--- | :--- | :--- |
 | **Token Vault** | `identity/AndroidKeystoreTokenVault.kt` | **Implemented & Tested** (`AES/GCM/NoPadding`, alias `cuya_daily_oauth_vault_v1`, excluded from backups) | No |
-| **Identity Coordinator** | `identity/GoogleIdentityCoordinator.kt` | **Implemented & Tested** (`GetGoogleIdOption` / `GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, `SecureRandom` nonce, deterministic `subjectIdHash`, account switch cleanup, `OwnerIntegrationConfig` validation) | Yes (`CUYA_GOOGLE_WEB_CLIENT_ID` + GCP Android OAuth Client) |
-| **Sync Engine & Conflict Merge** | `sync/CloudSyncEngine.kt` | **Implemented & Tested** (`SyncEngineCoordinator`, `LocalSafNullSyncAdapter`, offline mutation queue `MAX = 20`, account isolation, `ConflictResolutionEngine.mergeStoredActivity`) | Uses `LocalSafNullSyncAdapter` by default |
-| **Google Drive API Adapter** | `sync/GoogleDriveAppDataContractAdapter` | **Contract Prepared, Untested Live & Disabled by Default** — calls Drive v3 `appDataFolder` (`spaces=appDataFolder` query, `PATCH` update / `POST` multipart create) | **Yes**: requires OAuth `AuthorizationClient` (`drive.appdata` access token) + GCP Drive API + live testing |
-| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | **Active Today at Rp0** (`CreateDocument` / `OpenDocument`, `5 MB` cap, CSV formula escaping) | **No** |
+| **Identity Coordinator** | `identity/GoogleIdentityCoordinator.kt` | **Implemented & Tested** (`GetGoogleIdOption` / `GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, `SecureRandom` nonce, `validateGoogleIdTokenClaims` `iss`/`aud`/constant-time `nonce`/`exp`, dual-token revocation, `OwnerIntegrationConfig` validation) | Yes (`CUYA_GOOGLE_WEB_CLIENT_ID` + GCP Android OAuth Client) |
+| **Sync Engine & Conflict Merge** | `sync/CloudSyncEngine.kt` | **Implemented & Tested** (`SyncEngineCoordinator` using `DRIVE_APPDATA_VAULT_PROVIDER_ID`, SHA-256 snapshot integrity verification, offline queue `MAX = 20`, account isolation, `lastCloudSyncEpochMs` persistence) | Uses `LocalSafNullSyncAdapter` by default |
+| **Google Drive API Adapter** | `sync/GoogleDriveAppDataContractAdapter` | **Contract Hardened, Untested Live & Disabled by Default** — calls Drive v3 `appDataFolder` (`verifyPublicHttpsHost` SSRF guard, regex file ID check, HTTP `401`/`403` `SecurityException`, `PATCH`/`POST`) | **Yes**: requires OAuth `AuthorizationClient` (`drive.appdata` access token) + GCP Drive API + live testing |
+| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | **Active Today at Rp0** (`CreateDocument` / `OpenDocument`, `5 MB` cap, SHA-256 export checksums, CSV formula escaping) | **No** |
 
 > **Critical Scope Distinction**: `AndroidCredentialManagerGateway` obtains an **OIDC ID Token** (`openid`, `profile`, `email`) for authentication only. **It does NOT grant a Google Drive OAuth access token** (`https://www.googleapis.com/auth/drive.appdata`). Automatic Drive sync requires an additional runtime `Identity.getAuthorizationClient(context).authorize(...)` step in Android before `GoogleDriveAppDataContractAdapter` can be wired in `CuyaViewModel`.
 
@@ -89,14 +89,14 @@ Verify `OwnerIntegrationConfig` rejects placeholders: strings containing `YOUR_`
 
 - **Sign-In (`GoogleIdentityCoordinator.signInWithGoogle`)**:
   - Uses `SecureRandom` cryptographic nonce (never stored in DataStore preferences).
-  - Decodes JWT payload claims locally only to populate safe display alias and `subjectIdHash` (`SHA-256` prefix of stable `sub` claim).
+  - Enforces fail-closed `validateGoogleIdTokenClaims()` (`iss` in trusted Google issuers, `aud` matching Web Client ID, constant-time `nonce` match, and `exp` window) before trusting profile claims or deriving `subjectIdHash`.
   - Persists `StoredTokenMetadata` with real `subjectIdHash`, `issuedAtEpochMs`, and `expiresAtEpochMs`.
 - **Session Inspection & Expiration (`inspectCurrentSession`)**:
   - Restores deterministic `subjectIdHash` via `StoredTokenMetadata.subjectIdHash` (even across internal key alias changes).
-  - Detects expired credentials cleanly (`ProviderAuthStatus.REVOKED_OR_EXPIRED`) and surfaces re-auth prompts without crashing.
-- **Account Switching & Revocation (`signOutAndRevoke` / account-change hook in `signInWithGoogle`)**:
+  - Detects expired credentials cleanly (`ProviderAuthStatus.REVOKED_OR_EXPIRED`) and handles `GetCredentialUnsupportedException` cleanly.
+- **Account Switching & Revocation (`disconnectAndDowngrade` / account-change hook)**:
   - Calls `CredentialManager.clearCredentialState(ClearCredentialStateRequest())`.
-  - Clears `AndroidKeystoreTokenVault` entry (`cuya_daily_oauth_vault_v1`).
+  - Revokes **both** `GOOGLE_OAUTH_VAULT_PROVIDER_ID` and `DRIVE_APPDATA_VAULT_PROVIDER_ID` entries in `AndroidKeystoreTokenVault` (`cuya_daily_oauth_vault_v1`).
   - Clears pending offline sync mutations and stale `cloudSyncReport` on account switch or disconnect so Account A's progress queue can never leak into Account B (`CuyaViewModel` + `SyncEngineCoordinator.clearPendingMutationsForSubject`).
 - **Password & Scope Boundary (`GoogleOAuthBoundarySpec`)**:
   - Never collects or stores user passwords.

@@ -251,4 +251,53 @@ class IntelligenceCoreTest {
         assertFalse(serializedDiag.contains("SUPER_PRIVATE_NOTE_TEXT"))
         assertEquals(2, ModelCapabilityRegistry.modelsForProvider(GEMINI_PROVIDER_ID).size)
     }
+
+    @Test
+    fun geminiAndExternalProviders_map401And403SafelyWithoutLeakingKeys() = runBlocking {
+        val vault = com.example.identity.InMemoryTokenVault()
+        val now = 1_760_000_000_000L
+        val sensitiveKey = "AIzaSy-DO-NOT-LEAK-IN-ERROR-REASON"
+        vault.saveToken(
+            providerId = GEMINI_PROVIDER_ID,
+            secretToken = sensitiveKey,
+            metadata = com.example.identity.StoredTokenMetadata(
+                providerId = GEMINI_PROVIDER_ID,
+                authMethodLabel = ProviderAuthMethod.OFFICIAL_USER_API_KEY.name,
+                scopes = listOf("explicit-user-ai-authorization"),
+                issuedAtEpochMs = now,
+                expiresAtEpochMs = null,
+            ),
+        ).getOrThrow()
+
+        val resolver = VaultBackedProviderCredentialResolver(
+            tokenVault = vault,
+            externalEndpointSupplier = { "https://api.example.org/v1/chat/completions" },
+            externalModelSupplier = { DEFAULT_EXTERNAL_MODEL },
+        )
+        val unauthorizedTransport = object : AiHttpTransport {
+            override suspend fun postJson(url: String, headers: Map<String, String>, jsonBody: String): Result<AiHttpResult> =
+                Result.success(AiHttpResult(statusCode = 401, body = """{"error":{"message":"Invalid key $sensitiveKey"}}"""))
+        }
+        val router = IntelligenceRouter(
+            providers = listOf(GeminiOfficialApiProvider(resolver, unauthorizedTransport, clockEpochMs = { now })),
+            clockEpochMs = { now },
+        )
+        val req = ReasoningRequest(
+            requestId = "req_401",
+            taskKind = IntelligenceTaskKind.EVIDENCE_CHECK,
+            query = "Test 401 safety",
+            language = AppLanguage.EN,
+            profileContext = UserApprovedProfileContext(languageCode = "en"),
+            allowExternalAi = true,
+            explicitUserConsentGranted = true,
+            preferredProviderId = GEMINI_PROVIDER_ID,
+        )
+        val response = router.dispatch(req, isOnline = true).getOrThrow()
+        assertTrue(response.fallbackTriggered)
+        assertEquals("cuya_local_rules", response.providerId)
+        val diagReason = router.recentDiagnostics().last().reasonCode
+        assertTrue(diagReason.contains("401"))
+        assertFalse(diagReason.contains(sensitiveKey))
+        assertFalse(response.fallbackReason.orEmpty().contains(sensitiveKey))
+    }
 }

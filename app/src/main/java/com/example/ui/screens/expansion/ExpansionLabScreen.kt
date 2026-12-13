@@ -110,6 +110,7 @@ fun ExpansionLabScreen(
     onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
     onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
     onRevokeProviderToken: (String) -> Unit = {},
+    onTestAiProviderConnection: (String) -> Unit = {},
     manifestPreview: AdaptiveManifestPreview? = null,
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     onInspectUpdates: () -> Unit = onSyncUpdates,
@@ -411,6 +412,7 @@ fun ExpansionLabScreen(
                 onConfigureExternalAi = onConfigureExternalAi,
                 onSaveProviderToken = onSaveProviderToken,
                 onRevokeProviderToken = onRevokeProviderToken,
+                onTestAiProviderConnection = onTestAiProviderConnection,
             )
             ExpansionLabId.MODULAR_ECOSYSTEM -> ModularEcosystemLab(
                 state = state,

@@ -1,4 +1,4 @@
-# CUYA DAILY — AI Providers, Privacy Boundaries & Billing Analysis (`v1.5.0`)
+# CUYA DAILY — AI Providers, Privacy Boundaries & Billing Analysis (`v1.8.0`)
 
 This guide explains how **CUYA DAILY** keeps AI features **100% free and offline by default (`Rp0`)**, strictly isolates authentication from paid AI APIs, protects user privacy before any byte leaves the device, and evaluates **zero-API-key end-user access** honestly.
 
@@ -6,15 +6,15 @@ This guide explains how **CUYA DAILY** keeps AI features **100% free and offline
 
 ## 1. Audited Code Architecture (`intelligence/`)
 
-| Component | File | Current Role in `v1.5.0` |
+| Component | File | Current Role in `v1.8.0` |
 | :--- | :--- | :--- |
 | **`LocalRuleBasedIntelligenceProvider`** | `intelligence/IntelligenceCore.kt` | **Active Default (`Rp0`)** — deterministic local structured reflection/synthesis (`cuya_local_rules`, `ProviderCostTier.RP0_OFFLINE_FREE`, zero network, zero API key) |
 | **`ModelCapabilityRegistry`** | `intelligence/IntelligenceContracts.kt` | Registers `deterministic-rules-v1` (Local), `gemini-2.5-flash` & `gemini-2.5-flash-lite` (Gemini Official), and `gpt-4o-mini` (External OpenAI-Compatible) with capability & cost metadata |
-| **`GeminiOfficialApiProvider`** | `intelligence/IntelligenceProviders.kt` | HTTPS POST to `generativelanguage.googleapis.com` using Keystore-sealed user/server credential (`x-goog-api-key` or `Authorization: Bearer`) |
-| **`ExternalOpenAiCompatibleProvider`** | `intelligence/IntelligenceProviders.kt` | HTTPS POST to user/owner-configured `https://...` chat completions endpoint with `EXTERNAL_PROVIDER_ID` strictly isolated (`VaultBackedProviderCredentialResolver`) |
-| **`HttpsAiHttpTransport`** | `intelligence/IntelligenceProviders.kt` | Validates `isValidSafeHttpsUrl()` + DNS SSRF guard, `instanceFollowRedirects = false`, `512 KB` response cap, `CancellationException` propagation, HTTP `429` cooldown backoff |
-| **`IntelligenceRouter` & `IntelligenceContextAssembler`** | `intelligence/IntelligenceCore.kt` | Checks `ConsentScope.EXTERNAL_AI_PROVIDER`, redacts personal Vault notes by default (`allowPersonalNotesSummary = false`, `ContextMinimizationReport`), enforces non-PII diagnostic ring buffer (`40` entries), falls back cleanly to `cuya_local_rules` on offline/missing key/HTTP error |
-| **Dashboard Evaluator** | `connectivity/IntegrationReadiness.kt` | Marks Gemini / Other AI `Disabled` or `Not configured` by default, `Permission required` without consent, `Ready for configuration` with key+consent before call, and `Connected` **only after** a verified live `PROVIDER_SUCCESS` call |
+| **`GeminiOfficialApiProvider`** | `intelligence/IntelligenceProviders.kt` | HTTPS POST to `generativelanguage.googleapis.com` using Keystore-sealed user/server credential (`x-goog-api-key` or `Authorization: Bearer`) and safe `400`/`401`/`403` error sanitization |
+| **`ExternalOpenAiCompatibleProvider`** | `intelligence/IntelligenceProviders.kt` | HTTPS POST to user/owner-configured `https://...` chat completions endpoint with `EXTERNAL_PROVIDER_ID` strictly isolated (`VaultBackedProviderCredentialResolver`) and safe `400`/`401`/`403` sanitization |
+| **`HttpsAiHttpTransport`** | `intelligence/IntelligenceProviders.kt` | Enforces unified `verifyPublicHttpsHost()` DNS SSRF check, `instanceFollowRedirects = false`, `512 KB` response cap, `CancellationException` propagation, HTTP `429` cooldown backoff |
+| **`IntelligenceRouter` & Studio `#19` Test** | `intelligence/IntelligenceCore.kt`, `ui/CuyaViewModel.kt` | Checks `ConsentScope.EXTERNAL_AI_PROVIDER`, redacts personal Vault notes (`allowPersonalNotesSummary = false`), exposes live **Test Live Connection** (`testAiProviderConnection`) in Studio `#19`, falls back cleanly to `cuya_local_rules` |
+| **Dashboard Evaluator** | `connectivity/IntegrationReadiness.kt` | Marks Gemini / Other AI across **8 honest states** including `Disabled by user`, `Permission required`, `Ready for configuration`, `Blocked by cost/policy` (`rp0StrictMode`/HTTP `402`), and `Connected & verified` only after live `PROVIDER_SUCCESS` |
 
 ---
 
@@ -67,7 +67,7 @@ To let ordinary users run cloud Gemini/LLM prompts without pasting their own API
 
 ## 5. Owner Verification Steps When Testing External AI Locally (Optional)
 
-1. Open **Settings -> AI Intelligence & Context Privacy** (or **Studio #19**).
+1. Open **Settings -> Connected Services** (or **Studio #19: Trust, Consent & AI Governance**).
 2. Confirm *What Context Leaves Device?* initially shows `cuya_local_rules` (`Rp0`) and excludes Vault notes.
-3. Paste your own test key from [Google AI Studio](https://aistudio.google.com/) into **Studio #19 -> Keystore Vault**, enable **Allow External AI Providers**, run **one** Studio `#01`/`#09` analysis, and observe **Settings -> Connected Services** update from `Ready for configuration` to `Connected`.
-4. Immediately **Revoke Key** in Studio #19 before exporting or sharing any build/screenshot.
+3. Paste your own test key from [Google AI Studio](https://aistudio.google.com/) into **Studio #19 -> Keystore Vault**, enable **Allow External AI Providers**, tap **Test Live Connection / Uji Koneksi Langsung**, and observe **Settings -> Connected Services** update from `Ready for configuration` to `Connected & verified`.
+4. Immediately **Revoke Token** in Studio #19 before exporting or sharing any build/screenshot.

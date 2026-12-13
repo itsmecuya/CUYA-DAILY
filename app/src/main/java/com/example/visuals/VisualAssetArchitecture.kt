@@ -66,7 +66,7 @@ object DeveloperIdentitySpec {
     const val DEVELOPER_NAME = "SURYA ALFARIZKY"
     const val DEVELOPER_HANDLE = "@ITSME.CUYA"
     const val DEVELOPER_LOCATION = "Bandar Lampung, Indonesia"
-    const val APP_VERSION_DISPLAY = "1.7.0"
+    const val APP_VERSION_DISPLAY = "1.8.0"
 
     const val URL_WEBSITE = "https://itsmecuya.vercel.app/"
     const val URL_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb9lh6PC6Zvq7Mq3H40d"
