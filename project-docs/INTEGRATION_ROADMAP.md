@@ -1,8 +1,8 @@
-# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.8.0`)
+# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.8.0` / `v1.0.0`)
 
-> **Dedicated Playbooks (`v1.8.0` Phase 3)**: See [`OWNER_SETUP_GUIDE.md`](./OWNER_SETUP_GUIDE.md) (Master Order), [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) (Cloud Console, Credential Manager & Drive), [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) (OAuth vs APIs, Redaction & Billing Analysis), [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) (ECDSA P-256, GitHub Releases SOP & Official Website Manifest), and [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) (Independent Release APK Keystore & R8).
+> **Dedicated Playbooks (`v1.8.0` Phase 4)**: See [`PHASE4_FIRST_RELEASE_CHECKPOINT.md`](./PHASE4_FIRST_RELEASE_CHECKPOINT.md) (First Release Audit & Blockers), [`OWNER_SETUP_GUIDE.md`](./OWNER_SETUP_GUIDE.md) (Master Order), [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) (Cloud Console, Credential Manager & Drive), [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) (OAuth vs APIs, Redaction & Billing Analysis), [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) (ECDSA P-256, GitHub Releases SOP & Official Website Manifest), and [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) (Windows PowerShell & Bash Independent Release APK Keystore & R8).
 
-## 1. Status Matrix Keseluruhan Integrasi (`v1.8.0` Phase 3)
+## 1. Status Matrix Keseluruhan Integrasi (`v1.8.0` Phase 4)
 
 | Area | Implementasi di Kode | Status Verifikasi Build / JVM | Status Operasional Eksternal |
 | :--- | :--- | :--- | :--- |
@@ -16,7 +16,7 @@
 | **AI Provider Router & Redaction** | `IntelligenceCore.kt`, `IntelligenceProviders.kt`, `ModelCapabilityRegistry` + `testAiProviderConnection` (Studio #19) + sanitasi `401`/`403` | **PASS** | Aktif di **Rp0** (`cuya_local_rules`); provider online aktif bila pengguna memasukkan API key di Vault (`Studio #19`) |
 | **Signed Dynamic Content Packs & App Release Discovery (`#31`)** | `AdaptiveUpdateEngine.kt`, `AppReleaseDiscoveryEngine.kt`, `PublisherProvisioning.kt`, `PublisherSigningHelper`, `CuyaCatalogRepository.kt` | **PASS** (`5/5` `AppReleaseDiscoveryTest` + `16/16` `AdaptiveUpdateEngineTest`) | **OWNER ACTION REQUIRED** (Deploy static HTTPS CDN / host opsional `CUYA_APP_RELEASE_MANIFEST_URL` di `https://itsme-cuya-hub.vercel.app/` atau GitHub Releases) |
 | **Independent APK Release Shrinking & Signing** | `app/proguard-rules.pro` (`isMinifyEnabled = true`, `isShrinkResources = true`), `uploadRelease` conditional block, `-PCUYA_REQUIRE_RELEASE_SIGNING=true` guard, `:app:verifyIndependentReleaseReadiness` | **PASS** (`verifyIndependentReleaseReadiness` + guard `GradleException` terverifikasi; prior R8 `lintVitalRelease` clean) | **OWNER ACTION REQUIRED** (Release Keystore lokal di luar Git + `apksigner verify` + `.sha256` -> GitHub Releases & situs resmi) |
-| **Physical Device & 3 GB RAM Field QA** | `project-docs/FIELD_QA_CHECKLIST.md` (`71` skenario incl. `QA-REL-01..08`) | — | **NOT RUN** (Tertunda ke perangkat nyata) |
+| **Physical Device & 3 GB RAM Field QA** | `project-docs/FIELD_QA_CHECKLIST.md` (`82` skenario dalam `3` sesi incl. `QA-REL-01..08`) | — | **NOT RUN** (Tertunda ke perangkat nyata) |
 
 ---
 

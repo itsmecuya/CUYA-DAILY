@@ -48,7 +48,7 @@ A common mistake is assuming one consumer account grants developer API access. I
 
 ### Does the Current BYO-Key Path Meet "Zero API Key Entry for End Users"?
 **NO — explicitly NOT yet.**
-- Right now (`v1.5.0`), external generative AI providers (`gemini_official` and `external_official_provider`) work **only if the user (or owner tester) supplies an official API key in Studio #19 -> Keystore Vault**, OR points `externalAiEndpointUrl` + `SERVER_MEDIATED_TOKEN` at an owner-hosted proxy.
+- Right now (`v1.8.0` / `v1.0.0`), external generative AI providers (`gemini_official` and `external_official_provider`) work **only if the user (or owner tester) supplies an official API key in Studio #19 -> Keystore Vault**, OR points `externalAiEndpointUrl` + `SERVER_MEDIATED_TOKEN` at an owner-hosted proxy.
 - If an end user installs CUYA DAILY with zero setup and zero API keys, **the Rp0 deterministic local engine (`cuya_local_rules`) runs all AI Studio cards (#01, #03, #06, #09, #10, #13, #33)** completely offline without errors. It does **not** run a cloud LLM for free without someone paying or furnishing an API key.
 
 ### What Would Be Required for Keyless End-User Cloud AI? (Owner Cost & Risk Analysis)
@@ -61,7 +61,7 @@ To let ordinary users run cloud Gemini/LLM prompts without pasting their own API
 | **3. Direct Owner Billing Risk (`NOT Rp0`)** | Even if Gemini Developer API free tier exists for low-volume testing/prototyping, public app traffic at scale **exceeds free RPM/RPD caps quickly** and turns into **direct metered token + egress billing** charged to the owner's Google Cloud / OpenAI card unless capped hard on the backend. |
 | **4. Legal / Privacy Update** | Transmitting user prompts through an owner backend makes the owner a data processor requiring explicit server privacy disclosures, retention limits, and Play Store Data Safety updates. |
 
-**Recommendation for `v1.5.0`**: Keep `cuya_local_rules` (**Rp0**) as the primary offline AI engine, support optional **BYO Key** in `AndroidKeystoreTokenVault` for power users, and **do NOT deploy a public keyless proxy unless you are ready to attach billing alerts, strict quota caps, and Play Integrity enforcement.**
+**Recommendation for `v1.8.0` (`v1.0.0`)**: Keep `cuya_local_rules` (**Rp0**) as the primary offline AI engine, support optional **BYO Key** in `AndroidKeystoreTokenVault` for power users, and **do NOT deploy a public keyless proxy unless you are ready to attach billing alerts, strict quota caps, and Play Integrity enforcement.**
 
 ---
 

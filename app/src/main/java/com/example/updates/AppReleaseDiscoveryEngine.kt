@@ -76,6 +76,29 @@ object AppDistributionSpecs {
     }
 
     /**
+     * Allows GitHub Releases CDN redirects (`objects.githubusercontent.com` and `release-assets.githubusercontent.com`)
+     * strictly when redirected from an official owner GitHub Releases URL, never as a direct manifest origin.
+     */
+    fun isTrustedManifestRedirectUrl(
+        sourceUrl: String,
+        targetUrl: String,
+    ): Boolean {
+        if (isTrustedManifestOriginUrl(targetUrl)) return true
+        if (!isValidSafeHttpsUrl(sourceUrl) || !isValidSafeHttpsUrl(targetUrl)) return false
+        val srcUri = runCatching { URI(sourceUrl.trim()) }.getOrNull() ?: return false
+        val dstUri = runCatching { URI(targetUrl.trim()) }.getOrNull() ?: return false
+        val srcHost = srcUri.host?.trim()?.lowercase()?.trimEnd('.') ?: return false
+        val srcPath = srcUri.rawPath.orEmpty()
+        val dstHost = dstUri.host?.trim()?.lowercase()?.trimEnd('.') ?: return false
+        val dstPath = dstUri.rawPath.orEmpty()
+        val isOwnerGithubReleaseSource = srcHost == "github.com" &&
+            srcPath.startsWith("/itsmecuya/CUYA-DAILY/releases/", ignoreCase = true)
+        val isGithubReleaseCdnHost = dstHost == "objects.githubusercontent.com" ||
+            dstHost == "release-assets.githubusercontent.com"
+        return isOwnerGithubReleaseSource && isGithubReleaseCdnHost && dstPath.startsWith("/")
+    }
+
+    /**
      * Validates download URLs advertised in manifests (either official website host or official GitHub Releases `.apk`),
      * plus GitHub's signed object CDN ONLY when handling an HTTPS redirect from github.com.
      */
@@ -92,7 +115,8 @@ object AppDistributionSpecs {
         return when (host) {
             in OFFICIAL_WEB_HOSTS -> true
             "github.com" -> path.startsWith("/itsmecuya/CUYA-DAILY/releases/", ignoreCase = true)
-            "objects.githubusercontent.com" -> allowGitHubCdnRedirectHost && path.startsWith("/")
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com" -> allowGitHubCdnRedirectHost && path.startsWith("/")
             else -> false
         }
     }
@@ -259,11 +283,11 @@ class HttpsAppReleaseManifestTransport(
     override suspend fun fetchReleaseManifest(url: String): Result<String> = withContext(Dispatchers.IO) {
         try {
             var currentUrl = url.trim()
+            require(AppDistributionSpecs.isTrustedManifestOriginUrl(currentUrl)) {
+                "Release manifest origin is not in official CUYA DAILY HTTPS allowlist: $currentUrl"
+            }
             var hops = 0
             while (true) {
-                require(AppDistributionSpecs.isTrustedManifestOriginUrl(currentUrl)) {
-                    "Release manifest origin is not in official CUYA DAILY HTTPS allowlist: $currentUrl"
-                }
                 verifyPublicHttpsHost(currentUrl, hostAddressResolver)
                 val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
@@ -279,7 +303,7 @@ class HttpsAppReleaseManifestTransport(
                         val location = conn.getHeaderField("Location")?.trim().orEmpty()
                         require(location.isNotEmpty()) { "Redirect missing Location header." }
                         val resolved = URL(URL(currentUrl), location).toString()
-                        require(AppDistributionSpecs.isTrustedManifestOriginUrl(resolved)) {
+                        require(AppDistributionSpecs.isTrustedManifestRedirectUrl(currentUrl, resolved)) {
                             "Untrusted redirect origin rejected: $resolved"
                         }
                         hops++

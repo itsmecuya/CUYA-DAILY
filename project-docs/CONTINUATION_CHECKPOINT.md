@@ -1,10 +1,12 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.8.0` — Phase 3)
+# CUYA DAILY — Continuation Checkpoint (`v1.8.0` — Phase 4)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.8.0` + **Phase 3 Independent Distribution & Release Readiness**)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.8.0` + **Phase 4 Owner Activation & First Release Readiness**)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Distribusi Resmi (Keputusan Produk Final)**: **Hanya** via **GitHub Releases** (`https://github.com/itsmecuya/CUYA-DAILY/releases`) dan **Website Resmi CUYA** (`https://itsme-cuya-hub.vercel.app/`) — Google Play Store & Play App Signing di luar cakupan proyek.
+- **Dedicated Phase 4 Checkpoint**: Lihat [`PHASE4_FIRST_RELEASE_CHECKPOINT.md`](./PHASE4_FIRST_RELEASE_CHECKPOINT.md) untuk audit lengkap rilis perdana `v1.0.0`, panduan Windows PowerShell, pemisahan batas repositori website, dan daftar aktivasi pemilik.
+- **Status Phase 4 (`v1.0.0` First Release Prep)**: **PASS (`224/224` JVM unit tests PASS across `28` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `55 warnings`, `1 hint`) | `:app:verifyIndependentReleaseReadiness` PASS | `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified | Static security scan CLEAN | GitHub Releases CDN redirect allowlist + Studio `#31` full SHA-256 & confirmation dialog hardened | Release Signing (`cuya-release.jks`), Live Google OAuth/Drive, Website Repo (`itsme-cuya-hub.vercel.app`), Physical Device QA (`82` skenario, `QA-REL-01..08`), & Publication Auth: `BLOCKED — OWNER ACTION REQUIRED` & `NOT RUN`)**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
 - **Status Expansion Foundations 1–10 (`v1.1.0-foundations`)**: **PASS (`133/133` JVM unit tests PASS across `18` suites)**
 - **Status Expansion Wave 1 (`v1.2.0-wave1`)**: **PASS (`146/146` JVM unit tests PASS across `19` suites)**
@@ -16,9 +18,9 @@
 - **Status Visual Experience Overhaul & Developer Identity (`v1.6.0`)**: **PASS (`187/187` JVM unit tests PASS across `25` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
 - **Status Product Innovation & Experience Intelligence (`v1.7.0`)**: **PASS (`192/192` JVM unit tests PASS across `26` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` PASS)**
 - **Status Phase 2 (`v1.8.0` + Google Identity & Drive `appDataFolder`)**: **PASS (`219/219` JVM unit tests PASS across `27` suites | `compile_applet` PASS | `:app:lintDebug` `0 errors`)**
-- **Status Phase 3 (`v1.8.0` — Independent Distribution & Release Readiness COMPLETE)**: **PASS (`224/224` JVM unit tests PASS across `28` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `55 warnings`, `1 hint`) | `:app:verifyIndependentReleaseReadiness` PASS | `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified | `debug.keystore` SHA-1/SHA-256 extracted | Static security/permission/Firebase/HTTP scan CLEAN | Live OAuth / Drive / Release APK Signing / Physical Device QA (`71` scenarios): OWNER CONFIGURATION REQUIRED & LIVE DEVICE TEST REQUIRED)**
+- **Status Phase 3 (`v1.8.0` — Independent Distribution & Release Readiness COMPLETE)**: **PASS (`224/224` JVM unit tests PASS across `28` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `55 warnings`, `1 hint`) | `:app:verifyIndependentReleaseReadiness` PASS | `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified | `debug.keystore` SHA-1/SHA-256 extracted | Static security/permission/Firebase/HTTP scan CLEAN | Live OAuth / Drive / Release APK Signing / Physical Device QA: OWNER CONFIGURATION REQUIRED & LIVE DEVICE TEST REQUIRED)**
 
-## Phase 3 Checkpoint — Owner Configuration, Independent Distribution & Live Verification Readiness (Resumable)
+## Phase 3 Checkpoint — Owner Configuration, Independent Distribution & Live Verification Readiness (Archive)
 - **Keputusan Distribusi**: Rilis resmi CUYA DAILY disalurkan sebagai **APK bertanda tangan independen + SHA-256 checksum** melalui **GitHub Releases** (`https://github.com/itsmecuya/CUYA-DAILY/releases`) dan **Website Resmi CUYA** (`https://itsme-cuya-hub.vercel.app/`), biaya operasional **Rp0**, tanpa Play Console / Play App Signing / `REQUEST_INSTALL_PACKAGES`.
 - **Ringkasan Kemajuan Stage A–J Phase 3**:
   - **Stage A — Google Cloud & OAuth Setup Docs**: **COMPLETE (Docs & Local Fingerprints)** — Memperbarui `GOOGLE_IDENTITY_SETUP.md` untuk APK independen, mengekstrak SHA-1 (`C5:0D:4B:63:10:7A:40:C2:06:97:6B:12:F2:A6:7C:30:80:A3:3E:4D`) dan SHA-256 (`7D:23:D2:A1:07:03:85:04:D4:90:70:10:8E:C2:AC:4B:D6:54:D8:3F:10:86:CE:EC:EC:A9:9C:FA:61:D4:67:07`) nyata dari `debug.keystore`, dan mendokumentasikan kebutuhan keystore rilis eksternal pemilik + GCP Console (`OWNER CONFIGURATION REQUIRED`).

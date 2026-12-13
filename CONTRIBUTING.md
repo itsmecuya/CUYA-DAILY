@@ -25,10 +25,10 @@ Run and verify:
 ./gradlew :app:verifyIndependentReleaseReadiness --console=plain
 ./gradlew :app:assembleDebug
 ./gradlew :app:lintDebug
-# Production owner release check (fails closed without real CUYA_UPLOAD_* keystore):
+# Production owner release check (Windows PowerShell uses .\gradlew.bat; fails closed without real CUYA_UPLOAD_* keystore):
 ./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true
 ```
-Current verified baseline (`v1.8.0` + Phase 3 Independent Distribution & Release Readiness): **`224/224` unit tests across `28` suites (`0` failed, `0` errors, `0` skipped; `0` errors, `55` warnings, `1` hint in `lintDebug`; `compile_applet` PASS; `:app:verifyIndependentReleaseReadiness` PASS; `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified)**. Document exact test/lint counts and clearly mark anything not tested locally (e.g., physical device, 3 GB RAM profiling, APK upgrade install/SHA-256 verification, live Google OAuth/Drive/AI/CDN calls, or emulator checks).
+Current verified baseline (`v1.0.0` / `v1.8.0` Phase 4 First Release Readiness): **`224/224` unit tests across `28` suites (`0` failed, `0` errors, `0` skipped; `0` errors, `55` warnings, `1` hint in `lintDebug`; `compile_applet` PASS; `:app:verifyIndependentReleaseReadiness` PASS; `-PCUYA_REQUIRE_RELEASE_SIGNING=true` fail-closed guard verified)**. Document exact test/lint counts and clearly mark anything not tested locally (e.g., physical device `82`-scenario QA matrix, 3 GB RAM profiling, owner `cuya-release.jks` APK upgrade/SHA-256 verification, live Google OAuth/Drive/AI/CDN calls, or emulator checks).
 
 ## Documentation Placement
 

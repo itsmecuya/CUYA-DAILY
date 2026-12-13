@@ -71,12 +71,56 @@ class AppReleaseDiscoveryTest {
         )
         assertTrue(
             !AppDistributionSpecs.isTrustedApkDownloadUrl(
+                "https://objects.githubusercontent.com/github-production-release-asset-123/cuya-daily.apk",
+                allowGitHubCdnRedirectHost = false,
+            ),
+        )
+        assertTrue(
+            AppDistributionSpecs.isTrustedApkDownloadUrl(
+                "https://release-assets.githubusercontent.com/github-production-release-asset-123/cuya-daily.apk",
+                allowGitHubCdnRedirectHost = true,
+            ),
+        )
+        assertTrue(
+            !AppDistributionSpecs.isTrustedApkDownloadUrl(
                 "https://github.com/itsmecuya/CUYA-DAILY/releases/download/v1.1.0/payload.dex",
             ),
         )
         assertTrue(
             !AppDistributionSpecs.isTrustedApkDownloadUrl(
                 "https://untrusted-mirror.example.org/cuya-daily.apk",
+            ),
+        )
+
+        // Official GitHub Releases asset redirect to GitHub CDN is allowed, but direct or non-release redirects fail closed
+        val releaseOrigin = "https://github.com/itsmecuya/CUYA-DAILY/releases/latest/download/app-release-manifest.json"
+        assertTrue(
+            !AppDistributionSpecs.isTrustedManifestOriginUrl(
+                "https://objects.githubusercontent.com/github-production-release-asset-123/app-release-manifest.json",
+            ),
+        )
+        assertTrue(
+            AppDistributionSpecs.isTrustedManifestRedirectUrl(
+                releaseOrigin,
+                "https://objects.githubusercontent.com/github-production-release-asset-123/app-release-manifest.json",
+            ),
+        )
+        assertTrue(
+            AppDistributionSpecs.isTrustedManifestRedirectUrl(
+                releaseOrigin,
+                "https://release-assets.githubusercontent.com/github-production-release-asset-123/app-release-manifest.json",
+            ),
+        )
+        assertTrue(
+            !AppDistributionSpecs.isTrustedManifestRedirectUrl(
+                "https://github.com/itsmecuya/CUYA-DAILY/blob/main/manifest.json",
+                "https://objects.githubusercontent.com/github-production-release-asset-123/manifest.json",
+            ),
+        )
+        assertTrue(
+            !AppDistributionSpecs.isTrustedManifestRedirectUrl(
+                "https://objects.githubusercontent.com/hop1",
+                "https://release-assets.githubusercontent.com/hop2",
             ),
         )
     }
@@ -107,6 +151,21 @@ class AppReleaseDiscoveryTest {
             sampleUnsignedManifest(releaseChannel = "nightly"),
         )
         assertTrue(parseAndValidateAppReleaseManifest(badChannel).isFailure)
+
+        val badNotesOrigin = PublisherSigningHelper.encodeAppReleaseManifestJson(
+            sampleUnsignedManifest(notesUrl = "https://evil.example.org/notes"),
+        )
+        assertTrue(parseAndValidateAppReleaseManifest(badNotesOrigin).isFailure)
+
+        val badOfficialPageOrigin = PublisherSigningHelper.encodeAppReleaseManifestJson(
+            sampleUnsignedManifest(officialPageUrl = "http://itsme-cuya-hub.vercel.app/"),
+        )
+        assertTrue(parseAndValidateAppReleaseManifest(badOfficialPageOrigin).isFailure)
+
+        val negativeSize = PublisherSigningHelper.encodeAppReleaseManifestJson(
+            sampleUnsignedManifest().copy(apkSizeBytes = -1L),
+        )
+        assertTrue(parseAndValidateAppReleaseManifest(negativeSize).isFailure)
     }
 
     @Test

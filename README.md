@@ -60,8 +60,8 @@
   - **CUYA DAILY** is distributed independently (outside Google Play Store) via:
     1. **Official GitHub Releases**: [`https://github.com/itsmecuya/CUYA-DAILY/releases`](https://github.com/itsmecuya/CUYA-DAILY/releases) (signed `.apk`, `.sha256` checksum, and release notes).
     2. **Official CUYA Website**: [`https://itsme-cuya-hub.vercel.app/`](https://itsme-cuya-hub.vercel.app/) (download page, SHA-256 verification guide, and optional signed `AppReleaseManifest` JSON).
-  - **Safe In-App Release Discovery (`AppReleaseDiscoveryEngine`, Studio `#31`)**: Reports local `versionName`/`versionCode` + signing mode (`uploadRelease` vs `debugConfig_sandbox`), safely checks an optional owner-hosted `CUYA_APP_RELEASE_MANIFEST_URL` over HTTPS (trusted GitHub/`itsme-cuya-hub` origins, DNS SSRF guard, `ECDSA P-256` signature verification, `versionCode` anti-rollback, `minimumSdk` check), detects local app upgrades (`detectInstalledAppUpgrade`), and opens the official website or GitHub Releases page in the user's browser — **zero** `REQUEST_INSTALL_PACKAGES`, **zero** in-app `.apk` sideloading.
-  - **User Install & Upgrade Verification**: Download only from the two official URLs above, verify `sha256sum -c <apk>.sha256` before installing, and **always preserve the owner's single release signing key across upgrades** so existing Jetpack DataStore progress remains intact.
+  - **Safe In-App Release Discovery (`AppReleaseDiscoveryEngine`, Studio `#31`)**: Reports local `versionName`/`versionCode` + signing mode (`uploadRelease` vs `debugConfig_sandbox`), safely checks an optional owner-hosted `CUYA_APP_RELEASE_MANIFEST_URL` over HTTPS (trusted GitHub/`itsme-cuya-hub` origins, GitHub Releases CDN redirect allowlist for `objects.githubusercontent.com` / `release-assets.githubusercontent.com`, DNS SSRF guard, `ECDSA P-256` signature verification, `versionCode` anti-rollback, `minimumSdk` check), detects local app upgrades (`detectInstalledAppUpgrade`), displays full 64-character `apkSha256` checksums, confirms manual browser download via an explicit confirmation dialog, and opens the official website or GitHub Releases page in the user's browser — **zero** `REQUEST_INSTALL_PACKAGES`, **zero** in-app `.apk` sideloading.
+  - **User Install & Upgrade Verification**: Download only from the two official URLs above, verify `sha256sum -c <apk>.sha256` (or Windows PowerShell `Get-FileHash -Algorithm SHA256`) before installing, and **always preserve the owner's single release signing key across upgrades** so existing Jetpack DataStore progress remains intact.
 
 ## Build & Test
 
@@ -70,16 +70,16 @@
 ./gradlew :app:lintDebug
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ./gradlew :app:verifyIndependentReleaseReadiness
-# Owner release build (fails closed if CUYA_UPLOAD_* release keystore is missing):
+# Owner release build (Windows PowerShell uses .\gradlew.bat; fails closed if CUYA_UPLOAD_* release keystore is missing):
 ./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true
 ```
 
-### Current Verification Status (`v1.8.0` — Phase 3: Independent Distribution & Release Readiness)
+### Current Verification Status (`v1.0.0` / `v1.8.0` — Phase 4 First Release Readiness)
 - JVM unit tests (`224/224` across `28` suites, including `AppReleaseDiscoveryTest` `5/5`, RSA-2048 JWKS verification, `GoogleDriveAppDataTest` `18/18`, `OwnerIntegrationConfigTest` `5/5`, & `IntegrationReadinessTest` `6/6`): **PASS** (`0` failed, `0` errors, `0` skipped)
 - Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`, `55 warnings`, `1 hint`)**
 - Debug compilation (`compile_applet`): **PASS**
 - Independent Release Signing Guard (`-PCUYA_REQUIRE_RELEASE_SIGNING=true` & `:app:verifyIndependentReleaseReadiness`): **PASS** (fail-closed `GradleException` confirmed when `CUYA_UPLOAD_*` release keystore is absent)
-- Physical device / 3 GB RAM / APK upgrade & SHA-256 check / live Google OAuth sign-in (`CUYA_GOOGLE_WEB_CLIENT_ID` + Android SHA-1/256) / live Drive `appDataFolder` API / live Gemini or CDN checks: **OWNER CONFIGURATION REQUIRED / LIVE DEVICE TEST REQUIRED** (`VERIFIED LIVE`: None yet — no physical device, Play Services login account, release keystore, or Git metadata in cloud build environment; see `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/PRODUCTION_SIGNING_GUIDE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, `project-docs/FIELD_QA_CHECKLIST.md`, & `project-docs/OWNER_SETUP_GUIDE.md`)
+- Physical device (`82`-scenario QA matrix across `3` sessions) / 3 GB RAM / owner release signing (`cuya-release.jks`) / website repo deployment (`itsme-cuya-hub.vercel.app`) / live Google OAuth sign-in (`CUYA_GOOGLE_WEB_CLIENT_ID` + Debug & Release SHA-1/256) / live Drive `appDataFolder` API / live Gemini or CDN checks: **BLOCKED — OWNER ACTION REQUIRED / LIVE DEVICE TEST REQUIRED** (`VERIFIED LIVE`: None yet; see `project-docs/PHASE4_FIRST_RELEASE_CHECKPOINT.md`, `project-docs/PRODUCTION_SIGNING_GUIDE.md`, `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, `project-docs/FIELD_QA_CHECKLIST.md`, & `project-docs/OWNER_SETUP_GUIDE.md`)
 
 ## Privacy & Permissions
 

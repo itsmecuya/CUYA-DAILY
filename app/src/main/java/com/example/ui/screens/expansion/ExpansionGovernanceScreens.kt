@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
@@ -607,6 +610,7 @@ fun RemoteUpdatesControlCard(
                 },
             )
         }
+        var pendingReleaseBrowserConfirmUrl by remember { mutableStateOf<String?>(null) }
         if (appReleaseReport != null) {
             LabCard(tinted = true) {
                 val manifest = appReleaseReport.availableManifest
@@ -625,10 +629,20 @@ fun RemoteUpdatesControlCard(
                 )
                 Text(appReleaseReport.message, style = MaterialTheme.typography.bodySmall)
                 if (manifest != null) {
+                    val sizeText = if (manifest.apkSizeBytes > 0L) {
+                        " • ${formatCompactBytes(manifest.apkSizeBytes)}"
+                    } else {
+                        ""
+                    }
                     Text(
-                        text = "v${manifest.versionName} (${manifest.versionCode}) • ${manifest.releaseDate} • ${manifest.releaseChannel} • SHA-256: ${manifest.apkSha256.take(20)}…",
+                        text = "v${manifest.versionName} (${manifest.versionCode}) • ${manifest.releaseDate} • ${manifest.releaseChannel}$sizeText",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "SHA-256: ${manifest.apkSha256.lowercase()}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     if (!appReleaseReport.verifiedKeyId.isNullOrBlank()) {
                         Text(
@@ -641,8 +655,77 @@ fun RemoteUpdatesControlCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (appReleaseReport.status == AppReleaseCheckStatus.UPDATE_AVAILABLE) {
+                        val targetOfficialUrl = manifest.officialDownloadPageUrl.ifBlank {
+                            manifest.releaseNotesUrl.ifBlank { AppDistributionSpecs.OFFICIAL_WEBSITE_DOWNLOAD_URL }
+                        }
+                        Button(
+                            onClick = { pendingReleaseBrowserConfirmUrl = targetOfficialUrl },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("open_discovered_release_download_button"),
+                        ) {
+                            Text(
+                                if (isId) {
+                                    "Buka Halaman Unduhan Resmi v${manifest.versionName}"
+                                } else {
+                                    "Open Official Release Page v${manifest.versionName}"
+                                },
+                            )
+                        }
+                    }
                 }
             }
+        }
+        val releaseDialogUrl = pendingReleaseBrowserConfirmUrl
+        val releaseDialogManifest = appReleaseReport?.availableManifest
+        if (releaseDialogUrl != null && releaseDialogManifest != null) {
+            AlertDialog(
+                onDismissRequest = { pendingReleaseBrowserConfirmUrl = null },
+                modifier = Modifier.testTag("confirm_release_browser_dialog"),
+                title = {
+                    Text(
+                        if (isId) {
+                            "Unduh & Verifikasi Manual di Browser"
+                        } else {
+                            "Manual Download & Checksum Verification"
+                        },
+                    )
+                },
+                text = {
+                    Text(
+                        if (isId) {
+                            "CUYA DAILY tidak mengunduh atau memasang APK secara otomatis. Browser perangkat akan membuka halaman resmi:\n$releaseDialogUrl\n\nCocokkan SHA-256 berkas APK setelah diunduh:\n${releaseDialogManifest.apkSha256.lowercase()}"
+                        } else {
+                            "CUYA DAILY never downloads or installs APKs inside the app. Your device browser will open the official page:\n$releaseDialogUrl\n\nVerify this APK SHA-256 checksum before tapping install in Android:\n${releaseDialogManifest.apkSha256.lowercase()}"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            pendingReleaseBrowserConfirmUrl = null
+                            val ok = launchTrustedOfficialReleasePage(context, releaseDialogUrl)
+                            if (!ok) {
+                                onShowNotice(if (isId) "Tidak dapat membuka browser" else "Unable to open browser")
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("confirm_open_release_page_button"),
+                    ) {
+                        Text(if (isId) "Buka Browser" else "Open Browser")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { pendingReleaseBrowserConfirmUrl = null },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("cancel_open_release_page_button"),
+                    ) {
+                        Text(if (isId) "Batal" else "Cancel")
+                    }
+                },
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(

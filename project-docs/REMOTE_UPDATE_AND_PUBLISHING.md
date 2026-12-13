@@ -163,66 +163,74 @@ All content packs are tiny JSON payloads (`<= 5 MB` max enforced in code, typica
 
 ## 7. Stage E — GitHub Releases Distribution SOP (`https://github.com/itsmecuya/CUYA-DAILY/releases`, Rp0)
 
-CUYA DAILY skips Google Play Console and keeps CI costs strictly at **Rp0** by building signed release APKs on the owner's workstation (`-PCUYA_REQUIRE_RELEASE_SIGNING=true`) and publishing release assets manually on GitHub Releases:
+CUYA DAILY skips Google Play Console and keeps CI costs strictly at **Rp0** by building signed release APKs on the owner's workstation (`-PCUYA_REQUIRE_RELEASE_SIGNING=true`) and publishing release assets manually on GitHub Releases after owner sign-off:
 
-1. **Tag & Release Naming**: Use semantic tag matching the release milestone (e.g., `v1.8.0-apk1` or `v1.9.0`, matching Gradle `versionName` / `versionCode` increment).
+1. **Tag & Release Naming**: Use semantic tag matching the Android release (`v1.0.0` for `versionName = "1.0.0"`, `versionCode = 1`, with milestone note `v1.8.0`).
 2. **Required Release Assets**:
-   - `CUYA-DAILY-v<versionName>-vc<versionCode>-release.apk` *(signed exclusively by `uploadRelease` keystore — verified NOT `Android Debug`)*
-   - `CUYA-DAILY-v<versionName>-vc<versionCode>-release.apk.sha256` *(output of `sha256sum`)*
+   - `CUYA-DAILY-v1.0.0-vc1-release.apk` *(signed exclusively by `uploadRelease` keystore — verified NOT `Android Debug`)*
+   - `CUYA-DAILY-v1.0.0-vc1-release.apk.sha256` *(exact output of Windows PowerShell `Get-FileHash -Algorithm SHA256` or Linux `sha256sum`)*
 3. **Mandatory Release Notes Template**:
-   - App version (`versionName` & `versionCode`), release date (`YYYY-MM-DD`), minimum Android SDK (`Android 7.0 / API 24`), and exact APK file size.
-   - Summary of changes + highlights (e.g., offline-first, 38 Studios, Rp0).
-   - **SHA-256 Checksum Verification Block**:
-     ```bash
-     sha256sum -c CUYA-DAILY-v1.8.0-release.apk.sha256
+   - App version (`v1.0.0`, `versionCode = 1`), release date (`YYYY-MM-DD`), minimum Android SDK (`Android 7.0 / API 24`), and exact APK file size (once built locally).
+   - Summary of changes + highlights (offline-first, 38 Studios, Rp0).
+   - **SHA-256 Checksum Verification Block** *(populate only with real `Get-FileHash`/`sha256sum` output after building)*:
+     ```powershell
+     # Windows PowerShell
+     (Get-FileHash .\CUYA-DAILY-v1.0.0-vc1-release.apk -Algorithm SHA256).Hash.ToLower()
      ```
-   - **Signer Certificate Fingerprint**: Display your `uploadRelease` certificate SHA-256 (`keytool -list -v`) so returning users know updates preserve DataStore progress cleanly without uninstalling.
+     ```bash
+     # Linux / macOS
+     sha256sum -c CUYA-DAILY-v1.0.0-vc1-release.apk.sha256
+     ```
+   - **Signer Certificate Fingerprint**: Display your `cuya-release.jks` certificate SHA-256 (`keytool -list -v`) so returning users know updates preserve DataStore progress cleanly without uninstalling.
    - **Official Source Warning**: State clearly that legitimate APKs are distributed ONLY via `https://github.com/itsmecuya/CUYA-DAILY/releases` and `https://itsme-cuya-hub.vercel.app/` (no third-party APK mirrors).
 
 ---
 
 ## 8. Stage F & G — Official Website Distribution Spec (`https://itsme-cuya-hub.vercel.app/`) & Safe In-App Release Discovery (`AppReleaseDiscoveryEngine`)
 
-*(Note: The website source repository for `itsme-cuya-hub.vercel.app` is maintained separately from this Android repository. Below is the exact integration specification required on the website side + the live Android client contract already implemented and unit-tested in `AppReleaseDiscoveryEngine.kt`.)*
+> **Repository Boundary Finding (Verified in Phase 4)**: The website source repository for `https://itsme-cuya-hub.vercel.app/` is **NOT present in this Android repository** (`/public` here contains only `assets/`). Therefore, website files were **not** modified by AI Studio; apply the exact integration specification below inside your separate Vercel website repository once your first release `.apk` and `.sha256` are built.
 
 ### A. Official Website Download Page Requirements (`https://itsme-cuya-hub.vercel.app/`)
-- Prominent Android APK download link pointing directly to the pinned GitHub Release `.apk` asset (or mirrored static `.apk`) with visible `versionName`, `versionCode`, release date, `Android 7.0+ (API 24)` requirement, and file size.
-- Visible full **64-character lowercase SHA-256 checksum** + copy button and instructions to verify integrity before installing.
-- Clear Android sideloading instructions (*"Download from official GitHub/website only -> verify SHA-256 -> allow browser install permission once -> keep existing app installed to preserve progress"*), plus link to Changelog / Release Notes.
+In the separate `itsme-cuya-hub` Vercel codebase (typically your landing page / `/cuya-daily` / `/apps` section + static `public/cuya-daily-release.json`):
+- **Primary APK CTA**: Direct download button linking to the pinned GitHub Release asset (`https://github.com/itsmecuya/CUYA-DAILY/releases/download/v1.0.0/CUYA-DAILY-v1.0.0-vc1-release.apk`), keeping the binary download served from GitHub Releases (`2 GB`/asset limit) so Vercel stays strictly **Rp0** within its `100 GB/month` Hobby bandwidth tier.
+- **Release Metadata Card**: Display `App Name: CUYA DAILY`, `Package ID: com.aistudio.cuyadaily.qxrptk`, `Version: 1.0.0 (code 1)`, `Release Date: YYYY-MM-DD`, `Requirement: Android 7.0+ (API 24)`, and `File Size: <real MB/bytes>`.
+- **Visible Full 64-Character SHA-256 + Copy Button**: Show the complete lowercase SHA-256 hex digest (`<64-char sha256 once built>`) alongside a one-click Copy button and `sha256sum` / `Get-FileHash` verification instructions.
+- **Sideload & Upgrade Continuity Guide**: Instruct users to download only from GitHub Releases or `itsme-cuya-hub.vercel.app`, verify SHA-256, enable Android's browser *"Install unknown apps"* permission once, and keep existing CUYA DAILY installed during future updates so Jetpack DataStore progress stays intact.
+- **Changelog & Transparency Links**: Link directly to GitHub Releases notes (`https://github.com/itsmecuya/CUYA-DAILY/releases`) and `CHANGELOG.md`.
 
 ### B. Exact `AppReleaseManifest` JSON Schema (`CUYA_APP_RELEASE_MANIFEST_URL`)
-Host a compact static JSON file (e.g., `https://itsme-cuya-hub.vercel.app/cuya-daily-release.json` or GitHub Releases asset JSON, capped `<= 64 KB`) conforming to the strict 9-field schema validated by `parseAndValidateAppReleaseManifest`:
+Host a compact static JSON file (`<= 64 KB`, e.g., `https://itsme-cuya-hub.vercel.app/cuya-daily-release.json` or GitHub Releases asset `app-release-manifest.json`) conforming strictly to `parseAndValidateAppReleaseManifest`:
 
 ```json
 {
   "manifestSchemaVersion": 1,
-  "versionName": "1.0.1",
-  "versionCode": 2,
+  "versionName": "1.0.0",
+  "versionCode": 1,
   "releaseDate": "2026-12-20",
   "minimumSdk": 24,
-  "apkDownloadUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/download/v1.0.1/CUYA-DAILY-v1.0.1-release.apk",
-  "apkSha256": "<64-char-lowercase-sha256-of-apk>",
-  "apkSizeBytes": 4950000,
-  "releaseNotesUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/tag/v1.0.1",
+  "apkDownloadUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/download/v1.0.0/CUYA-DAILY-v1.0.0-vc1-release.apk",
+  "apkSha256": "<REPLACE_WITH_REAL_64_CHAR_LOWERCASE_SHA256_AFTER_LOCAL_BUILD>",
+  "apkSizeBytes": 0,
+  "releaseNotesUrl": "https://github.com/itsmecuya/CUYA-DAILY/releases/tag/v1.0.0",
   "officialDownloadPageUrl": "https://itsme-cuya-hub.vercel.app/",
   "mandatoryUpdate": false,
   "releaseChannel": "stable",
   "signature": {
     "keyId": "cuya-pub-2026-01",
     "algorithm": "ECDSA_P256_SHA256",
-    "signatureBase64": "<optional Base64 DER signature over canonical payload>"
+    "signatureBase64": "<Base64 ASN.1/DER SHA256withECDSA signature generated via PublisherSigningHelper>"
   },
   "rotatedKeyIds": []
 }
 ```
 
-Sign cleanly offline via `PublisherSigningHelper.signAppReleaseManifest(manifest, keyId, privateKey)` and encode via `encodeAppReleaseManifestJson(signedManifest)` (or set `CUYA_APP_RELEASE_MANIFEST_URL` in gitignored `owner-integration.properties` after provisioning `CUYA_TRUSTED_PUB_KEY_*`).
+Sign offline via `PublisherSigningHelper.signAppReleaseManifest(manifest, keyId, privateKey)` and encode via `encodeAppReleaseManifestJson(signedManifest)`, then set `CUYA_APP_RELEASE_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_ID`, and `CUYA_TRUSTED_PUB_KEY_B64` inside gitignored `owner-integration.properties`.
 
 ### C. In-App Security & Policy Guarantees (`AppReleaseDiscoveryEngine.kt`, Studio `#31`)
-1. **Strict Origin Allowlist**: `isTrustedManifestOriginUrl` and `isTrustedApkDownloadUrl` allow **only** `https://github.com/itsmecuya/CUYA-DAILY...`, `https://objects.githubusercontent.com/...`, `https://itsme-cuya-hub.vercel.app/...`, and `https://itsmecuya.vercel.app/...`. All other hosts, `http://`, `.local`, private IPs, and `@` authority tricks fail closed.
-2. **DNS SSRF & Redirect Guards**: Pre-socket `verifyPublicHttpsHost()`, `instanceFollowRedirects = false` (max `2` allowlisted hops), `64 KB` payload cap, `15`-minute cache TTL, and offline fallback (`OFFLINE_CACHED` / `OFFLINE_UNAVAILABLE` / `LOCAL_VERSION_ONLY`).
+1. **Strict Origin & GitHub Release Redirect Allowlist**: `isTrustedManifestOriginUrl` allows **only** `https://github.com/itsmecuya/CUYA-DAILY...`, `https://raw.githubusercontent.com/itsmecuya/CUYA-DAILY/...`, `https://api.github.com/repos/itsmecuya/CUYA-DAILY/...`, `https://itsme-cuya-hub.vercel.app/...`, and `https://itsmecuya.vercel.app/...`. When `HttpsAppReleaseManifestTransport` follows a `302` redirect specifically from `github.com/itsmecuya/CUYA-DAILY/releases/...`, `isTrustedManifestRedirectUrl` safely permits GitHub's signed release CDNs (`objects.githubusercontent.com` and `release-assets.githubusercontent.com`) while rejecting direct CDN origins, non-release paths, and chained CDN hops. All `http://`, `.local`, private IPs, and `@` authority tricks fail closed.
+2. **DNS SSRF & Bounded I/O Guards**: Pre-socket `verifyPublicHttpsHost()` on every hop, `instanceFollowRedirects = false` (max `2` allowlisted hops), `64 KB` payload cap, `15`-minute cache TTL, and offline fallback (`OFFLINE_CACHED` / `OFFLINE_UNAVAILABLE` / `LOCAL_VERSION_ONLY`).
 3. **Anti-Rollback & Signature Enforcement**: Rejects any manifest with `versionCode < local.versionCode` (`ANTI_ROLLBACK_REJECTED`), rejects incompatible `minimumSdk > deviceSdk` (`INCOMPATIBLE_DEVICE_SDK`), and enforces `ECDSA P-256` (`SHA256withECDSA`) verification whenever `TrustedKeyRing` is configured or a signature block is supplied.
-4. **Zero In-App Sideloading (`REQUEST_INSTALL_PACKAGES`-Free)**: Pressing **Unduh dari Situs Resmi / Download from Official Website** or **Rilis GitHub / GitHub Releases** calls `launchTrustedOfficialReleasePage()` -> opens an external browser (`Intent.ACTION_VIEW`) after origin validation. The app **never** downloads `.apk` binaries internally and **never** calls `PackageInstaller`.
+4. **Full SHA-256 Display & Manual Browser Confirmation (`Studio #31`, `REQUEST_INSTALL_PACKAGES`-Free)**: Pressing **Check Official Release** displays the complete 64-character `apkSha256` checksum, and when `UPDATE_AVAILABLE` is present, **Open Official Release Page** (`open_discovered_release_download_button`) opens a Material 3 confirmation dialog (`confirm_release_browser_dialog`) displaying the target official URL and full SHA-256 checksum before launching the external browser via `launchTrustedOfficialReleasePage()` (`Intent.ACTION_VIEW`). The app **never** downloads `.apk` binaries internally and **never** declares `REQUEST_INSTALL_PACKAGES`.
 5. **Upgrade Preservation Notice**: Tracks `UserPreferences.lastSeenAppVersionCode` (`schemaVersion = 1` compatible) and displays a welcoming upgrade banner in Studio `#31` when `currentVersionCode > lastSeenAppVersionCode`.
 
 ---

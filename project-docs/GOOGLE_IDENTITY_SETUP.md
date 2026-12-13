@@ -1,10 +1,12 @@
-# CUYA DAILY — Google Identity & Google Drive `appDataFolder` Setup (`v1.8.0` Phase 3)
+# CUYA DAILY — Google Identity & Google Drive `appDataFolder` Setup (`v1.8.0` Phase 4)
 
-This guide covers everything needed on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` AND optional isolated **Google Drive `appDataFolder` Cloud Backup** via Play Services `AuthorizationClient`, while contrasting both with manual SAF backup (**active today at Rp0**).
+This guide gives a beginner-friendly, exact sequence on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` AND optional isolated **Google Drive `appDataFolder` Cloud Backup** via Play Services `AuthorizationClient`, while contrasting both with manual SAF backup (**active today at Rp0**).
+
+> **Honest Live Verification Status**: **`NOT VERIFIED LIVE`** (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`). All OIDC `RS256` JWKS, Credential Manager, `drive.appdata`, and 12-state Drive backup behaviors pass JVM unit tests with mock gateways/transports, while live Google Sign-In and Drive backup on a real Android device remain **`NOT RUN`** until configured below.
 
 ---
 
-## 1. Current Implementation Audit (Honest Baseline — Phase 2)
+## 1. Current Implementation Audit (Honest Baseline)
 
 | Component | File | Current State in `v1.8.0` (Phase 2) | Validation Category | Requires Owner Setup? |
 | :--- | :--- | :--- | :--- | :--- |
@@ -60,28 +62,29 @@ This guide covers everything needed on **Google Cloud Console** and the **owner'
 
 ---
 
-## 3. Extracting SHA-1 & SHA-256 Fingerprints Safely
+## 3. Extracting SHA-1 & SHA-256 Fingerprints Safely (Debug vs Release — Do Not Mix!)
 
-Run these commands on your workstation (only print public hashes, never commit keystores):
+Run these commands on your workstation (**never** share or commit `cuya-release.jks`; only copy the public `SHA1:` and `SHA256:` lines into Google Cloud Console):
 
-```bash
-# 1. Sandbox / local debug keystore (password is standard 'android')
-keytool -list -v \
-  -keystore ./debug.keystore \
-  -alias androiddebugkey \
-  -storepass android -keypass android
+**Windows PowerShell**:
+```powershell
+# 1. Local sandbox Debug keystore (for local debug APK / emulator QA only)
+keytool -list -v -keystore .\debug.keystore -alias androiddebugkey -storepass android -keypass android
 
-# 2. Owner independent release APK keystore (outside repo — prompts safely without putting passwords in bash history)
-keytool -list -v \
-  -keystore ~/keys/cuyadaily/cuya-release.jks \
-  -alias cuya_release
+# 2. Owner permanent Release APK keystore (created outside repo — prompts securely for password)
+keytool -list -v -keystore "$HOME\keys\cuyadaily\cuya-release.jks" -alias cuya_release
 ```
 
-### Verified Local `debug.keystore` Fingerprints (Extracted via `keytool`)
-- **SHA-1**: `C5:0D:4B:63:10:7A:40:C2:06:97:6B:12:F2:A6:7C:30:80:A3:3E:4D`
-- **SHA-256**: `7D:23:D2:A1:07:03:85:04:D4:90:70:10:8E:C2:AC:4B:D6:54:D8:3F:10:86:CE:EC:EC:A9:9C:FA:61:D4:67:07`
+*(macOS/Linux Bash uses `-keystore ./debug.keystore` and `-keystore ~/keys/cuyadaily/cuya-release.jks`.)*
 
-Copy both **SHA1** and **SHA256** lines from `debug.keystore` and your external `cuya-release.jks` (once created) into Google Cloud Console's Android OAuth client configuration.
+### Exact Certificate Fingerprint Comparison
+
+| Keystore | Purpose | SHA-1 | SHA-256 |
+| :--- | :--- | :--- | :--- |
+| **Debug (`./debug.keystore`)** | Local debug builds (`debugConfig_sandbox`) | `C5:0D:4B:63:10:7A:40:C2:06:97:6B:12:F2:A6:7C:30:80:A3:3E:4D` *(extracted via `keytool`)* | `7D:23:D2:A1:07:03:85:04:D4:90:70:10:8E:C2:AC:4B:D6:54:D8:3F:10:86:CE:EC:EC:A9:9C:FA:61:D4:67:07` *(extracted via `keytool`)* |
+| **Release (`cuya-release.jks`)** | Official signed APK (`uploadRelease`) distributed on GitHub & `itsme-cuya-hub.vercel.app` | `<OWNER_RELEASE_SHA1_FROM_KEYTOOL>` *(not created in sandbox)* | `<OWNER_RELEASE_SHA256_FROM_KEYTOOL>` *(not created in sandbox)* |
+
+In Google Cloud Console -> **Credentials**, register **both** fingerprints (either two separate Android OAuth 2.0 Client IDs or separate entries for `com.aistudio.cuyadaily.qxrptk`) so Google Sign-In works in both local debug builds and your official signed release APK.
 
 ---
 
@@ -149,7 +152,7 @@ Verify `OwnerIntegrationConfig` rejects placeholders: strings containing `YOUR_`
 
 ## 7. Pre-Activation Verification Checklist for Google Sign-In & Drive `appDataFolder`
 - [ ] Google Cloud Project created, **Google Drive API** (`drive.googleapis.com`) enabled, and OAuth Consent Screen configured (`CUYA DAILY`, `External`, test users added for `Testing` before `In production` verification).
-- [ ] Web Application OAuth Client ID pasted into `CUYA_GOOGLE_WEB_CLIENT_ID` inside gitignored `owner-integration.properties`.
-- [ ] Android OAuth Client created with exact package ID `com.aistudio.cuyadaily.qxrptk`.
-- [ ] SHA-1 & SHA-256 added for Debug (`C5:0D:4B:63:10:7A:40:C2:06:97:6B:12:F2:A6:7C:30:80:A3:3E:4D`) and Owner Independent Release APK keystore (`cuya-release.jks`).
-- [ ] Built signed release APK (`./gradlew :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`), verified checksum & signature, installed on physical Android device with Google Play Services, and executed `QA-ID-01..10` + `QA-DRV-01..10` + `QA-REL-01..08` in `project-docs/FIELD_QA_CHECKLIST.md`.
+- [ ] Web Application OAuth Client ID (`.apps.googleusercontent.com`) pasted into `CUYA_GOOGLE_WEB_CLIENT_ID` inside gitignored `owner-integration.properties`.
+- [ ] Android OAuth Client created with exact package ID `com.aistudio.cuyadaily.qxrptk` (neither `com.example` nor Play App Signing required).
+- [ ] SHA-1 & SHA-256 added for Debug (`C5:0D:4B:63:10:7A:40:C2:06:97:6B:12:F2:A6:7C:30:80:A3:3E:4D` / `7D:23:D2:A1:...`) and Owner Independent Release APK keystore (`cuya-release.jks`).
+- [ ] Built signed release APK (`.\gradlew.bat :app:assembleRelease -PCUYA_REQUIRE_RELEASE_SIGNING=true`), verified checksum & signature, installed on physical Android device with Google Play Services, and executed `QA-ID-01..10` + `QA-DRV-01..10` + `QA-REL-01..08` in `project-docs/FIELD_QA_CHECKLIST.md`.
