@@ -1,4 +1,4 @@
-# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.4.0`)
+# CUYA DAILY — Remote Update & Static Publishing Architecture (`v1.5.0`)
 
 ## 1. Purpose & Capability Boundary
 CUYA DAILY separates **evolutionary content/configuration** from **native APK capabilities**:
@@ -16,9 +16,9 @@ CUYA DAILY separates **evolutionary content/configuration** from **native APK ca
   - Performs an **in-process DNS resolution SSRF check** (`InetAddress.getAllByName` via `hostAddressResolver`) right before every socket connection & HTTPS redirect (`maxRedirects = 3`), blocking resolved loopback, site-local, link-local, multicast, CGNAT (`100.64/10`), ULA IPv6 (`fc00::/7`), and link-local IPv6 (`fe80::/10`).
   - Enforces explicit timeouts (`8s` connect, `10s` read), `CancellationException`-safe transient retries (`maxAttempts = 2`), and bounded response sizes (`1 MB` manifest max, `5 MB` single pack max, `25 MB` total cache quota).
   - Supports HTTP `Range: bytes=<offset>-` `.part` resumption, recovers cleanly from CDN HTTP `416` (`RangeNotSatisfiableException`) by clearing stale `.part` state and retrying from byte `0`, and serializes `checkAndSync()` with a coroutine `Mutex`.
-- **Fail-Closed Publisher Signature Verification (`ManifestSignatureVerifier` & `PublisherProvisioning`)**:
+- **Fail-Closed Publisher Signature Verification (`ManifestSignatureVerifier`, `PublisherProvisioning` & `OwnerIntegrationConfig`)**:
   - `CuyaViewModel` wires `AdaptiveUpdateCoordinator` with `ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`, `PublisherProvisioning.defaultEndpointConfig()`, and `PublisherProvisioning.defaultTrustedKeyRing()` (sourced from non-secret `BuildConfig.CDN_MANIFEST_URL`, `BuildConfig.TRUSTED_PUB_KEY_ID`, and `BuildConfig.TRUSTED_PUB_KEY_B64`).
-  - When unprovisioned (empty default `BuildConfig` values), both endpoint and keyring fail closed cleanly (`ENDPOINT_NOT_CONFIGURED` / `TrustedKeyRing: NOT CONFIGURED`).
+  - `OwnerIntegrationConfig` strictly validates build-time CDN URLs (`isValidSafeHttpsUrl`), rejects template/placeholder values (`YOUR_`, `placeholder`, `<`, `>`), validates `CUYA_TRUSTED_PUB_KEY_ID`, and parses X.509 SPKI DER public keys with explicit EC P-256 (`secp256r1`) curve checks before trusting them. When unprovisioned or invalid, both endpoint and keyring fail closed cleanly (`ENDPOINT_NOT_CONFIGURED` / `TrustedKeyRing: NOT CONFIGURED` and `Error` on the Settings dashboard).
   - Enforces **key rotation & validity windows**: rejects any signing `keyId` present in `manifest.rotatedKeyIds`, checks `TrustedPublisherKey.revoked`, and enforces UTC ISO-8601 `validFromIso <= manifest.generatedAtIso` (using API-24-compatible `SimpleDateFormat` in UTC).
   - **Private signing keys are NEVER embedded in the Android APK.** `PublisherSigningHelper` provides JVM-only key generation and signing helpers for publisher tooling while `TrustedKeyRing` holds only public X.509 DER Base64 keys (`TrustedPublisherKey`).
 
@@ -131,7 +131,19 @@ openssl dgst -sha256 -sign cuya_publisher_private.pem canonical_manifest_unsigne
 }
 ```
 
-## 5. Rp0 Static Deployment, Key Rotation & Emergency Rollback SOP
+## 5. Realistic `Rp0` Static Hosting Comparison (`Studio #31`)
+
+All content packs are tiny JSON payloads (`<= 5 MB` max enforced in code, typically `10 KB – 200 KB`), making static HTTPS hosting highly viable at `Rp0`:
+
+| Static Host | Cost Tier | Published Free Limits & Caveats | Compatibility With `HttpsRemoteManifestTransport` |
+| :--- | :--- | :--- | :--- |
+| **GitHub Pages** *(Public Repo)* | **Free Tier (`Rp0`)** | **1 GB** site storage cap, **100 GB/month** soft bandwidth, max **10 builds/hour**. Private repo Pages require paid GitHub Pro/Team. | Excellent (`https://<user>.github.io/<repo>/manifest.json`, direct HTTPS with `Range` support, zero redirects) |
+| **Cloudflare Pages** *(Free Plan)* | **Free Tier (`Rp0`)** | **Unlimited static bandwidth** on Free plan, **500 builds/month**, max **20,000 files**, **25 MiB** per file. | Excellent (`https://<project>.pages.dev/manifest.json`, global CDN HTTPS, supports HTTP `Range` cleanly) |
+| **GitHub Releases** *(Asset URLs)* | **Free Tier (`Rp0`)** | Up to **2 GB** per file asset; note that `/releases/latest/download/...` triggers 1–2 HTTPS redirects (`302 -> objects.githubusercontent.com`) and aggressive automated polling may hit GitHub rate limits. | Works within `maxRedirects = 3` (pin exact HTTPS asset or use GitHub Pages/Cloudflare Pages first for reliability) |
+
+**Cost Guardrail**: Never serve executable binaries or media streaming blobs through free CDN tiers; check `Content-Type: application/json` and CDN bandwidth alerts if active installs surpass tens of thousands of daily manifest checks.
+
+## 6. Rp0 Static Deployment, Key Rotation & Emergency Rollback SOP
 - **Rp0 Hosting Workflow (GitHub Pages / Cloudflare Pages)**:
   1. Generate pack JSON and compute exact `sha256Hex` + `sizeBytes` via `PublisherSigningHelper.createPackDescriptor(...)`.
   2. Sign the canonical unsigned manifest payload offline (CI secret or offline owner workstation).

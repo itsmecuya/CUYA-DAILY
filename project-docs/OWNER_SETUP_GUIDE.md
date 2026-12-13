@@ -1,0 +1,84 @@
+# CUYA DAILY — Master Owner Setup Guide (`v1.5.0`)
+
+Welcome! This guide gives the **project owner** a single, plain-language checklist to take **CUYA DAILY** (`com.aistudio.cuyadaily.qxrptk`) from its clean **Rp0 offline-first default** to optionally enabled external integrations when you are ready.
+
+> **Important Guarantee**: None of these external services are activated in the repository or sandbox, and **zero credentials, API keys, or private signing keys** are shipped inside this codebase. Without completing any step below, all **21 core lessons**, **64 quizzes**, **Knowledge Map**, **Decision Simulator**, **38 Expansion Studios**, **Rp0 deterministic local AI**, and **SAF Backup/Restore** continue to run 100% offline.
+
+---
+
+## 1. Quick Decision: Do You Need Each Service?
+
+| Service in `Settings -> Connected Services` | Default Status in Unprovisioned Build | Required to Run App? | Rp0 Forever? | Dedicated Guide |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Google Identity (Passwordless Sign-In)** | `Not configured` | No | Yes (`Rp0`) | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **2. Google Drive (`appDataFolder` API)** | `Not configured` | No *(Manual SAF Drive picker already works!)* | Yes *(quota limits & OAuth verification apply)* | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **3. Gemini Official API (BYO Key / Proxy)** | `Disabled` | No *(`cuya_local_rules` runs offline at Rp0)* | User BYO free tier / Paid if owner proxy | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
+| **4. Other AI Providers (OpenAI-Compatible)** | `Disabled` | No | Paid by user or proxy owner | [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) |
+| **5. Multi-Device Cloud Sync (`SyncEngineCoordinator`)** | `Disabled` *(when local-only)* / `Not configured` | No | Depends on chosen backend | [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) |
+| **6. Dynamic Content CDN (`Studio #31`)** | `Not configured` | No | Yes *(GitHub Pages / Cloudflare Pages)* | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
+| **7. Trusted Publisher Public Key (`ECDSA P-256`)** | `Not configured` | No | Yes (`Rp0`) | [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) |
+| **8. Production Release Signing (`AAB`)** | `Not configured` *(uses `debugConfig` sandbox fallback)* | Yes **only for Google Play Store** | Play Console $25 one-time fee | [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) |
+
+---
+
+## 2. Where Each Kind of Configuration Lives (Never Mix Them Up!)
+
+CUYA DAILY separates configuration into **three strict security tiers**:
+
+| Tier | Examples | Where It Goes | Safe Inside Git? |
+| :--- | :--- | :--- | :--- |
+| **Public Build-Time Non-Secrets** (`BuildConfig`) | `CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_ID`, `CUYA_TRUSTED_PUB_KEY_B64` | Gitignored `owner-integration.properties` on your local machine, env vars, or CI variables | Template (`owner-integration.properties.example`) YES; active local file **NO** |
+| **Owner Build Signing Secrets** | `CUYA_UPLOAD_STORE_FILE`, `CUYA_UPLOAD_STORE_PASSWORD`, `CUYA_UPLOAD_KEY_ALIAS`, `CUYA_UPLOAD_KEY_PASSWORD`, `.jks` keystore, offline ECDSA P-256 **private** key | Stored **outside** the repository folder (`~/keys/...`), encrypted CI secrets, or hardware key/password manager | **NEVER** |
+| **User / Runtime Credentials on Device** | Google OAuth ID Token, Gemini Developer API Key, OpenAI-compatible Bearer Token | Entered inside the app (**Settings -> Connected Services** or **Studio #19 -> Keystore Vault**) and encrypted with `AES/GCM/NoPadding` (`cuya_daily_oauth_vault_v1`) | **NEVER** (also excluded from JSON backups & Auto Backup) |
+
+---
+
+## 3. Recommended Step-by-Step Owner Activation Order
+
+Follow this order on your trusted workstation:
+
+### Step 1 — Prepare Your Local Owner Config File
+```bash
+cp owner-integration.properties.example owner-integration.properties
+```
+Verify `owner-integration.properties` is ignored by Git (already listed in `.gitignore`). Never commit it. `OwnerIntegrationConfig` (`app/src/main/java/com/example/integrations/OwnerIntegrationConfig.kt`) automatically rejects placeholder values like `YOUR_...`, `placeholder`, `http://`, or malformed public keys so invalid templates can never silently pass as valid.
+
+### Step 2 — Run Full Local Quality Checks First
+Before configuring any external accounts, confirm the baseline passes on your workstation:
+```bash
+./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain
+./gradlew :app:lintDebug --console=plain
+./gradlew :app:assembleDebug --console=plain
+```
+
+### Step 3 — Activate Optional Integrations One at a Time
+1. **Production Release Signing & Play App Signing** *(when preparing Google Play Internal Testing)*: follow [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md).
+2. **Google Identity & Optional Drive Sync** *(if you want Google Sign-In)*: follow [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md). Remember to register SHA-1/SHA-256 fingerprints from **debug**, **upload**, and **Play App Signing** keys in Google Cloud Console.
+3. **Dynamic Content CDN & ECDSA P-256 Keyring (`Studio #31`)** *(if publishing new JSON lesson/case packs over HTTPS without APK updates)*: follow [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md).
+4. **AI Providers (`Studio #19`)** *(if testing user BYO keys or evaluating an owner-hosted proxy)*: read [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) carefully, including cost/billing risks if considering keyless end-user AI.
+
+### Step 4 — Verify Honest Statuses Inside the App
+Open **Settings -> Connected Services -> Integration Readiness Dashboard**. You will see all **8 services** evaluated live via `IntegrationReadinessEvaluator` using strictly **6 honest states**:
+- **Not configured** — Build config or optional backend is empty (`Rp0` fallback intact).
+- **Ready for configuration** — Build value or Keystore entry is valid, waiting for live verification or Play Console step.
+- **Connected** — Verified in-session (active OAuth session, live `PROVIDER_SUCCESS` AI call, verified CDN manifest fetch, or confirmed sync report).
+- **Permission required** — Config exists, but the corresponding `ConsentScope` in `ConsentLedger` is turned off.
+- **Error** — Placeholder/invalid config, revoked credential, expired token, or failed live call.
+- **Disabled** — Intentionally turned off by user preference (e.g., AI companion off, Local-Only mode).
+
+### Step 5 — Run Physical Device QA Before Any Public Release
+Run every test in [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md), especially:
+- 3 GB RAM cold-start and heavy navigation (`QA-MEM-01`, `QA-MEM-02`),
+- R8-minified APK smoke testing (`isMinifyEnabled = true`),
+- Offline airplane mode verification across all **38 Expansion Studios**, and
+- Live checks for whichever optional integrations you activated.
+
+---
+
+## 4. Reference Links Across Documentation
+- [`INTEGRATION_ROADMAP.md`](./INTEGRATION_ROADMAP.md) — Architecture matrix & honest **Rp0 vs Billing Risk** cost table.
+- [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) — Google Cloud Console, Credential Manager, SHA fingerprints & Drive API paths.
+- [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) — OAuth vs Consumer Subscription vs Gemini API vs BYO Key vs Backend Proxy analysis.
+- [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) — ECDSA P-256 signing, schemas & GitHub Pages/Releases/Cloudflare Pages comparison.
+- [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) — Upload keystore creation, R8/ProGuard, Play App Signing & `.aab` checklist.
+- [`FIELD_QA_CHECKLIST.md`](./FIELD_QA_CHECKLIST.md) — 32 physical device test scenarios.

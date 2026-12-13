@@ -52,14 +52,24 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import com.example.connectivity.ConnectivityState
 import com.example.connectivity.ConnectivityStatus
+import com.example.connectivity.IntegrationDashboardStatus
+import com.example.connectivity.IntegrationReadinessEvaluator
+import com.example.connectivity.IntegrationReadinessSnapshot
+import com.example.connectivity.IntegrationServiceId
 import com.example.connectivity.ServiceDiagnosticResult
 import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountSessionState
 import com.example.identity.ProviderAuthStatus
 import com.example.integrations.CalendarEventWindow
 import com.example.integrations.CuyaBackupEnvelope
+import com.example.integrations.OwnerBuildIntegrationAudit
+import com.example.integrations.OwnerIntegrationConfig
 import com.example.integrations.buildProgressCsvReport
 import com.example.integrations.computeCalendarEventWindow
 import com.example.integrations.decodeAndValidateBackup
@@ -68,11 +78,15 @@ import com.example.integrations.launchCalendarSchedule
 import com.example.integrations.launchGmailDraft
 import com.example.integrations.launchMapsDiscovery
 import com.example.integrations.readBoundedBackupUtf8
+import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.AiRouterDiagnosticEntry
+import com.example.intelligence.IntelligenceProviderCatalog
 import com.example.model.AppLanguage
 import com.example.sync.CloudSyncOperationReport
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.ui.theme.LocalCuyaColors
+import com.example.updates.UpdateCycleReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,10 +113,16 @@ fun ConnectedServicesCard(
     accountSession: AccountSessionState = AccountSessionState(),
     cloudSyncReport: CloudSyncOperationReport? = null,
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
+    providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
+    aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
+    remoteUpdateReport: UpdateCycleReport? = null,
+    buildAudit: OwnerBuildIntegrationAudit = OwnerIntegrationConfig.auditFromBuildConfig(),
     onSignInWithGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
+    onOpenAiGovernance: () -> Unit = {},
+    onOpenContentUpdates: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appContext = remember(context) { context.applicationContext }
@@ -113,6 +133,30 @@ fun ConnectedServicesCard(
     var pendingRestore by remember { mutableStateOf<CuyaBackupEnvelope?>(null) }
     var pendingCalendarWindow by remember { mutableStateOf<CalendarEventWindow?>(null) }
     var showDiagnostics by rememberSaveable { mutableStateOf(false) }
+    var showIntegrationMatrix by rememberSaveable { mutableStateOf(true) }
+
+    val readinessSnapshot = remember(
+        state.preferences,
+        state.consentLedger,
+        accountSession,
+        providerDescriptors,
+        aiRouterDiagnostics,
+        cloudSyncReport,
+        remoteUpdateReport,
+        buildAudit,
+    ) {
+        IntegrationReadinessEvaluator.evaluate(
+            language = state.preferences.language,
+            buildAudit = buildAudit,
+            preferences = state.preferences,
+            consentLedger = state.consentLedger,
+            accountSession = accountSession,
+            providerDescriptors = providerDescriptors,
+            aiRouterDiagnostics = aiRouterDiagnostics,
+            cloudSyncReport = cloudSyncReport,
+            remoteUpdateReport = remoteUpdateReport,
+        )
+    }
 
     val saveBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -538,7 +582,17 @@ fun ConnectedServicesCard(
                 }
             }
 
-            // 7. Local Cache & Storage Control (3 GB RAM Budget Guard)
+            // 7. Owner & External Integration Readiness Dashboard (8 Services • 6 Honest Statuses)
+            IntegrationReadinessDashboardBlock(
+                snapshot = readinessSnapshot,
+                language = state.preferences.language,
+                expanded = showIntegrationMatrix,
+                onToggleExpanded = { showIntegrationMatrix = !showIntegrationMatrix },
+                onOpenAiGovernance = onOpenAiGovernance,
+                onOpenContentUpdates = onOpenContentUpdates,
+            )
+
+            // 8. Local Cache & Storage Control (3 GB RAM Budget Guard)
             val knowledgeKb = (storageSummary.openKnowledgeBytes / 1024L).coerceAtLeast(0L)
             val packsKb = (storageSummary.adaptivePacksBytes / 1024L).coerceAtLeast(0L)
             ServiceActionRow(
@@ -702,3 +756,179 @@ private fun ServiceActionRow(
         }
     }
 }
+
+@Composable
+private fun IntegrationReadinessDashboardBlock(
+    snapshot: IntegrationReadinessSnapshot,
+    language: AppLanguage,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    onOpenAiGovernance: () -> Unit,
+    onOpenContentUpdates: () -> Unit,
+) {
+    val extra = LocalCuyaColors.current
+    val isId = language == AppLanguage.ID
+    val connectedCount = snapshot.items.count { it.status == IntegrationDashboardStatus.CONNECTED }
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = extra.surfaceTinted,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("integration_readiness_dashboard"),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onToggleExpanded)
+                    .testTag("toggle_integration_dashboard_button"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.VerifiedUser,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = if (isId) "Dasbor Kesiapan Integrasi (${snapshot.items.size} Layanan)" else "Integration Readiness Dashboard (${snapshot.items.size} Services)",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (isId) "$connectedCount aktif terverifikasi • Semua opsional" else "$connectedCount verified connected • All optional",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = if (expanded) {
+                        if (isId) "Ciutkan dasbor integrasi" else "Collapse integration dashboard"
+                    } else {
+                        if (isId) "Bentangkan dasbor integrasi" else "Expand integration dashboard"
+                    },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Text(
+                text = snapshot.optionalNote,
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    snapshot.items.forEach { item ->
+                        val (bgColor, fgColor) = when (item.status) {
+                            IntegrationDashboardStatus.CONNECTED -> extra.success.copy(alpha = 0.14f) to extra.success
+                            IntegrationDashboardStatus.READY_FOR_CONFIGURATION -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                            IntegrationDashboardStatus.PERMISSION_REQUIRED -> Color(0xFFD97706).copy(alpha = 0.14f) to Color(0xFFB45309)
+                            IntegrationDashboardStatus.ERROR -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.error
+                            IntegrationDashboardStatus.NOT_CONFIGURED -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+                            IntegrationDashboardStatus.DISABLED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f) to MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("integration_status_${item.id.name.lowercase()}"),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = item.title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f).padding(end = 6.dp),
+                                    )
+                                    Surface(shape = CircleShape, color = bgColor) {
+                                        Text(
+                                            text = item.status.localizedLabel(language),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = fgColor,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = item.summary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = if (isId) "Panduan: ${item.setupInstruction}" else "Setup: ${item.setupInstruction}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = onOpenAiGovernance,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("dashboard_open_ai_vault_button"),
+                        ) {
+                            Text(if (isId) "Setup AI (#19)" else "AI Vault (#19)", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenContentUpdates,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("dashboard_open_cdn_updates_button"),
+                        ) {
+                            Text(if (isId) "Setup CDN (#31)" else "CDN Sync (#31)", maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

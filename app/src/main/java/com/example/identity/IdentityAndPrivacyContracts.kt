@@ -146,6 +146,7 @@ data class StoredTokenMetadata(
     val issuedAtEpochMs: Long,
     val expiresAtEpochMs: Long?,
     val revoked: Boolean = false,
+    val subjectIdHash: String? = null,
 ) {
     fun isUsableAt(nowEpochMs: Long): Boolean =
         !revoked && (expiresAtEpochMs == null || nowEpochMs < expiresAtEpochMs)

@@ -1,19 +1,37 @@
-# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.4.0`)
+# CUYA DAILY — Integration Roadmap & Owner External Setup Guide (`v1.5.0`)
 
-## 1. Status Matrix Keseluruhan Integrasi (`v1.4.0`)
+> **Dedicated Playbooks (`v1.5.0`)**: See [`OWNER_SETUP_GUIDE.md`](./OWNER_SETUP_GUIDE.md) (Master Order), [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md) (Cloud Console, Credential Manager & Drive), [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) (OAuth vs APIs, Redaction & Billing Analysis), [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md) (ECDSA P-256 & Rp0 CDN), and [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md) (Upload Keystore, R8 & `.aab`).
+
+## 1. Status Matrix Keseluruhan Integrasi (`v1.5.0`)
 
 | Area | Implementasi di Kode | Status Verifikasi Build / JVM | Status Operasional Eksternal |
 | :--- | :--- | :--- | :--- |
-| **Offline-First Core & Connectivity** | `NetworkMonitor.kt` (`ConnectivityManager.NetworkCallback`) | **PASS** | Aktif penuh di Rp0 |
+| **Offline-First Core & Connectivity** | `NetworkMonitor.kt` (`ConnectivityManager.NetworkCallback`) | **PASS** | Aktif penuh di **Rp0** |
 | **Open Knowledge Explorer** | `OpenKnowledgeRepository.kt` (Wikipedia + Search, Open Library, OpenAlex, `512 KB` cap, `14d` cache) | **PASS** | Opsional online (HTTPS-only) |
-| **Google Ecosystem via SAF & Intent** | `ConnectedServicesCard.kt` (SAF JSON Backup/Restore, CSV Sheets export, Calendar, Gmail, Maps) | **PASS** | Aktif penuh di Rp0 |
-| **Google Identity (`CredentialManager`)** | `GoogleIdentityCoordinator.kt` (`GetGoogleIdOption`/`GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, Keystore vault) | **PASS** (Gateway mock/unit tests + R8 release compile) | **OWNER ACTION REQUIRED** (Isi `CUYA_GOOGLE_WEB_CLIENT_ID` dari GCP) |
+| **Google Ecosystem via SAF & Intent** | `ConnectedServicesCard.kt` (SAF JSON Backup/Restore, CSV Sheets export, Calendar, Gmail, Maps) | **PASS** | Aktif penuh di **Rp0** |
+| **8-Service Integration Readiness Dashboard** | `IntegrationReadiness.kt`, `OwnerIntegrationConfig.kt`, `ConnectedServicesCard.kt` (`6` status jujur, tolak placeholder) | **PASS** | Aktif live di Settings |
+| **Google Identity (`CredentialManager`)** | `GoogleIdentityCoordinator.kt` (`GetGoogleIdOption`/`GetSignInWithGoogleOption`, `ClearCredentialStateRequest`, deterministic `subjectIdHash`, Keystore vault) | **PASS** (Gateway mock/unit tests + R8 release compile) | **OWNER ACTION REQUIRED** (Isi `CUYA_GOOGLE_WEB_CLIENT_ID` dari GCP + SHA-1/256 Android) |
 | **Android Keystore AES-256-GCM Vault** | `AndroidKeystoreTokenVault.kt` (`AES/GCM/NoPadding`, `cuya_daily_oauth_vault_v1`, dikecualikan dari Auto Backup) | **PASS** (JCA real cipher test) | Aktif di perangkat Android |
-| **Multi-Device Cloud Sync Engine** | `CloudSyncEngine.kt` (`SyncEngineCoordinator`, `LocalSafNullSyncAdapter`, `GoogleDriveAppDataContractAdapter`, queue offline) | **PASS** | **OWNER ACTION REQUIRED** (Aktivasi OAuth + `drive.appdata` atau backend opsional) |
-| **AI Provider Router & Redaction** | `IntelligenceCore.kt`, `IntelligenceProviders.kt`, `ModelCapabilityRegistry` (`cuya_local_rules`, `gemini_official`, `external_official_provider`) | **PASS** | Aktif di Rp0 (`cuya_local_rules`); provider online aktif bila pengguna memasukkan API key di Vault |
+| **Multi-Device Cloud Sync Engine** | `CloudSyncEngine.kt` (`SyncEngineCoordinator`, `LocalSafNullSyncAdapter`, `GoogleDriveAppDataContractAdapter`, queue offline + reset per akun) | **PASS** | **OWNER ACTION REQUIRED** (Aktivasi OAuth `AuthorizationClient` + `drive.appdata` atau backend opsional) |
+| **AI Provider Router & Redaction** | `IntelligenceCore.kt`, `IntelligenceProviders.kt`, `ModelCapabilityRegistry` (`cuya_local_rules`, `gemini_official`, `external_official_provider`) | **PASS** | Aktif di **Rp0** (`cuya_local_rules`); provider online aktif bila pengguna memasukkan API key di Vault (`Studio #19`) |
 | **Signed Dynamic Content Packs (`#31`)** | `AdaptiveUpdateEngine.kt`, `PublisherProvisioning.kt`, `PublisherSigningHelper`, `CuyaCatalogRepository.kt` | **PASS** | **OWNER ACTION REQUIRED** (Deploy static HTTPS CDN + `CUYA_CDN_MANIFEST_URL` + public key ECDSA P-256) |
 | **Release Shrinking & Signing** | `app/proguard-rules.pro` (`isMinifyEnabled = true`, `isShrinkResources = true`), `uploadRelease` conditional block | **PASS** (`:app:assembleRelease` + `lintVitalRelease`) | **OWNER ACTION REQUIRED** (Upload Keystore lokal/CI + Play App Signing) |
-| **Physical Device & 3 GB RAM Field QA** | `project-docs/FIELD_QA_CHECKLIST.md` (`32` skenario) | — | **NOT RUN** (Tertunda ke perangkat nyata) |
+| **Physical Device & 3 GB RAM Field QA** | `project-docs/FIELD_QA_CHECKLIST.md` (`35` skenario) | — | **NOT RUN** (Tertunda ke perangkat nyata) |
+
+---
+
+## 1A. Cost & Billing Risk Classification (`v1.5.0`)
+
+| Integration / Capability | Cost Class | Free Quota / Notes | Owner Financial Risk |
+| :--- | :--- | :--- | :--- |
+| **Core Learning, 38 Studios, `cuya_local_rules`, SAF Backup, CSV/Intents** | **Free Always (`Rp0`)** | 100% local on-device execution; zero external server or API calls | None (`Rp0`) |
+| **Open Knowledge Explorer (Wikipedia / Open Library / OpenAlex)** | **Free Always (`Rp0`)** | Public unauthenticated read APIs with user opt-in & `14d` local cache | None (`Rp0`) |
+| **Static JSON Content CDN (GitHub Pages / Cloudflare Pages)** | **Free Tier With Quota Risk** | GitHub Pages (~1 GB storage / ~100 GB mo bandwidth, public repo); Cloudflare Pages Free (500 builds/mo, unlimited static bandwidth) | Low — host static JSON packs only; move large traffic if exceeding soft bandwidth caps |
+| **Google Sign-In (`CredentialManager` / OIDC)** | **Free Tier With Quota Risk** | Free consumer sign-in via Google Identity Services | None for sign-in itself; subject to OAuth app verification policies |
+| **Google Drive API `appDataFolder`** | **Free Tier With Quota Risk** | Drive API courtesy project quota; uses end user's own Drive storage | Requires Google OAuth app verification (`drive.appdata`) if publishing broadly; monitor API RPM limits |
+| **Gemini / OpenAI BYO Key (`Studio #19` Vault)** | **Free Always (`Rp0` to App Owner)** | User furnishes their own API key (`gemini_official` / `external_official_provider`); free or billed directly to *user's* account | None to app owner (**Note**: does *not* provide keyless cloud AI to users) |
+| **Owner-Hosted Keyless AI Proxy (`SERVER_MEDIATED_TOKEN`)** | **Owner Billing Risk (`NOT Rp0` at scale)** | Requires HTTPS proxy + secret manager + Firebase App Check / Play Integrity + strict per-user quota caps | **HIGH** — automated traffic or exceeding Gemini free RPM/RPD causes direct token/compute charges to owner card |
+| **Google Play Console Registration** | **Not `Rp0` (One-Time)** | Mandatory one-time Google Play Developer registration fee ($25 USD) to publish APK/AAB on Play Store | One-time developer account fee before store release |
 
 ---
 
@@ -60,8 +78,8 @@ Jika properti belum diisi, aplikasi **tetap terkompilasi dan berjalan offline de
 - **Rp0 Default**: Pengguna yang tidak mengisi kunci apa pun tetap memakai `cuya_local_rules` (`ProviderCostTier.RP0_OFFLINE_FREE`) secara penuh offline.
 - **Model Registry (`ModelCapabilityRegistry`)**: Pengguna dapat memilih model (`deterministic-rules-v1`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gpt-4o-mini`) di **Settings** maupun **Studio #19 (`Trust, Consent & AI Governance`)**.
 - **Penyimpanan Kunci Pengguna**:
-  - Kunci API milik pengguna (BYO API Key dari Google AI Studio atau provider kompatibel OpenAI) disimpan terenkripsi **AES-256-GCM** di dalam perangkat melalui `AndroidKeystoreTokenVault` (`cuya_daily_oauth_vault_v1`, dikecualikan dari Android Auto Backup) dan dikirim hanya jika `ConsentScope.CLOUD_AI_ASSISTANT` aktif.
-  - Konteks sensitif seperti catatan pribadi Vault (`allowPersonalNotesSummary`) tetap **diredaksi secara default** (`ContextMinimizationReport`) dan hanya dikirim jika diizinkan eksplisit oleh pengguna.
+  - Kunci API milik pengguna (BYO API Key dari Google AI Studio atau provider kompatibel OpenAI) disimpan terenkripsi **AES-256-GCM** di dalam perangkat melalui `AndroidKeystoreTokenVault` (`cuya_daily_oauth_vault_v1`, dikecualikan dari Android Auto Backup) dan dikirim hanya jika `ConsentScope.EXTERNAL_AI_PROVIDER` aktif.
+  - Konteks sensitif seperti catatan pribadi Vault (`allowPersonalNotesSummary`) tetap **diredaksi secara default** (`ContextMinimizationReport`) dan hanya dikirim jika `ConsentScope.PERSONAL_NOTES_IN_AI_CONTEXT` diaktifkan eksplisit oleh pengguna.
   - Saat offline, kuota HTTP `429` cooldown, atau kegagalan jaringan/skema, `IntelligenceRouter` otomatis melakukan fallback aman ke `cuya_local_rules`.
 
 ### C. Mengaktifkan Hosting Konten Adaptif Statis Rp0 (`Studio #31`)

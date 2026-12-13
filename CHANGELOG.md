@@ -2,6 +2,29 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.5.0] — Owner Integration Preparation & Deployment Readiness
+
+### Added — Owner Configuration Hardening & Honest Integration Readiness Dashboard (`OwnerIntegrationConfig.kt`, `IntegrationReadiness.kt`, `owner-integration.properties.example`, `.gitignore`)
+- **Fail-Closed Owner Build Config Validator (`OwnerIntegrationConfig`)**: Added pure-JVM validators for `CUYA_GOOGLE_WEB_CLIENT_ID` (must end with `.apps.googleusercontent.com`), `CUYA_CDN_MANIFEST_URL` (strict public HTTPS check via `isValidSafeHttpsUrl`), `CUYA_TRUSTED_PUB_KEY_ID`, and `CUYA_TRUSTED_PUB_KEY_B64` (strict API-24-safe X.509 SPKI ECDSA P-256 curve validation), rejecting placeholder values (`YOUR_`, `placeholder`, `<`, `>`, etc.) across `GoogleIdentityCoordinator` and `PublisherProvisioning`.
+- **Safe Local Owner Template (`owner-integration.properties.example`, `.gitignore`)**: Documented all build-time non-secrets and conditional `CUYA_UPLOAD_*` release signing properties while explicitly keeping user/owner AI keys in `AndroidKeystoreTokenVault` and adding `*.keystore`, `*.pk8`, and `*.key` to `.gitignore` (preserving `!debug.keystore`).
+- **8-Service / 6-Status Integration Readiness Dashboard (`IntegrationReadinessEvaluator`, `ConnectedServicesCard.kt`, `SettingsScreen.kt`, `CuyaApp.kt`, `ExperienceStrings.kt`)**: Added live dashboard inside **Settings -> Connected Services** covering Google Identity, Google Drive (`appDataFolder`), Gemini API, Other AI Providers, Multi-Device Cloud Sync, Dynamic Content CDN (`Studio #31`), Trusted Publisher Key (`ECDSA P-256`), and Production Release Signing (`AAB`) with 6 localized honest states (`Not configured`, `Ready for configuration`, `Connected`, `Permission required`, `Error`, `Disabled`) and direct navigation buttons to **Studio #19** and **Studio #31**.
+
+### Hardened — Account Switch Isolation, Deterministic Session Hash & Drive Contract (`GoogleIdentityCoordinator.kt`, `IdentityAndPrivacyContracts.kt`, `CloudSyncEngine.kt`, `CuyaViewModel.kt`)
+- **Deterministic Session Identity & Account Switch Safety**: Added nullable backward-compatible `subjectIdHash` persistence in `StoredTokenMetadata` so `GoogleIdentityCoordinator.inspectCurrentSession()` restores stable subject hashes without alias drift; revoked stale credentials when switching Google accounts and cleared stale pending sync mutations (`SyncEngineCoordinator.clearPendingMutationsForSubject`) + `cloudSyncReport` on disconnect or account change in `CuyaViewModel`.
+- **Google Drive `appDataFolder` Contract Refinement (`GoogleDriveAppDataContractAdapter`)**: Added `findSnapshotFileId` lookup with conditional `PATCH` update vs `POST` multipart creation and explicit KDoc distinguishing Credential Manager OIDC ID tokens from `drive.appdata` OAuth access tokens (adapter remains disabled by default until GCP Drive API + `AuthorizationClient` provisioning).
+- **Studio Reference Consistency**: Unified quick-navigation labels and setup guidance across `SettingsScreen`, `ConnectedServicesCard`, `IntegrationReadiness`, and `owner-integration.properties.example` to reference **Studio #19 (`Trust, Consent & AI Governance`)** rather than Studio #38.
+
+### Added — Regression Tests & Owner Playbooks (`project-docs/`, `src/test/`)
+- **Owner Playbooks & Doc Reconciliation**: Created `project-docs/OWNER_SETUP_GUIDE.md`, `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/AI_PROVIDER_SETUP.md`, and `project-docs/PRODUCTION_SIGNING_GUIDE.md`; fixed pre-existing `ConsentScope.CLOUD_AI_ASSISTANT` -> `ConsentScope.EXTERNAL_AI_PROVIDER` doc drift in `SECURITY.md` and `INTEGRATION_ROADMAP.md`; added explicit Cost Classification Matrix (`Rp0` vs quota vs owner billing risk) and GitHub Pages / GitHub Releases / Cloudflare Pages static CDN limits.
+- **Expanded Regression Suite (`178/178` across `23` suites)**: Added `OwnerIntegrationConfigTest.kt` (`4` tests), `IntegrationReadinessTest.kt` (`4` tests), and expanded `IdentityAndPrivacyTest.kt` (deterministic AES-GCM tamper test + placeholder Web Client ID / deterministic `subjectIdHash` / account switch tests) and `CloudSyncEngineTest.kt` (`clearPendingMutationsPerAccountOnDisconnectOrSwitch`).
+
+### Verified (`v1.5.0`)
+- `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`178/178` tests across `23` XML suites, `0` failed, `0` errors, `0` skipped)**.
+- `compile_applet` (Debug compile & Compose Previews): **PASS**.
+- `./gradlew :app:lintDebug --console=plain`: **PASS (`0` errors)**.
+- `./gradlew :app:assembleRelease --console=plain`: **PASS** (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease` clean; sandbox `debugConfig` fallback intact).
+- **Deferred / Owner Action Required (`NOT RUN` / `OWNER ACTION REQUIRED`)**: Physical device & 3 GB RAM Field QA (`35` scenarios in `FIELD_QA_CHECKLIST.md`), live Google OAuth / `drive.appdata` / Gemini / External AI / CDN verification, owner Upload Keystore + Play App Signing, and Git remote tracking (no `.git` in container).
+
 ## [1.4.0] — Final Integration, Intelligence Connectivity & Production Readiness
 
 ### Added — Build Readiness, R8/ProGuard & Conditional Upload Signing (`app/build.gradle.kts`, `app/proguard-rules.pro`, `.gitignore`, `gradle/libs.versions.toml`)

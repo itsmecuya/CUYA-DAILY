@@ -1,7 +1,7 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.4.0`)
+# CUYA DAILY — Continuation Checkpoint (`v1.5.0`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.4.0 — Final Integration, Intelligence Connectivity & Production Readiness`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.5.0 — Owner Integration Preparation & Deployment Readiness`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
@@ -10,9 +10,24 @@
 - **Status Independent Audit & Hardening (`v1.2.1`)**: **PASS (`153/153` JVM unit tests PASS across `19` suites | Debug Compile PASS)**
 - **Status Pre-Integration Release Candidate (`v1.3.0-rc`)**: **PASS (`161/161` JVM unit tests PASS across `20` suites | Debug Compile & Release APK PASS)**
 - **Status Field QA Prep & Release Safety Validation (`v1.3.1`)**: **PASS (`162/162` JVM unit tests PASS across `20` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`))**
-- **Status Final Integration & Production Readiness (`v1.4.0`)**: **PASS (`169/169` JVM unit tests PASS across `21` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `46 warnings`) | `:app:assembleDebug` & `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | Static secret/URL scan CLEAN | Physical Device QA / Live OAuth / Live Gemini / Live CDN / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
+- **Status Final Integration & Production Readiness (`v1.4.0`)**: **PASS (`169/169` JVM unit tests PASS across `21` suites | `compile_applet` PASS | `:app:lintDebug` PASS | `:app:assembleRelease` PASS)**
+- **Status Owner Integration Preparation & Deployment Readiness (`v1.5.0`)**: **PASS (`178/178` JVM unit tests PASS across `23` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`) | `:app:assembleRelease` (`isMinifyEnabled = true`, `isShrinkResources = true`, `:app:lintVitalRelease`) PASS | Static secret/URL scan CLEAN | Physical Device QA (`35` scenarios) / Live OAuth / Drive / Gemini / CDN / Owner Keystore / Git Remote: NOT RUN / OWNER ACTION REQUIRED)**
 
-## Ringkasan Pembaruan Terbaru — Final Integration & Production Readiness (`v1.4.0`)
+## Ringkasan Pembaruan Terbaru — Owner Integration Preparation (`v1.5.0`)
+- **Fail-Closed Owner Build Config Validation & Template (`OwnerIntegrationConfig.kt`, `owner-integration.properties.example`, `.gitignore`)**:
+  - Menambahkan validator JVM murni untuk menolak nilai kosong/whitespace/HTTP/placeholder (`YOUR_`, `placeholder`, `<`, `>`, dll.) serta memvalidasi `.apps.googleusercontent.com`, URL CDN HTTPS publik (`isValidSafeHttpsUrl`), dan kunci publik X.509 SPKI ECDSA P-256 (`secp256r1`) di `GoogleIdentityCoordinator` dan `PublisherProvisioning`.
+  - Menyediakan `owner-integration.properties.example` di root repositori serta menambah pola `*.keystore`, `*.pk8`, dan `*.key` ke `.gitignore` (menjaga `!debug.keystore`).
+- **8-Service / 6-Status Integration Readiness Dashboard (`IntegrationReadiness.kt`, `ConnectedServicesCard.kt`, `SettingsScreen.kt`, `CuyaApp.kt`, `ExperienceStrings.kt`)**:
+  - Menampilkan status jujur 8 layanan (`GOOGLE_IDENTITY`, `GOOGLE_DRIVE`, `GEMINI_AI`, `OTHER_AI_PROVIDERS`, `CLOUD_SYNC`, `DYNAMIC_CONTENT_CDN`, `TRUSTED_PUBLISHER_KEY`, `PRODUCTION_SIGNING`) dalam 6 status eksplisit (`NOT_CONFIGURED`, `READY_FOR_CONFIGURATION`, `CONNECTED`, `PERMISSION_REQUIRED`, `ERROR`, `DISABLED`) tanpa mengklaim `CONNECTED` sebelum sesi/panggilan/manifest terverifikasi nyata.
+  - Menyelaraskan tombol & teks panduan ke **Studio #19 (`Trust, Consent & AI Governance`)** dan **Studio #31 (`Data Ownership, Archive & Updates`)**, serta memperbarui label `v1.5.0 • Rp0`.
+- **Identity Session Consistency & Drive Sync Contract (`GoogleIdentityCoordinator.kt`, `IdentityAndPrivacyContracts.kt`, `CloudSyncEngine.kt`, `CuyaViewModel.kt`)**:
+  - Menambahkan `subjectIdHash: String? = null` yang kompatibel mundur di `StoredTokenMetadata`, memulihkan hash subjek deterministik di `inspectCurrentSession()`, mencabut kredensial lama saat berpindah akun Google, dan membersihkan antrean mutasi offline tertunda (`clearPendingMutationsForSubject`) + `cloudSyncReport` di `CuyaViewModel`.
+  - Memperjelas batas OIDC ID Token vs `AuthorizationClient` (`drive.appdata`) pada `GoogleDriveAppDataContractAdapter` sekaligus menambahkan `findSnapshotFileId` + alur `PATCH`/`POST`.
+- **Owner Playbooks, Risk/Cost Audits & Regression Suite (`project-docs/`, `OwnerIntegrationConfigTest.kt`, `IntegrationReadinessTest.kt`, `IdentityAndPrivacyTest.kt`, `CloudSyncEngineTest.kt`)**:
+  - Menambahkan `OWNER_SETUP_GUIDE.md`, `GOOGLE_IDENTITY_SETUP.md`, `AI_PROVIDER_SETUP.md`, dan `PRODUCTION_SIGNING_GUIDE.md`; memperbaiki drift `ConsentScope.EXTERNAL_AI_PROVIDER` di `SECURITY.md` & `INTEGRATION_ROADMAP.md`; menambahkan klasifikasi biaya (`Rp0` vs kuota vs risiko billing proxy) dan perbandingan hosting statis Rp0 (`REMOTE_UPDATE_AND_PUBLISHING.md`).
+  - Memperluas unit test menjadi **`178/178` across `23` XML suites** (termasuk perbaikan deterministik pada tes tamper AES-GCM `IdentityAndPrivacyTest`).
+
+## Ringkasan Pembaruan Sebelumnya — Final Integration & Production Readiness (`v1.4.0`)
 - **Build, ProGuard/R8 & Conditional Upload Signing (`app/build.gradle.kts`, `app/proguard-rules.pro`, `.gitignore`, `gradle/libs.versions.toml`)**:
   - Mengaktifkan `buildConfig = true` dengan field publik non-rahasia (`GOOGLE_WEB_CLIENT_ID`, `CDN_MANIFEST_URL`, `TRUSTED_PUB_KEY_ID`, `TRUSTED_PUB_KEY_B64`, `HAS_PRODUCTION_UPLOAD_SIGNING`) yang terbaca aman melalui `readOwnerConfig(...)` (default kosong/aman tanpa secret di repositori).
   - Menambahkan `app/proguard-rules.pro` dan mengaktifkan `isMinifyEnabled = true` + `isShrinkResources = true` pada `buildTypes.release`, plus konfigurasi `signingConfigs.uploadRelease` bersyarat saat `CUYA_UPLOAD_*` & file keystore tersedia di disk pemilik (fallback aman ke `debugConfig` di sandbox).
@@ -201,8 +216,8 @@
 6. Tentukan pilihan lisensi pada `LICENSE` (`LICENSE SELECTION PENDING` — tidak diubah).
 
 ## Panduan Lanjutan Workspace Berikutnya
-- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, dan `project-docs/INTEGRATION_ROADMAP.md` sebagai rujukan resmi.
-- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`169/169` di `21` suite**), `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, dan `./gradlew :app:assembleRelease` setelah perubahan kode.
-- **Langkah Eksternal Pemilik Berikutnya**: 1) Jalankan uji fisik **`32` skenario** pada `project-docs/FIELD_QA_CHECKLIST.md` (termasuk perangkat RAM 3 GB & APK R8 minified); 2) Provisioning `owner-integration.properties` (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, dan `CUYA_UPLOAD_*`) di workstation pemilik; 3) Deploy host statis Rp0 bertanda tangan ECDSA P-256 dan bangun `.aab` produksi lewat `./gradlew :app:bundleRelease`.
+- **Konteks Workspace**: Tidak ada direktori `.git` di lingkungan impor; gunakan `project-docs/CONTINUATION_CHECKPOINT.md`, `CHANGELOG.md`, `project-docs/OWNER_SETUP_GUIDE.md`, `project-docs/GOOGLE_IDENTITY_SETUP.md`, `project-docs/AI_PROVIDER_SETUP.md`, `project-docs/PRODUCTION_SIGNING_GUIDE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, dan `project-docs/INTEGRATION_ROADMAP.md` sebagai rujukan resmi.
+- **Perintah Verifikasi Cepat**: Jalankan `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain` (baseline saat ini **`178/178` di `23` suite**), `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, dan `./gradlew :app:assembleRelease` setelah perubahan kode.
+- **Langkah Eksternal Pemilik Berikutnya**: 1) Jalankan uji fisik **`35` skenario** pada `project-docs/FIELD_QA_CHECKLIST.md` (termasuk perangkat RAM 3 GB & APK R8 minified); 2) Salin `owner-integration.properties.example` menjadi `owner-integration.properties` (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, dan `CUYA_UPLOAD_*`) di workstation pemilik sesuai `OWNER_SETUP_GUIDE.md`; 3) Deploy host statis Rp0 bertanda tangan ECDSA P-256 dan bangun `.aab` produksi lewat `./gradlew :app:bundleRelease`.
 - **Batasan Tetap**: Pertahankan `applicationId = "com.aistudio.cuyadaily.qxrptk"`, `namespace = "com.example"`, biaya **Rp0**, mode offline-first, kompatibilitas `schemaVersion = 1`, serta `LICENSE` (`LICENSE SELECTION PENDING`).
 

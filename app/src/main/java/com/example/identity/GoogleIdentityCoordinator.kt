@@ -9,6 +9,8 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
+import com.example.integrations.ConfigFieldStatus
+import com.example.integrations.OwnerIntegrationConfig
 import com.example.knowledge.sha256Hex
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -157,21 +159,22 @@ class GoogleIdentityCoordinator(
     private val clockEpochMs: () -> Long = { System.currentTimeMillis() },
 ) {
     private val trimmedClientId = webClientId.trim()
-    val isConfiguredInBuild: Boolean = trimmedClientId.isNotEmpty()
+    private val clientIdValidation = OwnerIntegrationConfig.validateGoogleWebClientId(trimmedClientId)
+    val isConfiguredInBuild: Boolean = clientIdValidation.status == ConfigFieldStatus.VALID
+    val isInvalidConfigInBuild: Boolean = clientIdValidation.status == ConfigFieldStatus.INVALID_OR_PLACEHOLDER
 
-    fun configurationStatus(): IdentityConfigurationStatus = if (isConfiguredInBuild) {
-        val preview = if (trimmedClientId.length > 16) {
-            trimmedClientId.take(10) + "…" + trimmedClientId.takeLast(6)
-        } else {
-            trimmedClientId
-        }
-        IdentityConfigurationStatus(
+    fun configurationStatus(): IdentityConfigurationStatus = when (clientIdValidation.status) {
+        ConfigFieldStatus.VALID -> IdentityConfigurationStatus(
             isConfigured = true,
-            webClientIdPreview = preview,
-            statusReason = "OAuth Web Client ID provisioned in build config.",
+            webClientIdPreview = clientIdValidation.sanitizedPreview,
+            statusReason = clientIdValidation.reason,
         )
-    } else {
-        IdentityConfigurationStatus(
+        ConfigFieldStatus.INVALID_OR_PLACEHOLDER -> IdentityConfigurationStatus(
+            isConfigured = false,
+            webClientIdPreview = clientIdValidation.sanitizedPreview,
+            statusReason = clientIdValidation.reason,
+        )
+        ConfigFieldStatus.UNCONFIGURED -> IdentityConfigurationStatus(
             isConfigured = false,
             webClientIdPreview = "",
             statusReason = "OWNER_ACTION_REQUIRED: Set CUYA_GOOGLE_WEB_CLIENT_ID when building with owner Google Cloud OAuth project.",
@@ -203,7 +206,11 @@ class GoogleIdentityCoordinator(
                 authStatus = ProviderAuthStatus.OAUTH_CLIENT_NOT_CONFIGURED_IN_BUILD,
                 displayAlias = savedDisplayAlias,
                 configurationStatus = config,
-                lastAuthMessage = "Owner OAuth client not provisioned; running in private local-only mode.",
+                lastAuthMessage = if (isInvalidConfigInBuild) {
+                    clientIdValidation.reason
+                } else {
+                    "Owner OAuth client not provisioned; running in private local-only mode."
+                },
             )
         }
 
@@ -233,12 +240,14 @@ class GoogleIdentityCoordinator(
 
         val tokenUsable = meta.isUsableAt(now) &&
             tokenVault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now) != null
+        val restoredSubjectHash = meta.subjectIdHash?.takeIf { it.isNotBlank() }
+            ?: sha256Hex("${meta.providerId}:${savedDisplayAlias}".toByteArray(Charsets.UTF_8)).take(16)
 
         return if (tokenUsable) {
             AccountSessionState(
                 mode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
                 authStatus = ProviderAuthStatus.CONNECTED_USER_AUTHORIZED,
-                subjectIdHash = sha256Hex("${meta.providerId}:${savedDisplayAlias}".toByteArray(Charsets.UTF_8)).take(16),
+                subjectIdHash = restoredSubjectHash,
                 displayAlias = savedDisplayAlias.ifBlank { "Google Account" },
                 issuedAtEpochMs = meta.issuedAtEpochMs,
                 expiresAtEpochMs = meta.expiresAtEpochMs,
@@ -250,6 +259,7 @@ class GoogleIdentityCoordinator(
             AccountSessionState(
                 mode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
                 authStatus = ProviderAuthStatus.REVOKED_OR_EXPIRED,
+                subjectIdHash = meta.subjectIdHash,
                 displayAlias = savedDisplayAlias,
                 issuedAtEpochMs = meta.issuedAtEpochMs,
                 expiresAtEpochMs = meta.expiresAtEpochMs,
@@ -290,6 +300,10 @@ class GoogleIdentityCoordinator(
             onSuccess = { summary ->
                 val now = clockEpochMs()
                 val subjectHash = sha256Hex(summary.subjectId.toByteArray(Charsets.UTF_8)).take(24)
+                val previousSubjectHash = tokenVault.getMetadata(GOOGLE_OAUTH_VAULT_PROVIDER_ID)?.subjectIdHash
+                if (!previousSubjectHash.isNullOrBlank() && previousSubjectHash != subjectHash) {
+                    tokenVault.revoke(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now)
+                }
                 val maskedEmail = summary.email?.let(::maskEmailForUi)
                 val scopes = listOf("openid", "profile") + if (summary.email != null) listOf("email") else emptyList()
                 val saveRes = tokenVault.saveToken(
@@ -301,12 +315,18 @@ class GoogleIdentityCoordinator(
                         scopes = scopes,
                         issuedAtEpochMs = now,
                         expiresAtEpochMs = summary.expiresAtEpochMs ?: (now + 3_600_000L),
+                        subjectIdHash = subjectHash,
                     ),
                 )
                 if (saveRes.isFailure) {
                     return IdentitySignInOutcome.Failed(
                         saveRes.exceptionOrNull()?.message ?: "Failed to seal credential in Keystore vault.",
                     )
+                }
+                val switchedMessage = if (!previousSubjectHash.isNullOrBlank() && previousSubjectHash != subjectHash) {
+                    "Switched Google account safely (local learning progress stays isolated and intact)."
+                } else {
+                    "Signed in via Google Identity (local progress preserved; Gemini API stays separate)."
                 }
                 IdentitySignInOutcome.Authenticated(
                     AccountSessionState(
@@ -319,7 +339,7 @@ class GoogleIdentityCoordinator(
                         expiresAtEpochMs = summary.expiresAtEpochMs ?: (now + 3_600_000L),
                         grantedScopes = scopes.toSet(),
                         configurationStatus = configurationStatus(),
-                        lastAuthMessage = "Signed in via Google Identity (local progress preserved; Gemini API stays separate).",
+                        lastAuthMessage = switchedMessage,
                     ),
                 )
             },

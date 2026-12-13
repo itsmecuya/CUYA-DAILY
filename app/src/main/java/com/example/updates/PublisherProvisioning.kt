@@ -1,7 +1,8 @@
 package com.example.updates
 
 import com.example.BuildConfig
-import com.example.core.contracts.isValidSafeHttpsUrl
+import com.example.integrations.ConfigFieldStatus
+import com.example.integrations.OwnerIntegrationConfig
 import com.example.knowledge.sha256Hex
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
@@ -15,14 +16,16 @@ import java.security.spec.PKCS8EncodedKeySpec
 
 /**
  * Reads non-secret public CDN configuration injected via Gradle properties / environment variables
- * into [BuildConfig]. Never embeds private signing keys inside the APK.
+ * into [BuildConfig]. Rejects placeholders or malformed ECDSA P-256 keys and never embeds private
+ * signing keys inside the APK.
  */
 object PublisherProvisioning {
 
     fun defaultTrustedKeyRing(): TrustedKeyRing {
         val keyId = BuildConfig.TRUSTED_PUB_KEY_ID.trim()
         val pubB64 = BuildConfig.TRUSTED_PUB_KEY_B64.trim()
-        if (keyId.isEmpty() || pubB64.isEmpty()) {
+        val validation = OwnerIntegrationConfig.validateTrustedPublisherKey(keyId, pubB64)
+        if (validation.status != ConfigFieldStatus.VALID) {
             return TrustedKeyRing()
         }
         return TrustedKeyRing(
@@ -39,8 +42,12 @@ object PublisherProvisioning {
 
     fun isPublisherKeyRingConfigured(): Boolean = !defaultTrustedKeyRing().isEmpty()
 
-    fun defaultManifestUrl(): String =
-        BuildConfig.CDN_MANIFEST_URL.trim().takeIf { isValidSafeHttpsUrl(it) }.orEmpty()
+    fun defaultManifestUrl(): String {
+        val clean = BuildConfig.CDN_MANIFEST_URL.trim()
+        return clean.takeIf {
+            OwnerIntegrationConfig.validateCdnManifestUrl(it).status == ConfigFieldStatus.VALID
+        }.orEmpty()
+    }
 
     fun defaultEndpointConfig(): UpdateEndpointConfig {
         val url = defaultManifestUrl()

@@ -16,7 +16,10 @@ Thumbs.db
 owner-integration.properties
 keystore.properties
 *.jks
+*.keystore
 *.p12
 *.pem
+*.pk8
+*.key
 !debug.keystore
 

@@ -15,7 +15,7 @@ Thank you for helping improve **CUYA DAILY**.
 ## Development Setup
 
 - **Android / Kotlin**: JDK 17+, Android Gradle Plugin configured via `gradle/libs.versions.toml`, `compileSdk = 36`, `minSdk = 24`.
-- **Owner Credentials & Signing Safety**: **Do not commit** `local.properties`, `owner-integration.properties`, `keystore.properties`, release keystores (`.jks`/`.p12`), or keystore passwords. Do not modify `debug.keystore` or `signingConfigs.debugConfig` without explicit approval. External integration keys (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, `CUYA_UPLOAD_*`) are read safely at build time via `readOwnerConfig()`.
+- **Owner Credentials & Signing Safety**: **Do not commit** `local.properties`, `owner-integration.properties`, `keystore.properties`, release keystores (`.jks`/`.keystore`/`.p12`/`.pk8`/`.key`), or keystore passwords. Copy `owner-integration.properties.example` locally only when provisioning external services. Do not modify `debug.keystore` or `signingConfigs.debugConfig` without explicit approval. External integration keys (`CUYA_GOOGLE_WEB_CLIENT_ID`, `CUYA_CDN_MANIFEST_URL`, `CUYA_TRUSTED_PUB_KEY_*`, `CUYA_UPLOAD_*`) are read safely at build time via `readOwnerConfig()` and validated by `OwnerIntegrationConfig`.
 
 ## Verification Before Pull Requests
 
@@ -26,7 +26,7 @@ Run and verify:
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleRelease
 ```
-Current verified baseline (`v1.4.0`): **`169/169` unit tests across `21` suites (`0` errors in `lintDebug`, R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live OAuth/AI/CDN calls, or emulator checks).
+Current verified baseline (`v1.5.0`): **`178/178` unit tests across `23` suites (`0` errors in `lintDebug`, R8 `assembleRelease` & `lintVitalRelease` clean)**. Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live OAuth/AI/CDN calls, or emulator checks).
 
 ## Documentation Placement
 

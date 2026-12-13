@@ -138,4 +138,19 @@ class CloudSyncEngineTest {
         assertEquals(CloudSyncStatus.ERROR, isolationFailure.status)
         assertTrue(isolationFailure.message.contains("isolation", ignoreCase = true))
     }
+
+    @Test
+    fun syncEngine_clearsPendingMutationsPerAccountOnDisconnectOrSwitch() {
+        val coord = SyncEngineCoordinator(adapter = LocalSafNullSyncAdapter(), clockEpochMs = { 1_760_000_000_000L })
+        coord.queueLocalMutation("alice_sub", "edit_1", 100L)
+        coord.queueLocalMutation("bob_sub", "edit_2", 200L)
+        assertEquals(2, coord.pendingQueueSnapshot().size)
+
+        coord.clearPendingMutationsForSubject("alice_sub")
+        assertEquals(1, coord.pendingQueueSnapshot().size)
+        assertEquals(coord.computeAccountKeyHash("bob_sub"), coord.pendingQueueSnapshot().first().accountKeyHash)
+
+        coord.clearAllPendingMutations()
+        assertTrue(coord.pendingQueueSnapshot().isEmpty())
+    }
 }

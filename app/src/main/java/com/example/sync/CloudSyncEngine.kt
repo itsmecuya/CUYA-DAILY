@@ -98,14 +98,36 @@ class LocalSafNullSyncAdapter : CloudSyncAdapter {
 
 /**
  * Official Google Drive `appDataFolder` REST API adapter contract (HTTPS-only, bounded payload, Rp0 personal quota).
- * Remains explicitly gated (`isConfiguredInBuild = false`) unless the build has both an OAuth Web Client ID
- * and explicit `drive.appdata` authorization.
+ * Remains explicitly gated (`isConfiguredInBuild = false`) unless the build provisions both Google OAuth
+ * and an explicit `drive.appdata` OAuth access token flow (distinct from Credential Manager's OIDC ID token).
+ * Not yet live-tested against Google Drive servers.
  */
 class GoogleDriveAppDataContractAdapter(
     private val isDriveAppDataProvisionedInBuild: Boolean = false,
 ) : CloudSyncAdapter {
     override val adapterId: String = "google_drive_appdata"
     override val isConfiguredInBuild: Boolean = isDriveAppDataProvisionedInBuild
+
+    private fun findSnapshotFileId(accountKeyHash: String, token: String): String? {
+        val listUrl = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27cuya_snapshot_${accountKeyHash.take(16)}.json%27&fields=files(id,name,modifiedTime)"
+        require(isValidSafeHttpsUrl(listUrl))
+        val conn = (URL(listUrl).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 12_000
+            instanceFollowRedirects = false
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            val code = conn.responseCode
+            require(code in 200..299) { "Drive appData list returned HTTP $code" }
+            val raw = readBoundedUtf8(conn.inputStream, MAX_SYNC_PAYLOAD_BYTES)
+            Regex("\"id\"\\s*:\\s*\"([a-zA-Z0-9_-]+)\"").find(raw)?.groupValues?.getOrNull(1)
+        } finally {
+            conn.disconnect()
+        }
+    }
 
     override suspend fun pullLatestSnapshot(accountKeyHash: String, authToken: String?): Result<CloudSyncSnapshot?> =
         withContext(Dispatchers.IO) {
@@ -117,24 +139,7 @@ class GoogleDriveAppDataContractAdapter(
                 require(token.isNotEmpty()) {
                     "Google OAuth access token with drive.appdata scope is required."
                 }
-                val listUrl = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27cuya_snapshot_${accountKeyHash.take(16)}.json%27&fields=files(id,name,modifiedTime)"
-                require(isValidSafeHttpsUrl(listUrl))
-                val conn = (URL(listUrl).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 10_000
-                    readTimeout = 12_000
-                    instanceFollowRedirects = false
-                    setRequestProperty("Authorization", "Bearer $token")
-                    setRequestProperty("Accept", "application/json")
-                }
-                val fileId = try {
-                    val code = conn.responseCode
-                    require(code in 200..299) { "Drive appData list returned HTTP $code" }
-                    val raw = readBoundedUtf8(conn.inputStream, MAX_SYNC_PAYLOAD_BYTES)
-                    Regex("\"id\"\\s*:\\s*\"([a-zA-Z0-9_-]+)\"").find(raw)?.groupValues?.getOrNull(1)
-                } finally {
-                    conn.disconnect()
-                }
+                val fileId = findSnapshotFileId(accountKeyHash, token)
                 if (fileId.isNullOrBlank()) return@runCatching null
 
                 val downloadUrl = "https://www.googleapis.com/drive/v3/files/$fileId?alt=media"
@@ -170,8 +175,13 @@ class GoogleDriveAppDataContractAdapter(
                 require(bodyBytes.size <= MAX_SYNC_PAYLOAD_BYTES) {
                     "Snapshot exceeds 2 MB sync safety limit."
                 }
+                val existingFileId = findSnapshotFileId(snapshot.accountKeyHash, token)
                 val boundary = "cuya_sync_${snapshot.revisionEpochMs}"
-                val metaJson = """{"name":"cuya_snapshot_${snapshot.accountKeyHash.take(16)}.json","parents":["appDataFolder"]}"""
+                val metaJson = if (existingFileId.isNullOrBlank()) {
+                    """{"name":"cuya_snapshot_${snapshot.accountKeyHash.take(16)}.json","parents":["appDataFolder"]}"""
+                } else {
+                    """{"name":"cuya_snapshot_${snapshot.accountKeyHash.take(16)}.json"}"""
+                }
                 val multipart = buildString {
                     append("--$boundary\r\n")
                     append("Content-Type: application/json; charset=UTF-8\r\n\r\n")
@@ -182,9 +192,13 @@ class GoogleDriveAppDataContractAdapter(
                     append("\r\n--$boundary--")
                 }.toByteArray(Charsets.UTF_8)
 
-                val uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart"
+                val uploadUrl = if (existingFileId.isNullOrBlank()) {
+                    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart"
+                } else {
+                    "https://www.googleapis.com/upload/drive/v3/files/$existingFileId?uploadType=multipart"
+                }
                 val conn = (URL(uploadUrl).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
+                    requestMethod = if (existingFileId.isNullOrBlank()) "POST" else "PATCH"
                     doOutput = true
                     connectTimeout = 10_000
                     readTimeout = 15_000
@@ -256,6 +270,20 @@ class SyncEngineCoordinator(
                 queuedAtEpochMs = nowEpochMs,
                 summaryLabel = summaryLabel.trim().take(80),
             )
+        }
+    }
+
+    fun clearPendingMutationsForSubject(accountSubjectHash: String?) {
+        val acct = accountSubjectHash?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        val keyHash = computeAccountKeyHash(acct)
+        synchronized(pendingMutations) {
+            pendingMutations.removeAll { it.accountKeyHash == keyHash }
+        }
+    }
+
+    fun clearAllPendingMutations() {
+        synchronized(pendingMutations) {
+            pendingMutations.clear()
         }
     }
 

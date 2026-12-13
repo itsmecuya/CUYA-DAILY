@@ -427,6 +427,8 @@ fun CuyaApp(
                         cloudSyncReport = cloudSyncReport,
                         storageSummary = storageSummary,
                         providerDescriptors = providerDescriptors,
+                        aiRouterDiagnostics = aiRouterDiagnostics,
+                        remoteUpdateReport = remoteUpdateReport,
                         onSignInWithGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
                         onDisconnectGoogle = viewModel::disconnectGoogleAccount,
                         onTriggerCloudSync = viewModel::triggerCloudSync,

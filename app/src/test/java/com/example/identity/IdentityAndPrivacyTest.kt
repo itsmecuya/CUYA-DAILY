@@ -148,8 +148,12 @@ class IdentityAndPrivacyTest {
         assertEquals(rawSecret, vault.readSecretToken("gemini_official", now + 10_000L))
         assertNull(vault.readSecretToken("gemini_official", now + 400_000L))
 
-        // Corrupt AES-GCM payload and confirm decryption fails closed without crashing
-        backingMap["sec_gemini_official"] = rawStored.replace("A", "B")
+        // Corrupt AES-GCM payload deterministically and confirm decryption fails closed without crashing
+        val marker = "\"cipherBase64\":\""
+        val cipherStart = rawStored.indexOf(marker) + marker.length
+        val origChar = rawStored[cipherStart]
+        val flippedChar = if (origChar == 'X') 'Y' else 'X'
+        backingMap["sec_gemini_official"] = rawStored.replaceRange(cipherStart, cipherStart + 1, flippedChar.toString())
         assertNull(vault.readSecretToken("gemini_official", now + 10_000L))
 
         vault.revoke("gemini_official", now + 20_000L).getOrThrow()
@@ -224,19 +228,47 @@ class IdentityAndPrivacyTest {
         assertEquals("Surya Pratama", authed.session.displayAlias)
         assertEquals("header.payload.sig", vault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now + 1000L))
 
-        // Session inspection reflects expiry cleanly
+        // Placeholder or malformed Web Client IDs must fail closed
+        val placeholderCoord = GoogleIdentityCoordinator(
+            webClientId = "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+            tokenVault = vault,
+            gateway = configuredCoordGatewayNoOp(),
+            clockEpochMs = { now },
+        )
+        assertFalse(placeholderCoord.isConfiguredInBuild)
+        assertTrue(placeholderCoord.isInvalidConfigInBuild)
+        assertTrue(placeholderCoord.signIn(null, grantedLedger) is IdentitySignInOutcome.OwnerConfigurationRequired)
+
+        // Session inspection preserves deterministic subjectIdHash even if alias changes
         val activeInspect = configuredCoord.inspectCurrentSession(
             savedMode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
-            savedDisplayAlias = "Surya Pratama",
+            savedDisplayAlias = "Renamed Local Alias",
             consentLedger = grantedLedger,
         )
         assertEquals(ProviderAuthStatus.CONNECTED_USER_AUTHORIZED, activeInspect.authStatus)
+        assertEquals(authed.session.subjectIdHash, activeInspect.subjectIdHash)
         assertTrue(activeInspect.isSessionActiveAt(now + 1000L))
 
-        now += 180_000L
+        // Switching Google account replaces subjectIdHash and preserves safe isolation
+        gatewayBehaviour = {
+            Result.success(
+                GoogleIdTokenSummary(
+                    idToken = "header.payload.sig2",
+                    subjectId = "sub_google_99999",
+                    displayName = "Budi Santoso",
+                    email = "budi@example.com",
+                    expiresAtEpochMs = now + 180_000L,
+                ),
+            )
+        }
+        val switched = configuredCoord.signIn(null, grantedLedger) as IdentitySignInOutcome.Authenticated
+        assertTrue(switched.session.subjectIdHash != authed.session.subjectIdHash)
+        assertTrue(switched.session.lastAuthMessage.contains("Switched", ignoreCase = true))
+
+        now += 240_000L
         val expiredInspect = configuredCoord.inspectCurrentSession(
             savedMode = AccountIdentityMode.GOOGLE_OAUTH_USER_CONTROLLED,
-            savedDisplayAlias = "Surya Pratama",
+            savedDisplayAlias = "Budi Santoso",
             consentLedger = grantedLedger,
         )
         assertEquals(ProviderAuthStatus.REVOKED_OR_EXPIRED, expiredInspect.authStatus)
@@ -249,5 +281,15 @@ class IdentityAndPrivacyTest {
         val downgraded = configuredCoord.disconnectAndDowngrade()
         assertEquals(AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT, downgraded.mode)
         assertNull(vault.readSecretToken(GOOGLE_OAUTH_VAULT_PROVIDER_ID, now))
+    }
+
+    private fun configuredCoordGatewayNoOp(): GoogleCredentialGateway = object : GoogleCredentialGateway {
+        override suspend fun signInWithGoogle(
+            activityContext: android.content.Context?,
+            webClientId: String,
+            useSignInButtonFlow: Boolean,
+        ): Result<GoogleIdTokenSummary> = Result.failure(AssertionError("Should not invoke gateway when invalid"))
+
+        override suspend fun clearCredentialState(): Result<Unit> = Result.success(Unit)
     }
 }

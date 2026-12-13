@@ -1,0 +1,49 @@
+# ==============================================================================
+# CUYA DAILY — Owner External Integration Configuration Template
+# ==============================================================================
+# Copy this file to `owner-integration.properties` in the project root ONLY on
+# your trusted local build machine when you are ready to provision official
+# external services.
+#
+# CRITICAL SECURITY RULES:
+# 1. NEVER commit `owner-integration.properties` to Git/GitHub (already gitignored).
+# 2. NEVER insert placeholder values into production builds; leave properties
+#    empty to run 100% offline-first at Rp0 using local fallbacks and debugConfig.
+# 3. NEVER put Gemini Developer API keys or OpenAI-compatible API keys in this
+#    file or in APK resources. End-user / owner AI keys are entered at runtime
+#    on device and sealed in AndroidKeystoreTokenVault (Settings / Studio #19).
+# 4. Private upload keystores (*.jks / *.p12) and ECDSA P-256 publisher private
+#    keys MUST NEVER live inside `app/` or git history.
+#
+# Build priority order in app/build.gradle.kts:
+#   1) Gradle CLI properties (-PCUYA_...)
+#   2) Environment / CI variables (CUYA_...)
+#   3) Local gitignored `owner-integration.properties`
+# ==============================================================================
+
+# --- 1. Google Identity (Jetpack Credential Manager) ---
+# Public OAuth 2.0 Web Client ID from your Google Cloud project
+# Must end with `.apps.googleusercontent.com`
+# Leave blank to keep Local-Only mode (no account required).
+# CUYA_GOOGLE_WEB_CLIENT_ID=
+
+# --- 2. Dynamic Content CDN (Studio #31 Static Verified JSON Updates) ---
+# Must be a public `https://` URL pointing to your signed manifest JSON
+# (e.g. GitHub Pages, GitHub Releases, or Cloudflare Pages).
+# CUYA_CDN_MANIFEST_URL=
+
+# --- 3. Trusted Publisher Public Key (ECDSA P-256 / secp256r1 X.509 SPKI Base64) ---
+# PUBLIC key only (safe to ship in APK; NEVER paste private PKCS#8 keys here).
+# `CUYA_TRUSTED_PUB_KEY_ID` must match `^[a-zA-Z0-9._-]{3,64}$` (e.g. cuya_pub_2026_01).
+# `CUYA_TRUSTED_PUB_KEY_B64` must be valid single-line Base64 of X.509 EC public key DER.
+# CUYA_TRUSTED_PUB_KEY_ID=
+# CUYA_TRUSTED_PUB_KEY_B64=
+
+# --- 4. Production Release Upload Signing (Play App Signing) ---
+# When all 4 upload properties exist and the keystore file is present on disk,
+# `release` builds sign with `uploadRelease` instead of falling back to `debugConfig`.
+# Store the `.jks` file OUTSIDE this repository directory.
+# CUYA_UPLOAD_STORE_FILE=
+# CUYA_UPLOAD_STORE_PASSWORD=
+# CUYA_UPLOAD_KEY_ALIAS=
+# CUYA_UPLOAD_KEY_PASSWORD=

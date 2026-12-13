@@ -1242,6 +1242,11 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             }
             when (val outcome = identityCoordinator.signIn(activityContext, effectiveLedger)) {
                 is IdentitySignInOutcome.Authenticated -> {
+                    val previousSubjectHash = _accountSession.value.subjectIdHash
+                    if (!previousSubjectHash.isNullOrBlank() && previousSubjectHash != outcome.session.subjectIdHash) {
+                        cloudSyncCoordinator.clearPendingMutationsForSubject(previousSubjectHash)
+                        _cloudSyncReport.value = null
+                    }
                     _accountSession.value = outcome.session
                     store.updatePreferences { prev ->
                         prev.copy(
@@ -1271,6 +1276,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun disconnectGoogleAccount() {
         viewModelScope.launch {
+            val previousSubjectHash = _accountSession.value.subjectIdHash
+            if (!previousSubjectHash.isNullOrBlank()) {
+                cloudSyncCoordinator.clearPendingMutationsForSubject(previousSubjectHash)
+            } else {
+                cloudSyncCoordinator.clearAllPendingMutations()
+            }
+            _cloudSyncReport.value = null
             val nextSession = identityCoordinator.disconnectAndDowngrade()
             _accountSession.value = nextSession
             store.updatePreferences { prev ->

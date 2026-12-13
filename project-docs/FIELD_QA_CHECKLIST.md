@@ -1,14 +1,14 @@
-# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.4.0`)
+# CUYA DAILY — Physical Device Field QA Test Matrix (`v1.5.0`)
 
 ## Artifact & Baseline Under Test
 - **App Name**: `CUYA DAILY`
 - **Package ID (`applicationId`)**: `com.aistudio.cuyadaily.qxrptk` *(unchanged)*
 - **Namespace**: `com.example` *(unchanged)*
-- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.4.0`)
+- **App Version**: `1.0.0` (`versionCode = 1`; Engineering Milestone `v1.5.0`)
 - **Min / Target / Compile SDK**: API `24` (Android 7.0) / API `36` / API `36`
 - **DataStore Schema**: `schemaVersion = 1`
 - **Release Optimization & Signing Note**: `buildTypes.release` now enables `isMinifyEnabled = true`, `isShrinkResources = true`, and `app/proguard-rules.pro`. Unless built with owner `CUYA_UPLOAD_*` credentials (`BuildConfig.HAS_PRODUCTION_UPLOAD_SIGNING == true`), `app-release.apk` falls back to `debugConfig` (`debug.keystore`) strictly for local QA sideloading — **NOT** Google Play Store ready.
-- **Environment Status at Release Prep (`v1.4.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
+- **Environment Status at Release Prep (`v1.5.0`)**: All scenarios below are **`NOT RUN`** in the cloud build sandbox (no physical Android hardware, RAM profiler, or ADB emulator exists here).
 
 ---
 
@@ -153,16 +153,19 @@ Every studio **`#01` through `#38`** from `ExpansionCatalog` must be reachable, 
 
 ---
 
-## 14. `v1.4.0` Identity, AI Provider & Cache Integration Controls
+## 14. `v1.5.0` Integration Readiness Dashboard, Identity, AI Provider & Cache Controls
 | ID | Scenario & Steps | Expected Result | Actual Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **QA-ID-01** | **Google Identity & Cloud Sync Gate (`ConnectedServicesCard`, `#19`)**<br>1. In unprovisioned default build (`CUYA_GOOGLE_WEB_CLIENT_ID` empty), tap *Sign in with Google*.<br>2. In an owner-provisioned build, test Sign-In -> Cancel -> Sign-In Success -> Sync Now Offline -> Disconnect. | Unprovisioned build returns honest `OWNER_ACTION_REQUIRED` message without crash; provisioned build seals credential in Keystore vault, queues offline sync cleanly (`OFFLINE_QUEUED`), revokes on Disconnect, and never requests passwords or unlocks Gemini API quota. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-ID-01** | **Google Identity & Cloud Sync Gate (`ConnectedServicesCard`, `#19`)**<br>1. In unprovisioned default build (`CUYA_GOOGLE_WEB_CLIENT_ID` empty), tap *Sign in with Google*.<br>2. In an owner-provisioned build, test Sign-In -> Cancel -> Sign-In Success -> Sync Now Offline -> Disconnect -> Account Switch. | Unprovisioned build returns honest `OWNER_ACTION_REQUIRED` message without crash; provisioned build seals credential in Keystore vault, queues offline sync cleanly (`OFFLINE_QUEUED`), revokes on Disconnect, clears stale mutations on account switch, and never requests passwords or unlocks Gemini API quota. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
 | **QA-AI-01** | **AI Provider Selection, Keystore Vault, Privacy Redaction & Fallback (`Settings`, `#19`, `#01`, `#03`, `#06`, `#09`, `#10`, `#13`, `#33`)**<br>1. Inspect live *"What Context Leaves Device?"* panel and toggle Vault Personal Notes off vs on.<br>2. Switch AI provider (`cuya_local_rules` -> `gemini_official` / `external_official_provider`), seal/revoke test API key in Vault, and trigger synthesis offline / without key / with invalid key. | Personal Vault notes are excluded unless explicitly opted in; missing key, offline state, or HTTP error/cooldown cleanly falls back to `cuya_local_rules` (Rp0) with accurate diagnostic log and zero PII leaked. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
 | **QA-CACHE-01** | **Local Cache & Storage Control (`ConnectedServicesCard`)**<br>1. Use Open Knowledge Explorer online so cache KB readout > `0 KB`.<br>2. Tap **Clear Open Knowledge Cache**. | Cache KB readout drops cleanly after clearing; lessons completed, bookmarks, Vault notes, and Keystore tokens remain 100% preserved. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-DASH-01** | **Integration Readiness Dashboard — Honest Unprovisioned Defaults**<br>1. On a fresh unprovisioned build, open `Settings -> Connected Services -> Integration Readiness Dashboard` in both `ID` and `EN`. | All 8 services display without crash; zero services claim `Connected` (`Not configured` for Identity/Drive/CDN/Publisher Key/Signing; `Disabled` for Gemini/Other AI/Cloud Sync when off); optional Rp0 note displays clearly. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-DASH-02** | **Integration Readiness Dashboard — Consent Gate & Placeholder Error Verification**<br>1. Store valid AI/CDN settings while keeping `ConsentLedger` scope toggled OFF, then inspect dashboard.<br>2. Test entering a malformed/HTTP URL or placeholder string in Studio `#19`/`#31`. | Unconsented configured services surface `Permission required` (never `Connected`); malformed/placeholder URLs surface `Error` honestly; quick buttons open Studio `#19` (`AI Vault (#19)`) and Studio `#31` (`CDN Sync (#31)`) accurately. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
+| **QA-DASH-03** | **Integration Readiness Dashboard — Live Verification Transitions (Owner Build Only)**<br>1. With owner build config + real credentials, complete live Google Sign-In, 1 live Gemini call (`PROVIDER_SUCCESS`), and 1 signed manifest check. | Only verified services transition to `Connected`; `Google Drive` remains `Not configured` unless `drive.appdata` OAuth flow is wired & synced; `Production Signing` reflects `uploadRelease` vs `debugConfig` accurately. | `________________________` | `[ ] PASS  [ ] FAIL  [x] NOT RUN` |
 
 ---
 
 ## Sign-Off Summary
-- **Total Scenarios**: `32` structured test cases across `14` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`).
-- **Passed**: `____ / 32`  |  **Failed**: `____ / 32`  |  **Not Run**: `____ / 32`
+- **Total Scenarios**: `35` structured test cases across `14` Field QA categories covering all `38` Expansion Studios (`#01`–`#38`) and all `8` integration readiness controls.
+- **Passed**: `____ / 35`  |  **Failed**: `____ / 35`  |  **Not Run**: `____ / 35`
 - **Blocking Defects Found**: `None recorded yet (Field QA pending)`

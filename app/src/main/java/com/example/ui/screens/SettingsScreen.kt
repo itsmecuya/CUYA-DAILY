@@ -64,6 +64,7 @@ import com.example.identity.AccountSessionState
 import com.example.identity.ConsentScope
 import com.example.integrations.CuyaBackupEnvelope
 import com.example.intelligence.AiProviderDescriptor
+import com.example.intelligence.AiRouterDiagnosticEntry
 import com.example.intelligence.IntelligenceProviderCatalog
 import com.example.model.AppLanguage
 import com.example.model.PrefLimits
@@ -74,6 +75,7 @@ import com.example.ui.StorageCacheSummary
 import com.example.ui.components.ConfirmDialog
 import com.example.ui.components.ConnectedServicesCard
 import com.example.ui.theme.LocalCuyaColors
+import com.example.updates.UpdateCycleReport
 import kotlin.math.roundToInt
 
 @Composable
@@ -101,6 +103,8 @@ fun SettingsScreen(
     cloudSyncReport: CloudSyncOperationReport? = null,
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
+    aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
+    remoteUpdateReport: UpdateCycleReport? = null,
     onSignInWithGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
@@ -281,10 +285,15 @@ fun SettingsScreen(
             accountSession = accountSession,
             cloudSyncReport = cloudSyncReport,
             storageSummary = storageSummary,
+            providerDescriptors = providerDescriptors,
+            aiRouterDiagnostics = aiRouterDiagnostics,
+            remoteUpdateReport = remoteUpdateReport,
             onSignInWithGoogle = onSignInWithGoogle,
             onDisconnectGoogle = onDisconnectGoogle,
             onTriggerCloudSync = onTriggerCloudSync,
             onClearOpenKnowledgeCache = onClearOpenKnowledgeCache,
+            onOpenAiGovernance = { onOpenExpansionLab(ExpansionLabId.TRUST_AI_GOVERNANCE) },
+            onOpenContentUpdates = { onOpenExpansionLab(ExpansionLabId.DATA_OWNERSHIP_ARCHIVE) },
         )
 
         // AI Intelligence & Context Privacy Summary
@@ -321,7 +330,7 @@ fun SettingsScreen(
                 onClick = { onOpenExpansionLab(ExpansionLabId.TRUST_AI_GOVERNANCE) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_ai_governance_button"),
             ) {
-                Text(if (isId) "Kelola Penyedia AI & Keystore Vault (#38)" else "Manage AI Providers & Keystore Vault (#38)")
+                Text(if (isId) "Kelola Penyedia AI & Keystore Vault (#19)" else "Manage AI Providers & Keystore Vault (#19)")
             }
         }
 
@@ -401,7 +410,7 @@ fun SettingsScreen(
                     val exportText = buildString {
                         appendLine("{")
                         appendLine("  \"app\": \"CUYA DAILY\",")
-                        appendLine("  \"version\": \"1.4.0\",")
+                        appendLine("  \"version\": \"1.5.0\",")
                         appendLine("  \"language\": \"${prefs.language.code}\",")
                         appendLine("  \"theme\": \"${prefs.themeMode.name}\",")
                         appendLine("  \"dailyGoalMinutes\": ${prefs.dailyGoalMinutes},")
