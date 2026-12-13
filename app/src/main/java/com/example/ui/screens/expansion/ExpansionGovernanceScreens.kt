@@ -54,8 +54,11 @@ import com.example.model.PrefLimits
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.runtime.ResourceBudgetPolicy
 import com.example.sync.CloudSyncOperationReport
+import com.example.sync.DriveBackupFileMetadata
+import com.example.sync.DriveBackupUiState
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
+import com.example.ui.components.GoogleDriveBackupSection
 import com.example.updates.AdaptiveManifestPreview
 import com.example.updates.InstalledPackRecord
 import com.example.updates.PublisherProvisioning
@@ -123,10 +126,19 @@ fun TrustAndAiGovernanceLab(
     accountSession: AccountSessionState = AccountSessionState(),
     providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
     cloudSyncReport: CloudSyncOperationReport? = null,
+    driveBackupState: DriveBackupUiState = DriveBackupUiState(),
     aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
     onSignInGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
+    onAuthorizeDrive: (Context?) -> Unit = {},
+    onRefreshDriveBackups: () -> Unit = {},
+    onBackupToDriveNow: () -> Unit = {},
+    onPrepareDriveRestore: (DriveBackupFileMetadata?) -> Unit = {},
+    onConfirmDriveRestore: () -> Unit = {},
+    onDismissDriveRestore: () -> Unit = {},
+    onDeleteDriveBackup: (String) -> Unit = {},
+    onDisconnectDrive: () -> Unit = {},
     onSelectAiProvider: (String) -> Unit = {},
     onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
     onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
@@ -263,6 +275,22 @@ fun TrustAndAiGovernanceLab(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+
+    GoogleDriveBackupSection(
+        state = state,
+        connectivity = connectivity,
+        accountSession = accountSession,
+        driveState = driveBackupState,
+        activityContextResolver = { ctx -> ctx.findActivityOrSelf() },
+        onAuthorizeDrive = onAuthorizeDrive,
+        onRefreshDriveBackups = onRefreshDriveBackups,
+        onBackupToDriveNow = onBackupToDriveNow,
+        onPrepareDriveRestore = onPrepareDriveRestore,
+        onConfirmDriveRestore = onConfirmDriveRestore,
+        onDismissDriveRestore = onDismissDriveRestore,
+        onDeleteDriveBackup = onDeleteDriveBackup,
+        onDisconnectDrive = onDisconnectDrive,
+    )
 
     LabCard(tinted = true) {
         Text(if (isId) "Pemilihan Penyedia AI & Registri Model" else "AI Provider Selection & Model Registry", style = MaterialTheme.typography.titleMedium)

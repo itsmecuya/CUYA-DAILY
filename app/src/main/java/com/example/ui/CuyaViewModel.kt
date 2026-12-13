@@ -21,13 +21,17 @@ import com.example.domain.CrossDomainRecommendation
 import com.example.domain.ExperimentTransitionOutcome
 import com.example.domain.KnowledgeGraphModel
 import android.content.Context
+import android.content.Intent
+import android.content.IntentSender
 import com.example.BuildConfig
 import com.example.core.contracts.isValidSafeHttpsUrl
 import com.example.expansion.ExpansionLabId
 import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountSessionState
 import com.example.identity.AndroidCredentialManagerGateway
+import com.example.identity.AndroidDriveAuthorizationGateway
 import com.example.identity.AndroidKeystoreTokenVault
+import com.example.identity.GoogleDriveAuthorizationCoordinator
 import com.example.identity.GoogleIdentityCoordinator
 import com.example.identity.IdentitySignInOutcome
 import com.example.identity.ProviderAuthStatus
@@ -44,6 +48,12 @@ import com.example.intelligence.IntelligenceTaskKind
 import com.example.intelligence.ProviderAuthMethod
 import com.example.intelligence.VaultBackedProviderCredentialResolver
 import com.example.sync.CloudSyncOperationReport
+import com.example.sync.DriveBackupActionOutcome
+import com.example.sync.DriveBackupCoordinator
+import com.example.sync.DriveBackupFileMetadata
+import com.example.sync.DriveBackupStatus
+import com.example.sync.DriveBackupUiState
+import com.example.sync.GoogleDriveAppDataContractAdapter
 import com.example.sync.LocalSafNullSyncAdapter
 import com.example.sync.SyncEngineCoordinator
 import com.example.updates.PublisherProvisioning
@@ -214,6 +224,20 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         tokenVault = tokenVault,
         gateway = AndroidCredentialManagerGateway(application),
     )
+    val driveAuthCoordinator = GoogleDriveAuthorizationCoordinator(
+        webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        tokenVault = tokenVault,
+        gateway = AndroidDriveAuthorizationGateway(application),
+        isPlayServicesSupported = { detectGooglePlayServicesSupport(application) },
+    )
+    private val driveAppDataAdapter = GoogleDriveAppDataContractAdapter(
+        isDriveAppDataProvisionedInBuild = identityCoordinator.isConfiguredInBuild,
+    )
+    val driveBackupCoordinator = DriveBackupCoordinator(
+        authCoordinator = driveAuthCoordinator,
+        driveAdapter = driveAppDataAdapter,
+        isPlayServicesSupported = { _deviceSupportsCredentialManager.value },
+    )
     private val credentialResolver = VaultBackedProviderCredentialResolver(
         tokenVault = tokenVault,
         externalEndpointSupplier = { _uiState.value.preferences.externalAiEndpointUrl },
@@ -226,7 +250,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         ),
     )
     val cloudSyncCoordinator = SyncEngineCoordinator(
-        adapter = LocalSafNullSyncAdapter(),
+        adapter = if (identityCoordinator.isConfiguredInBuild) driveAppDataAdapter else LocalSafNullSyncAdapter(),
         tokenVault = tokenVault,
     )
     val adaptivePackStore by lazy { LocalPackStore(File(application.filesDir, "adaptive_packs")) }
@@ -265,6 +289,11 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _cloudSyncReport = MutableStateFlow<CloudSyncOperationReport?>(null)
     val cloudSyncReport: StateFlow<CloudSyncOperationReport?> = _cloudSyncReport.asStateFlow()
+
+    val driveBackupState: StateFlow<DriveBackupUiState> = driveBackupCoordinator.state
+
+    private val _pendingDriveAuthIntentSender = MutableStateFlow<IntentSender?>(null)
+    val pendingDriveAuthIntentSender: StateFlow<IntentSender?> = _pendingDriveAuthIntentSender.asStateFlow()
 
     private val _storageSummary = MutableStateFlow(StorageCacheSummary())
     val storageSummary: StateFlow<StorageCacheSummary> = _storageSummary.asStateFlow()
@@ -339,6 +368,15 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.value = state
                     refreshAccountSession(state.preferences, state.consentLedger)
                 }
+        }
+        viewModelScope.launch {
+            connectivityState.collect { conn ->
+                driveBackupCoordinator.refreshStatus(
+                    session = _accountSession.value,
+                    consentLedger = _uiState.value.consentLedger,
+                    isOnline = conn.isOnline,
+                )
+            }
         }
     }
 
@@ -1041,6 +1079,23 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 !_accountSession.value.subjectIdHash.isNullOrBlank())
         ) {
             disconnectGoogleAccount()
+        } else if (scope == ConsentScope.GOOGLE_DRIVE_APPDATA && !granted) {
+            viewModelScope.launch {
+                driveBackupCoordinator.disconnectDriveOnly(markConsentRevoked = true)
+            }
+        } else if (scope == ConsentScope.GOOGLE_DRIVE_APPDATA && granted) {
+            viewModelScope.launch {
+                val updatedLedger = _uiState.value.consentLedger.grant(
+                    scope = ConsentScope.GOOGLE_DRIVE_APPDATA,
+                    purposeSummary = "User enabled Google Drive appDataFolder backup",
+                    nowEpochMs = now,
+                )
+                driveBackupCoordinator.refreshStatus(
+                    session = _accountSession.value,
+                    consentLedger = updatedLedger,
+                    isOnline = connectivityState.value.isOnline,
+                )
+            }
         }
     }
 
@@ -1379,10 +1434,16 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val savedMode = AccountIdentityMode.entries.find { it.name == prefs.accountIdentityModeKey }
                 ?: AccountIdentityMode.LOCAL_ONLY_NO_ACCOUNT
-            _accountSession.value = identityCoordinator.inspectCurrentSession(
+            val session = identityCoordinator.inspectCurrentSession(
                 savedMode = savedMode,
                 savedDisplayAlias = prefs.accountDisplayAlias,
                 consentLedger = ledger,
+            )
+            _accountSession.value = session
+            driveBackupCoordinator.refreshStatus(
+                session = session,
+                consentLedger = ledger,
+                isOnline = connectivityState.value.isOnline,
             )
         }
     }
@@ -1429,6 +1490,11 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                             accountDisplayAlias = outcome.session.displayAlias,
                         )
                     }
+                    driveBackupCoordinator.refreshStatus(
+                        session = outcome.session,
+                        consentLedger = attemptedLedger,
+                        isOnline = connectivityState.value.isOnline,
+                    )
                     showNotice(
                         if (isId) {
                             "Masuk sebagai ${outcome.session.displayAlias} (progres lokal tetap aman)"
@@ -1467,6 +1533,8 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 cloudSyncCoordinator.clearAllPendingMutations()
             }
             _cloudSyncReport.value = null
+            _pendingDriveAuthIntentSender.value = null
+            driveBackupCoordinator.disconnectDriveOnly(markConsentRevoked = false)
             val nextSession = identityCoordinator.disconnectAndDowngrade()
             _accountSession.value = nextSession
             store.updatePreferences { prev ->
@@ -1635,6 +1703,245 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             }
             _cloudSyncReport.value = report
             showNotice(report.message)
+        }
+    }
+
+    fun authorizeGoogleDriveBackup(
+        activityContext: Context?,
+        autoGrantConsentFromUi: Boolean = true,
+    ) {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.authorizeDrive(
+                    activityContext = activityContext,
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    isOnline = connectivityState.value.isOnline,
+                    allowConsentGrantOnSuccess = autoGrantConsentFromUi,
+                )
+            ) {
+                is DriveBackupActionOutcome.AuthorizationResolutionRequired -> {
+                    _pendingDriveAuthIntentSender.value = outcome.intentSender
+                }
+                is DriveBackupActionOutcome.AuthorizedAndRefreshed -> {
+                    grantDriveConsentIfNeeded()
+                    showNotice(
+                        if (isId) {
+                            "Google Drive appDataFolder diotorisasi (${outcome.backups.size} cadangan ditemukan)."
+                        } else {
+                            "Google Drive appDataFolder authorized (${outcome.backups.size} backup(s) found)."
+                        },
+                    )
+                }
+                is DriveBackupActionOutcome.NeedsAttention -> {
+                    showNotice(outcome.message)
+                }
+                DriveBackupActionOutcome.DuplicateIgnored -> Unit
+                else -> Unit
+            }
+        }
+    }
+
+    fun consumePendingDriveAuthIntentSender() {
+        _pendingDriveAuthIntentSender.value = null
+    }
+
+    fun completeDriveAuthorizationResult(
+        activityContext: Context?,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.completeAuthorizationResolution(
+                    activityContext = activityContext,
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    resultCode = resultCode,
+                    data = data,
+                )
+            ) {
+                is DriveBackupActionOutcome.AuthorizedAndRefreshed -> {
+                    grantDriveConsentIfNeeded()
+                    showNotice(
+                        if (isId) {
+                            "Google Drive appDataFolder terhubung (${outcome.backups.size} cadangan ditemukan)."
+                        } else {
+                            "Google Drive appDataFolder connected (${outcome.backups.size} backup(s) found)."
+                        },
+                    )
+                }
+                is DriveBackupActionOutcome.NeedsAttention -> {
+                    showNotice(outcome.message)
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    private suspend fun grantDriveConsentIfNeeded() {
+        val ledger = _uiState.value.consentLedger
+        if (!ledger.hasActiveConsent(ConsentScope.GOOGLE_DRIVE_APPDATA)) {
+            val now = System.currentTimeMillis()
+            store.updatePreferences { prev ->
+                prev.copy(
+                    consentGrants = prev.consentGrants + (ConsentScope.GOOGLE_DRIVE_APPDATA.name to true),
+                    consentUpdatedAtMs = prev.consentUpdatedAtMs + (ConsentScope.GOOGLE_DRIVE_APPDATA.name to now),
+                )
+            }
+        }
+    }
+
+    fun refreshGoogleDriveBackups() {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.refreshBackupList(
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    isOnline = connectivityState.value.isOnline,
+                )
+            ) {
+                is DriveBackupActionOutcome.AuthorizedAndRefreshed -> showNotice(
+                    if (isId) "Daftar cadangan Drive diperbarui (${outcome.backups.size})." else "Drive backup list refreshed (${outcome.backups.size}).",
+                )
+                is DriveBackupActionOutcome.NeedsAttention -> showNotice(outcome.message)
+                else -> Unit
+            }
+        }
+    }
+
+    fun backupToGoogleDriveNow() {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.backupNow(
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    isOnline = connectivityState.value.isOnline,
+                    preferences = current.preferences,
+                    activity = current.activity,
+                )
+            ) {
+                is DriveBackupActionOutcome.BackupUploaded -> {
+                    store.updatePreferences {
+                        it.copy(lastCloudSyncEpochMs = outcome.report.uploadedAtEpochMs)
+                    }
+                    showNotice(
+                        if (isId) {
+                            "Cadangan diunggah aman ke Google Drive appDataFolder."
+                        } else {
+                            "Backup uploaded securely to Google Drive appDataFolder."
+                        },
+                    )
+                }
+                is DriveBackupActionOutcome.NeedsAttention -> showNotice(outcome.message)
+                DriveBackupActionOutcome.DuplicateIgnored -> Unit
+                else -> Unit
+            }
+        }
+    }
+
+    fun prepareRestoreFromGoogleDrive(fileMetadata: DriveBackupFileMetadata? = null) {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.prepareRestoreFromCloud(
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    isOnline = connectivityState.value.isOnline,
+                    targetFile = fileMetadata,
+                )
+            ) {
+                is DriveBackupActionOutcome.RestorePrepared -> {
+                    showNotice(
+                        if (isId) {
+                            "Cadangan Drive terunduh & terverifikasi SHA-256. Konfirmasi sebelum menimpa data lokal."
+                        } else {
+                            "Drive backup downloaded & SHA-256 verified. Confirm before replacing local data."
+                        },
+                    )
+                }
+                is DriveBackupActionOutcome.NeedsAttention -> showNotice(outcome.message)
+                DriveBackupActionOutcome.DuplicateIgnored -> Unit
+                else -> Unit
+            }
+        }
+    }
+
+    fun confirmGoogleDriveRestore() {
+        viewModelScope.launch {
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.confirmRestorePendingBackup(
+                    session = _accountSession.value,
+                    applyRestore = { envelope ->
+                        store.replaceAllData(
+                            preferences = envelope.preferences.copy(onboardingCompleted = true),
+                            activity = envelope.activity,
+                        )
+                    },
+                )
+            ) {
+                is DriveBackupActionOutcome.RestoreConfirmed -> showNotice(
+                    if (isId) "Cadangan Google Drive berhasil dipulihkan." else "Google Drive backup restored successfully.",
+                )
+                is DriveBackupActionOutcome.NeedsAttention -> showNotice(outcome.message)
+                else -> Unit
+            }
+        }
+    }
+
+    fun dismissGoogleDriveRestore() {
+        driveBackupCoordinator.dismissPendingRestore()
+    }
+
+    fun deleteGoogleDriveBackup(fileId: String) {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val isId = current.preferences.language == AppLanguage.ID
+            when (
+                val outcome = driveBackupCoordinator.deleteCloudBackup(
+                    fileId = fileId,
+                    session = _accountSession.value,
+                    consentLedger = current.consentLedger,
+                    isOnline = connectivityState.value.isOnline,
+                )
+            ) {
+                is DriveBackupActionOutcome.BackupDeleted -> showNotice(
+                    if (isId) "Cadangan cloud di appDataFolder dihapus; data lokal aman." else "Cloud backup deleted from appDataFolder; local data intact.",
+                )
+                is DriveBackupActionOutcome.NeedsAttention -> showNotice(outcome.message)
+                else -> Unit
+            }
+        }
+    }
+
+    fun disconnectGoogleDriveOnly() {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            driveBackupCoordinator.disconnectDriveOnly(markConsentRevoked = true)
+            store.updatePreferences { prev ->
+                prev.copy(
+                    consentGrants = prev.consentGrants + (ConsentScope.GOOGLE_DRIVE_APPDATA.name to false),
+                    consentUpdatedAtMs = prev.consentUpdatedAtMs + (ConsentScope.GOOGLE_DRIVE_APPDATA.name to now),
+                )
+            }
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                if (isId) {
+                    "Google Drive diputus & izin drive.appdata dicabut; data lokal tetap aman."
+                } else {
+                    "Google Drive disconnected & drive.appdata consent revoked; local data preserved."
+                },
+            )
         }
     }
 

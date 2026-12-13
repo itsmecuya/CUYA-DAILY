@@ -18,6 +18,8 @@ import com.example.model.AppLanguage
 import com.example.model.UserPreferences
 import com.example.sync.CloudSyncOperationReport
 import com.example.sync.CloudSyncStatus
+import com.example.sync.DriveBackupStatus
+import com.example.sync.DriveBackupUiState
 import com.example.updates.AdaptiveUpdateStatus
 import com.example.updates.UpdateCycleReport
 
@@ -93,6 +95,7 @@ object IntegrationReadinessEvaluator {
         deviceSupportsCredentialManager: Boolean = true,
         rp0StrictMode: Boolean = false,
         nowEpochMs: Long = System.currentTimeMillis(),
+        driveBackupState: DriveBackupUiState? = null,
     ): IntegrationReadinessSnapshot {
         val isId = language == AppLanguage.ID
         val geminiDesc = providerDescriptors.find { it.providerId == GEMINI_PROVIDER_ID }
@@ -102,7 +105,7 @@ object IntegrationReadinessEvaluator {
 
         val items = listOf(
             evaluateGoogleIdentity(isId, buildAudit, consentLedger, accountSession, deviceSupportsCredentialManager, nowEpochMs),
-            evaluateGoogleDrive(isId, buildAudit, consentLedger, cloudSyncReport, isDriveAppDataProvisionedInBuild, deviceSupportsCredentialManager),
+            evaluateGoogleDrive(isId, buildAudit, consentLedger, cloudSyncReport, driveBackupState, isDriveAppDataProvisionedInBuild, deviceSupportsCredentialManager),
             evaluateGemini(isId, preferences, consentLedger, geminiDesc, lastGeminiDiag, rp0StrictMode),
             evaluateOtherAiProviders(isId, preferences, consentLedger, externalDesc, lastExternalDiag, rp0StrictMode),
             evaluateCloudSync(isId, consentLedger, accountSession, cloudSyncReport, isCloudSyncBackendProvisioned, rp0StrictMode, nowEpochMs),
@@ -200,10 +203,12 @@ object IntegrationReadinessEvaluator {
         buildAudit: OwnerBuildIntegrationAudit,
         consentLedger: ConsentLedger,
         cloudSyncReport: CloudSyncOperationReport?,
+        driveBackupState: DriveBackupUiState?,
         isDriveAppDataProvisionedInBuild: Boolean,
         deviceSupportsCredentialManager: Boolean,
     ): IntegrationServiceStatusItem {
         val hasSyncConsent = consentLedger.hasActiveConsent(ConsentScope.MULTI_DEVICE_SYNC)
+        val hasDriveConsent = consentLedger.hasActiveConsent(ConsentScope.GOOGLE_DRIVE_APPDATA)
         val hasIdentityConsent = consentLedger.hasActiveConsent(ConsentScope.GOOGLE_IDENTITY_PROFILE)
         val (status, summary) = when {
             buildAudit.googleWebClientId.status == ConfigFieldStatus.INVALID_OR_PLACEHOLDER -> {
@@ -219,6 +224,29 @@ object IntegrationReadinessEvaluator {
                 } else {
                     "Google Play Services OAuth unavailable on this device; use local SAF backup."
                 }
+            }
+            driveBackupState != null -> when (driveBackupState.status) {
+                DriveBackupStatus.NOT_CONFIGURED -> IntegrationDashboardStatus.NOT_CONFIGURED to if (isId) {
+                    "OAuth Web Client ID belum terpasang di build. Cadangan SAF JSON via file picker tetap aktif di Rp0."
+                } else {
+                    "OAuth Web Client ID not configured in build. Manual SAF JSON backup remains active at Rp0."
+                }
+                DriveBackupStatus.CONFIGURATION_REQUIRED -> IntegrationDashboardStatus.ERROR to driveBackupState.statusMessage
+                DriveBackupStatus.UNSUPPORTED -> IntegrationDashboardStatus.UNSUPPORTED to driveBackupState.statusMessage
+                DriveBackupStatus.READY_FOR_AUTHORIZATION -> IntegrationDashboardStatus.READY_FOR_CONFIGURATION to if (isId) {
+                    "Klien OAuth siap; otorisasi terpisah scope drive.appdata diperlukan sebelum cadangan cloud otomatis."
+                } else {
+                    "OAuth client ready; separate drive.appdata authorization required before automatic cloud backup."
+                }
+                DriveBackupStatus.AUTHORIZATION_REQUIRED -> IntegrationDashboardStatus.PERMISSION_REQUIRED to driveBackupState.statusMessage
+                DriveBackupStatus.CONSENT_REVOKED -> IntegrationDashboardStatus.PERMISSION_REQUIRED to driveBackupState.statusMessage
+                DriveBackupStatus.OFFLINE -> IntegrationDashboardStatus.DISABLED to driveBackupState.statusMessage
+                DriveBackupStatus.CONNECTED,
+                DriveBackupStatus.BACKUP_AVAILABLE,
+                DriveBackupStatus.BACKUP_IN_PROGRESS,
+                -> IntegrationDashboardStatus.CONNECTED to driveBackupState.statusMessage
+                DriveBackupStatus.RESTORE_REQUIRES_CONFIRMATION -> IntegrationDashboardStatus.PERMISSION_REQUIRED to driveBackupState.statusMessage
+                DriveBackupStatus.ERROR -> IntegrationDashboardStatus.ERROR to driveBackupState.statusMessage
             }
             isDriveAppDataProvisionedInBuild && cloudSyncReport?.status == CloudSyncStatus.ERROR -> {
                 IntegrationDashboardStatus.ERROR to cloudSyncReport.message
@@ -237,11 +265,11 @@ object IntegrationReadinessEvaluator {
                     "Automatic Drive appDataFolder API is not enabled or live-tested yet. SAF JSON Backup via Drive file picker works today at Rp0."
                 }
             }
-            !hasIdentityConsent || !hasSyncConsent -> {
+            !hasIdentityConsent || (!hasSyncConsent && !hasDriveConsent) -> {
                 IntegrationDashboardStatus.PERMISSION_REQUIRED to if (isId) {
-                    "Otorisasi GOOGLE_IDENTITY_PROFILE, MULTI_DEVICE_SYNC, dan scope drive.appdata diperlukan sebelum sinkronisasi."
+                    "Otorisasi GOOGLE_IDENTITY_PROFILE, GOOGLE_DRIVE_APPDATA / MULTI_DEVICE_SYNC, dan scope drive.appdata diperlukan sebelum sinkronisasi."
                 } else {
-                    "GOOGLE_IDENTITY_PROFILE, MULTI_DEVICE_SYNC consent, and drive.appdata scope required before sync."
+                    "GOOGLE_IDENTITY_PROFILE, GOOGLE_DRIVE_APPDATA / MULTI_DEVICE_SYNC consent, and drive.appdata scope required before sync."
                 }
             }
             else -> {

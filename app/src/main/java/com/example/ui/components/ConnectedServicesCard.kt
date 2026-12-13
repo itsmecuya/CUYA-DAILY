@@ -68,6 +68,7 @@ import com.example.identity.AccountIdentityMode
 import com.example.identity.AccountSessionState
 import com.example.identity.ProviderAuthStatus
 import com.example.integrations.CalendarEventWindow
+import com.example.integrations.ConfigFieldStatus
 import com.example.integrations.CuyaBackupEnvelope
 import com.example.integrations.OwnerBuildIntegrationAudit
 import com.example.integrations.OwnerIntegrationConfig
@@ -84,6 +85,8 @@ import com.example.intelligence.AiRouterDiagnosticEntry
 import com.example.intelligence.IntelligenceProviderCatalog
 import com.example.model.AppLanguage
 import com.example.sync.CloudSyncOperationReport
+import com.example.sync.DriveBackupFileMetadata
+import com.example.sync.DriveBackupUiState
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.ui.theme.LocalCuyaColors
@@ -113,6 +116,7 @@ fun ConnectedServicesCard(
     modifier: Modifier = Modifier,
     accountSession: AccountSessionState = AccountSessionState(),
     cloudSyncReport: CloudSyncOperationReport? = null,
+    driveBackupState: DriveBackupUiState = DriveBackupUiState(),
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
     aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
@@ -122,6 +126,14 @@ fun ConnectedServicesCard(
     onSignInWithGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
+    onAuthorizeDrive: (Context?) -> Unit = {},
+    onRefreshDriveBackups: () -> Unit = {},
+    onBackupToDriveNow: () -> Unit = {},
+    onPrepareDriveRestore: (DriveBackupFileMetadata?) -> Unit = {},
+    onConfirmDriveRestore: () -> Unit = {},
+    onDismissDriveRestore: () -> Unit = {},
+    onDeleteDriveBackup: (String) -> Unit = {},
+    onDisconnectDrive: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
     onOpenAiGovernance: () -> Unit = {},
     onOpenContentUpdates: () -> Unit = {},
@@ -144,10 +156,12 @@ fun ConnectedServicesCard(
         providerDescriptors,
         aiRouterDiagnostics,
         cloudSyncReport,
+        driveBackupState,
         remoteUpdateReport,
         buildAudit,
         deviceSupportsCredentialManager,
     ) {
+        val driveProvisioned = buildAudit.googleWebClientId.status == ConfigFieldStatus.VALID
         IntegrationReadinessEvaluator.evaluate(
             language = state.preferences.language,
             buildAudit = buildAudit,
@@ -158,7 +172,10 @@ fun ConnectedServicesCard(
             aiRouterDiagnostics = aiRouterDiagnostics,
             cloudSyncReport = cloudSyncReport,
             remoteUpdateReport = remoteUpdateReport,
+            isDriveAppDataProvisionedInBuild = driveProvisioned,
+            isCloudSyncBackendProvisioned = driveProvisioned,
             deviceSupportsCredentialManager = deviceSupportsCredentialManager,
+            driveBackupState = driveBackupState,
         )
     }
 
@@ -597,6 +614,23 @@ fun ConnectedServicesCard(
                     }
                 }
             }
+
+            // 6B. Google Drive Automatic Backup & Restore (appDataFolder • drive.appdata scope ONLY)
+            GoogleDriveBackupSection(
+                state = state,
+                connectivity = connectivity,
+                accountSession = accountSession,
+                driveState = driveBackupState,
+                activityContextResolver = { ctx -> ctx.findActivityContextOrSelf() },
+                onAuthorizeDrive = onAuthorizeDrive,
+                onRefreshDriveBackups = onRefreshDriveBackups,
+                onBackupToDriveNow = onBackupToDriveNow,
+                onPrepareDriveRestore = onPrepareDriveRestore,
+                onConfirmDriveRestore = onConfirmDriveRestore,
+                onDismissDriveRestore = onDismissDriveRestore,
+                onDeleteDriveBackup = onDeleteDriveBackup,
+                onDisconnectDrive = onDisconnectDrive,
+            )
 
             // 7. Owner & External Integration Readiness Dashboard (8 Services • 8 Honest Statuses)
             IntegrationReadinessDashboardBlock(

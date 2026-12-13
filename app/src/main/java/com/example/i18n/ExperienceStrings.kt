@@ -1619,3 +1619,38 @@ fun cloudSyncStatusLabel(
     }
 }
 
+fun driveBackupStatusLabel(
+    status: com.example.sync.DriveBackupStatus,
+    language: AppLanguage,
+): String = if (language == AppLanguage.ID) {
+    when (status) {
+        com.example.sync.DriveBackupStatus.NOT_CONFIGURED -> "Belum Dikonfigurasi"
+        com.example.sync.DriveBackupStatus.CONFIGURATION_REQUIRED -> "Perlu Perbaikan Konfigurasi"
+        com.example.sync.DriveBackupStatus.READY_FOR_AUTHORIZATION -> "Siap Diotorisasi"
+        com.example.sync.DriveBackupStatus.AUTHORIZATION_REQUIRED -> "Butuh Otorisasi Drive"
+        com.example.sync.DriveBackupStatus.CONNECTED -> "Terhubung (appDataFolder)"
+        com.example.sync.DriveBackupStatus.BACKUP_AVAILABLE -> "Cadangan Tersedia"
+        com.example.sync.DriveBackupStatus.BACKUP_IN_PROGRESS -> "Sedang Memproses..."
+        com.example.sync.DriveBackupStatus.RESTORE_REQUIRES_CONFIRMATION -> "Menunggu Konfirmasi Pulihkan"
+        com.example.sync.DriveBackupStatus.CONSENT_REVOKED -> "Izin Dicabut"
+        com.example.sync.DriveBackupStatus.OFFLINE -> "Offline"
+        com.example.sync.DriveBackupStatus.UNSUPPORTED -> "Tidak Didukung Perangkat"
+        com.example.sync.DriveBackupStatus.ERROR -> "Error Koneksi / Integritas"
+    }
+} else {
+    when (status) {
+        com.example.sync.DriveBackupStatus.NOT_CONFIGURED -> "Not Configured"
+        com.example.sync.DriveBackupStatus.CONFIGURATION_REQUIRED -> "Configuration Required"
+        com.example.sync.DriveBackupStatus.READY_FOR_AUTHORIZATION -> "Ready for Authorization"
+        com.example.sync.DriveBackupStatus.AUTHORIZATION_REQUIRED -> "Authorization Required"
+        com.example.sync.DriveBackupStatus.CONNECTED -> "Connected (appDataFolder)"
+        com.example.sync.DriveBackupStatus.BACKUP_AVAILABLE -> "Backup Available"
+        com.example.sync.DriveBackupStatus.BACKUP_IN_PROGRESS -> "In Progress..."
+        com.example.sync.DriveBackupStatus.RESTORE_REQUIRES_CONFIRMATION -> "Restore Confirmation Required"
+        com.example.sync.DriveBackupStatus.CONSENT_REVOKED -> "Consent Revoked"
+        com.example.sync.DriveBackupStatus.OFFLINE -> "Offline"
+        com.example.sync.DriveBackupStatus.UNSUPPORTED -> "Unsupported on Device"
+        com.example.sync.DriveBackupStatus.ERROR -> "Connection / Integrity Error"
+    }
+}
+

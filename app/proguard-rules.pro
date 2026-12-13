@@ -44,6 +44,9 @@
 -if class androidx.credentials.CredentialManager
 -keep class androidx.credentials.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class com.google.android.gms.auth.api.identity.** { *; }
+-keep class com.google.android.gms.common.api.Scope { *; }
+-keep class com.google.android.gms.common.api.ApiException { *; }
 -dontwarn androidx.credentials.**
 -dontwarn com.google.android.gms.**
 

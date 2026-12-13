@@ -39,6 +39,8 @@ import com.example.projects.ProjectTaskStatus
 import com.example.runtime.LocalPerformanceMonitor
 import com.example.simulation.SimulationDomainType
 import com.example.sync.CloudSyncOperationReport
+import com.example.sync.DriveBackupFileMetadata
+import com.example.sync.DriveBackupUiState
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.updates.AdaptiveManifestPreview
@@ -101,11 +103,20 @@ fun ExpansionLabScreen(
     studioResponses: Map<ExpansionLabId, ReasoningResponse> = emptyMap(),
     aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
     cloudSyncReport: CloudSyncOperationReport? = null,
+    driveBackupState: DriveBackupUiState = DriveBackupUiState(),
     onDispatchStudioIntelligence: (ExpansionLabId, IntelligenceTaskKind, String) -> Unit = { _, _, _ -> },
     onSaveBriefToVault: (ReasoningResponse, String) -> Unit = { _, _ -> },
     onSignInGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
+    onAuthorizeDrive: (Context?) -> Unit = {},
+    onRefreshDriveBackups: () -> Unit = {},
+    onBackupToDriveNow: () -> Unit = {},
+    onPrepareDriveRestore: (DriveBackupFileMetadata?) -> Unit = {},
+    onConfirmDriveRestore: () -> Unit = {},
+    onDismissDriveRestore: () -> Unit = {},
+    onDeleteDriveBackup: (String) -> Unit = {},
+    onDisconnectDrive: () -> Unit = {},
     onSelectAiProvider: (String) -> Unit = {},
     onConfigureExternalAi: (String, String) -> Unit = { _, _ -> },
     onSaveProviderToken: (String, String) -> Unit = { _, _ -> },
@@ -404,10 +415,19 @@ fun ExpansionLabScreen(
                 accountSession = accountSession,
                 providerDescriptors = providerDescriptors,
                 cloudSyncReport = cloudSyncReport,
+                driveBackupState = driveBackupState,
                 aiRouterDiagnostics = aiRouterDiagnostics,
                 onSignInGoogle = onSignInGoogle,
                 onDisconnectGoogle = onDisconnectGoogle,
                 onTriggerCloudSync = onTriggerCloudSync,
+                onAuthorizeDrive = onAuthorizeDrive,
+                onRefreshDriveBackups = onRefreshDriveBackups,
+                onBackupToDriveNow = onBackupToDriveNow,
+                onPrepareDriveRestore = onPrepareDriveRestore,
+                onConfirmDriveRestore = onConfirmDriveRestore,
+                onDismissDriveRestore = onDismissDriveRestore,
+                onDeleteDriveBackup = onDeleteDriveBackup,
+                onDisconnectDrive = onDisconnectDrive,
                 onSelectAiProvider = onSelectAiProvider,
                 onConfigureExternalAi = onConfigureExternalAi,
                 onSaveProviderToken = onSaveProviderToken,

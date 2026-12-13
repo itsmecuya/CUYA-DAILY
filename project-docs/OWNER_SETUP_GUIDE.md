@@ -44,7 +44,7 @@ cp owner-integration.properties.example owner-integration.properties
 Verify `owner-integration.properties` is ignored by Git (already listed in `.gitignore`). Never commit it. `OwnerIntegrationConfig` (`app/src/main/java/com/example/integrations/OwnerIntegrationConfig.kt`) automatically rejects placeholder values like `YOUR_...`, `placeholder`, `http://`, or malformed public keys so invalid templates can never silently pass as valid.
 
 ### Step 2 — Run Full Local Quality Checks First
-Before configuring any external accounts, confirm the baseline passes on your workstation (Phase 1 verified baseline: `200/200` JVM unit tests across `26` suites, `0` errors in `:app:lintDebug`, and clean `:app:assembleDebug`):
+Before configuring any external accounts, confirm the baseline passes on your workstation (Phase 2 verified baseline: `219/219` JVM unit tests across `27` suites, `0` errors / `54` warnings / `1` hint in `:app:lintDebug`, and clean `compile_applet` / `:app:assembleDebug`):
 ```bash
 ./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain
 ./gradlew :app:lintDebug --console=plain
@@ -53,7 +53,7 @@ Before configuring any external accounts, confirm the baseline passes on your wo
 
 ### Step 3 — Activate Optional Integrations One at a Time
 1. **Production Release Signing & Play App Signing** *(when preparing Google Play Internal Testing)*: follow [`PRODUCTION_SIGNING_GUIDE.md`](./PRODUCTION_SIGNING_GUIDE.md).
-2. **Google Identity & Optional Drive Sync** *(if you want Google Sign-In)*: follow [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md). In Phase 1, `RS256` JWKS verification (`GoogleOidcTokenVerifier`), Play Services detection, and atomic `GOOGLE_IDENTITY_PROFILE` consent persistence are locally verified (`LOCAL TEST PASSED`), while live sign-in still requires `CUYA_GOOGLE_WEB_CLIENT_ID` plus SHA-1/SHA-256 fingerprints from **debug**, **upload**, and **Play App Signing** keys in Google Cloud Console (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`).
+2. **Google Identity & Google Drive `appDataFolder` Backup** *(if you want Google Sign-In and optional encrypted cloud backup)*: follow [`GOOGLE_IDENTITY_SETUP.md`](./GOOGLE_IDENTITY_SETUP.md). In Phase 1 & Phase 2, `RS256` JWKS verification (`GoogleOidcTokenVerifier`), Play Services detection, atomic `GOOGLE_IDENTITY_PROFILE` consent persistence, separate `AuthorizationClient` (`https://www.googleapis.com/auth/drive.appdata` only), Keystore token isolation (`DRIVE_APPDATA_VAULT_PROVIDER_ID`), and `12`-state `DriveBackupCoordinator` + confirmation restore modal are locally verified (`UNIT TESTED` / `LOCALLY VERIFIED`), while live Google OAuth sign-in & Drive `appDataFolder` calls still require enabling **Google Drive API** in GCP, setting `CUYA_GOOGLE_WEB_CLIENT_ID` plus SHA-1/SHA-256 fingerprints from **debug**, **upload**, and **Play App Signing** keys (`OWNER CONFIGURATION REQUIRED`), and executing `QA-ID-01..10` + `QA-DRV-01..10` on a real Android device (`LIVE DEVICE TEST REQUIRED`).
 3. **Dynamic Content CDN & ECDSA P-256 Keyring (`Studio #31`)** *(if publishing new JSON lesson/case packs over HTTPS without APK updates)*: follow [`REMOTE_UPDATE_AND_PUBLISHING.md`](./REMOTE_UPDATE_AND_PUBLISHING.md).
 4. **AI Providers (`Studio #19`)** *(if testing user BYO keys or evaluating an owner-hosted proxy)*: read [`AI_PROVIDER_SETUP.md`](./AI_PROVIDER_SETUP.md) carefully, including cost/billing risks if considering keyless end-user AI.
 

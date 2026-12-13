@@ -1,5 +1,8 @@
 package com.example.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -47,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,8 +97,30 @@ fun CuyaApp(
     val studioIntelligenceResponses by viewModel.studioIntelligenceResponses.collectAsStateWithLifecycle()
     val aiRouterDiagnostics by viewModel.aiRouterDiagnostics.collectAsStateWithLifecycle()
     val cloudSyncReport by viewModel.cloudSyncReport.collectAsStateWithLifecycle()
+    val driveBackupState by viewModel.driveBackupState.collectAsStateWithLifecycle()
+    val pendingDriveAuthIntentSender by viewModel.pendingDriveAuthIntentSender.collectAsStateWithLifecycle()
     val storageSummary by viewModel.storageSummary.collectAsStateWithLifecycle()
     var navState by rememberSaveable(stateSaver = CuyaNavState.Saver) { mutableStateOf(CuyaNavState()) }
+
+    val appContext = LocalContext.current
+    val driveAuthResolutionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        viewModel.completeDriveAuthorizationResult(
+            activityContext = appContext,
+            resultCode = result.resultCode,
+            data = result.data,
+        )
+    }
+    LaunchedEffect(pendingDriveAuthIntentSender) {
+        val sender = pendingDriveAuthIntentSender ?: return@LaunchedEffect
+        viewModel.consumePendingDriveAuthIntentSender()
+        runCatching {
+            driveAuthResolutionLauncher.launch(IntentSenderRequest.Builder(sender).build())
+        }.onFailure { err ->
+            viewModel.showNotice(err.message ?: "Unable to launch Google Drive consent prompt.")
+        }
+    }
 
     if (!state.isLoaded) {
         Box(
@@ -433,6 +459,7 @@ fun CuyaApp(
                         onOpenExpansionLab = { labId -> openExpansionLab(labId) },
                         accountSession = accountSession,
                         cloudSyncReport = cloudSyncReport,
+                        driveBackupState = driveBackupState,
                         storageSummary = storageSummary,
                         providerDescriptors = providerDescriptors,
                         aiRouterDiagnostics = aiRouterDiagnostics,
@@ -441,6 +468,14 @@ fun CuyaApp(
                         onSignInWithGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
                         onDisconnectGoogle = viewModel::disconnectGoogleAccount,
                         onTriggerCloudSync = viewModel::triggerCloudSync,
+                        onAuthorizeDrive = { ctx -> viewModel.authorizeGoogleDriveBackup(ctx, autoGrantConsentFromUi = true) },
+                        onRefreshDriveBackups = viewModel::refreshGoogleDriveBackups,
+                        onBackupToDriveNow = viewModel::backupToGoogleDriveNow,
+                        onPrepareDriveRestore = viewModel::prepareRestoreFromGoogleDrive,
+                        onConfirmDriveRestore = viewModel::confirmGoogleDriveRestore,
+                        onDismissDriveRestore = viewModel::dismissGoogleDriveRestore,
+                        onDeleteDriveBackup = viewModel::deleteGoogleDriveBackup,
+                        onDisconnectDrive = viewModel::disconnectGoogleDriveOnly,
                         onClearOpenKnowledgeCache = viewModel::clearOpenKnowledgeCache,
                         onSetConsentScope = viewModel::setConsentScope,
                         onOpenDeveloperProfile = ::openDeveloperProfile,
@@ -651,6 +686,7 @@ fun CuyaApp(
                             studioResponses = studioIntelligenceResponses,
                             aiRouterDiagnostics = aiRouterDiagnostics,
                             cloudSyncReport = cloudSyncReport,
+                            driveBackupState = driveBackupState,
                             onDispatchStudioIntelligence = { id, kind, query ->
                                 viewModel.dispatchStudioIntelligence(labId = id, taskKind = kind, query = query)
                             },
@@ -660,6 +696,14 @@ fun CuyaApp(
                             onSignInGoogle = { ctx -> viewModel.signInWithGoogle(ctx, autoGrantConsentFromUi = true) },
                             onDisconnectGoogle = viewModel::disconnectGoogleAccount,
                             onTriggerCloudSync = viewModel::triggerCloudSync,
+                            onAuthorizeDrive = { ctx -> viewModel.authorizeGoogleDriveBackup(ctx, autoGrantConsentFromUi = true) },
+                            onRefreshDriveBackups = viewModel::refreshGoogleDriveBackups,
+                            onBackupToDriveNow = viewModel::backupToGoogleDriveNow,
+                            onPrepareDriveRestore = viewModel::prepareRestoreFromGoogleDrive,
+                            onConfirmDriveRestore = viewModel::confirmGoogleDriveRestore,
+                            onDismissDriveRestore = viewModel::dismissGoogleDriveRestore,
+                            onDeleteDriveBackup = viewModel::deleteGoogleDriveBackup,
+                            onDisconnectDrive = viewModel::disconnectGoogleDriveOnly,
                             onSelectAiProvider = viewModel::setPreferredAiProvider,
                             onConfigureExternalAi = viewModel::configureExternalAiEndpoint,
                             onSaveProviderToken = viewModel::saveProviderVaultToken,

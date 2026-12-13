@@ -305,4 +305,48 @@ class IntegrationReadinessTest {
             runtimeUnsupported.itemFor(IntegrationServiceId.GOOGLE_IDENTITY)?.status,
         )
     }
+
+    @Test
+    fun driveBackupUiStates_mapAll12StatusesAccuratelyIntoGoogleDriveDashboardItem() {
+        val now = 1_760_000_000_000L
+        val auditOk = OwnerIntegrationConfig.audit(
+            googleWebClientId = "9876543210-ownerapp.apps.googleusercontent.com",
+            cdnManifestUrl = "",
+            trustedPubKeyId = "",
+            trustedPubKeyB64 = "",
+            hasProductionUploadSigning = false,
+        )
+        fun evalStatus(status: com.example.sync.DriveBackupStatus): IntegrationDashboardStatus {
+            val snap = IntegrationReadinessEvaluator.evaluate(
+                language = AppLanguage.EN,
+                buildAudit = auditOk,
+                preferences = UserPreferences(),
+                consentLedger = ConsentLedger(),
+                accountSession = AccountSessionState(),
+                providerDescriptors = IntelligenceProviderCatalog.defaults(),
+                aiRouterDiagnostics = emptyList(),
+                cloudSyncReport = null,
+                remoteUpdateReport = null,
+                isDriveAppDataProvisionedInBuild = true,
+                driveBackupState = com.example.sync.DriveBackupUiState(status = status, statusMessage = status.name),
+                nowEpochMs = now,
+            )
+            return snap.itemFor(IntegrationServiceId.GOOGLE_DRIVE)!!.status
+        }
+
+        assertEquals(12, com.example.sync.DriveBackupStatus.entries.size)
+        assertEquals(IntegrationDashboardStatus.NOT_CONFIGURED, evalStatus(com.example.sync.DriveBackupStatus.NOT_CONFIGURED))
+        assertEquals(IntegrationDashboardStatus.ERROR, evalStatus(com.example.sync.DriveBackupStatus.CONFIGURATION_REQUIRED))
+        assertEquals(IntegrationDashboardStatus.READY_FOR_CONFIGURATION, evalStatus(com.example.sync.DriveBackupStatus.READY_FOR_AUTHORIZATION))
+        assertEquals(IntegrationDashboardStatus.PERMISSION_REQUIRED, evalStatus(com.example.sync.DriveBackupStatus.AUTHORIZATION_REQUIRED))
+        assertEquals(IntegrationDashboardStatus.CONNECTED, evalStatus(com.example.sync.DriveBackupStatus.CONNECTED))
+        assertEquals(IntegrationDashboardStatus.CONNECTED, evalStatus(com.example.sync.DriveBackupStatus.BACKUP_AVAILABLE))
+        assertEquals(IntegrationDashboardStatus.CONNECTED, evalStatus(com.example.sync.DriveBackupStatus.BACKUP_IN_PROGRESS))
+        assertEquals(IntegrationDashboardStatus.PERMISSION_REQUIRED, evalStatus(com.example.sync.DriveBackupStatus.RESTORE_REQUIRES_CONFIRMATION))
+        assertEquals(IntegrationDashboardStatus.PERMISSION_REQUIRED, evalStatus(com.example.sync.DriveBackupStatus.CONSENT_REVOKED))
+        assertEquals(IntegrationDashboardStatus.DISABLED, evalStatus(com.example.sync.DriveBackupStatus.OFFLINE))
+        assertEquals(IntegrationDashboardStatus.UNSUPPORTED, evalStatus(com.example.sync.DriveBackupStatus.UNSUPPORTED))
+        assertEquals(IntegrationDashboardStatus.ERROR, evalStatus(com.example.sync.DriveBackupStatus.ERROR))
+    }
 }
+

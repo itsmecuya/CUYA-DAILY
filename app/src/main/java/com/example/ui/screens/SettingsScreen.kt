@@ -71,6 +71,8 @@ import com.example.model.AppLanguage
 import com.example.model.PrefLimits
 import com.example.model.ThemeMode
 import com.example.sync.CloudSyncOperationReport
+import com.example.sync.DriveBackupFileMetadata
+import com.example.sync.DriveBackupUiState
 import com.example.ui.CuyaUiState
 import com.example.ui.StorageCacheSummary
 import com.example.ui.components.ConfirmDialog
@@ -104,6 +106,7 @@ fun SettingsScreen(
     onOpenExpansionLab: (ExpansionLabId) -> Unit = {},
     accountSession: AccountSessionState = AccountSessionState(),
     cloudSyncReport: CloudSyncOperationReport? = null,
+    driveBackupState: DriveBackupUiState = DriveBackupUiState(),
     storageSummary: StorageCacheSummary = StorageCacheSummary(),
     providerDescriptors: List<AiProviderDescriptor> = IntelligenceProviderCatalog.defaults(),
     aiRouterDiagnostics: List<AiRouterDiagnosticEntry> = emptyList(),
@@ -112,6 +115,14 @@ fun SettingsScreen(
     onSignInWithGoogle: (Context?) -> Unit = {},
     onDisconnectGoogle: () -> Unit = {},
     onTriggerCloudSync: () -> Unit = {},
+    onAuthorizeDrive: (Context?) -> Unit = {},
+    onRefreshDriveBackups: () -> Unit = {},
+    onBackupToDriveNow: () -> Unit = {},
+    onPrepareDriveRestore: (DriveBackupFileMetadata?) -> Unit = {},
+    onConfirmDriveRestore: () -> Unit = {},
+    onDismissDriveRestore: () -> Unit = {},
+    onDeleteDriveBackup: (String) -> Unit = {},
+    onDisconnectDrive: () -> Unit = {},
     onClearOpenKnowledgeCache: () -> Unit = {},
     onSetConsentScope: (ConsentScope, Boolean) -> Unit = { _, _ -> },
     onOpenDeveloperProfile: () -> Unit = {},
@@ -290,6 +301,7 @@ fun SettingsScreen(
             onShowNotice = onShowNotice,
             accountSession = accountSession,
             cloudSyncReport = cloudSyncReport,
+            driveBackupState = driveBackupState,
             storageSummary = storageSummary,
             providerDescriptors = providerDescriptors,
             aiRouterDiagnostics = aiRouterDiagnostics,
@@ -298,6 +310,14 @@ fun SettingsScreen(
             onSignInWithGoogle = onSignInWithGoogle,
             onDisconnectGoogle = onDisconnectGoogle,
             onTriggerCloudSync = onTriggerCloudSync,
+            onAuthorizeDrive = onAuthorizeDrive,
+            onRefreshDriveBackups = onRefreshDriveBackups,
+            onBackupToDriveNow = onBackupToDriveNow,
+            onPrepareDriveRestore = onPrepareDriveRestore,
+            onConfirmDriveRestore = onConfirmDriveRestore,
+            onDismissDriveRestore = onDismissDriveRestore,
+            onDeleteDriveBackup = onDeleteDriveBackup,
+            onDisconnectDrive = onDisconnectDrive,
             onClearOpenKnowledgeCache = onClearOpenKnowledgeCache,
             onOpenAiGovernance = { onOpenExpansionLab(ExpansionLabId.TRUST_AI_GOVERNANCE) },
             onOpenContentUpdates = { onOpenExpansionLab(ExpansionLabId.DATA_OWNERSHIP_ARCHIVE) },

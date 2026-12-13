@@ -1,40 +1,46 @@
-# CUYA DAILY — Google Identity & Google Drive Sync Preparation (`v1.8.0`)
+# CUYA DAILY — Google Identity & Google Drive `appDataFolder` Setup (`v1.8.0` Phase 2)
 
-This guide covers everything needed on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` and explains the exact engineering gap between manual SAF Drive backup (**active now at Rp0**) vs automatic Google Drive `appDataFolder` API sync (**contract hardened, owner-gated**).
+This guide covers everything needed on **Google Cloud Console** and the **owner's local machine** to activate optional **Google Sign-In (Passwordless)** via Jetpack `CredentialManager` AND optional isolated **Google Drive `appDataFolder` Cloud Backup** via Play Services `AuthorizationClient`, while contrasting both with manual SAF backup (**active today at Rp0**).
 
 ---
 
-## 1. Current Implementation Audit (Honest Baseline)
+## 1. Current Implementation Audit (Honest Baseline — Phase 2)
 
-| Component | File | Current State in `v1.8.0` (Phase 1) | Validation Category | Requires Owner Setup? |
+| Component | File | Current State in `v1.8.0` (Phase 2) | Validation Category | Requires Owner Setup? |
 | :--- | :--- | :--- | :--- | :--- |
-| **Token Vault** | `identity/AndroidKeystoreTokenVault.kt` | `AES/GCM/NoPadding`, alias `cuya_daily_oauth_vault_v1`, excluded from Auto Backup & JSON exports | `IMPLEMENTED` · `LOCAL TEST PASSED` | No |
-| **OIDC RS256 & JWKS Verifier** | `identity/GoogleOidcTokenVerifier.kt` | `HttpsGoogleJwkProvider` (`https://www.googleapis.com/oauth2/v3/certs`, SSRF DNS guard, cache + key-rotation refresh), `RS256` `SHA256withRSA` signature verification, required `iss`, `aud`/`azp`, constant-time `nonce`, `exp`, `iat`/`nbf`, `sub` | `IMPLEMENTED` · `LOCAL TEST PASSED` *(RSA-2048 keys)* | No |
-| **Identity Coordinator & Gateway** | `identity/GoogleIdentityCoordinator.kt` | `GetGoogleIdOption` / `GetSignInWithGoogleOption`, Activity unwrap + `MutableContextWrapper`, `ClearCredentialStateRequest`, `SecureRandom` nonce, `detectGooglePlayServicesSupport`, `UnsupportedOnDevice` / `Interrupted` handling, offline stored-JWT claim checks, dual-token revocation | `IMPLEMENTED` · `LOCAL TEST PASSED` *(mock gateway)* | **Yes** (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`) |
-| **ViewModel & Consent Lifecycle** | `ui/CuyaViewModel.kt`, `connectivity/IntegrationReadiness.kt`, `ui/components/ConnectedServicesCard.kt` | Consent only persisted **after** verified `Authenticated` outcome; revoking `GOOGLE_IDENTITY_PROFILE` auto-disconnects & wipes tokens; runtime Play Services check surfaces `Unsupported` honestly | `IMPLEMENTED` · `LOCAL TEST PASSED` | No |
-| **Sync Engine & Conflict Merge** | `sync/CloudSyncEngine.kt` | `SyncEngineCoordinator` using `DRIVE_APPDATA_VAULT_PROVIDER_ID`, SHA-256 snapshot integrity verification, offline queue `MAX = 20`, account isolation, `lastCloudSyncEpochMs` persistence *(unchanged in Phase 1)* | Uses `LocalSafNullSyncAdapter` by default | Deferred (separate Drive/Sync phase) |
-| **Google Drive API Adapter** | `sync/GoogleDriveAppDataContractAdapter` | Contract hardened, disabled by default *(unchanged/not enabled in Phase 1)* | `IMPLEMENTED` *(not activated in Phase 1)* | Yes (deferred to Drive phase) |
-| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | `CreateDocument` / `OpenDocument`, `5 MB` cap, SHA-256 export checksums, CSV formula escaping | Active Today at Rp0 | **No** |
+| **Token Vault** | `identity/AndroidKeystoreTokenVault.kt` | `AES/GCM/NoPadding`, alias `cuya_daily_oauth_vault_v1`, separate `GOOGLE_OAUTH_VAULT_PROVIDER_ID` and `DRIVE_APPDATA_VAULT_PROVIDER_ID` slots, excluded from Auto Backup & JSON exports | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` | No |
+| **OIDC RS256 & JWKS Verifier** | `identity/GoogleOidcTokenVerifier.kt` | `HttpsGoogleJwkProvider` (`https://www.googleapis.com/oauth2/v3/certs`, SSRF DNS guard, cache + key-rotation refresh), `RS256` `SHA256withRSA` signature verification, required `iss`, `aud`/`azp`, constant-time `nonce`, `exp`, `iat`/`nbf`, `sub` | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` *(RSA-2048 keys)* | No |
+| **Identity Coordinator & Gateway** | `identity/GoogleIdentityCoordinator.kt` | `GetGoogleIdOption` / `GetSignInWithGoogleOption`, Activity unwrap + `MutableContextWrapper`, `ClearCredentialStateRequest`, `SecureRandom` nonce, `detectGooglePlayServicesSupport`, `UnsupportedOnDevice` / `Interrupted` handling, offline stored-JWT claim checks, dual-token revocation | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` *(mock gateway)* | **Yes** (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`) |
+| **Drive `appDataFolder` Authorization** | `identity/GoogleDriveAuthorizationCoordinator.kt` | Play Services `AuthorizationClient` (`play-services-auth:22.0.0`), strictly `https://www.googleapis.com/auth/drive.appdata` (`validateDriveRequestedScopes`), `ResolutionRequired(intentSender)` -> `StartIntentSenderForResult`, `AtomicBoolean` concurrency guard, `50`-min safe TTL vault sealing | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` *(mock gateway)* | **Yes** (`OWNER CONFIGURATION REQUIRED` + `LIVE DEVICE TEST REQUIRED`) |
+| **Drive `appDataFolder` Backup Engine** | `sync/CloudSyncEngine.kt`, `sync/DriveBackupCoordinator.kt` | **12-state** lifecycle (`NOT_CONFIGURED`..`ERROR`), paginated `appDataFolder` list/upload (`<= 5 MB` SHA-256 JSON)/download/delete, mandatory confirmation (`RESTORE_REQUIRES_CONFIRMATION`), account-switch revocation & cross-account rejection, HTTP `401`/`403`/`429` handling | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` *(mock HTTPS transport)* | **Yes** (enable Drive API in GCP + live test) |
+| **ViewModel, Studio #19 & Readiness UI** | `ui/CuyaViewModel.kt`, `connectivity/IntegrationReadiness.kt`, `ui/components/GoogleDriveBackupSection.kt`, `ui/components/ConnectedServicesCard.kt` | Separate **Authorize Drive**, **Backup Now**, **Restore** (with metadata + SHA-256 confirm dialog), **Refresh**, **Delete Cloud** (with local-preservation confirm dialog), **Disconnect**, and **12->8** dashboard status mapping | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` | No |
+| **Manual Drive / SAF Backup** | `ui/components/ConnectedServicesCard.kt` | `CreateDocument` / `OpenDocument`, `5 MB` cap, SHA-256 export checksums, CSV formula escaping | `IMPLEMENTED` · Active Today at Rp0 | **No** |
 
-> **Critical Scope Distinction**: `AndroidCredentialManagerGateway` obtains an **OIDC ID Token** (`openid`, `profile`, `email`) for authentication only. **It does NOT grant a Google Drive OAuth access token** (`https://www.googleapis.com/auth/drive.appdata`) or Gemini Developer API quota. Both remain intentionally unactivated in Phase 1.
+> **Critical Scope & Cost Distinction**:
+> - `AndroidCredentialManagerGateway` obtains an **OIDC ID Token** (`openid`, `profile`, `email`) for sign-in only (`GOOGLE_OAUTH_VAULT_PROVIDER_ID`).
+> - `AndroidDriveAuthorizationGateway` separately requests **ONLY** `https://www.googleapis.com/auth/drive.appdata` via `AuthorizationClient` (`DRIVE_APPDATA_VAULT_PROVIDER_ID`) — never full `drive`, `drive.file`, or `drive.readonly`, and never `requestOfflineAccess` (zero backend servers, **Rp0**). Neither flow ever unlocks Gemini Developer API quota.
 
 ---
 
 ## 2. Google Cloud Project Setup Checklist
 
-1. **Create or Select a Google Cloud Project**
+1. **Create or Select a Google Cloud Project & Enable Drive API**
    - Visit [Google Cloud Console](https://console.cloud.google.com/) and create a dedicated project (e.g., `cuya-daily-prod`).
-   - Billing account is **not required** for basic Google Sign-In (`CredentialManager` / Google Identity Services) or basic Google Drive `appDataFolder` quota, though quota enforcement still applies.
+   - Enable **Google Drive API** (`drive.googleapis.com`) under *APIs & Services -> Library* for `appDataFolder` backup.
+   - Billing account is **not required** for basic Google Sign-In (`CredentialManager` / Google Identity Services) or Google Drive API courtesy free quota (**Rp0**), though per-minute courtesy rate limits (`HTTP 429`) apply and user backups consume the user's own Drive storage.
 
 2. **Configure the OAuth Consent Screen (`Google Auth Platform -> Branding / Audience / Data Access`)**
-   - **User Type / Audience**: `External`. Keep publishing status in **Testing** with explicit developer/QA test users (up to `100` users) while testing locally; move to **In production** before wide Play release.
+   - **User Type / Audience**: `External`. Keep publishing status in **Testing** with explicit developer/QA test users (up to `100` users) while verifying on physical devices; move to **In production** before wide Play release.
    - **App Name**: `CUYA DAILY`.
    - **Support Email & Developer Contact**: Owner email.
    - **App Domain Links**: Homepage and Privacy Policy URL matching your hosted `PRIVACY_POLICY` page.
    - **Minimal Scopes & Consent Prerequisites**:
-     - For Sign-In only (Phase 1): `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` *(non-sensitive scopes; no Google restricted-scope review required)*.
-     - **In-App Consent Prerequisite (`ConsentScope.GOOGLE_IDENTITY_PROFILE`)**: When the user taps *Sign in with Google* in Settings or Studio `#19`, `CuyaViewModel` only persists `GOOGLE_IDENTITY_PROFILE` to DataStore **after** Credential Manager + `verifyGoogleIdToken()` succeed; cancelled or failed sign-ins never flip consent to granted, and toggling `GOOGLE_IDENTITY_PROFILE` off in Studio `#19` immediately calls `disconnectGoogleAccount()` to clear Credential Manager state and revoke Keystore vault tokens.
-     - **Only if later activating automatic Drive sync**: add `https://www.googleapis.com/auth/drive.appdata` *(requires `MULTI_DEVICE_SYNC` consent + `AuthorizationClient` flow + Google OAuth app verification beyond 100 test users if published broadly)*.
+     - Sign-In (non-sensitive): `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+     - Isolated Drive Backup (separate `AuthorizationClient` prompt): **`https://www.googleapis.com/auth/drive.appdata`** *(hidden app-specific folder only — CUYA DAILY rejects `drive`, `drive.file`, and `drive.readonly`)*.
+     - **Google OAuth App Verification Note**: Non-sensitive Sign-In scopes need no restricted review; `drive.appdata` is classified under Google Drive API scopes — while Testing supports up to 100 test users at Rp0, moving **In production** for general Play Store users requires completing Google's OAuth consent verification (screencast + privacy policy link) without requiring paid billing.
+     - **In-App Consent Prerequisites**:
+       - `ConsentScope.GOOGLE_IDENTITY_PROFILE` is persisted to DataStore **only after** Credential Manager + `verifyGoogleIdToken()` succeed; turning it off in Studio `#19` disconnects Identity + wipes both vault tokens.
+       - `ConsentScope.GOOGLE_DRIVE_APPDATA` is granted separately for Drive backup **only after** Play Services `AuthorizationClient` succeeds (or explicit user consent toggle); turning it off or tapping Disconnect revokes `DRIVE_APPDATA_VAULT_PROVIDER_ID` cleanly while keeping Sign-In intact if the user only disconnected Drive.
 
 3. **Create Two OAuth 2.0 Client IDs in Google Cloud Console**
 
@@ -112,35 +118,34 @@ Verify `OwnerIntegrationConfig` rejects placeholders: strings containing `YOUR_`
 
 ---
 
-## 5A. Locally Verified vs. Live Google Authentication Boundary (Honest Status)
+## 5A. Locally Verified vs. Live Google Authentication & Drive Boundary (Honest Status)
 
 | Capability / Verification Step | Status | What Was Actually Verified vs. What Still Needs Owner + Real Device |
 | :--- | :--- | :--- |
-| **OIDC `RS256` + JWKS Signature & Claim Validation** (`GoogleOidcTokenVerifier.kt`) | **`IMPLEMENTED` · `LOCAL TEST PASSED`** | Verified on JVM (`IdentityAndPrivacyTest` — `8/8` tests inside `200/200` total suite) with real 2048-bit RSA keys, `SHA256withRSA`, JWKS `Cache-Control` caching & key rotation (`kid-1` -> `kid-2`), tamper/`alg=none`/wrong-key rejection, and loopback SSRF rejection. Uses an injected test JWKS fetcher locally — **live HTTPS fetch to `https://www.googleapis.com/oauth2/v3/certs` on-device is NOT tested yet**. |
-| **Credential Manager Coordinator & Consent Hardening** (`GoogleIdentityCoordinator.kt`, `CuyaViewModel.kt`, `IntegrationReadiness.kt`) | **`IMPLEMENTED` · `LOCAL TEST PASSED`** | Verified with mock `GoogleCredentialGateway`: unconfigured/placeholder `CUYA_GOOGLE_WEB_CLIENT_ID` fails closed (`OwnerConfigurationRequired`), missing consent blocks sign-in (`ConsentRequired`), `GetCredentialUnsupportedException` & Play Services absence map to `UNSUPPORTED`, `GetCredentialInterruptedException`/`CancelledByUser` preserve local state, account switching/disconnect revokes both SIWG & Drive vault slots. |
-| **Google Cloud OAuth Provisioning** (`CUYA_GOOGLE_WEB_CLIENT_ID` + Android OAuth SHA-1/SHA-256) | **`OWNER CONFIGURATION REQUIRED`** | Owner must create the GCP OAuth Consent Screen, Web Application Client ID (`CUYA_GOOGLE_WEB_CLIENT_ID`), and Android Client ID (`com.aistudio.cuyadaily.qxrptk` + Debug/Upload/Play Signing fingerprints) in Google Cloud Console and local gitignored `owner-integration.properties`. |
-| **Real Play Services Bottom Sheet & Live OIDC Sign-In** (`QA-ID-01`, `QA-DASH-03`) | **`LIVE DEVICE TEST REQUIRED`** (`VERIFIED LIVE`: None yet) | Requires installing an owner-configured APK on a physical Android device with Google Play Services & a logged-in Google account to verify live `GetSignInWithGoogleOption` UI, live Google JWKS verification, Cancel, Offline, Switch Account, and Disconnect transitions. |
+| **OIDC `RS256` + JWKS Signature & Claim Validation** (`GoogleOidcTokenVerifier.kt`) | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` | Verified on JVM (`IdentityAndPrivacyTest` `8/8`) with real 2048-bit RSA keys, `SHA256withRSA`, JWKS `Cache-Control` caching & key rotation (`kid-1` -> `kid-2`), tamper/`alg=none`/wrong-key rejection, and loopback SSRF rejection. Live fetch to `https://www.googleapis.com/oauth2/v3/certs` on-device is NOT tested yet. |
+| **Credential Manager Coordinator & Consent Hardening** (`GoogleIdentityCoordinator.kt`, `CuyaViewModel.kt`) | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` | Verified with mock gateway (`219/219` total unit suite): unconfigured/placeholder `CUYA_GOOGLE_WEB_CLIENT_ID` fails closed, Play Services absence maps to `UNSUPPORTED`, `Interrupted`/`Cancelled` preserve local state, account switch/disconnect wipes both SIWG & Drive slots. |
+| **Drive `appDataFolder` Authorization & Backup/Restore Engine** (`GoogleDriveAuthorizationCoordinator.kt`, `DriveBackupCoordinator.kt`, `CloudSyncEngine.kt`) | `IMPLEMENTED` · `UNIT TESTED` · `LOCALLY VERIFIED` | Verified across `18/18` tests (`GoogleDriveAppDataTest`) + `6/6` tests (`IntegrationReadinessTest`): `drive.appdata`-only scope enforcement, 12-state machine, SHA-256 verification & tamper rejection, schema check, `>5 MB` limit, interrupted I/O local preservation, offline gate, `429`/`403` quota, account-switch revocation, owned-delete isolation, and UI compilation (`compile_applet` & `:app:lintDebug` `0 errors`). Uses mock `GoogleDriveAuthorizationGateway` & `DriveHttpTransport`. |
+| **Google Cloud OAuth & Drive API Provisioning** | **`OWNER CONFIGURATION REQUIRED`** | Owner must enable `drive.googleapis.com`, configure OAuth Consent Screen (`Testing` test users or `In production` verification), create Web Client ID (`CUYA_GOOGLE_WEB_CLIENT_ID`) + Android Client ID (`com.aistudio.cuyadaily.qxrptk` + Debug/Upload/Play Signing SHA-1/256) in Google Cloud Console & local `owner-integration.properties`. |
+| **Real Play Services Bottom Sheet, Consent Sheet & Live `appDataFolder` Calls** (`QA-ID-01..10`, `QA-DRV-01..10`) | **`LIVE DEVICE TEST REQUIRED`** (`VERIFIED LIVE`: None yet) | Requires installing an owner-configured APK on a physical Android device with Play Services to run `QA-ID-01..10` and `QA-DRV-01..10` end-to-end against real Google OAuth & Drive API servers. |
 
 ---
 
-## 6. Google Drive Sync Paths Compared
+## 6. Google Drive Backup Paths Compared
 
-| Dimension | Path A: Manual SAF Backup (Active Now) | Path B: Automatic `drive.appdata` API (Deferred Owner Integration) |
+| Dimension | Path A: Manual SAF Backup (Active Now) | Path B: Automatic `drive.appdata` API (Activated Code — Owner Config Required) |
 | :--- | :--- | :--- |
-| **User Consent & Storage** | OS Document Picker (`CreateDocument` / `OpenDocument`); user selects local folder or Google Drive folder directly | Requires `GOOGLE_IDENTITY_PROFILE` + `MULTI_DEVICE_SYNC` consent + Google `AuthorizationClient` (`drive.appdata` hidden folder) |
-| **GCP Setup Needed?** | Zero (`Rp0`, works offline/online today) | Yes: enable Drive API, configure `drive.appdata` scope, wire OAuth Access Token authorization flow, run Google OAuth App Verification if shipping publicly beyond 100 test users |
-| **Backup Format** | Versioned JSON (`CuyaBackupEnvelope`, `schemaVersion = 1`, `<= 5 MB`), tokens & AI keys excluded | Same `CloudSyncSnapshotEnvelope` (`schemaVersion = 1`, JSON up to bounded limit) stored as `cuya-daily-sync-<subjectHash>.json` inside `appDataFolder` |
-| **Conflict Resolution** | User confirms full restore or keeps local state (`sanitizeBackupEnvelope`) | `ConflictResolutionEngine.mergeStoredActivity`: unions completed lessons, keeps higher quiz best scores, merges Vault/Calibration/Experiments without losing progress |
-| **Offline Queue & Retry** | Immediate local file save | `SyncEngineCoordinator` queues up to `20` pending snapshots offline (`OFFLINE_QUEUED`) and replays when network + authorization are available |
-| **Account Isolation** | Single device DataStore | Snapshot keyed and verified by `subjectIdHash` (`computeAccountKeyHash`); mismatched account payloads are rejected |
-| **Revocation & Deletion** | User deletes file in their Drive UI | Revoking consent or signing out clears local vault/queue; owner should also document Drive *Manage Apps -> CUYA DAILY -> Delete hidden app data* instructions for users |
+| **User Consent & Storage** | OS Document Picker (`CreateDocument` / `OpenDocument`); user selects local folder or Google Drive folder directly | Separate `GOOGLE_DRIVE_APPDATA` consent + Play Services `AuthorizationClient` (`https://www.googleapis.com/auth/drive.appdata` hidden folder only) |
+| **GCP Setup Needed?** | Zero (`Rp0`, works offline/online today) | Yes: enable Drive API (`drive.googleapis.com`), configure `CUYA_GOOGLE_WEB_CLIENT_ID` + Android SHA-1/256, add test users or complete OAuth verification beyond 100 users |
+| **Backup Format** | Versioned JSON (`CuyaBackupEnvelope`, `schemaVersion = 1`, `<= 5 MB`, SHA-256 checksum), tokens & AI keys excluded | Same `CuyaBackupEnvelope` (`schemaVersion = 1`, `<= 5 MB`, SHA-256 `appProperties` & payload verification) stored as `cuya_daily_backup_<accountKey16>.json` inside `appDataFolder` |
+| **Restore Safety** | User previews details & confirms before atomic DataStore replace (`sanitizeBackupEnvelope`) | Mandatory two-step flow: downloads & validates SHA-256 + schema + account ownership into `PendingDriveRestoreBackup` (`RESTORE_REQUIRES_CONFIRMATION`) without touching local storage until user confirms dialog |
+| **Offline & Concurrency** | Immediate local file save | `OFFLINE` pauses cleanly while local data stays intact; `AtomicBoolean` rejects duplicate requests; account switch wipes previous vault token & pending restore |
+| **Revocation & Deletion** | User deletes file in their Drive UI | In-app **Disconnect Drive** & **Delete Cloud** (with local-preservation dialog), plus documented Google Account Security & Drive *Manage Apps -> CUYA DAILY* removal |
 
 ---
 
-## 7. Pre-Activation Verification Checklist for Google Sign-In
-- [ ] Google Cloud Project created and OAuth Consent Screen configured.
+## 7. Pre-Activation Verification Checklist for Google Sign-In & Drive `appDataFolder`
+- [ ] Google Cloud Project created, **Google Drive API** (`drive.googleapis.com`) enabled, and OAuth Consent Screen configured (`CUYA DAILY`, `External`, test users added for `Testing`).
 - [ ] Web Application OAuth Client ID pasted into `CUYA_GOOGLE_WEB_CLIENT_ID` inside gitignored `owner-integration.properties`.
 - [ ] Android OAuth Client created with exact package ID `com.aistudio.cuyadaily.qxrptk`.
 - [ ] SHA-1 & SHA-256 added for Debug, Upload, and Play App Signing keys.
-- [ ] Built signed test APK, installed on physical Android device with Google Play Services, confirmed **Sign-In**, **Cancel**, **Offline**, **Switch Account**, and **Disconnect** states in `Settings -> Connected Services`.
-- [ ] Verified Settings dashboard shows `Connected` **only after** real sign-in, and drops to `Ready for configuration` / `Disabled` upon Disconnect.
+- [ ] Built signed test APK, installed on physical Android device with Google Play Services, executed `QA-ID-01..10` (Sign-In, Cancel, Offline, Account Switch, Disconnect, Dashboard status) and `QA-DRV-01..10` (Authorize `drive.appdata`, Backup Now, Restore Confirm/Cancel, Tamper/Offline, Delete Cloud, External Revoke) in `project-docs/FIELD_QA_CHECKLIST.md`.
