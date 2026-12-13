@@ -85,6 +85,7 @@ fun ExpansionLabScreen(
     onSetFrequencyMode: (String) -> Unit,
     onSyncUpdates: () -> Unit,
     onRollbackPack: (String) -> Unit,
+    onRemovePack: (String) -> Unit,
     onShowNotice: (String) -> Unit,
 ) {
     BackHandler { onBack() }
@@ -319,6 +320,7 @@ fun ExpansionLabScreen(
                     onSetRemoteUpdateConsent = { granted -> onSetConsentScope(ConsentScope.REMOTE_CONTENT_UPDATES, granted) },
                     onSyncUpdates = onSyncUpdates,
                     onRollbackPack = onRollbackPack,
+                    onRemovePack = onRemovePack,
                 )
                 LabCard {
                     Text(if (isId) "Arsip Cadangan & Ekspor Lengkap" else "Full Archive Backup & Restore", style = MaterialTheme.typography.titleSmall)

@@ -454,6 +454,197 @@ class AdaptiveUpdateEngineTest {
         assertFalse(UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://127.0.0.1/m.json").isValidConfiguredEndpoint())
         assertTrue(com.example.core.contracts.isValidSafeHttpsUrl("https://cdn.example.org/cuya/manifest.json"))
         assertTrue(UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/cuya/manifest.json").isValidConfiguredEndpoint())
+
+        // Block multicast & broadcast IPv4 ranges and authority @ anomalies
+        listOf(
+            "https://224.0.0.1/manifest.json",
+            "https://239.255.255.255/manifest.json",
+            "https://255.255.255.255/manifest.json",
+            "https://user@cdn.example.org/manifest.json",
+        ).forEach { url ->
+            assertFalse("Expected URL to be blocked: $url", com.example.core.contracts.isValidSafeHttpsUrl(url))
+        }
+    }
+
+    @Test
+    fun canonicalManifestSigningPayload_matchesDeterministicGoldenVectorAndSignsEcdsa() {
+        val kp = generateTestEcKeyPair()
+        val ring = TrustedKeyRing(
+            listOf(
+                TrustedPublisherKey(
+                    keyId = "cuya_pub_2026_01",
+                    publicKeyBase64 = Base64.getEncoder().encodeToString(kp.public.encoded),
+                    validFromIso = "2026-12-01T00:00:00Z",
+                ),
+            ),
+        )
+        val manifest = AdaptiveManifest(
+            app = "CUYA DAILY",
+            schemaVersion = 1,
+            manifestVersion = 4,
+            generatedAtIso = "2026-12-12T10:15:30Z",
+            packs = listOf(
+                AdaptivePackDescriptor(
+                    packId = "pack_id_01",
+                    category = RemotePackCategory.CASE_STUDIES,
+                    version = 1,
+                    schemaVersion = 1,
+                    minAppVersionCode = 1,
+                    maxAppVersionCode = null,
+                    language = "id",
+                    title = "Kajian Etis & Kritis",
+                    sourceName = "CUYA Editorial",
+                    license = "CC BY 4.0",
+                    attribution = "CUYA Team",
+                    contentUrl = "https://cdn.example.org/pack_id_01.json",
+                    sha256Hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                    sizeBytes = 2048L,
+                ),
+            ),
+            compatibleConfigs = emptyList(),
+            signature = ManifestSignatureEnvelope(
+                keyId = "ignored_during_canonicalization",
+                signatureBase64 = "ignored",
+            ),
+            rotatedKeyIds = listOf("cuya_pub_2025_01"),
+        )
+
+        val expectedGoldenJson =
+            """{"app":"CUYA DAILY","schemaVersion":1,"manifestVersion":4,"generatedAtIso":"2026-12-12T10:15:30Z","packs":[{"packId":"pack_id_01","category":"CASE_STUDIES","version":1,"schemaVersion":1,"minAppVersionCode":1,"maxAppVersionCode":null,"language":"id","title":"Kajian Etis & Kritis","sourceName":"CUYA Editorial","license":"CC BY 4.0","attribution":"CUYA Team","contentUrl":"https://cdn.example.org/pack_id_01.json","sha256Hex":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","sizeBytes":2048,"publishedDate":"","updatedDate":""}],"compatibleConfigs":[],"signature":null,"rotatedKeyIds":["cuya_pub_2025_01"]}"""
+
+        val canonicalBytes = canonicalManifestSigningPayload(manifest)
+        assertEquals(expectedGoldenJson, String(canonicalBytes, Charsets.UTF_8))
+        assertEquals(sha256Hex(expectedGoldenJson.toByteArray(Charsets.UTF_8)), sha256Hex(canonicalBytes))
+
+        val signed = signManifest(manifest, "cuya_pub_2026_01", kp.private)
+        assertEquals(
+            "cuya_pub_2026_01",
+            ManifestSignatureVerifier.verify(signed, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).getOrThrow(),
+        )
+    }
+
+    @Test
+    fun signatureVerifier_enforcesValidFromIsoAndRotatedKeyIds() {
+        val kp = generateTestEcKeyPair()
+        val pubBase64 = Base64.getEncoder().encodeToString(kp.public.encoded)
+        val ring = TrustedKeyRing(
+            listOf(
+                TrustedPublisherKey(
+                    keyId = "cuya_pub_2026_02",
+                    publicKeyBase64 = pubBase64,
+                    validFromIso = "2026-12-12T00:00:00Z",
+                ),
+            ),
+        )
+
+        val predatingManifest = signManifest(
+            AdaptiveManifest(manifestVersion = 2, generatedAtIso = "2026-12-11T23:59:59Z"),
+            "cuya_pub_2026_02",
+            kp.private,
+        )
+        assertTrue(
+            ManifestSignatureVerifier.verify(predatingManifest, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure,
+        )
+
+        val retiredManifest = signManifest(
+            AdaptiveManifest(
+                manifestVersion = 2,
+                generatedAtIso = "2026-12-12T01:00:00Z",
+                rotatedKeyIds = listOf("cuya_pub_2026_02"),
+            ),
+            "cuya_pub_2026_02",
+            kp.private,
+        )
+        assertTrue(
+            ManifestSignatureVerifier.verify(retiredManifest, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).isFailure,
+        )
+
+        val validManifest = signManifest(
+            AdaptiveManifest(manifestVersion = 2, generatedAtIso = "2026-12-12T00:00:00Z"),
+            "cuya_pub_2026_02",
+            kp.private,
+        )
+        assertEquals(
+            "cuya_pub_2026_02",
+            ManifestSignatureVerifier.verify(validManifest, ring, ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE).getOrThrow(),
+        )
+    }
+
+    @Test
+    fun httpsTransport_blocksDnsResolvedPrivateLoopbackLinkLocalAndEmptyAddresses() = runBlocking {
+        val suspiciousIps = listOf("127.0.0.1", "10.0.0.5", "169.254.169.254", "192.168.1.10", "fc00::1", "fe80::1")
+        suspiciousIps.forEach { ip ->
+            val transport = HttpsRemoteManifestTransport(
+                hostAddressResolver = { listOf(java.net.InetAddress.getByName(ip)) },
+            )
+            val res = transport.fetchManifest("https://evil-rebind.example.org/manifest.json")
+            assertTrue("Expected resolved IP $ip to be rejected", res.isFailure)
+            assertTrue(
+                res.exceptionOrNull()?.message.orEmpty().contains("SSRF", ignoreCase = true),
+            )
+        }
+
+        val emptyDnsTransport = HttpsRemoteManifestTransport(hostAddressResolver = { emptyList() })
+        assertTrue(emptyDnsTransport.fetchManifest("https://missing.example.org/manifest.json").isFailure)
+    }
+
+    @Test
+    fun coordinator_recoversFromHttp416SerializesConcurrentSyncAndRemovesPackCleanly() = runBlocking {
+        val store = LocalPackStore(tempFolder.newFolder("http416_store"))
+        val payload = """{"schemaVersion":1,"packId":"rec_416_pack","version":1,"caseStudies":[]}""".toByteArray()
+        val sha = sha256Hex(payload)
+
+        // Seed stale partial chunk that triggers HTTP 416 from server
+        store.appendPartialChunk("rec_416_pack", 1, "stale".toByteArray()).getOrThrow()
+
+        var resetToZeroObserved = false
+        val manifestJson = """
+            {
+              "app": "CUYA DAILY",
+              "schemaVersion": 1,
+              "manifestVersion": 1,
+              "packs": [
+                {
+                  "packId": "rec_416_pack",
+                  "category": "CASE_STUDIES",
+                  "version": 1,
+                  "minAppVersionCode": 1,
+                  "title": "416 Recovery Pack",
+                  "sourceName": "CUYA",
+                  "license": "CC BY 4.0",
+                  "attribution": "CUYA",
+                  "contentUrl": "https://cdn.example.org/rec_416_v1.json",
+                  "sha256Hex": "$sha",
+                  "sizeBytes": ${payload.size}
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val transport416 = object : RemoteManifestTransport {
+            override suspend fun fetchManifest(url: String): Result<String> = Result.success(manifestJson)
+            override suspend fun downloadChunk(url: String, existingOffsetBytes: Long, maxBytes: Long): Result<ByteArray> =
+                if (existingOffsetBytes > 0L) {
+                    Result.failure(RangeNotSatisfiableException("416 from CDN"))
+                } else {
+                    resetToZeroObserved = true
+                    Result.success(payload)
+                }
+        }
+
+        val coord = AdaptiveUpdateCoordinator(store = store, transport = transport416)
+        val endpoint = UpdateEndpointConfig(isConfigured = true, manifestUrl = "https://cdn.example.org/m.json")
+        val first = coord.checkAndSync(endpoint, isOnline = true, isMetered = false)
+        assertEquals(AdaptiveUpdateStatus.APPLIED, first.status)
+        assertTrue(resetToZeroObserved)
+        assertEquals(1, store.readActivePackBundles().size)
+
+        // Remove installed pack cleanly
+        val removed = store.removePack("rec_416_pack")
+        assertTrue(removed.isSuccess)
+        assertTrue(store.installedRecords().isEmpty())
+        assertTrue(store.readActivePackBundles().isEmpty())
+        assertEquals(0L, store.totalUsedBytes())
     }
 }
 

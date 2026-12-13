@@ -2,6 +2,43 @@
 
 All notable changes to the **CUYA DAILY** native Android application are recorded here.
 
+## [1.3.1] — Field QA Preparation & Release Safety Validation
+
+### Fixed — Real Security, Android API-24 Compatibility & Performance Findings
+- **Android 7.0+ (`minSdk 24`) Signature Verification Fix (`AdaptiveUpdateEngine.kt`)**: Replaced API-26-only `java.util.Base64.getDecoder()` in `ManifestSignatureVerifier.verify()` with strict RFC-4648 API-24-compatible `decodeBase64Strict()`, preventing `NoClassDefFoundError` / `NoSuchMethodError` crashes on Android 7.0–7.1 (API 24–25) during dynamic pack verification while resolving 4 Android Lint `[NewApi]` errors.
+- **Diagnostics SSRF, Redirect & Cancellation Hardening (`ServiceDiagnostics.kt`, `ServiceDiagnosticsTest.kt`)**: Enforced `isValidSafeHttpsUrl()` (blocking HTTP, localhost, private/loopback/CGNAT hosts) before opening connections, disabled `instanceFollowRedirects` (`false`), propagated coroutine `CancellationException`, and guarded `android.util.Log` calls for pure JVM testability (+1 test in `ServiceDiagnosticsTest`, now `4` tests).
+- **Off-Main-Thread SAF Backup / CSV I/O (`ConnectedServicesCard.kt`)**: Offloaded SAF `CreateDocument` (JSON backup & CSV export) and `OpenDocument` (up to `5 MB` JSON restore decode) onto `Dispatchers.IO` via `applicationContext` to eliminate UI-thread disk/JSON jank on 3 GB RAM devices and avoid Activity context retention.
+- **Compose Subcomposition & Onboarding Touch Targets (`ActionHistoryScreen.kt`, `OnboardingScreen.kt`)**: Replaced unused `BoxWithConstraints` with `Box` + `widthIn(max = 840.dp)` in `ActionHistoryScreen` (eliminating wasted subcomposition & `[UnusedBoxWithConstraintsScope]` Lint error), and added `heightIn(min = 48.dp)` to `SelectableOptionPill` in `OnboardingScreen`.
+
+### Added & Updated — Field QA Matrix & Release Signing Safety Documentation (`v1.3.1`)
+- **Comprehensive Physical Device Test Matrix (`project-docs/FIELD_QA_CHECKLIST.md`)**: Rebuilt with device/tester execution header and `29` structured scenarios across all `13` mandatory Field QA areas — including explicit scenario IDs covering all **38 Expansion Studios (`#01`–`#38`)**, **3 GB RAM** memory/OOM bounds, SAF/OAuth vault isolation, dynamic pack install/upgrade/rollback/remove, tampered/untrusted publisher key rejection, responsive layout/orientation, TalkBack/`>=48dp` targets, and fillable `Actual Result` + `PASS / FAIL / NOT RUN` statuses.
+- **Release Signing Separation (`SECURITY.md`, `project-docs/INTEGRATION_ROADMAP.md`, `CONTRIBUTING.md`, `README.md`, `project-docs/CONTINUATION_CHECKPOINT.md`)**: Audited `app/build.gradle.kts` (`buildTypes.release` still referencing `debugConfig` + `isMinifyEnabled = false`; `app/proguard-rules.pro` absent), documented strict Debug vs Production Upload Keystore separation without touching signing configs or secrets, and noted explicitly that `app-release.apk` is **not** Google Play Store ready.
+
+### Verified (`v1.3.1`)
+- `compile_applet` (Debug compile): **PASS**.
+- `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`162/162` across `20` suites, `0` failed, `0` skipped)**.
+- `./gradlew :app:lintDebug`: **PASS (`0 errors`, `40 warnings`, `1 hint`)**.
+- `./gradlew :app:assembleRelease --console=plain`: **PASS (`app/build/outputs/apk/release/app-release.apk`, `15,274,403` bytes / `14.57 MiB`, `:app:lintVitalRelease` PASS)**.
+- Static source scan (`app/src/main/`): **CLEAN** (`0` hardcoded secrets/keys/passwords, `0` `http://` endpoints, `0` PII/token logs, `0` `runBlocking`/`Thread.sleep`/`LocalConfiguration`).
+- **Not Available / Not Run in Cloud Environment**: `.git` metadata/remote push checks (workspace has no `.git` directory), physical device Field QA (`29/29` scenarios `NOT RUN`), 3 GB RAM hardware profiling, live remote HTTPS CDN endpoint, Google OAuth, and Play Upload Keystore.
+
+## [1.3.0-rc] — Pre-Integration Release Candidate
+
+### Added & Completed — Studio #31 Dynamic Content Pack Runtime Integration (`CuyaCatalogRepository.kt`, `LearningModels.kt`, `CuyaViewModel.kt`, `CuyaApp.kt`, `LessonDetailScreen.kt`, `Expansion*.kt`)
+- **Runtime Catalog & Case Library Merge**: Completed end-to-end runtime injection from `LocalPackStore.readActivePackBundleEntries()` into `CuyaCatalogRepository` (`refreshRemotePacks`, `applyValidatedPackBundles`, `@Volatile` immutable snapshot, `catalogRevision` `MutableStateFlow`), surfacing validated remote lessons (`LessonSummary.isRemoteContent` / `sourcePackLabel`) and verified remote case studies (`RealWorldCaseLibraryLab`) without APK rebuilds.
+- **Built-In Precedence, Provenance & Bounded Safety**: Enforced strict built-in ID precedence (`di_01..wc_03` and built-in `ExpansionContentLibrary.caseStudies` cannot be overwritten), cross-pack duplicate rejection, category/HTTPS/non-executable checks, bounded 3 GB RAM caps (`50` lessons/pack, `100` case studies/pack, `250` total remote per kind), explicit `RemoteContentProvenance` banners inside `LessonDetailScreen.kt` and `RealWorldCaseLibraryLab`, and clean refresh across pack upgrades, `rollbackPack()`, `removePack()`, and simulated app restarts.
+- **Honest Key Ring Disclosure**: Added explicit `TrustedKeyRing: NOT CONFIGURED` disclosure banner inside `RemoteUpdatesControlCard` (`ExpansionGovernanceScreens.kt`) plus live runtime pack counts, rejection notes, and `Rollback` / `Remove Pack` controls.
+
+### Security, Privacy, Accessibility & Studio #38 Hardening (`DomainContracts.kt`, `AdaptiveUpdateEngine.kt`, `DecisionCalibrationEngine.kt`, `backup_rules.xml`, `data_extraction_rules.xml`, `SettingsScreen.kt`, `LessonDetailScreen.kt`)
+- **Remote Update Defense-in-Depth**: Added DNS-resolution SSRF protection (`hostAddressResolver` + `isNonPublicResolvedAddress()` blocking loopback, private, link-local, CGNAT, multicast, ULA `fc00::/7`, link-local `fe80::/10`, and broadcast/multicast IPv4 `>= 224.0.0.0`), `@` authority guards, `manifest.rotatedKeyIds` enforcement, API-24-safe UTC ISO-8601 `validFromIso` checks (`SimpleDateFormat`), `LocalPackStore` thread synchronization + bounded disk reads, `AdaptiveUpdateCoordinator` `Mutex` serialization, and HTTP `416` stale `.part` recovery.
+- **Android Auto Backup Allowlist (`AndroidManifest.xml`, `backup_rules.xml`, `data_extraction_rules.xml`)**: Enabled `android:fullBackupContent` and `android:dataExtractionRules` with a strict `datastore/` allowlist excluding transient caches, partial downloads, and reserved OAuth vault files (`cuya_daily_oauth_vault_v1.xml`).
+- **Studio #38 & Accessibility**: Added `CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED` (excluded from Brier numerator/denominator), persisted `reasoning` & `expectedOutcome` form inputs + small-sample (`n < 5`) caution badge in `DecisionCalibrationJournalLab`, and enforced `>= 48.dp` touch targets across `LessonDetailScreen` navigation/bookmark/stage controls and `SettingsScreen` option rows.
+
+### Documentation & Automated Verification (`v1.3.0-rc`)
+- Updated `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, `project-docs/INTEGRATION_ROADMAP.md` (comprehensive Owner External Integration Readiness Guide), `project-docs/FIELD_QA_CHECKLIST.md`, and `project-docs/CONTINUATION_CHECKPOINT.md`.
+- **Automated Verification**: Added `DynamicPackIntegrationTest` (`3` tests) plus expanded `AdaptiveUpdateEngineTest` (`14` tests) and `ExpansionWave1DomainTest` (`11` tests). Full JVM suite (`./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`): **PASS (`161/161` across `20` suites, `0` failed, `0` skipped)**; `compile_applet` (Debug compile): **PASS**; `./gradlew :app:assembleRelease --console=plain` (Release APK + `lintVitalRelease`): **PASS (`app-release.apk`, 15 MB)**.
+- **Not Verified / Not Configured in Environment**: Physical device / ADB emulator UI rendering, live remote HTTPS CDN endpoint fetch, `TrustedKeyRing` production public key, and Google OAuth client (`OAUTH_CLIENT_NOT_CONFIGURED_IN_BUILD`).
+
 ## [1.2.1] — Independent Verification & Hardening Audit
 
 ### Security & Privacy Hardening (`DomainContracts.kt`, `AdaptiveUpdateEngine.kt`, `OpenKnowledgeRepository.kt`, `GoogleEcosystemHelpers.kt`, `CuyaViewModel.kt`)

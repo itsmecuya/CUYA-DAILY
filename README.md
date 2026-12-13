@@ -41,21 +41,24 @@
   - **Decision Calibration Journal (#38)**: Log time-bounded predictions (`1%..99%`), resolve real outcomes, and inspect exact Brier scores, confidence calibration buckets, bias index, and honest sample-size checks (`<5` samples flagged clearly).
   - **Expert Council (non-impersonating mental models), Debate Arena, Decision Matrix, Financial/BNPL Lab & Research Hub**.
   - **Anti-Inflation Skill Forge & Cycle-Safe Project Execution Engine**, **Personal Knowledge Vault**, **Life Playbook Builder**, **Creative & Creator Pack Studios**, **Longitudinal Personal Intelligence (`>=5` evidence guard)**, and **Trust & AI Governance**.
-  - **ECDSA P-256 Signed Zero-APK Update Engine (`AdaptiveUpdateCoordinator`)**: Real bounded HTTPS transport (`8s`/`10s` timeouts, `.part` HTTP Range resume, SSRF/private-IP/redirect host checks), fail-closed canonical manifest signature verification (`ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE` with `TrustedKeyRing` key rotation/revocation and zero private keys in APK), `lastVerifiedManifestVersion` rollback protection, `previousSha256Hex` + `previousVersion` recovery, executable payload blocking (`.dex`/`.apk`/`.so`/`.jar`/`.js`), and Rp0 GitHub/Cloudflare static-hosting readiness (defaulting honestly to `ENDPOINT_NOT_CONFIGURED`; production remote CDN updates are not yet active without an owner-hosted endpoint and trusted public key). See `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md` and `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`.
-- **Themes, Accessibility & Typography**: Light, Dark, and System themes, plus **Calm Mode** (`accessibleCalmMode`), **High Contrast Boost** (`highContrastBoost`), **Guided Reading Focus** (`readingGuidedFocus`), dynamic reader typography scale, bundled Outfit, Plus Jakarta Sans, and Lora fonts, and 3 GB RAM asset discipline.
+  - **ECDSA P-256 Signed Zero-APK Update Engine & Dynamic Catalog Merge (`AdaptiveUpdateCoordinator`, `CuyaCatalogRepository`, Studio `#31`)**: Real bounded HTTPS transport (`8s`/`10s` timeouts, `.part` HTTP Range resume, HTTP `416` recovery, pre-request & redirect DNS-resolved SSRF/IPv4/IPv6 checks), fail-closed canonical manifest signature verification (`ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE` with `TrustedKeyRing` key rotation, `validFromIso`, `rotatedKeyIds`, and zero private keys in APK), `lastVerifiedManifestVersion` rollback protection, `previousSha256Hex` + `previousVersion` rollback, pack removal, and runtime injection of validated remote lessons & case studies (`RemoteContentProvenance`) into **Explore**, **Lesson Detail**, and **Real-World Case Library** without overwriting built-in content. Defaults honestly to `ENDPOINT_NOT_CONFIGURED` / `TrustedKeyRing: NOT CONFIGURED` at Rp0 until an owner provisions an HTTPS manifest host and public key. See `project-docs/EXPANSION_WAVE1_ARCHITECTURE.md`, `project-docs/REMOTE_UPDATE_AND_PUBLISHING.md`, and `project-docs/INTEGRATION_ROADMAP.md`.
+- **Themes, Accessibility & Typography**: Light, Dark, and System themes, plus **Calm Mode** (`accessibleCalmMode`), **High Contrast Boost** (`highContrastBoost`), **Guided Reading Focus** (`readingGuidedFocus`), `>= 48dp` interactive targets on settings/lesson/studio actions, dynamic reader typography scale, bundled Outfit, Plus Jakarta Sans, and Lora fonts, Auto Backup allowlist rules (`backup_rules.xml` / `data_extraction_rules.xml`), and 3 GB RAM asset discipline.
 
 ## Build & Test
 
 ```bash
 ./gradlew :app:assembleDebug
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ```
 
-### Current Verification Status (`v1.2.1`)
+### Current Verification Status (`v1.3.1`)
 - Debug compile & Compose Previews (`compile_applet`): **PASS** (0 Kotlin compiler warnings)
-- JVM unit tests (`153/153` across `19` suites): **PASS**
-- Release APK build (`assembleRelease`): **NOT RUN** in current verification cycle (see `project-docs/CONTINUATION_CHECKPOINT.md`)
-- Physical device / live HTTP / multi-viewport visual render QA: **NOT RUN** (no emulator/ADB in cloud build environment)
+- JVM unit tests (`162/162` across `20` suites): **PASS** (`0` failed, `0` skipped)
+- Android Lint (`./gradlew :app:lintDebug`): **PASS (`0 errors`, `40 warnings`, `1 hint`)**
+- Release APK build & Lint Vital (`./gradlew :app:assembleRelease`): **PASS** (`app/build/outputs/apk/release/app-release.apk`, `14.57 MiB` — signed with `debugConfig` for local QA only; **NOT Play Store ready**)
+- Physical device / 3 GB RAM / emulator UI / live HTTPS CDN / Google OAuth external flows: **NOT RUN / NOT CONFIGURED** (no physical device, RAM profiler, ADB emulator, or external credentials in cloud build environment; see `project-docs/FIELD_QA_CHECKLIST.md` & `project-docs/INTEGRATION_ROADMAP.md`)
 
 ## Privacy & Permissions
 

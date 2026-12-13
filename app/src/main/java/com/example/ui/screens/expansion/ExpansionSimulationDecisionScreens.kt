@@ -327,7 +327,9 @@ fun DecisionCalibrationJournalLab(
     var selectedDomain by rememberSaveable { mutableStateOf("thinking_decision_making") }
     var prediction by rememberSaveable { mutableStateOf("") }
     var confidence by rememberSaveable { mutableIntStateOf(70) }
+    var reasoning by rememberSaveable { mutableStateOf("") }
     var assumptions by rememberSaveable { mutableStateOf("") }
+    var expectedOutcome by rememberSaveable { mutableStateOf("") }
 
     EpistemicNoticeBanner(summary.privacyGuarantee)
 
@@ -346,6 +348,17 @@ fun DecisionCalibrationJournalLab(
                 Text("${summary.empiricalAccuracyPercent ?: "—"}%", style = MaterialTheme.typography.titleLarge)
                 Text(if (isId) "Realisasi" else "Actual Rate", style = MaterialTheme.typography.labelSmall)
             }
+        }
+        if (summary.resolvedCount in 1..4) {
+            Text(
+                text = if (isId) {
+                    "Catatan kehati-hatian: sampel terselesaikan masih kecil (n=${summary.resolvedCount} < 5); interpretasikan Skor Brier sebagai indikasi awal saja."
+                } else {
+                    "Caution: resolved sample is still small (n=${summary.resolvedCount} < 5); treat Brier Score as preliminary only."
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
         }
         Text(summary.narrativeSummary, style = MaterialTheme.typography.bodySmall)
         summary.buckets.filter { it.resolvedCount > 0 }.forEach { b ->
@@ -379,18 +392,32 @@ fun DecisionCalibrationJournalLab(
         Text((if (isId) "Tingkat Keyakinan: " else "Stated Confidence: ") + "$confidence%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Slider(value = confidence.toFloat(), onValueChange = { confidence = it.roundToInt().coerceIn(1, 99) }, valueRange = 1f..99f)
         OutlinedTextField(
+            value = reasoning,
+            onValueChange = { reasoning = it },
+            label = { Text(if (isId) "Alasan & Bukti Utama (opsional)" else "Core Reasoning & Evidence (optional)") },
+            modifier = Modifier.fillMaxWidth().testTag("calibration_reasoning_input"),
+        )
+        OutlinedTextField(
             value = assumptions,
             onValueChange = { assumptions = it },
             label = { Text(if (isId) "Asumsi Kunci & Pengamatan" else "Key Assumptions") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("calibration_assumptions_input"),
+        )
+        OutlinedTextField(
+            value = expectedOutcome,
+            onValueChange = { expectedOutcome = it },
+            label = { Text(if (isId) "Kriteria Hasil Nyata / Batas Waktu" else "Expected Outcome Criteria / Horizon") },
+            modifier = Modifier.fillMaxWidth().testTag("calibration_expected_outcome_input"),
         )
         Button(
             onClick = {
-                val res = onAddEntry(title, selectedDomain, prediction, confidence, "", assumptions, "")
+                val res = onAddEntry(title, selectedDomain, prediction, confidence, reasoning, assumptions, expectedOutcome)
                 res.onSuccess {
                     title = ""
                     prediction = ""
+                    reasoning = ""
                     assumptions = ""
+                    expectedOutcome = ""
                     onShowNotice(if (isId) "Prediksi tercatat di Jurnal Kalibrasi" else "Prediction logged in Calibration Journal")
                 }.onFailure { err ->
                     onShowNotice(err.message ?: "Invalid entry")
@@ -408,6 +435,27 @@ fun DecisionCalibrationJournalLab(
             Text("${entry.title} (${entry.confidencePercent}%)", style = MaterialTheme.typography.titleSmall)
             Text(domainDisplayName(entry.domainId, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(entry.predictionStatement, style = MaterialTheme.typography.bodySmall)
+            if (entry.reasoning.isNotBlank()) {
+                Text(
+                    text = (if (isId) "Alasan: " else "Reasoning: ") + entry.reasoning,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (entry.assumptions.isNotBlank()) {
+                Text(
+                    text = (if (isId) "Asumsi: " else "Assumptions: ") + entry.assumptions,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (entry.expectedOutcome.isNotBlank()) {
+                Text(
+                    text = (if (isId) "Kriteria: " else "Criteria: ") + entry.expectedOutcome,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
             Text("Status: ${entry.outcomeStatus.name}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             if (entry.outcomeStatus == CalibrationOutcomeStatus.PENDING) {
                 OutlinedTextField(
@@ -438,6 +486,15 @@ fun DecisionCalibrationJournalLab(
                         },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) { Text(if (isId) "Tidak" else "Missed") }
+                }
+                OutlinedButton(
+                    onClick = {
+                        onResolveEntry(entry.id, CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED, resolutionNote)
+                        resolutionNote = ""
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(if (isId) "Ambigu / Tidak Dinilai (Brier Diabaikan)" else "Ambiguous / Skip Scoring")
                 }
             } else if (entry.actualOutcomeNote.isNotBlank()) {
                 Text(entry.actualOutcomeNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

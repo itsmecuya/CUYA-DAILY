@@ -47,7 +47,8 @@ object DecisionCalibrationEngine {
     }
 
     fun outcomeNumericValue(status: CalibrationOutcomeStatus): Double? = when (status) {
-        CalibrationOutcomeStatus.PENDING -> null
+        CalibrationOutcomeStatus.PENDING,
+        CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED -> null
         CalibrationOutcomeStatus.OCCURRED -> 1.0
         CalibrationOutcomeStatus.PARTIAL -> 0.5
         CalibrationOutcomeStatus.DID_NOT_OCCUR -> 0.0
@@ -65,21 +66,23 @@ object DecisionCalibrationEngine {
     ): DecisionCalibrationSummary {
         val isId = language == AppLanguage.ID
         val pendingCount = entries.count { it.outcomeStatus == CalibrationOutcomeStatus.PENDING }
-        val resolved = entries.filter { it.outcomeStatus != CalibrationOutcomeStatus.PENDING }
+        val resolved = entries.filter { outcomeNumericValue(it.outcomeStatus) != null }
         val resolvedCount = resolved.size
 
-        val brierScore = if (resolved.isEmpty()) {
+        val brierScores = resolved.mapNotNull { computeBrierForEntry(it) }
+        val brierScore = if (brierScores.isEmpty()) {
             null
         } else {
-            val raw = resolved.mapNotNull { computeBrierForEntry(it) }.average()
+            val raw = brierScores.average()
             (raw * 1000.0).roundToInt() / 1000.0
         }
 
         val meanConf = if (resolved.isEmpty()) null else resolved.map { it.confidencePercent }.average().roundToInt()
-        val empiricalAcc = if (resolved.isEmpty()) {
+        val outcomeValues = resolved.mapNotNull { outcomeNumericValue(it.outcomeStatus) }
+        val empiricalAcc = if (outcomeValues.isEmpty()) {
             null
         } else {
-            (resolved.mapNotNull { outcomeNumericValue(it.outcomeStatus) }.average() * 100.0).roundToInt()
+            (outcomeValues.average() * 100.0).roundToInt()
         }
 
         val biasSignal = when {

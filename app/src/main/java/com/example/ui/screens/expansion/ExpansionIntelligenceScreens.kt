@@ -39,7 +39,7 @@ fun ExpertCouncilLab(
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
     var topicInput by rememberSaveable { mutableStateOf("") }
-    val dossier = remember(topicInput, lang) {
+    val dossier = remember(topicInput, lang, state.catalogRevision) {
         CrossModuleIntelligenceEngine.buildExpertCouncil(topicInput, catalog.lessons, lang)
     }
 
@@ -215,7 +215,16 @@ fun KnowledgeUniverseLab(
     filteredLessons.take(12).forEach { lesson ->
         LabCard {
             Text(lesson.title, style = MaterialTheme.typography.titleSmall)
-            Text("${lesson.categoryTitle} • ${lesson.estimatedMinutes} min", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(
+                buildString {
+                    append("${lesson.categoryTitle} • ${lesson.estimatedMinutes} min")
+                    if (lesson.isRemoteContent && !lesson.sourcePackLabel.isNullOrBlank()) {
+                        append(" • ${lesson.sourcePackLabel}")
+                    }
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
             Text(lesson.summaryIntro, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(
                 onClick = { onOpenLesson(lesson.id, LessonStage.LEARN) },
@@ -243,14 +252,27 @@ fun RealWorldCaseLibraryLab(
     }
     LabPillRow(items = domains, selectedKey = domainFilter, onSelect = { domainFilter = it })
 
-    val cases = remember(domainFilter) {
-        ExpansionContentLibrary.caseStudies.filter { domainFilter == "ALL" || it.domainId == domainFilter }
+    val casesWithOrigin = remember(domainFilter, state.catalogRevision, state.activeRemoteCaseStudies) {
+        val builtIn = ExpansionContentLibrary.caseStudies.map { it to null }
+        val remote = state.activeRemoteCaseStudies.map { it.caseStudy to it.provenance }
+        (builtIn + remote).filter { (cs, _) ->
+            domainFilter == "ALL" || cs.domainId == domainFilter
+        }
     }
 
-    cases.forEach { cs ->
+    casesWithOrigin.forEach { (cs, remoteProv) ->
         LabCard {
             Text(if (isId) cs.titleId else cs.titleEn, style = MaterialTheme.typography.titleMedium)
-            Text(domainDisplayName(cs.domainId, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            val originLabel = if (remoteProv != null) {
+                if (isId) {
+                    "Paket Remote: ${remoteProv.packId} v${remoteProv.packVersion} • ${remoteProv.sourceName} (${remoteProv.license})"
+                } else {
+                    "Remote Pack: ${remoteProv.packId} v${remoteProv.packVersion} • ${remoteProv.sourceName} (${remoteProv.license})"
+                }
+            } else {
+                if (isId) "Bawaan Terkurasi" else "Built-in Curated"
+            }
+            Text("${domainDisplayName(cs.domainId, lang)} • $originLabel", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(if (isId) cs.contextId else cs.contextEn, style = MaterialTheme.typography.bodySmall)
 
             Text(if (isId) "Fakta Terverifikasi:" else "Verified Facts:", style = MaterialTheme.typography.labelLarge)
@@ -412,7 +434,7 @@ fun MultiPerspectiveReasoningLab(
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
     var topic by rememberSaveable { mutableStateOf("") }
-    val synthesis = remember(topic, lang) {
+    val synthesis = remember(topic, lang, state.catalogRevision) {
         CrossModuleIntelligenceEngine.buildMultiPerspectiveSynthesis(
             topic = topic.ifBlank { if (isId) "Keputusan strategis pribadi" else "Personal strategic decision" },
             lessonRecords = catalog.lessons,

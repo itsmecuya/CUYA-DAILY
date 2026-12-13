@@ -1,6 +1,8 @@
 package com.example.connectivity
 
 import android.util.Log
+import com.example.core.contracts.isValidSafeHttpsUrl
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.ConnectException
@@ -65,11 +67,12 @@ suspend fun runServiceDiagnostic(
     timeoutMs: Int = 6_000,
 ): ServiceDiagnosticResult = withContext(Dispatchers.IO) {
     val startMs = System.currentTimeMillis()
+    val cleanEndpoint = endpoint.trim()
     runCatching {
-        require(endpoint.startsWith("https://")) { "Only HTTPS endpoints allowed." }
-        val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+        require(isValidSafeHttpsUrl(cleanEndpoint)) { "Only public HTTPS endpoints allowed." }
+        val conn = (URL(cleanEndpoint).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
-            instanceFollowRedirects = true
+            instanceFollowRedirects = false
             connectTimeout = timeoutMs
             readTimeout = timeoutMs
             setRequestProperty("User-Agent", "CUYA-DAILY-Android/1.0 (diagnostic check)")
@@ -79,9 +82,9 @@ suspend fun runServiceDiagnostic(
             val code = conn.responseCode
             val duration = System.currentTimeMillis() - startMs
             val category = classifyHttpStatus(code)
-            Log.d(TAG, "diagnostic endpoint=$endpoint status=$code category=$category durationMs=$duration")
+            safeLogDebug("diagnostic endpoint=$cleanEndpoint status=$code category=$category durationMs=$duration")
             ServiceDiagnosticResult(
-                endpoint = endpoint,
+                endpoint = cleanEndpoint,
                 httpStatus = code,
                 durationMs = duration,
                 category = category,
@@ -91,15 +94,24 @@ suspend fun runServiceDiagnostic(
             conn.disconnect()
         }
     }.getOrElse { err ->
+        if (err is CancellationException) throw err
         val duration = System.currentTimeMillis() - startMs
         val category = classifyNetworkException(err)
-        Log.w(TAG, "diagnostic failed endpoint=$endpoint category=$category errorType=${err.javaClass.simpleName} durationMs=$duration")
+        safeLogWarn("diagnostic failed endpoint=$cleanEndpoint category=$category errorType=${err.javaClass.simpleName} durationMs=$duration")
         ServiceDiagnosticResult(
-            endpoint = endpoint,
+            endpoint = cleanEndpoint,
             httpStatus = null,
             durationMs = duration,
             category = category,
             detail = err.javaClass.simpleName,
         )
     }
+}
+
+private fun safeLogDebug(message: String) {
+    runCatching { Log.d(TAG, message) }
+}
+
+private fun safeLogWarn(message: String) {
+    runCatching { Log.w(TAG, message) }
 }

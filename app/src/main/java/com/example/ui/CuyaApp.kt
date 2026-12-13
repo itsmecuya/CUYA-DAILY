@@ -420,7 +420,7 @@ fun CuyaApp(
                     )
 
                     is RouteState.Lesson -> {
-                        val detail = remember(current.lessonId, state.preferences.language, state.activity) {
+                        val detail = remember(current.lessonId, state.preferences.language, state.activity, state.catalogRevision) {
                             viewModel.getLessonDetail(current.lessonId)
                         }
                         LessonDetailScreen(
@@ -579,6 +579,7 @@ fun CuyaApp(
                             onSetFrequencyMode = viewModel::setUpdateFrequencyMode,
                             onSyncUpdates = { viewModel.syncAdaptiveUpdates(userTriggeredManually = true) },
                             onRollbackPack = viewModel::rollbackAdaptivePack,
+                            onRemovePack = viewModel::removeAdaptivePack,
                             onShowNotice = viewModel::showNotice,
                         )
                     }

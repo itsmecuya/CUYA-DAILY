@@ -364,5 +364,48 @@ class ExpansionWave1DomainTest {
         val unsafeJson = json.replace("https://cor.stanford.edu", "http://127.0.0.1/local")
         assertTrue(com.example.updates.parseAndValidatePackBundle(unsafeJson).isFailure)
     }
+
+    @Test
+    fun decisionCalibrationEngine_excludesAmbiguousSkippedFromBrierAndPreservesReasoning() {
+        val mixed = listOf(
+            DecisionCalibrationEntry(
+                id = "c1",
+                title = "Clear Outcome",
+                predictionStatement = "Check clear event prediction",
+                reasoning = "Base rate 70% from past two quarters.",
+                expectedOutcome = "Delivery completes before Friday 17:00",
+                confidencePercent = 80,
+                outcomeStatus = CalibrationOutcomeStatus.OCCURRED,
+            ),
+            DecisionCalibrationEntry(
+                id = "c2",
+                title = "Skipped Ambiguous",
+                predictionStatement = "Unclear scope shifted mid-week",
+                confidencePercent = 90,
+                outcomeStatus = CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED,
+            ),
+            DecisionCalibrationEntry(
+                id = "c3",
+                title = "Pending Prediction",
+                predictionStatement = "Pending next month check",
+                confidencePercent = 60,
+                outcomeStatus = CalibrationOutcomeStatus.PENDING,
+            ),
+        )
+        val summary = DecisionCalibrationEngine.summarize(mixed, AppLanguage.EN)
+        assertEquals(3, summary.totalEntries)
+        assertEquals(1, summary.resolvedCount)
+        assertEquals(1, summary.pendingCount)
+        // Only c1 (80% -> OCCURRED): (0.8 - 1.0)^2 = 0.04
+        assertEquals(0.04, summary.brierScore!!, 0.0001)
+        assertEquals("Base rate 70% from past two quarters.", mixed.first().reasoning)
+        assertEquals("Delivery completes before Friday 17:00", mixed.first().expectedOutcome)
+
+        val onlyAmbiguous = listOf(mixed[1], mixed[2])
+        val emptyBrier = DecisionCalibrationEngine.summarize(onlyAmbiguous, AppLanguage.EN)
+        assertEquals(0, emptyBrier.resolvedCount)
+        assertNull(emptyBrier.brierScore)
+        assertEquals(CalibrationBiasSignal.INSUFFICIENT_DATA, emptyBrier.biasSignal)
+    }
 }
 

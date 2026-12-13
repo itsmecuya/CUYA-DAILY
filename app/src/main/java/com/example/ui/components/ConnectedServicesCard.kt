@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,9 @@ import com.example.integrations.readBoundedBackupUtf8
 import com.example.model.AppLanguage
 import com.example.ui.CuyaUiState
 import com.example.ui.theme.LocalCuyaColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -80,6 +84,8 @@ fun ConnectedServicesCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
+    val ioScope = rememberCoroutineScope()
     val extra = LocalCuyaColors.current
     val isId = state.preferences.language == AppLanguage.ID
 
@@ -91,38 +97,49 @@ fun ConnectedServicesCard(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val ok = runCatching {
-            val payload = encodeCuyaBackup(state.preferences, state.activity)
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(payload) }
-                ?: error("Unable to open destination")
-        }.isSuccess
-        onShowNotice(
-            when {
-                ok && isId -> "Cadangan JSON berhasil disimpan ke lokasi pilihan"
-                ok -> "JSON backup saved to your chosen location"
-                isId -> "Gagal menyimpan cadangan"
-                else -> "Failed to save backup"
-            },
-        )
+        val prefsSnapshot = state.preferences
+        val activitySnapshot = state.activity
+        ioScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val payload = encodeCuyaBackup(prefsSnapshot, activitySnapshot)
+                    appContext.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(payload)
+                    } ?: error("Unable to open destination")
+                }.isSuccess
+            }
+            onShowNotice(
+                when {
+                    ok && isId -> "Cadangan JSON berhasil disimpan ke lokasi pilihan"
+                    ok -> "JSON backup saved to your chosen location"
+                    isId -> "Gagal menyimpan cadangan"
+                    else -> "Failed to save backup"
+                },
+            )
+        }
     }
 
     val openBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val result = runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.use { stream ->
-                readBoundedBackupUtf8(stream).getOrThrow()
-            } ?: error("Unable to open backup file")
-            decodeAndValidateBackup(raw).getOrThrow()
-        }
-        result.onSuccess { envelope ->
-            pendingRestore = envelope
-        }.onFailure { err ->
-            onShowNotice(
-                if (isId) "Cadangan tidak valid: ${err.message.orEmpty()}"
-                else "Invalid backup: ${err.message.orEmpty()}",
-            )
+        ioScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val raw = appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                        readBoundedBackupUtf8(stream).getOrThrow()
+                    } ?: error("Unable to open backup file")
+                    decodeAndValidateBackup(raw).getOrThrow()
+                }
+            }
+            result.onSuccess { envelope ->
+                pendingRestore = envelope
+            }.onFailure { err ->
+                onShowNotice(
+                    if (isId) "Cadangan tidak valid: ${err.message.orEmpty()}"
+                    else "Invalid backup: ${err.message.orEmpty()}",
+                )
+            }
         }
     }
 
@@ -130,19 +147,26 @@ fun ConnectedServicesCard(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val ok = runCatching {
-            val csv = buildProgressCsvReport(state.lessons, state.preferences.language)
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(csv) }
-                ?: error("Unable to open CSV destination")
-        }.isSuccess
-        onShowNotice(
-            when {
-                ok && isId -> "File CSV tersimpan (belum diunggah ke Google Sheets)"
-                ok -> "CSV file saved (not uploaded to Google Sheets)"
-                isId -> "Gagal mengekspor laporan CSV"
-                else -> "Failed to export CSV report"
-            },
-        )
+        val lessonsSnapshot = state.lessons
+        val langSnapshot = state.preferences.language
+        ioScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val csv = buildProgressCsvReport(lessonsSnapshot, langSnapshot)
+                    appContext.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(csv)
+                    } ?: error("Unable to open CSV destination")
+                }.isSuccess
+            }
+            onShowNotice(
+                when {
+                    ok && isId -> "File CSV tersimpan (belum diunggah ke Google Sheets)"
+                    ok -> "CSV file saved (not uploaded to Google Sheets)"
+                    isId -> "Gagal mengekspor laporan CSV"
+                    else -> "Failed to export CSV report"
+                },
+            )
+        }
     }
 
     val statusLabel = when (connectivity.status) {

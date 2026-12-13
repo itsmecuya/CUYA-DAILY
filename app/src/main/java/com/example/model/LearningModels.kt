@@ -187,6 +187,16 @@ data class LessonRecord(
     val decisionScenario: Map<String, DecisionScenarioModel> = emptyMap(),
 )
 
+@Serializable
+data class RemoteContentProvenance(
+    val packId: String,
+    val packVersion: Int,
+    val sourceName: String = "",
+    val license: String = "",
+    val attribution: String = "",
+    val updatedDate: String = "",
+)
+
 data class LessonSummary(
     val id: String,
     val categoryId: String,
@@ -199,6 +209,8 @@ data class LessonSummary(
     val bestQuizScore: Int?,
     val totalQuizQuestions: Int,
     val isDecisionLabCompleted: Boolean,
+    val isRemoteContent: Boolean = false,
+    val sourcePackLabel: String? = null,
 )
 
 data class LessonDetailModel(
@@ -225,6 +237,7 @@ data class LessonDetailModel(
     val decisionDrivers: List<String>,
     val decisionReasoningNote: String,
     val reflectionNote: String?,
+    val remoteProvenance: RemoteContentProvenance? = null,
 )
 
 data class ReflectionEntry(

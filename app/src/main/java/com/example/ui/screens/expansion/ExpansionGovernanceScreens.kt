@@ -207,6 +207,7 @@ fun RemoteUpdatesControlCard(
     onSetRemoteUpdateConsent: (Boolean) -> Unit,
     onSyncUpdates: () -> Unit,
     onRollbackPack: (String) -> Unit,
+    onRemovePack: (String) -> Unit = {},
 ) {
     val lang = state.preferences.language
     val isId = lang == AppLanguage.ID
@@ -214,14 +215,24 @@ fun RemoteUpdatesControlCard(
         mutableStateOf(state.preferences.updateEndpointUrl)
     }
     val hasConsent = state.consentLedger.hasActiveConsent(ConsentScope.REMOTE_CONTENT_UPDATES)
+    val diagnostics = state.remoteCatalogDiagnostics
+
+    EpistemicNoticeBanner(
+        text = if (isId) {
+            "Status Kunci Publik Penerbit (TrustedKeyRing): BELUM DIKONFIGURASI. Sinkronisasi jarak jauh akan fail-closed untuk manifes bertanda tangan sampai kunci publik ECDSA P-256 pemilik diprovisikan."
+        } else {
+            "Publisher Public Key Ring (TrustedKeyRing): NOT CONFIGURED. Signed manifest sync fails closed until the owner's ECDSA P-256 public key is provisioned."
+        },
+        isWarning = true,
+    )
 
     LabCard {
         Text(if (isId) "Pembaruan Paket Konten HTTPS & Rollback" else "Signed HTTPS Content Updates & Rollback", style = MaterialTheme.typography.titleMedium)
         Text(
             text = if (isId) {
-                "Hanya JSON deklaratif HTTPS + verifikasi SHA-256 & ECDSA P-256. Tidak pernah mengeksekusi kode (.dex/.apk/.so/.js)."
+                "Hanya JSON deklaratif HTTPS + verifikasi SHA-256 & ECDSA P-256. Paket valid otomatis digabung ke Katalog Belajar & Pustaka Kasus secara aman tanpa menimpa konten bawaan."
             } else {
-                "Declarative HTTPS JSON only + SHA-256 & ECDSA P-256 signature verification. Never executes code (.dex/.apk/.so/.js)."
+                "Declarative HTTPS JSON only + SHA-256 & ECDSA P-256 verification. Validated bundles dynamically merge into Learn & Case Library without overwriting built-in lessons."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -283,6 +294,23 @@ fun RemoteUpdatesControlCard(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
         )
+        Text(
+            if (isId) {
+                "Katalog Aktif: ${diagnostics.activePacks.size} paket • +${diagnostics.totalRemoteLessons} topik • +${diagnostics.totalRemoteCaseStudies} studi kasus (rev ${state.catalogRevision})"
+            } else {
+                "Runtime Catalog: ${diagnostics.activePacks.size} pack(s) • +${diagnostics.totalRemoteLessons} lessons • +${diagnostics.totalRemoteCaseStudies} case studies (rev ${state.catalogRevision})"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        if (diagnostics.rejectedMessages.isNotEmpty()) {
+            Text(
+                text = (if (isId) "Catatan penolakan aman: " else "Safely rejected items: ") +
+                    diagnostics.rejectedMessages.take(2).joinToString("; "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         if (remoteUpdateReport != null) {
             LabCard(tinted = true) {
                 Text("Status: ${remoteUpdateReport.status.name}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -293,10 +321,29 @@ fun RemoteUpdatesControlCard(
         installedPacks.values.forEach { pack ->
             LabCard(tinted = true) {
                 Text("${pack.title} (${pack.packId} v${pack.activeVersion})", style = MaterialTheme.typography.labelLarge)
-                Text("SHA-256: ${pack.activeSha256Hex.take(20)}…", style = MaterialTheme.typography.labelSmall)
-                if (pack.previousVersion != null) {
-                    OutlinedButton(onClick = { onRollbackPack(pack.packId) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(if (isId) "Rollback ke v${pack.previousVersion}" else "Rollback to v${pack.previousVersion}")
+                val provSummary = listOfNotNull(
+                    pack.sourceName.takeIf { it.isNotBlank() },
+                    pack.license.takeIf { it.isNotBlank() },
+                    pack.language.takeIf { it.isNotBlank() }?.uppercase(),
+                ).joinToString(" • ")
+                if (provSummary.isNotBlank()) {
+                    Text(provSummary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
+                Text("SHA-256: ${pack.activeSha256Hex.take(20)}… • ${pack.sizeBytes} B", style = MaterialTheme.typography.labelSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (pack.previousVersion != null) {
+                        OutlinedButton(
+                            onClick = { onRollbackPack(pack.packId) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("rollback_pack_${pack.packId}"),
+                        ) {
+                            Text(if (isId) "Rollback v${pack.previousVersion}" else "Rollback v${pack.previousVersion}")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { onRemovePack(pack.packId) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("remove_pack_${pack.packId}"),
+                    ) {
+                        Text(if (isId) "Hapus Paket" else "Remove Pack")
                     }
                 }
             }

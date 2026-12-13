@@ -158,7 +158,7 @@ fun SettingsScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
                         border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.weight(1f).clickable { onSetDailyGoal(mins) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { onSetDailyGoal(mins) },
                     ) {
                         Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                             Text(
@@ -186,7 +186,7 @@ fun SettingsScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
                         border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.weight(1f).clickable { onSetThemeMode(mode) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { onSetThemeMode(mode) },
                     ) {
                         Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(icon, contentDescription = null, tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -211,7 +211,7 @@ fun SettingsScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = if (active) MaterialTheme.colorScheme.primaryContainer else extra.surfaceTinted,
                         border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.weight(1f).clickable { onSetLanguage(lang) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { onSetLanguage(lang) },
                     ) {
                         Box(modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp), contentAlignment = Alignment.Center) {
                             Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)

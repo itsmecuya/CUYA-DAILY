@@ -1,15 +1,45 @@
-# CUYA DAILY — Continuation Checkpoint (`v1.2.1`)
+# CUYA DAILY — Continuation Checkpoint (`v1.3.1`)
 
 - **Package ID**: `com.aistudio.cuyadaily.qxrptk`
-- **Version**: `1.0.0` (`versionCode = 1`; current milestone `1.2.1`)
+- **Version**: `1.0.0` (`versionCode = 1`; current milestone `v1.3.1 — Field QA Preparation & Release Safety Validation`)
 - **Min / Target / Compile SDK**: `24` (Android 7.0+) / `36` / `36`
 - **Biaya Operasional**: **Rp0**
 - **Status Stage 1–5 (`v1.0.5`)**: **PASS (`113/113` JVM unit tests PASS across `12` suites)**
 - **Status Expansion Foundations 1–10 (`v1.1.0-foundations`)**: **PASS (`133/133` JVM unit tests PASS across `18` suites)**
 - **Status Expansion Wave 1 (`v1.2.0-wave1`)**: **PASS (`146/146` JVM unit tests PASS across `19` suites)**
-- **Status Independent Audit & Hardening (`v1.2.1`)**: **PASS (`153/153` JVM unit tests PASS across `19` suites | Debug Compile `compile_applet` PASS | `0` Kotlin warnings | `assembleRelease`, live device & CDN QA: NOT RUN)**
+- **Status Independent Audit & Hardening (`v1.2.1`)**: **PASS (`153/153` JVM unit tests PASS across `19` suites | Debug Compile PASS)**
+- **Status Pre-Integration Release Candidate (`v1.3.0-rc`)**: **PASS (`161/161` JVM unit tests PASS across `20` suites | Debug Compile & Release APK PASS)**
+- **Status Field QA Prep & Release Safety Validation (`v1.3.1`)**: **PASS (`162/162` JVM unit tests PASS across `20` suites | `compile_applet` PASS | `:app:lintDebug` PASS (`0 errors`, `40 warnings`, `1 hint`) | `./gradlew :app:assembleRelease` & `:app:lintVitalRelease` PASS (`14.57 MiB`, `debugConfig` QA-only, NOT Play ready) | Physical Device / 3 GB RAM / Live CDN / Git Remote: NOT RUN / UNAVAILABLE)**
 
-## Ringkasan Pembaruan Terbaru — Independent Audit & Hardening (`v1.2.1`)
+## Ringkasan Pembaruan Terbaru — Field QA Prep & Release Safety (`v1.3.1`)
+- **Temuan & Perbaikan Terbukti Saat Audit + Static Analysis**:
+  - **`AdaptiveUpdateEngine.kt` (`NewApi` API 24 Fix)**: Mengganti `java.util.Base64.getDecoder()` (API 26+) dengan `decodeBase64Strict()` yang aman untuk Android 7.0–7.1 (`minSdk = 24`), menutup risiko crash verifikasi tanda tangan ECDSA P-256 pada perangkat API 24–25 serta menyelesaikan 4 error Lint `[NewApi]`.
+  - **`ServiceDiagnostics.kt` & `ServiceDiagnosticsTest.kt`**: Menambahkan validasi `isValidSafeHttpsUrl()` sebelum koneksi, `instanceFollowRedirects = false`, propagasi `CancellationException`, serta `safeLogDebug`/`safeLogWarn` agar teruji di JVM murni (+1 test menjadi `4` test).
+  - **`ConnectedServicesCard.kt`**: Memindahkan baca/tulis SAF (JSON backup/restore hingga `5 MB` dan ekspor CSV) ke `Dispatchers.IO` menggunakan `applicationContext` agar thread UI tetap responsif pada perangkat RAM 3 GB.
+  - **`ActionHistoryScreen.kt` & `OnboardingScreen.kt`**: Mengganti `BoxWithConstraints` tak terpakai dengan `Box` + `widthIn(max = 840.dp)` (menutup 1 error Lint `[UnusedBoxWithConstraintsScope]`) dan menetapkan `heightIn(min = 48.dp)` pada `SelectableOptionPill`.
+- **Desain Uji Lapangan & Keamanan Release Signing**:
+  - `project-docs/FIELD_QA_CHECKLIST.md` diperluas menjadi **29 skenario** terstruktur (`Actual Result` kosong + `PASS / FAIL / NOT RUN`) yang mencakup semua **13 area wajib**, termasuk cakupan eksplisit **38 Expansion Studios (`#01`–`#38`)** dan skenario beban perangkat **RAM 3 GB**.
+  - Audit `app/build.gradle.kts`: `buildTypes.release` masih memakai `signingConfigs.getByName("debugConfig")` (`isMinifyEnabled = false`, `app/proguard-rules.pro` belum dibuat) agar APK sandbox dapat dirakit tanpa menyimpan secret; **belum siap distribusi Google Play Store**. Panduan pemisahan Debug vs Production Release Keystore didokumentasikan di `project-docs/INTEGRATION_ROADMAP.md` & `SECURITY.md`.
+- **Integritas Sumber & Batasan Lingkungan**:
+  - Tidak ada direktori `.git` di container (`fatal: not a git repository`), sehingga status commit/branch/remote tidak dapat diverifikasi di sini; seluruh `applicationId`, `namespace`, `schemaVersion = 1`, `signingConfigs`, dan `LICENSE` (`LICENSE SELECTION PENDING`) dipertahankan utuh.
+  - Perangkat fisik, emulator ADB, profiler RAM 3 GB, CDN HTTPS eksternal, Google OAuth, dan Upload Keystore belum dijalankan/tersedia di lingkungan cloud (`NOT RUN`).
+
+## Ringkasan Pembaruan Sebelumnya — Pre-Integration Release Candidate (`v1.3.0-rc`)
+- **Penyelesaian Integrasi Runtime Studio #31 (`CuyaCatalogRepository.kt`, `LearningModels.kt`, `CuyaViewModel.kt`, `CuyaApp.kt`, `LessonDetailScreen.kt`, `ExpansionGovernanceScreens.kt`, `ExpansionIntelligenceScreens.kt`)**:
+  - Menghubungkan `LocalPackStore.readActivePackBundleEntries()` langsung ke `CuyaCatalogRepository` (`refreshRemotePacks`, `applyValidatedPackBundles`, snapshot `@Volatile` thread-safe, `catalogRevision` `MutableStateFlow`), sehingga materi pelajaran & studi kasus jarak jauh tampil di **Explore**, **Lesson Detail**, **Knowledge Universe**, dan **RealWorldCaseLibraryLab** tanpa pembaruan APK.
+  - Menegakkan prioritas aset bawaan (materi & kasus bawaan tidak dapat ditimpa), anti-duplikasi lintas paket, batas memori 3 GB RAM (`50` topik/paket, `100` kasus/paket, `250` total), banner `RemoteContentProvenance`, pemulihan `rollbackPack()`, penghapusan `removePack()`, serta pengungkapan eksplisit `TrustedKeyRing: NOT CONFIGURED` di **Studio #31**.
+- **Hardening Keamanan Update, Privasi Backup & Studio #38 (`DomainContracts.kt`, `AdaptiveUpdateEngine.kt`, `DecisionCalibrationEngine.kt`, `ExpansionSimulationDecisionScreens.kt`, `backup_rules.xml`, `data_extraction_rules.xml`, `AndroidManifest.xml`, `SettingsScreen.kt`, `LessonDetailScreen.kt`)**:
+  - Menambahkan validasi DNS-resolved SSRF pada `HttpsRemoteManifestTransport` (sebelum request & redirect), pemblokiran IPv4 multicast/broadcast `>= 224.0.0.0` & karakter `@` otoritas di `isValidSafeHttpsUrl()`, pengecekan `manifest.rotatedKeyIds` & `validFromIso` aman API 24, sinkronisasi `LocalPackStore`, serialisasi `Mutex` di `AdaptiveUpdateCoordinator`, serta pemulihan HTTP `416`.
+  - Mengonfigurasi Auto Backup allowlist (`backup_rules.xml` & `data_extraction_rules.xml`: hanya `datastore/`) agar cache sementara dan ruang token OAuth (`cuya_daily_oauth_vault_v1.xml`) tidak ikut cadangan cloud.
+  - Melengkapi **Studio #38 (`DecisionCalibrationJournalLab`)** dengan `CalibrationOutcomeStatus.AMBIGUOUS_SKIPPED` (dikecualikan dari skor Brier), input `reasoning` & `expectedOutcome`, peringatan sampel `<5`, serta target sentuh `>= 48dp` pada `LessonDetailScreen` & `SettingsScreen`.
+- **Verifikasi `v1.3.0-rc`**:
+  - `compile_applet` (Debug compile): **PASS**.
+  - `./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain`: **PASS (`161/161` di `20` suite, `0` failed, `0` skipped)** — menambah `DynamicPackIntegrationTest` (`3`), serta memperluas `AdaptiveUpdateEngineTest` (`14`) & `ExpansionWave1DomainTest` (`11`).
+  - `./gradlew :app:assembleRelease --console=plain`: **PASS (`app/build/outputs/apk/release/app-release.apk`, 15 MB, `:app:lintVitalRelease` PASS)**.
+  - Pemindaian rahasia/URL statis di `app/src/main/`: **CLEAN** (`0` private key/API key tertanam, `0` endpoint `http://`, `0` placeholder `FIXME`).
+  - **Belum Diverifikasi / Belum Dikonfigurasi**: Uji perangkat fisik/emulator ADB (tidak ada emulator/ADB di lingkungan cloud), pengiriman CDN HTTPS aktif (`UpdateEndpointConfig.isConfigured = false` & `TrustedKeyRing` kosong secara default), serta kredensial Google OAuth / Play Release keystore (lihat `project-docs/INTEGRATION_ROADMAP.md`).
+
+## Ringkasan Pembaruan Sebelumnya — Independent Audit & Hardening (`v1.2.1`)
 - **Remote Update & Network Hardening (`DomainContracts.kt`, `AdaptiveUpdateEngine.kt`, `OpenKnowledgeRepository.kt`, `GoogleEcosystemHelpers.kt`, `CuyaViewModel.kt`)**:
   - Mengubah inisialisasi produksi `AdaptiveUpdateCoordinator` ke mode fail-closed (`ManifestSignaturePolicy.REQUIRE_TRUSTED_SIGNATURE`) dengan validasi eksplisit `TrustedKeyRing` tidak boleh kosong.
   - Menambahkan `isValidSafeHttpsUrl()` untuk memblokir URL `http://`, `userInfo`, `localhost`/`.local`/`.internal`/single-label host, IPv6 literal, serta rentang IPv4 privat/loopback/link-local/CGNAT pada endpoint update, redirect transport (maks 3 hop + cek ekstensi eksekusi), pencarian Open Knowledge (redirect manual maks 2 hop), dan sanitasi cadangan JSON.

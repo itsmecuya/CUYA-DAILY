@@ -8,6 +8,7 @@ enum class CalibrationOutcomeStatus {
     OCCURRED,
     DID_NOT_OCCUR,
     PARTIAL,
+    AMBIGUOUS_SKIPPED,
 }
 
 @Serializable

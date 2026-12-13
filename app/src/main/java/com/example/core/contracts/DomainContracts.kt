@@ -172,7 +172,7 @@ fun isValidSafeHttpsUrl(rawUrl: String): Boolean {
     if (clean.any { it.isWhitespace() || it.isISOControl() }) return false
     val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return false
     if (!uri.scheme.equals("https", ignoreCase = true)) return false
-    if (uri.rawUserInfo != null) return false
+    if (uri.rawUserInfo != null || uri.rawAuthority?.contains('@') == true) return false
     if (uri.port != -1 && uri.port !in 1..65535) return false
     val rawHost = uri.host?.trim()?.lowercase()?.trimEnd('.') ?: return false
     if (rawHost.isEmpty()) return false
@@ -201,7 +201,7 @@ fun isValidSafeHttpsUrl(rawUrl: String): Boolean {
         val octets = v4Match.groupValues.drop(1).map { it.toIntOrNull() ?: return false }
         if (octets.any { it !in 0..255 }) return false
         val (a, b, _, _) = octets
-        if (a == 0 || a == 10 || a == 127) return false
+        if (a == 0 || a == 10 || a == 127 || a >= 224) return false
         if (a == 169 && b == 254) return false
         if (a == 172 && b in 16..31) return false
         if (a == 192 && b == 168) return false

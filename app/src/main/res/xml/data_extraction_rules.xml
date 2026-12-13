@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <!-- Strict allowlist: back up and transfer only Jetpack DataStore user progress/preferences.
+         All other domains/paths (sharedpref/cuya_daily_oauth_vault_v1.xml, adaptive_packs/,
+         open_knowledge_cache/, etc.) are excluded implicitly. -->
+    <cloud-backup>
+        <include domain="file" path="datastore/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

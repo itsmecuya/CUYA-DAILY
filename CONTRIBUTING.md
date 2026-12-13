@@ -15,7 +15,7 @@ Thank you for helping improve **CUYA DAILY**.
 ## Development Setup
 
 - **Android / Kotlin**: JDK 17+, Android Gradle Plugin configured via `gradle/libs.versions.toml`, `compileSdk = 36`, `minSdk = 24`.
-- **Do not commit** `local.properties` or modify `debug.keystore` / signing configs without explicit approval.
+- **Do not commit** `local.properties`, release keystores (`.jks`/`.p12`), or keystore passwords, and do not modify `debug.keystore` / signing configs without explicit approval.
 
 ## Verification Before Pull Requests
 
@@ -23,8 +23,10 @@ Run and verify:
 ```bash
 ./gradlew :app:testDebugUnitTest --rerun-tasks
 ./gradlew :app:assembleDebug
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
 ```
-Document exact test counts and clearly mark anything not tested (e.g., physical device, live network clicks, or emulator checks).
+Document exact test/lint counts and clearly mark anything not tested (e.g., physical device, 3 GB RAM profiling, live network clicks, or emulator checks).
 
 ## Documentation Placement
 

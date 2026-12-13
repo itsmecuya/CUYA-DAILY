@@ -1,6 +1,8 @@
 package com.example.connectivity
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -42,5 +44,16 @@ class ServiceDiagnosticsTest {
         assertEquals(ConnectivityStatus.OFFLINE, state.status)
         assertEquals("SecurityException", state.diagnostics.lastError)
         assertEquals(1_700_000_000L, state.lastConnectedAtEpochMs)
+    }
+
+    @Test
+    fun runServiceDiagnostic_rejectsUnsafeAndNonPublicEndpoints() = runBlocking {
+        val httpRes = runServiceDiagnostic("http://en.wikipedia.org/api/rest_v1/page/summary/Earth")
+        assertFalse(httpRes.isReachable)
+        assertEquals("IllegalArgumentException", httpRes.detail)
+
+        val localRes = runServiceDiagnostic("https://127.0.0.1/status")
+        assertFalse(localRes.isReachable)
+        assertEquals("IllegalArgumentException", localRes.detail)
     }
 }

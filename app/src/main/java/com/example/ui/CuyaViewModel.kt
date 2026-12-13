@@ -10,8 +10,10 @@ import com.example.connectivity.runServiceDiagnostic
 import com.example.core.architecture.CuyaModuleLayer
 import com.example.core.architecture.ExpansionModuleDescriptor
 import com.example.core.architecture.ExpansionModuleRegistry
+import com.example.data.CatalogRemoteDiagnostics
 import com.example.data.CuyaCatalogRepository
 import com.example.data.CuyaPreferencesStore
+import com.example.data.RemoteCaseStudyEntry
 import com.example.domain.AdaptiveReviewSessionSpec
 import com.example.domain.CURATED_PRACTICAL_EXPERIMENT_SPECS
 import com.example.domain.CURATED_PRACTICAL_SCENARIO_SPECS
@@ -154,6 +156,10 @@ data class CuyaUiState(
     val longTermIntelligence: LongitudinalIntelligenceReport? = null,
     val adaptiveExperiencePlan: AdaptiveExperiencePlan? = null,
     val opportunityRadar: List<OpportunityRadarMatch> = emptyList(),
+    val catalogRevision: Long = 0L,
+    val activeRemoteCaseStudies: List<RemoteCaseStudyEntry> = emptyList(),
+    val remoteCatalogDiagnostics: CatalogRemoteDiagnostics = CatalogRemoteDiagnostics(),
+    val remotePackCount: Int = 0,
     val notice: String? = null,
 )
 
@@ -214,6 +220,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val _catalogRevision = MutableStateFlow(0L)
     private val _uiState = MutableStateFlow(CuyaUiState())
     val uiState: StateFlow<CuyaUiState> = _uiState.asStateFlow()
 
@@ -222,11 +229,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             val preloadStartMs = System.currentTimeMillis()
             withContext(Dispatchers.IO) {
                 catalog.preloadAll()
+                catalog.refreshRemotePacks(adaptivePackStore)
                 _installedPackRecords.value = adaptivePackStore.installedRecords()
                 _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
+                _catalogRevision.value = catalog.catalogRevision()
             }
             perfMonitor.record("catalog_preload", System.currentTimeMillis() - preloadStartMs, budgetMs = 500L)
-            combine(store.preferencesFlow, store.activityFlow) { prefs, act ->
+            combine(store.preferencesFlow, store.activityFlow, _catalogRevision) { prefs, act, _ ->
                 buildUiState(prefs, act, _uiState.value.notice)
             }
                 .flowOn(Dispatchers.Default)
@@ -270,6 +279,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             val catLoc = catMeta?.localizations?.get(langCode) ?: catMeta?.localizations?.get("id")
             val prog = act.progress[lesson.id]
             val quizList = lesson.quizQuestions[langCode] ?: lesson.quizQuestions["id"].orEmpty()
+            val provenance = catalog.lessonProvenance(lesson.id)
             LessonSummary(
                 id = lesson.id,
                 categoryId = lesson.categoryId,
@@ -282,6 +292,8 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                 bestQuizScore = prog?.bestQuizScore,
                 totalQuizQuestions = quizList.size,
                 isDecisionLabCompleted = !prog?.selectedDecisionOptionId.isNullOrBlank(),
+                isRemoteContent = provenance != null,
+                sourcePackLabel = provenance?.let { "${it.sourceName} (v${it.packVersion})" },
             )
         }
 
@@ -415,6 +427,10 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             longTermIntelligence = longTermIntelligence,
             adaptiveExperiencePlan = adaptivePlan,
             opportunityRadar = opportunityRadar,
+            catalogRevision = catalog.catalogRevision(),
+            activeRemoteCaseStudies = catalog.remoteCaseStudies(),
+            remoteCatalogDiagnostics = catalog.remoteDiagnostics(),
+            remotePackCount = _installedPackRecords.value.size,
             notice = notice,
         )
     }
@@ -486,6 +502,7 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
             decisionDrivers = prog?.decisionDrivers.orEmpty(),
             decisionReasoningNote = prog?.decisionReasoningNote.orEmpty(),
             reflectionNote = prog?.reflectionNote,
+            remoteProvenance = catalog.lessonProvenance(lessonId),
         )
     }
 
@@ -991,9 +1008,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                     ),
                 )
             }
+            withContext(Dispatchers.IO) {
+                catalog.refreshRemotePacks(adaptivePackStore)
+                _installedPackRecords.value = adaptivePackStore.installedRecords()
+                _activeRemoteConfigs.value = adaptivePackStore.activeCompatibleConfigs()
+                _catalogRevision.value = catalog.catalogRevision()
+            }
             _remoteUpdateReport.value = report
-            _installedPackRecords.value = withContext(Dispatchers.IO) { adaptivePackStore.installedRecords() }
-            _activeRemoteConfigs.value = withContext(Dispatchers.IO) { adaptivePackStore.activeCompatibleConfigs() }
             _isUpdateSyncing.value = false
             showNotice(report.message)
         }
@@ -1001,8 +1022,13 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun rollbackAdaptivePack(packId: String) {
         viewModelScope.launch {
-            val res = withContext(Dispatchers.IO) { adaptivePackStore.rollbackPack(packId) }
-            _installedPackRecords.value = withContext(Dispatchers.IO) { adaptivePackStore.installedRecords() }
+            val res = withContext(Dispatchers.IO) {
+                val out = adaptivePackStore.rollbackPack(packId)
+                catalog.refreshRemotePacks(adaptivePackStore)
+                _installedPackRecords.value = adaptivePackStore.installedRecords()
+                _catalogRevision.value = catalog.catalogRevision()
+                out
+            }
             val isId = _uiState.value.preferences.language == AppLanguage.ID
             showNotice(
                 res.fold(
@@ -1010,6 +1036,27 @@ class CuyaViewModel(application: Application) : AndroidViewModel(application) {
                         if (isId) "Rollback $packId ke v${rec.activeVersion} berhasil." else "Rolled back $packId to v${rec.activeVersion}."
                     },
                     onFailure = { err -> err.message ?: "Rollback unavailable." },
+                ),
+            )
+        }
+    }
+
+    fun removeAdaptivePack(packId: String) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                val out = adaptivePackStore.removePack(packId)
+                catalog.refreshRemotePacks(adaptivePackStore)
+                _installedPackRecords.value = adaptivePackStore.installedRecords()
+                _catalogRevision.value = catalog.catalogRevision()
+                out
+            }
+            val isId = _uiState.value.preferences.language == AppLanguage.ID
+            showNotice(
+                res.fold(
+                    onSuccess = { rec ->
+                        if (isId) "Paket ${rec.packId} v${rec.activeVersion} dihapus dari katalog lokal." else "Removed pack ${rec.packId} v${rec.activeVersion} from local catalog."
+                    },
+                    onFailure = { err -> err.message ?: "Unable to remove pack." },
                 ),
             )
         }

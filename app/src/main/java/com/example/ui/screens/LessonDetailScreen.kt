@@ -211,14 +211,14 @@ fun LessonDetailScreen(
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag("lesson_back_button")) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = strings.backCd)
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(detail.categoryTitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(detail.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    IconButton(onClick = { onToggleBookmark(detail.id) }, modifier = Modifier.size(38.dp)) {
+                    IconButton(onClick = { onToggleBookmark(detail.id) }, modifier = Modifier.size(48.dp).testTag("lesson_bookmark_button")) {
                         Icon(
                             imageVector = if (detail.isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = if (detail.isBookmarked) fmt1(strings.removeBookmarkCd, detail.title) else fmt1(strings.addBookmarkCd, detail.title),
@@ -232,18 +232,19 @@ fun LessonDetailScreen(
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = if (active) MaterialTheme.colorScheme.primary else extra.surfaceTinted,
-                            modifier = Modifier.weight(1f).clickable { stage = st },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { stage = st },
                         ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
-                            )
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -260,6 +261,27 @@ fun LessonDetailScreen(
                     Spacer(Modifier.width(4.dp))
                     Text(fmt1(strings.minutesReadFormat, detail.estimatedMinutes), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+        }
+
+        detail.remoteProvenance?.let { prov ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().testTag("lesson_remote_provenance_banner"),
+            ) {
+                val label = if (prefs.language == AppLanguage.ID) {
+                    "Paket Konten Remote Terverifikasi: ${prov.packId} v${prov.packVersion} • ${prov.sourceName} (${prov.license})"
+                } else {
+                    "Verified Remote Content Pack: ${prov.packId} v${prov.packVersion} • ${prov.sourceName} (${prov.license})"
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                )
             }
         }
 

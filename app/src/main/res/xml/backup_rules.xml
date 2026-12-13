@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Strict allowlist: back up only Jetpack DataStore user progress/preferences.
+         All other domains/paths (sharedpref/cuya_daily_oauth_vault_v1.xml, adaptive_packs/,
+         open_knowledge_cache/, etc.) are excluded implicitly. -->
+    <include domain="file" path="datastore/" />
+</full-backup-content>

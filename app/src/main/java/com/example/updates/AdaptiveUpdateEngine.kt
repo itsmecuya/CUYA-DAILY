@@ -10,6 +10,8 @@ import com.example.model.LessonRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -18,12 +20,15 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
-import java.util.Base64
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 const val ADAPTIVE_UPDATE_SCHEMA_VERSION = 1
 const val MAX_MANIFEST_RESPONSE_BYTES = 1024 * 1024 // 1 MB bounded manifest
@@ -201,6 +206,17 @@ data class InstalledPackRecord(
     val installedAtEpochMs: Long,
     val category: RemotePackCategory = RemotePackCategory.LEARNING_LESSONS,
     val title: String = "",
+    val sourceName: String = "",
+    val license: String = "",
+    val attribution: String = "",
+    val language: String = "id",
+    val publishedDate: String = "",
+    val updatedDate: String = "",
+)
+
+data class InstalledPackBundleEntry(
+    val record: InstalledPackRecord,
+    val bundle: PublishedAdaptivePackBundle,
 )
 
 @Serializable
@@ -243,6 +259,8 @@ class UnconfiguredRemoteManifestTransport : RemoteManifestTransport {
         Result.failure(IllegalStateException("Remote update endpoint is not configured."))
 }
 
+class RangeNotSatisfiableException(message: String) : IllegalStateException(message)
+
 /**
  * Bounded, HTTPS-only remote transport for static manifests and content packs
  * (compatible with GitHub Releases/Pages or Cloudflare Pages static assets at Rp0).
@@ -252,6 +270,9 @@ class HttpsRemoteManifestTransport(
     private val readTimeoutMs: Int = 10_000,
     private val maxManifestBytes: Int = MAX_MANIFEST_RESPONSE_BYTES,
     private val maxRedirects: Int = 3,
+    private val hostAddressResolver: (String) -> List<InetAddress> = { host ->
+        InetAddress.getAllByName(host).toList()
+    },
 ) : RemoteManifestTransport {
 
     override suspend fun fetchManifest(url: String): Result<String> = withContext(Dispatchers.IO) {
@@ -303,6 +324,18 @@ class HttpsRemoteManifestTransport(
         return Result.failure(lastError ?: IOException("Remote transport failed"))
     }
 
+    private fun verifyResolvedHostIsPublic(urlString: String) {
+        val host = java.net.URI(urlString).host?.trim()?.lowercase()?.trimEnd('.')
+            ?: error("Missing host for remote update endpoint.")
+        val addresses = hostAddressResolver(host)
+        require(addresses.isNotEmpty()) { "Unable to resolve remote host: $host" }
+        addresses.forEach { addr ->
+            require(!isNonPublicResolvedAddress(addr)) {
+                "Resolved non-public address rejected for SSRF protection ($host)."
+            }
+        }
+    }
+
     private fun executeBoundedHttpsGet(
         urlString: String,
         existingOffsetBytes: Long,
@@ -320,6 +353,7 @@ class HttpsRemoteManifestTransport(
             require(!UpdateCapabilityBoundary.isForbiddenExecutableReference(currentUrl)) {
                 "Executable payloads are strictly prohibited."
             }
+            verifyResolvedHostIsPublic(currentUrl)
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = connectTimeoutMs
@@ -347,6 +381,10 @@ class HttpsRemoteManifestTransport(
                     require(hops <= maxRedirects) { "Too many HTTPS redirects." }
                     currentUrl = resolved
                     continue
+                }
+
+                if (code == 416) {
+                    throw RangeNotSatisfiableException("HTTP 416 Range Not Satisfiable at offset=$existingOffsetBytes")
                 }
 
                 if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
@@ -454,6 +492,44 @@ class TrustedKeyRing(
     fun isEmpty(): Boolean = keysById.isEmpty()
 }
 
+internal fun isNonPublicResolvedAddress(addr: InetAddress): Boolean {
+    if (addr.isAnyLocalAddress ||
+        addr.isLoopbackAddress ||
+        addr.isLinkLocalAddress ||
+        addr.isSiteLocalAddress ||
+        addr.isMulticastAddress
+    ) {
+        return true
+    }
+    val bytes = addr.address
+    if (bytes.size == 4) {
+        val a = bytes[0].toInt() and 0xFF
+        val b = bytes[1].toInt() and 0xFF
+        if (a == 0 || a == 10 || a == 127 || a >= 224) return true
+        if (a == 169 && b == 254) return true
+        if (a == 172 && b in 16..31) return true
+        if (a == 192 && b == 168) return true
+        if (a == 100 && b in 64..127) return true
+    } else if (bytes.size == 16) {
+        val first = bytes[0].toInt() and 0xFF
+        val second = bytes[1].toInt() and 0xFF
+        // Unique Local IPv6 (fc00::/7) and Link-Local (fe80::/10)
+        if ((first and 0xFE) == 0xFC) return true
+        if (first == 0xFE && (second and 0xC0) == 0x80) return true
+    }
+    return false
+}
+
+private fun parseUtcIso8601EpochMs(iso: String): Long? = runCatching {
+    val clean = iso.trim()
+    require(clean.isNotEmpty())
+    val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+        isLenient = false
+    }
+    parser.parse(clean)?.time
+}.getOrNull()
+
 object ManifestSignatureVerifier {
     fun verify(
         manifest: AdaptiveManifest,
@@ -473,14 +549,27 @@ object ManifestSignatureVerifier {
             return@runCatching null
         }
 
+        require(envelope.keyId !in manifest.rotatedKeyIds) {
+            "Signing keyId=${envelope.keyId} is listed as rotated/retired in manifest."
+        }
         val key = keyRing.activeKey(envelope.keyId)
             ?: error("Unknown or revoked publisher keyId: ${envelope.keyId}")
+
+        if (key.validFromIso.isNotBlank()) {
+            val validFromMs = parseUtcIso8601EpochMs(key.validFromIso)
+                ?: error("Malformed validFromIso on trusted key ${key.keyId}")
+            val manifestTimeMs = parseUtcIso8601EpochMs(manifest.generatedAtIso)
+                ?: error("Manifest generatedAtIso (UTC ISO-8601) required to validate key ${key.keyId} validity window.")
+            require(manifestTimeMs >= validFromMs) {
+                "Manifest timestamp (${manifest.generatedAtIso}) predates key ${key.keyId} validity (${key.validFromIso})."
+            }
+        }
 
         require(envelope.algorithm == key.algorithm) {
             "Signature algorithm mismatch for key ${envelope.keyId}"
         }
-        val keyBytes = Base64.getDecoder().decode(key.publicKeyBase64.trim())
-        val sigBytes = Base64.getDecoder().decode(envelope.signatureBase64.trim())
+        val keyBytes = decodeBase64Strict(key.publicKeyBase64)
+        val sigBytes = decodeBase64Strict(envelope.signatureBase64)
         val publicKey: PublicKey = KeyFactory.getInstance("EC")
             .generatePublic(X509EncodedKeySpec(keyBytes))
         val verifier = Signature.getInstance("SHA256withECDSA").apply {
@@ -492,6 +581,52 @@ object ManifestSignatureVerifier {
         }
         envelope.keyId
     }
+}
+
+private fun decodeBase64Strict(raw: String): ByteArray {
+    val clean = raw.filterNot { it.isWhitespace() }
+    require(clean.isNotEmpty() && clean.length % 4 == 0) {
+        "Malformed Base64 input length."
+    }
+    val out = ByteArrayOutputStream((clean.length / 4) * 3)
+    var i = 0
+    while (i < clean.length) {
+        val c0 = base64CharValue(clean[i])
+        val c1 = base64CharValue(clean[i + 1])
+        val p2 = clean[i + 2]
+        val p3 = clean[i + 3]
+        require(c0 >= 0 && c1 >= 0) { "Invalid Base64 character." }
+        val isLastBlock = (i + 4 == clean.length)
+        if (p2 == '=') {
+            require(isLastBlock && p3 == '=') { "Invalid Base64 padding." }
+            out.write((c0 shl 2) or (c1 shr 4))
+        } else {
+            val c2 = base64CharValue(p2)
+            require(c2 >= 0) { "Invalid Base64 character." }
+            if (p3 == '=') {
+                require(isLastBlock) { "Invalid Base64 padding." }
+                out.write((c0 shl 2) or (c1 shr 4))
+                out.write(((c1 and 0x0F) shl 4) or (c2 shr 2))
+            } else {
+                val c3 = base64CharValue(p3)
+                require(c3 >= 0) { "Invalid Base64 character." }
+                out.write((c0 shl 2) or (c1 shr 4))
+                out.write(((c1 and 0x0F) shl 4) or (c2 shr 2))
+                out.write(((c2 and 0x03) shl 6) or c3)
+            }
+        }
+        i += 4
+    }
+    return out.toByteArray()
+}
+
+private fun base64CharValue(ch: Char): Int = when (ch) {
+    in 'A'..'Z' -> ch - 'A'
+    in 'a'..'z' -> ch - 'a' + 26
+    in '0'..'9' -> ch - '0' + 52
+    '+' -> 62
+    '/' -> 63
+    else -> -1
 }
 
 fun parseAndValidateAdaptiveManifest(
@@ -592,6 +727,7 @@ class LocalPackStore(
     private val rootDir: File,
     private val quotaPolicy: UpdateStorageQuotaPolicy = UpdateStorageQuotaPolicy(),
 ) {
+    private val lock = Any()
     private val packsDir = File(rootDir, "packs")
     private val partialDir = File(rootDir, "partial")
     private val indexFile = File(rootDir, "installed_packs_index.json")
@@ -626,54 +762,69 @@ class LocalPackStore(
         }
     }
 
-    fun installedRecords(): Map<String, InstalledPackRecord> = readIndex().records
+    fun installedRecords(): Map<String, InstalledPackRecord> = synchronized(lock) {
+        readIndex().records
+    }
 
-    fun activeCompatibleConfigs(): List<FeatureConfigEntry> = readIndex().activeConfigs
+    fun activeCompatibleConfigs(): List<FeatureConfigEntry> = synchronized(lock) {
+        readIndex().activeConfigs
+    }
 
-    fun lastVerifiedManifestVersion(): Int = readIndex().lastVerifiedManifestVersion
+    fun lastVerifiedManifestVersion(): Int = synchronized(lock) {
+        readIndex().lastVerifiedManifestVersion
+    }
 
-    fun recordVerifiedManifestVersion(manifestVersion: Int) {
+    fun recordVerifiedManifestVersion(manifestVersion: Int) = synchronized(lock) {
         val current = readIndex()
         if (manifestVersion > current.lastVerifiedManifestVersion) {
             writeIndex(current.copy(lastVerifiedManifestVersion = manifestVersion))
         }
     }
 
-    fun totalUsedBytes(): Long {
+    fun totalUsedBytes(): Long = synchronized(lock) {
         val packBytes = packsDir.listFiles()?.sumOf { it.length() } ?: 0L
         val partBytes = partialDir.listFiles()?.sumOf { it.length() } ?: 0L
-        return packBytes + partBytes
+        packBytes + partBytes
     }
 
-    fun partialBytesFor(packId: String, version: Int): Long =
+    fun partialBytesFor(packId: String, version: Int): Long = synchronized(lock) {
         partialFile(packId, version).takeIf { it.exists() }?.length() ?: 0L
-
-    fun clearPartialPack(packId: String, version: Int) {
-        runCatching { partialFile(packId, version).delete() }
     }
 
-    fun appendPartialChunk(packId: String, version: Int, chunk: ByteArray): Result<Long> = runCatching {
-        ensureDirs()
-        val part = partialFile(packId, version)
-        val currentSize = if (part.exists()) part.length() else 0L
-        require(currentSize + chunk.size <= quotaPolicy.maxSinglePackBytes) {
-            "Partial download exceeds maxSinglePackBytes."
+    fun clearPartialPack(packId: String, version: Int) = synchronized(lock) {
+        runCatching { partialFile(packId, version).delete() }
+        Unit
+    }
+
+    fun appendPartialChunk(packId: String, version: Int, chunk: ByteArray): Result<Long> = synchronized(lock) {
+        runCatching {
+            ensureDirs()
+            val part = partialFile(packId, version)
+            val currentSize = if (part.exists()) part.length() else 0L
+            require(currentSize + chunk.size <= quotaPolicy.maxSinglePackBytes) {
+                "Partial download exceeds maxSinglePackBytes."
+            }
+            part.appendBytes(chunk)
+            part.length()
         }
-        part.appendBytes(chunk)
-        part.length()
     }
 
     fun commitPartialPack(
         descriptor: AdaptivePackDescriptor,
         nowEpochMs: Long = System.currentTimeMillis(),
-    ): Result<InstalledPackRecord> = runCatching {
-        val part = partialFile(descriptor.packId, descriptor.version)
-        require(part.exists()) { "Missing partial file for ${descriptor.packId} v${descriptor.version}" }
-        val bytes = part.readBytes()
-        try {
-            installValidatedPack(descriptor, bytes, nowEpochMs).getOrThrow()
-        } finally {
-            part.delete()
+    ): Result<InstalledPackRecord> = synchronized(lock) {
+        runCatching {
+            val part = partialFile(descriptor.packId, descriptor.version)
+            require(part.exists()) { "Missing partial file for ${descriptor.packId} v${descriptor.version}" }
+            require(part.length() <= quotaPolicy.maxSinglePackBytes) {
+                "Staged partial file exceeds maxSinglePackBytes."
+            }
+            val bytes = part.readBytes()
+            try {
+                installValidatedPack(descriptor, bytes, nowEpochMs).getOrThrow()
+            } finally {
+                part.delete()
+            }
         }
     }
 
@@ -681,125 +832,172 @@ class LocalPackStore(
         descriptor: AdaptivePackDescriptor,
         payload: ByteArray,
         nowEpochMs: Long = System.currentTimeMillis(),
-    ): Result<InstalledPackRecord> = runCatching {
-        ensureDirs()
-        require(SAFE_PACK_ID_REGEX.matches(descriptor.packId)) { "Unsafe packId" }
-        require(isValidSafeHttpsUrl(descriptor.contentUrl)) { "Only public HTTPS contentUrl allowed." }
-        require(!UpdateCapabilityBoundary.isForbiddenExecutableReference(descriptor.contentUrl)) {
-            "Executable payloads prohibited."
-        }
-        require(payload.size.toLong() <= quotaPolicy.maxSinglePackBytes) {
-            "Pack exceeds user storage limit."
-        }
-        val actualSha = sha256Hex(payload)
-        require(actualSha.equals(descriptor.sha256Hex, ignoreCase = true)) {
-            "Checksum mismatch for ${descriptor.packId}"
-        }
-        val bundle = parseAndValidatePackBundle(payload.toString(Charsets.UTF_8)).getOrThrow()
-        require(bundle.packId == descriptor.packId && bundle.version == descriptor.version) {
-            "Pack bundle identity (${bundle.packId} v${bundle.version}) does not match descriptor (${descriptor.packId} v${descriptor.version})."
-        }
+    ): Result<InstalledPackRecord> = synchronized(lock) {
+        runCatching {
+            ensureDirs()
+            require(SAFE_PACK_ID_REGEX.matches(descriptor.packId)) { "Unsafe packId" }
+            require(isValidSafeHttpsUrl(descriptor.contentUrl)) { "Only public HTTPS contentUrl allowed." }
+            require(!UpdateCapabilityBoundary.isForbiddenExecutableReference(descriptor.contentUrl)) {
+                "Executable payloads prohibited."
+            }
+            require(payload.size.toLong() <= quotaPolicy.maxSinglePackBytes) {
+                "Pack exceeds user storage limit."
+            }
+            val actualSha = sha256Hex(payload)
+            require(actualSha.equals(descriptor.sha256Hex, ignoreCase = true)) {
+                "Checksum mismatch for ${descriptor.packId}"
+            }
+            val bundle = parseAndValidatePackBundle(payload.toString(Charsets.UTF_8)).getOrThrow()
+            require(bundle.packId == descriptor.packId && bundle.version == descriptor.version) {
+                "Pack bundle identity (${bundle.packId} v${bundle.version}) does not match descriptor (${descriptor.packId} v${descriptor.version})."
+            }
 
-        val currentIndex = readIndex()
-        val existing = currentIndex.records[descriptor.packId]
-        val existingBytes = existing?.let { packFile(it.packId, it.activeVersion).length() } ?: 0L
-        require(totalUsedBytes() - existingBytes + payload.size <= quotaPolicy.maxTotalCacheBytes) {
-            "Total adaptive pack cache quota exceeded (${quotaPolicy.maxTotalCacheBytes} bytes)."
-        }
+            val currentIndex = readIndex()
+            val existing = currentIndex.records[descriptor.packId]
+            val existingBytes = existing?.let { packFile(it.packId, it.activeVersion).length() } ?: 0L
+            require(totalUsedBytes() - existingBytes + payload.size <= quotaPolicy.maxTotalCacheBytes) {
+                "Total adaptive pack cache quota exceeded (${quotaPolicy.maxTotalCacheBytes} bytes)."
+            }
 
-        val target = packFile(descriptor.packId, descriptor.version)
-        val tmp = File(packsDir, "${target.name}.tmp")
-        tmp.writeBytes(payload)
-        if (target.exists()) target.delete()
-        if (!tmp.renameTo(target)) {
-            target.writeBytes(payload)
-            tmp.delete()
-        }
+            val target = packFile(descriptor.packId, descriptor.version)
+            val tmp = File(packsDir, "${target.name}.tmp")
+            tmp.writeBytes(payload)
+            if (target.exists()) target.delete()
+            if (!tmp.renameTo(target)) {
+                target.writeBytes(payload)
+                tmp.delete()
+            }
 
-        val previousActiveSha = existing?.takeIf { it.activeVersion != descriptor.version }?.activeSha256Hex
-        val record = InstalledPackRecord(
-            packId = descriptor.packId,
-            activeVersion = descriptor.version,
-            previousVersion = existing?.activeVersion?.takeIf { it != descriptor.version },
-            previousSha256Hex = previousActiveSha,
-            activeSha256Hex = actualSha,
-            sizeBytes = payload.size.toLong(),
-            installedAtEpochMs = nowEpochMs.coerceAtLeast(0L),
-            category = descriptor.category,
-            title = descriptor.title,
-        )
-        writeIndex(currentIndex.copy(records = currentIndex.records + (descriptor.packId to record)))
-        record
+            val previousActiveSha = existing?.takeIf { it.activeVersion != descriptor.version }?.activeSha256Hex
+            val record = InstalledPackRecord(
+                packId = descriptor.packId,
+                activeVersion = descriptor.version,
+                previousVersion = existing?.activeVersion?.takeIf { it != descriptor.version },
+                previousSha256Hex = previousActiveSha,
+                activeSha256Hex = actualSha,
+                sizeBytes = payload.size.toLong(),
+                installedAtEpochMs = nowEpochMs.coerceAtLeast(0L),
+                category = descriptor.category,
+                title = descriptor.title,
+                sourceName = descriptor.sourceName,
+                license = descriptor.license,
+                attribution = descriptor.attribution,
+                language = descriptor.language,
+                publishedDate = descriptor.publishedDate,
+                updatedDate = descriptor.updatedDate,
+            )
+            writeIndex(currentIndex.copy(records = currentIndex.records + (descriptor.packId to record)))
+            record
+        }
     }
 
-    fun readActivePackPayload(packId: String): String? {
-        val rec = readIndex().records[packId] ?: return null
+    fun readActivePackPayload(packId: String): String? = synchronized(lock) {
+        readActivePackPayloadLocked(readIndex().records[packId] ?: return null)
+    }
+
+    private fun readActivePackPayloadLocked(rec: InstalledPackRecord): String? {
         val file = packFile(rec.packId, rec.activeVersion)
         if (!file.exists()) return null
-        val bytes = file.readBytes()
+        val size = file.length()
+        if (size <= 0L || size > quotaPolicy.maxSinglePackBytes) return null
+        val bytes = runCatching { file.readBytes() }.getOrNull() ?: return null
         if (!sha256Hex(bytes).equals(rec.activeSha256Hex, ignoreCase = true)) {
             return null
         }
         return bytes.toString(Charsets.UTF_8)
     }
 
-    fun readActivePackBundles(): List<PublishedAdaptivePackBundle> {
+    fun readActivePackBundles(): List<PublishedAdaptivePackBundle> =
+        readActivePackBundleEntries().map { it.bundle }
+
+    fun readActivePackBundleEntries(): List<InstalledPackBundleEntry> = synchronized(lock) {
         val records = readIndex().records.values
-        return records.mapNotNull { rec ->
-            val raw = readActivePackPayload(rec.packId) ?: return@mapNotNull null
-            parseAndValidatePackBundle(raw).getOrNull()?.takeIf {
-                it.packId == rec.packId && it.version == rec.activeVersion
-            }
+            .sortedWith(compareBy<InstalledPackRecord> { it.installedAtEpochMs }.thenBy { it.packId })
+        records.mapNotNull { rec ->
+            runCatching {
+                val raw = readActivePackPayloadLocked(rec) ?: return@runCatching null
+                val bundle = parseAndValidatePackBundle(raw).getOrNull()
+                    ?.takeIf { it.packId == rec.packId && it.version == rec.activeVersion }
+                    ?: return@runCatching null
+                InstalledPackBundleEntry(record = rec, bundle = bundle)
+            }.getOrNull()
         }
     }
 
     fun rollbackPack(packId: String, nowEpochMs: Long = System.currentTimeMillis()): Result<InstalledPackRecord> =
+        synchronized(lock) {
+            runCatching {
+                val index = readIndex()
+                val current = index.records[packId] ?: error("Pack $packId is not installed.")
+                val prevVersion = current.previousVersion ?: error("No previous version available to roll back $packId.")
+                val prevFile = packFile(packId, prevVersion)
+                require(prevFile.exists()) { "Previous pack file v$prevVersion missing for $packId." }
+                require(prevFile.length() <= quotaPolicy.maxSinglePackBytes) {
+                    "Previous pack backup exceeds maxSinglePackBytes."
+                }
+                val prevBytes = prevFile.readBytes()
+                val prevSha = sha256Hex(prevBytes)
+                val expectedPrevSha = current.previousSha256Hex
+                if (!expectedPrevSha.isNullOrBlank()) {
+                    require(prevSha.equals(expectedPrevSha, ignoreCase = true)) {
+                        "Previous pack backup checksum verification failed for $packId v$prevVersion."
+                    }
+                }
+                val prevBundle = parseAndValidatePackBundle(prevBytes.toString(Charsets.UTF_8)).getOrThrow()
+                require(prevBundle.packId == packId && prevBundle.version == prevVersion) {
+                    "Previous pack backup identity mismatch for $packId v$prevVersion."
+                }
+
+                val rolledBack = InstalledPackRecord(
+                    packId = packId,
+                    activeVersion = prevVersion,
+                    previousVersion = null,
+                    previousSha256Hex = null,
+                    activeSha256Hex = prevSha,
+                    sizeBytes = prevBytes.size.toLong(),
+                    installedAtEpochMs = nowEpochMs.coerceAtLeast(0L),
+                    category = current.category,
+                    title = current.title,
+                    sourceName = current.sourceName,
+                    license = current.license,
+                    attribution = current.attribution,
+                    language = current.language,
+                    publishedDate = current.publishedDate,
+                    updatedDate = current.updatedDate,
+                )
+                packFile(packId, current.activeVersion).delete()
+                writeIndex(index.copy(records = index.records + (packId to rolledBack)))
+                rolledBack
+            }
+        }
+
+    fun removePack(packId: String): Result<InstalledPackRecord> = synchronized(lock) {
         runCatching {
             val index = readIndex()
             val current = index.records[packId] ?: error("Pack $packId is not installed.")
-            val prevVersion = current.previousVersion ?: error("No previous version available to roll back $packId.")
-            val prevFile = packFile(packId, prevVersion)
-            require(prevFile.exists()) { "Previous pack file v$prevVersion missing for $packId." }
-            val prevBytes = prevFile.readBytes()
-            val prevSha = sha256Hex(prevBytes)
-            val expectedPrevSha = current.previousSha256Hex
-            if (!expectedPrevSha.isNullOrBlank()) {
-                require(prevSha.equals(expectedPrevSha, ignoreCase = true)) {
-                    "Previous pack backup checksum verification failed for $packId v$prevVersion."
-                }
+            runCatching { packFile(packId, current.activeVersion).delete() }
+            current.previousVersion?.let { prevVer ->
+                runCatching { packFile(packId, prevVer).delete() }
             }
-            val prevBundle = parseAndValidatePackBundle(prevBytes.toString(Charsets.UTF_8)).getOrThrow()
-            require(prevBundle.packId == packId && prevBundle.version == prevVersion) {
-                "Previous pack backup identity mismatch for $packId v$prevVersion."
-            }
-
-            val rolledBack = InstalledPackRecord(
-                packId = packId,
-                activeVersion = prevVersion,
-                previousVersion = null,
-                previousSha256Hex = null,
-                activeSha256Hex = prevSha,
-                sizeBytes = prevBytes.size.toLong(),
-                installedAtEpochMs = nowEpochMs.coerceAtLeast(0L),
-                category = current.category,
-                title = current.title,
-            )
-            packFile(packId, current.activeVersion).delete()
-            writeIndex(index.copy(records = index.records + (packId to rolledBack)))
-            rolledBack
+            runCatching { partialFile(packId, current.activeVersion).delete() }
+            writeIndex(index.copy(records = index.records - packId))
+            current
         }
-
-    fun applyCompatibleConfigs(configs: List<FeatureConfigEntry>, appVersionCode: Int): List<FeatureConfigEntry> {
-        val validCompatible = configs.filter { it.validate().isValid && it.isCompatibleWithApp(appVersionCode) }
-        val index = readIndex()
-        writeIndex(index.copy(activeConfigs = validCompatible))
-        return validCompatible
     }
 
-    fun clearAll() {
+    fun applyCompatibleConfigs(configs: List<FeatureConfigEntry>, appVersionCode: Int): List<FeatureConfigEntry> =
+        synchronized(lock) {
+            val validCompatible = configs.filter { it.validate().isValid && it.isCompatibleWithApp(appVersionCode) }
+            val index = readIndex()
+            writeIndex(index.copy(activeConfigs = validCompatible))
+            validCompatible
+        }
+
+    fun clearAll() = synchronized(lock) {
         packsDir.deleteRecursively()
         partialDir.deleteRecursively()
         indexFile.delete()
+        Unit
     }
 }
 
@@ -811,6 +1009,8 @@ class AdaptiveUpdateCoordinator(
     private val keyRing: TrustedKeyRing = TrustedKeyRing(),
     private val signaturePolicy: ManifestSignaturePolicy = ManifestSignaturePolicy.VERIFY_IF_PRESENT,
 ) {
+    private val syncMutex = Mutex()
+
     suspend fun checkAndSync(
         endpointConfig: UpdateEndpointConfig,
         isOnline: Boolean,
@@ -818,9 +1018,9 @@ class AdaptiveUpdateCoordinator(
         userTriggeredManually: Boolean = false,
         nowEpochMs: Long = System.currentTimeMillis(),
         policyOverride: UpdateStorageQuotaPolicy = quotaPolicy,
-    ): UpdateCycleReport {
+    ): UpdateCycleReport = syncMutex.withLock {
         if (!endpointConfig.isValidConfiguredEndpoint()) {
-            return UpdateCycleReport(
+            return@withLock UpdateCycleReport(
                 status = AdaptiveUpdateStatus.ENDPOINT_NOT_CONFIGURED,
                 activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                 message = "Remote update endpoint is not configured; using bundled offline assets and local cache.",
@@ -828,7 +1028,7 @@ class AdaptiveUpdateCoordinator(
             )
         }
         if (!isOnline) {
-            return UpdateCycleReport(
+            return@withLock UpdateCycleReport(
                 status = AdaptiveUpdateStatus.OFFLINE_FALLBACK,
                 activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                 message = "Device offline; preserving verified offline learning content and cached packs.",
@@ -840,7 +1040,7 @@ class AdaptiveUpdateCoordinator(
             isMetered &&
             !policyOverride.allowOnMeteredNetwork
         ) {
-            return UpdateCycleReport(
+            return@withLock UpdateCycleReport(
                 status = AdaptiveUpdateStatus.SKIPPED_METERED_NETWORK,
                 activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                 message = "Deferred remote content sync on metered connection per user data policy.",
@@ -851,7 +1051,7 @@ class AdaptiveUpdateCoordinator(
         val rawManifest = transport.fetchManifest(endpointConfig.manifestUrl!!.trim())
             .getOrElse { err ->
                 if (err is CancellationException) throw err
-                return UpdateCycleReport(
+                return@withLock UpdateCycleReport(
                     status = AdaptiveUpdateStatus.ERROR,
                     activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                     message = "Manifest fetch failed safely: ${err.message ?: err.javaClass.simpleName}",
@@ -861,7 +1061,7 @@ class AdaptiveUpdateCoordinator(
 
         val manifest = parseAndValidateAdaptiveManifest(rawManifest, policyOverride.maxSinglePackBytes)
             .getOrElse { err ->
-                return UpdateCycleReport(
+                return@withLock UpdateCycleReport(
                     status = AdaptiveUpdateStatus.ERROR,
                     activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                     message = "Manifest rejected: ${err.message}",
@@ -871,7 +1071,7 @@ class AdaptiveUpdateCoordinator(
 
         val verifiedKeyId = ManifestSignatureVerifier.verify(manifest, keyRing, signaturePolicy)
             .getOrElse { err ->
-                return UpdateCycleReport(
+                return@withLock UpdateCycleReport(
                     status = AdaptiveUpdateStatus.ERROR,
                     activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                     message = "Manifest signature rejected: ${err.message}",
@@ -881,7 +1081,7 @@ class AdaptiveUpdateCoordinator(
 
         val lastManifestVer = store.lastVerifiedManifestVersion()
         if (manifest.manifestVersion < lastManifestVer) {
-            return UpdateCycleReport(
+            return@withLock UpdateCycleReport(
                 status = AdaptiveUpdateStatus.ERROR,
                 activeConfigKeys = store.activeCompatibleConfigs().map { it.key },
                 message = "Rollback protection rejected manifest v${manifest.manifestVersion} (< verified v$lastManifestVer).",
@@ -925,11 +1125,20 @@ class AdaptiveUpdateCoordinator(
                 return@forEach
             }
 
-            val chunk = transport.downloadChunk(
+            var chunkResult = transport.downloadChunk(
                 url = pack.contentUrl,
                 existingOffsetBytes = existingOffset,
                 maxBytes = policyOverride.maxSinglePackBytes,
-            ).getOrElse { err ->
+            )
+            if (existingOffset > 0L && chunkResult.exceptionOrNull() is RangeNotSatisfiableException) {
+                store.clearPartialPack(pack.packId, pack.version)
+                chunkResult = transport.downloadChunk(
+                    url = pack.contentUrl,
+                    existingOffsetBytes = 0L,
+                    maxBytes = policyOverride.maxSinglePackBytes,
+                )
+            }
+            val chunk = chunkResult.getOrElse { err ->
                 if (err is CancellationException) throw err
                 failedPackErrors += "${pack.packId}: ${err.message ?: err.javaClass.simpleName}"
                 skipped += pack.packId
@@ -942,7 +1151,7 @@ class AdaptiveUpdateCoordinator(
                 return@forEach
             }
             if (partialLen < pack.sizeBytes) {
-                return UpdateCycleReport(
+                return@withLock UpdateCycleReport(
                     status = AdaptiveUpdateStatus.PARTIAL_DOWNLOAD_SAVED,
                     appliedPackIds = applied,
                     skippedPackIds = skipped,
@@ -978,7 +1187,7 @@ class AdaptiveUpdateCoordinator(
                 "All compatible packs are already up to date."
         }
 
-        return UpdateCycleReport(
+        UpdateCycleReport(
             status = cycleStatus,
             appliedPackIds = applied,
             skippedPackIds = skipped,
